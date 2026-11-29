@@ -1,5 +1,18 @@
 # comdynamite (development version)
 
+- New dataset `livingston2017`: counts of two bacterivorous and herbivorous protists
+  (Paramecium and Colpidium) and the presence of their predator (Didinium) in 900 microcosm
+  patches on 10 x 10 grids at three levels of disturbance, weeks 2 to 6, from the Dryad
+  deposit of Livingston et al. (2017, CC0). In `data-raw/replication_livingston2017.R`, the
+  variation partitioning of the article (Hellinger counts among resource, predator and Moran
+  eigenvector maps of broad and fine scale) is reproduced from the dataset: the fractions of the
+  30 landscapes with the predator equal those archived by the authors, and the unique fraction of
+  the predator falls from 29% to 13% and 7% with disturbance, as published. The same script tries
+  a qualitative replication with `trophic_control()`, which failed: with parameters calibrated on
+  the occupancies of the article, the engine reproduces those occupancies but not the partition,
+  because the effect of the predator depends mostly on its dispersal and does not fall with
+  disturbance (two rounds of calibration, the second post hoc; see the script).
+
 - New `trophic_control()` (experimental) makes some species consumers of others in
   `simulate_metacommunity()` and `mc_dynamics()`, through the new argument `trophic`. Consumers
   eat their prey with a type II functional response (linear without handling times), with
