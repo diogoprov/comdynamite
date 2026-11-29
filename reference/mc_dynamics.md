@@ -35,7 +35,8 @@ mc_dynamics(
   kernel_group = NULL,
   dispersal_site = NULL,
   disturbance_sensitivity = 1,
-  trophic = NULL
+  trophic = NULL,
+  dormancy = NULL
 )
 ```
 
@@ -248,6 +249,13 @@ mc_dynamics(
   that make some species consumers of others (experimental). Not yet
   available with `evolution` or a lottery.
 
+- dormancy:
+
+  Optional settings from
+  [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md)
+  for a local bank of dormant individuals in each population
+  (experimental). Not yet available with `evolution` or a lottery.
+
 ## Value
 
 List with `abundance`, `history`, the colonisation history (`arrival`,
@@ -260,6 +268,7 @@ and `pool` as a logical matrix, or `NULL` without it.
 Other simulate metacommunities:
 [`as_metacommunity()`](https://provetelab.org/comdynamite/reference/as_metacommunity.md),
 [`colonisation_history()`](https://provetelab.org/comdynamite/reference/colonisation_history.md),
+[`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md),
 [`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md),
 [`genetic_matrices()`](https://provetelab.org/comdynamite/reference/genetic_matrices.md),
 [`growth_rates()`](https://provetelab.org/comdynamite/reference/growth_rates.md),

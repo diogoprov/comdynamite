@@ -213,6 +213,35 @@ Ecology Letters, 17, 175-184. https://doi.org/10.1111/ele.12214
       doi = {10.1111/ele.12214},
     }
 
+Wisnoski, N. I., Leibold, M. A., & Lennon, J. T. (2019). Dormancy in
+metacommunities. The American Naturalist, 194, 135-151.
+https://doi.org/10.1086/704168
+
+    @Article{,
+      author = {N. I. Wisnoski and M. A. Leibold and J. T. Lennon},
+      year = {2019},
+      title = {Dormancy in metacommunities},
+      journal = {The American Naturalist},
+      volume = {194},
+      pages = {135--151},
+      doi = {10.1086/704168},
+    }
+
+Wisnoski, N. I., & Shoemaker, L. G. (2022). Seed banks alter
+metacommunity diversity: the interactive effects of competition,
+dispersal and dormancy. Ecology Letters, 25, 740-753.
+https://doi.org/10.1111/ele.13944
+
+    @Article{,
+      author = {N. I. Wisnoski and L. G. Shoemaker},
+      year = {2022},
+      title = {Seed banks alter metacommunity diversity: the interactive effects of competition, dispersal and dormancy},
+      journal = {Ecology Letters},
+      volume = {25},
+      pages = {740--753},
+      doi = {10.1111/ele.13944},
+    }
+
 Price, G. R. (1970). Selection and covariance. Nature, 227, 520-521.
 https://doi.org/10.1038/227520a0
 

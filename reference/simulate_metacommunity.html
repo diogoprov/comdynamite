@@ -114,7 +114,8 @@ probability <code>dispersal</code>, and emigrants are redistributed among sites:
 <span>  kernel_group <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  dispersal_site <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  disturbance_sensitivity <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>  trophic <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  trophic <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  dormancy <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -310,6 +311,12 @@ populations.</p></dd>
 <dd><p>Optional settings from <code><a href="trophic_control.html">trophic_control()</a></code> that make some species consumers of
 others (experimental). Not yet available with <code>evolution</code> or a lottery.</p></dd>
 
+
+<dt id="arg-dormancy">dormancy<a class="anchor" aria-label="anchor" href="#arg-dormancy"></a></dt>
+<dd><p>Optional settings from <code><a href="dormancy_control.html">dormancy_control()</a></code> for a local bank of dormant
+individuals in each population (experimental). Not yet available with <code>evolution</code> or a
+lottery.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -321,7 +328,9 @@ tree, the colonisation history (<code>arrival</code>, <code>propagule</code>, <c
 see the section Colonisation history), <code>n_steps</code>, and the settings <code>dispersal_time</code>,
 <code>kernels</code> (rescaled), <code>kernel_step</code>, <code>kernel_group</code>, <code>dispersal_site</code>,
 <code>disturbance_sensitivity</code> (one per species), <code>disturbance</code>, <code>recruitment</code>, <code>microsites</code> and
-<code>mortality</code>. With <code>evolution</code>, also <code>evolution</code>, a
+<code>mortality</code>. With <code>dormancy</code>, also the dormant individuals at the last step (<code>bank</code>, sites
+x species) and at <code>record_steps</code> (<code>bank_history</code>); <code>abundance</code> and <code>history</code> then hold the
+active individuals. With <code>evolution</code>, also <code>evolution</code>, a
 list with the genetic mean of the optimum in each population (<code>genetic</code>), the plastic part
 of its phenotype at the last step (<code>plastic</code>), the phenotype after dispersal (<code>phenotype</code>,
 which mixes residents and immigrants), the genetic means and the environment at
@@ -446,6 +455,7 @@ priority effects in an evolving metacommunity. <em>Proceedings of the Royal Soci
     <div class="dont-index"><p>Other simulate metacommunities:
 <code><a href="as_metacommunity.html">as_metacommunity()</a></code>,
 <code><a href="colonisation_history.html">colonisation_history()</a></code>,
+<code><a href="dormancy_control.html">dormancy_control()</a></code>,
 <code><a href="evolution_control.html">evolution_control()</a></code>,
 <code><a href="genetic_matrices.html">genetic_matrices()</a></code>,
 <code><a href="growth_rates.html">growth_rates()</a></code>,
