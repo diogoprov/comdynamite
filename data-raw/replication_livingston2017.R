@@ -42,6 +42,17 @@
 # The decision rule (best set, two more as sensitivity) was fixed before running C1-C3 on round 2.
 # Exploratory, without value of replication: the shared fraction of Didinium and space as the
 # weekly dispersal of the predator varies.
+# Mechanism, post hoc (run after C1-C3 failed with rounds 1 and 2 and with resting cysts, and
+# without value of replication): liv_mechanism() compares the weekly transitions of the presence
+# of Didinium and its Moran's I between the observed and simulated landscapes, and the last block
+# reruns C1-C3 as the weekly dispersal of the predator, resting cysts and an imperfect detection
+# of Didinium in the sample (p_det) vary. The observed Didinium rarely colonised neighbouring
+# patches (about 6% of the patch-weeks with an occupied neighbour, against 26% in round 2), so its
+# presence had little spatial structure, and the MEMs of the partial model could not absorb it.
+# With a weekly dispersal of the predator of 0.01-0.02 (prey 0.1), C1-C3 pass with and without
+# cysts; imperfect detection is not needed, and with p_det = 0.7 it breaks C1. A plausible
+# reading, not tested here, is that Didinium was rare in each patch, so that a weekly transfer
+# of medium seldom carried an individual.
 #
 # Run from the root of the package: Rscript data-raw/replication_livingston2017.R
 # Needs vegan, spdep and adespatial (data-raw only) and the installed comdynamite.
@@ -211,8 +222,11 @@ liv_simulate <- function(n_dist, par = liv_parameters(), side = 10) {
   wk <- function(x, i, week) {
     h <- x$history
     d <- h[, "D", i] + if (is.null(x$bank_history)) 0 else x$bank_history[, "D", i]
+    # optional imperfect detection of Didinium in the sample (par$p_det)
+    seen <- d > 0
+    if (!is.null(par$p_det)) seen <- seen & stats::runif(n) < par$p_det
     data.frame(patch = seq_len(n), week = week, seeded = seeded,
-               didinium = if (week == 2) NA else d > 0,
+               didinium = if (week == 2) NA else seen,
                paramecium = h[, "P", i], colpidium = h[, "C", i])
   }
   rbind(wk(first, 2, 2), do.call(rbind, lapply(1:4, function(i) wk(second, i, i + 2))))
@@ -236,6 +250,34 @@ liv_sim_landscapes <- function(n_rep = 50, levels = c(none = 0, intermediate = 1
   out <- do.call(rbind, out)
   out$disturbance <- factor(out$disturbance, names(levels))
   out
+}
+
+# ---- mechanism (post hoc) -------------------------------------------------------------------
+
+# Moran's I of the presence of Didinium (rook without torus) and the weekly transitions of its
+# presence: persistence, colonisation of patches with an occupied neighbour and of isolated ones
+liv_moran <- function(z, w) {
+  z <- z - mean(z)
+  if (all(z == 0)) return(NA)
+  (length(z) / sum(w)) * sum(w * outer(z, z)) / sum(z^2)
+}
+liv_mechanism <- function(x) {
+  w <- (liv_rook() > 0) * 1
+  x <- x[!is.na(x$didinium), ]
+  x <- x[order(x$replicate, x$disturbance, x$week, x$y, x$x), ]
+  key <- paste(x$replicate, x$disturbance)
+  tr <- do.call(rbind, lapply(split(x, key), function(d) {
+    wks <- sort(unique(d$week))
+    do.call(rbind, lapply(which(diff(wks) == 1), function(k) {
+      a <- d$didinium[d$week == wks[k]]
+      data.frame(a = a, b = d$didinium[d$week == wks[k + 1]], nb = c(w %*% a) > 0)
+    }))
+  }))
+  late <- x[x$week >= 4, ]
+  mi <- vapply(split(late$didinium, paste(late$replicate, late$disturbance, late$week)),
+               liv_moran, numeric(1), w = w)
+  c(persistence = mean(tr$b[tr$a]), colonisation_neighbour = mean(tr$b[!tr$a & tr$nb]),
+    colonisation_isolated = mean(tr$b[!tr$a & !tr$nb]), moran = mean(mi, na.rm = TRUE))
 }
 
 if (sys.nframe() == 0) {
@@ -289,7 +331,34 @@ if (sys.nframe() == 0) {
   })
   explore <- do.call(rbind, explore)
   print(explore, digits = 3)
+  # post hoc, after C1-C3 failed with and without cysts: what separates the simulated from the
+  # observed Didinium (liv_mechanism()), and C1-C3 as the weekly dispersal of the predator
+  # (disp_pred), resting cysts and an imperfect detection of Didinium in the sample (p_det) vary
+  mechanism <- rbind(observed = liv_mechanism(livingston2017),
+                     round2 = liv_mechanism(liv_sim_landscapes(50, par = liv_parameters(1),
+                                                               cores = cores)),
+                     cyst = liv_mechanism(liv_sim_landscapes(50, par = liv_cyst_parameters(1),
+                                                             cores = cores)))
+  print(mechanism, digits = 3)
+  factors <- data.frame(set = c(1, 2, 1, 2, rep("cyst", 5)),
+                        disp_pred = c(0.02, 0.02, 0.01, 0.01, 0.1, 0.1, 0.02, 0.02, 0.02),
+                        p_det = c(1, 1, 1, 1, 0.85, 0.7, 1, 0.85, 0.7))
+  post_hoc <- do.call(rbind, lapply(seq_len(nrow(factors)), function(i) {
+    f <- factors[i, ]
+    par <- if (f$set == "cyst") liv_cyst_parameters(1) else liv_parameters(as.integer(f$set))
+    par$disp_pred <- f$disp_pred
+    if (f$p_det < 1) par$p_det <- f$p_det
+    sim <- liv_sim_landscapes(50, par = par, cores = cores)
+    simp <- do.call(rbind, parallel::mclapply(split(sim, sim$replicate), liv_landscapes,
+                                              mem = mem, mc.cores = cores))
+    sm <- liv_summary(simp)
+    full <- sm[sm$model == "full", ]
+    cbind(f, didinium_none = full$didinium[1], explained_none = full$explained[1],
+          t(liv_criteria(sm)), t(liv_mechanism(sim)))
+  }))
+  print(post_hoc, digits = 3)
   saveRDS(list(observed = obs, simulated = runs, cyst = cyst, explore = explore,
+               mechanism = mechanism, post_hoc = post_hoc,
                parameters = lapply(1:3, liv_parameters),
                cyst_parameters = lapply(1:3, liv_cyst_parameters)),
           "data-raw/replication_livingston2017.rds")
