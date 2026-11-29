@@ -30,6 +30,17 @@
   fall with disturbance, as observed, but its variation still moved to
   space when it was omitted.
 
+- New article “Replicating Livingston et al. (2017)”, with an animation
+  of the spread of the predator in observed and simulated landscapes. A
+  post hoc analysis in `data-raw/replication_livingston2017.R` traces
+  the failed qualitative replication to the dispersal of the predator:
+  in the experiment, it seldom colonised neighbouring patches, so its
+  presence had little spatial structure, whereas in the engine it spread
+  in fronts that Moran eigenvector maps absorbed. With a weekly
+  dispersal of the predator five to ten times lower than that of its
+  prey, the three criteria pass, with or without cysts. This analysis
+  was run after the failure and is not a replication.
+
 - New dataset `livingston2017`: counts of two bacterivorous and
   herbivorous protists (Paramecium and Colpidium) and the presence of
   their predator (Didinium) in 900 microcosm patches on 10 x 10 grids at

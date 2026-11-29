@@ -50,5 +50,7 @@
   (2009)](https://provetelab.org/comdynamite/articles/replication-urban.md):
 - [Replicating Hajian-Forooshani & Chase
   (2026)](https://provetelab.org/comdynamite/articles/replication-disturbance.md):
+- [Replicating Livingston et al.
+  (2017)](https://provetelab.org/comdynamite/articles/replication-livingston.md):
 - [Known biogeographic histories for
   Herodotools](https://provetelab.org/comdynamite/articles/herodotools.md):
