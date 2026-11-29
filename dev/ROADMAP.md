@@ -579,7 +579,30 @@ existe: `food_web_dynamics()` (três níveis de McPeek 2017, sem espaço, eco-ev
 `food_web_rates()`, e com o motor evolutivo, para traits que mudam a interação; (v)
 validação contra o caso de um nível (deve reproduzir `simulate_metacommunity()` exatamente)
 e contra o modelo escolhido em (i); (vi) estatísticas por nível em `summary_stats()` e nos
-artigos (alfa, beta e gama por nível, persistência). Mexe na API do motor, então pesa na
+artigos (alfa, beta e gama por nível, persistência); (vii) **evolução de traits tróficos
+(pedido em 2026-11-29)**, para o modelo se aproximar de Guariento et al. (2026, Ecology
+107(9), doi:10.1002/ecy.70518, conferido no Crossref), teia em diamante (recurso logístico,
+fenótipos de presa, um predador, respostas lineares) em que a presa aloca entre competição e
+defesa: consumo g·x e vulnerabilidade f·x^α, com x entre 0 e 1 e α a forma do trade-off (forte
+< 1, neutro = 1, fraco > 1); resultados: com α ≤ 1 vence sempre o x máximo, com α > 1 há uma
+estratégia singular ESS e CSS que fica mais defendida com mais recurso, e a evolução desfaz a
+coexistência entre fenótipos. Plano: (a) permitir `evolution` junto com `trophic`, com o trait
+evolutivo sendo a alocação x de cada espécie (média genética por população, mudança por
+seleção G·∂w/∂x, como no motor atual para o ótimo de nicho, e mutação e deriva como já
+existem), e as taxas de ataque como funções de x dadas pelo usuário (trade-off g·x e f·x^α
+como caso padrão); (b) ferramentas de dinâmica adaptativa a partir do equilíbrio ecológico de
+um residente: fitness de invasão, gradiente de seleção, classificação da estratégia singular
+(ESS, CSS, ramificação) e PIP em ggplot2, para reproduzir a figura 4 deles; (c) validação
+com critério fixado antes de rodar: os x* analíticos com os parâmetros da Table S1 deles
+(d_N 0,3, d_P 0,2, f 4, g 5, e_N = e_P 0,1, λ 1, r = K) são 0,74, 0,37, 0,18 e 0,074 para K 5,
+10, 20 e 50 com α = 2, e x = 1 com α ≤ 1; a versão de genética quantitativa e a de clones
+devem convergir a eles; um piloto com 50 clones fixos e chuva de sementes no modo
+determinístico de `trophic_control()` já chegou a 0,75, 0,38, 0,19 e 0,08 (x = 1 com 99,8%
+a 100% da biomassa com α ≤ 1), em scratchpad, ainda não registrado; (d) extensão espacial,
+que o artigo não trata: fenótipos e predador dispersando entre sítios ao longo do gradiente
+de K, para perguntar se a dispersão mantém a variação de defesa que a evolução elimina
+localmente. Depende do motor trófico de (ii); fazer depois da validação contra Haegeman &
+Loreau (2014). Rafael Guariento é o primeiro autor. Mexe na API do motor, então pesa na
 decisão de fazer antes ou depois do CRAN; recomendação: estudo e protótipo antes, API
 depois do bloco A. Combina com o item 7 do bloco A (redes fluviais, em que consumidores e
 recursos dispersam de modos diferentes ao longo da corrente). A Melissa Guzman é coautora de
