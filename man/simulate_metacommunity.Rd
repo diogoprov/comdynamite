@@ -171,7 +171,8 @@ disturbed site, as without this argument; lower values let species that resist t
 populations.}
 
 \item{trophic}{Optional settings from \code{\link[=trophic_control]{trophic_control()}} that make some species consumers of
-others (experimental). Not yet available with \code{evolution} or a lottery.}
+others (experimental). With \code{evolution}, the attack rates can depend on the evolving
+trait (\code{trait_attack}). Not yet available with a lottery.}
 
 \item{dormancy}{Optional settings from \code{\link[=dormancy_control]{dormancy_control()}} for a local bank of dormant
 individuals in each population (experimental). Not yet available with \code{evolution} or a

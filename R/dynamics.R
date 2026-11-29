@@ -181,7 +181,8 @@
 #'   (for instance drought-tolerant or air-breathing fish when a lake dries out) keep their
 #'   populations.
 #' @param trophic Optional settings from [trophic_control()] that make some species consumers of
-#'   others (experimental). Not yet available with `evolution` or a lottery.
+#'   others (experimental). With `evolution`, the attack rates can depend on the evolving
+#'   trait (`trait_attack`). Not yet available with a lottery.
 #' @param dormancy Optional settings from [dormancy_control()] for a local bank of dormant
 #'   individuals in each population (experimental). Not yet available with `evolution` or a
 #'   lottery.
@@ -1086,6 +1087,8 @@ mc_step_growth <- function(st) {
       if (any(fixed_z[alive])) {
         za[, fixed_z[alive]] <- pool_mean[, alive, drop = FALSE][, fixed_z[alive]]
       }
+      # traits that set attack rates stay inside their range (founders and seeds are sampled)
+      if (!is.null(troph$trait)) za <- trophic_clamp(za, troph$trait, alive)
       if (isTRUE(ev$loci_on)) loci_step_start(environment())
       pa <- za + sweep(matrix(e_now - ev$ref, m, k), 2, ev$b[alive], "*")
       if (isTRUE(ev$dyn)) {
@@ -1142,7 +1145,14 @@ mc_step_reproduce <- function(st) {
       # depends on the phenotypes in each site
       crowding <- if (is.null(competition_hook)) n %*% at else competition_hook(n, pa)
       lam <- r_now * n / (1 + crowding)
-      if (!is.null(troph)) lam <- trophic_lambda(n, lam, troph, alive)
+      if (!is.null(troph) && is.null(ev)) {
+        lam <- trophic_lambda(n, lam, troph, alive)
+      } else if (!is.null(troph)) {
+        # with evolution, also the selection gradient of the traits that set attack rates
+        fed <- trophic_lambda_trait(n, lam, troph, alive, pa)
+        lam <- fed$lambda
+        troph_grad <- fed$gradient
+      }
     }
     n <- if (isTRUE(troph$deterministic)) lam else matrix(stats::rpois(m * k, lam), m, k)
   }), st)
@@ -1165,7 +1175,9 @@ mc_step_select <- function(st) {
       g <- if (isTRUE(ev$dyn)) ga else matrix(ev$g[alive], m, k, byrow = TRUE)
       width <- g + matrix(ev$sigma[alive]^2 + ev$ve[alive], m, k, byrow = TRUE)
       live <- n > 0
-      za[live] <- za[live] + (g[live] / width[live]) * (e_now - pa)[live] / ev$per
+      shift <- (g / width) * (e_now - pa) / ev$per
+      if (!is.null(troph)) shift <- trophic_selection(shift, g, troph_grad, troph, alive)
+      za[live] <- za[live] + shift[live]
       drift <- live & g > 0
       # with a lottery, drift and the dynamics of the variance act on the recruits
       if (!lottery && is.finite(ev$nu) && any(drift)) {
@@ -1490,6 +1502,7 @@ mc_step_store <- function(st) {
       if (any(fixed_z[alive])) {
         za[, fixed_z[alive]] <- pool_mean[, alive, drop = FALSE][, fixed_z[alive]]
       }
+      if (!is.null(troph$trait)) za <- trophic_clamp(za, troph$trait, alive)
       za[n == 0] <- NA_real_
       pa[n == 0] <- NA_real_
       if (isTRUE(ev$dyn)) {

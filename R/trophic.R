@@ -32,6 +32,49 @@
 #' existed, for the same seed. The interface will change when the engine gets a general
 #' description of food webs (block A of the roadmap).
 #'
+#' @section Rates that depend on an evolving trait:
+#' **Experimental.** With `evolution` (from [evolution_control()], one trait), `trait_attack`
+#' makes the attack rates depend on the trait of each population, so that the trait evolves
+#' through consumption. For a species \eqn{i} with trait \eqn{x_i} in a site, the attack rates
+#' of that site become
+#' \deqn{a_{ij}\, c_i(x_i)\, v_j(x_j),}{a_ij c_i(x_i) v_j(x_j),}
+#' where \eqn{c_i} (`consumption`) multiplies the rates at which the species eats and
+#' \eqn{v_j} (`vulnerability`) those at which it is eaten; both are 1 for species without
+#' them. The trait is the phenotype of `evolution` (the genetic mean plus the plastic part, if
+#' any), kept inside `range`, and the optimum of the species in `traits` is the trait of the
+#' regional pool and of the populations at the start. The rates are those of the mean trait
+#' of each population: the variance among individuals within a population does not enter
+#' them.
+#'
+#' Selection follows the gradient of the per capita growth rate \eqn{w_i} of an individual
+#' with respect to its own trait, at the mean of its population (Lande 1976; Iwasa et al.
+#' 1991), with the functional responses of its consumers held at that mean:
+#' \deqn{\Delta \bar x_i = G\, \frac{\partial w_i}{\partial x}\, \Delta t, \qquad
+#' \frac{\partial w_i}{\partial x} = c_i'(x) \frac{\sum_j e_{ij} a_{ij} v_j N_j}{(1 +
+#' c_i \sum_l a_{il} h_{il} v_l N_l)^2} - v_i'(x) \sum_c \frac{a_{ci} c_c N_c}{1 + c_c
+#' \sum_l a_{cl} h_{cl} v_l N_l},}{Delta xbar_i = G dw_i/dx dt, dw_i/dx = c_i'(x) sum_j
+#' e_ij a_ij v_j N_j / (1 + c_i sum_l a_il h_il v_l N_l)^2 - v_i'(x) sum_c a_ci c_c N_c /
+#' (1 + c_c sum_l a_cl h_cl v_l N_l),}
+#' with \eqn{G} the `genetic_var` of `evolution`, the abundances at the start of the step and
+#' the derivatives \eqn{c'} and \eqn{v'} taken numerically (central differences inside
+#' `range`). The change is per unit of time, so `steps_per_generation` does not scale it. The
+#' genetic mean is then kept inside `range`. Drift (`ne_ratio`), the sampling of founders
+#' (`founder`), gene flow, seeds and the mutation-drift dynamics of the variance
+#' (`mutation_var`) act as in [evolution_control()].
+#'
+#' With `trophic`, consumers are not selected toward the environment, since their growth does
+#' not depend on it: without `trait_attack` their trait changes by drift and gene flow alone.
+#' Basal species are selected toward the environment as without `trophic`, and also through
+#' their `vulnerability`, if they have one. Several traits, `loci`, `immigrant_selection` and
+#' `variance_selection` are not yet available with `trophic`. For a run without random draws,
+#' use `deterministic = TRUE` with `ne_ratio = Inf` and `founder = FALSE`.
+#'
+#' The example of Guariento et al. (2026) is a prey that allocates \eqn{x} between
+#' competition and defence: it eats the resource at the rate \eqn{g x} and is eaten by the
+#' predator at the rate \eqn{f x^\alpha}{f x^alpha}, i.e. `attack` holds \eqn{g} and \eqn{f}
+#' and `trait_attack = list(prey = list(consumption = function(x) x, vulnerability =
+#' function(x) x^alpha))`.
+#'
 #' @param attack Matrix of attack rates with species on rows (consumers) and columns (prey),
 #'   0 or more, named by species: all the species of the simulation, in any order. A species
 #'   with a positive value in its row is a consumer, one without is basal. A species cannot eat
@@ -45,10 +88,27 @@
 #' @param deterministic Whether abundances are expected values instead of random draws.
 #' @param threshold With `deterministic = TRUE`, the abundance below which a population is lost,
 #'   0 or more.
+#' @param trait_attack Optional (experimental): a list named by species, each element a list
+#'   with `consumption`, `vulnerability` or both, functions of the trait that return
+#'   multipliers, 0 or more, of the attack rates of the species on its prey and of its
+#'   consumers on it, and optionally `range`, the two limits of the trait (0 and 1 by
+#'   default). The functions take a vector of traits and return one value for each. Needs
+#'   `evolution`; see the section on rates that depend on an evolving trait.
 #' @return A list of class `trophic_control` with the settings.
 #' @references Haegeman, B., & Loreau, M. (2014). General relationships between consumer
 #'   dispersal, resource dispersal and metacommunity diversity. *Ecology Letters*, 17,
 #'   175--184. \doi{10.1111/ele.12214}
+#'
+#'   Guariento, R. D., Meirelles-Pereira, F., da Rocha Gripp, A., Santangelo, J. M., Carneiro,
+#'   L. S., & Caliman, A. (2026). Defense-competition trade-offs shape prey eco-evolutionary
+#'   dynamics across environmental gradients. *Ecology*, 107(9), e70518. \doi{10.1002/ecy.70518}
+#'
+#'   Iwasa, Y., Pomiankowski, A., & Nee, S. (1991). The evolution of costly mate preferences
+#'   II. The "handicap" principle. *Evolution*, 45, 1431--1442.
+#'   \doi{10.1111/j.1558-5646.1991.tb02646.x}
+#'
+#'   Lande, R. (1976). Natural selection and random genetic drift in phenotypic evolution.
+#'   *Evolution*, 30, 314--334. \doi{10.1111/j.1558-5646.1976.tb00911.x}
 #' @family simulate metacommunities
 #' @examples
 #' # one resource and one consumer in two sites, as in Haegeman & Loreau (2014)
@@ -60,9 +120,32 @@
 #'                    dispersal = c(0.01, 0.01), n_steps = 2000, seed_steps = numeric(0),
 #'                    initial = start, species = c("R", "C"), trophic = troph)
 #' out$abundance
+#'
+#' # a prey that evolves its allocation between competition and defence (Guariento et al.
+#' # 2026): it eats the resource at the rate 5 x and is eaten at the rate 4 x^2
+#' sp <- c("R", "N", "P")
+#' a <- matrix(0, 3, 3, dimnames = list(sp, sp))
+#' a["N", "R"] <- 5
+#' a["P", "N"] <- 4
+#' dt <- 0.01
+#' troph <- trophic_control(a, efficiency = 0.1, mortality = c(R = 0, N = 0.3, P = 0.2),
+#'                          step_length = dt, deterministic = TRUE,
+#'                          trait_attack = list(N = list(consumption = function(x) x,
+#'                                                       vulnerability = function(x) x^2)))
+#' # the optimum of the prey is its allocation at the start; the resource grows logistically
+#' tr <- data.frame(optimum = c(0, 0.5, 0), sigma = 1, r_max = c(exp(5 * dt), 1, 1),
+#'                  row.names = sp)
+#' evo <- evolution_control(genetic_var = c(0, 0.05, 0), ne_ratio = Inf, founder = FALSE,
+#'                          env = 0, traits = tr)
+#' out <- mc_dynamics(matrix(1, 1, 3), diag(c((exp(5 * dt) - 1) / 5, 0, 0)), dispersal = 0,
+#'                    n_steps = 2000, seed_steps = numeric(0), species = sp, evolution = evo,
+#'                    trophic = troph,
+#'                    initial = matrix(c(5, 0.5, 0.2), 1, dimnames = list(NULL, sp)))
+#' out$evolution$genetic
 #' @export
 trophic_control <- function(attack, handling = 0, efficiency = 1, mortality = 0,
-                            step_length = 1, deterministic = FALSE, threshold = 1e-6) {
+                            step_length = 1, deterministic = FALSE, threshold = 1e-6,
+                            trait_attack = NULL) {
   cite_method("trophic_control")
   d <- dim(attack)
   ok <- is.numeric(attack) && length(d) %in% 2:3 && d[1] == d[2]
@@ -111,11 +194,49 @@ trophic_control <- function(attack, handling = 0, efficiency = 1, mortality = 0,
   if (!is.numeric(threshold) || length(threshold) != 1 || is.na(threshold) || threshold < 0) {
     stop("`threshold` must be one number, 0 or more", call. = FALSE)
   }
-  structure(list(attack = attack, handling = handling, efficiency = efficiency,
-                 mortality = mortality, consumer = apply(attack > 0, 1, any),
-                 step_length = step_length, deterministic = deterministic,
-                 threshold = threshold),
-            class = "trophic_control")
+  out <- list(attack = attack, handling = handling, efficiency = efficiency,
+              mortality = mortality, consumer = apply(attack > 0, 1, any),
+              step_length = step_length, deterministic = deterministic,
+              threshold = threshold)
+  # kept out of the settings without traits, so that they are as they were
+  if (!is.null(trait_attack)) out$trait_attack <- check_trait_attack(trait_attack, species)
+  structure(out, class = "trophic_control")
+}
+
+#' checks `trait_attack` of trophic_control() against the species and returns it with a
+#' `range` for every species
+#' @noRd
+check_trait_attack <- function(trait_attack, species) {
+  nm <- names(trait_attack)
+  if (!is.list(trait_attack) || !length(trait_attack) || is.null(nm) || anyDuplicated(nm) ||
+        !all(nm %in% species)) {
+    stop("`trait_attack` must be a list named by species of `attack`, each one once",
+         call. = FALSE)
+  }
+  for (sp in nm) {
+    x <- trait_attack[[sp]]
+    parts <- intersect(names(x), c("consumption", "vulnerability"))
+    if (!is.list(x) || !length(parts) || !all(names(x) %in% c(parts, "range")) ||
+          !all(vapply(x[parts], is.function, logical(1)))) {
+      stop("each element of `trait_attack` must be a list with the functions `consumption`, ",
+           "`vulnerability` or both, and optionally `range`", call. = FALSE)
+    }
+    rg <- if (is.null(x$range)) c(0, 1) else x$range
+    if (!is.numeric(rg) || length(rg) != 2 || !all(is.finite(rg)) || rg[1] >= rg[2]) {
+      stop("`range` in `trait_attack` must hold two finite numbers, the lower one first",
+           call. = FALSE)
+    }
+    probe <- seq(rg[1], rg[2], length.out = 5)
+    for (part in parts) {
+      val <- x[[part]](probe)
+      if (!is.numeric(val) || length(val) != 5 || !all(is.finite(val)) || any(val < 0)) {
+        stop("`", part, "` of `", sp, "` in `trait_attack` must return one finite number, 0 ",
+             "or more, for each trait in `range`", call. = FALSE)
+      }
+    }
+    trait_attack[[sp]]$range <- as.numeric(rg)
+  }
+  trait_attack
 }
 
 #' @export
@@ -124,6 +245,10 @@ print.trophic_control <- function(x, ...) {
       sum(!x$consumer), "basal species,", sum(x$attack > 0), "links\n")
   cat("Step length:", x$step_length,
       if (x$deterministic) paste("| deterministic, threshold", x$threshold) else "", "\n")
+  if (!is.null(x$trait_attack)) {
+    cat("Rates depend on the evolving trait of:", paste(names(x$trait_attack), collapse = ", "),
+        "\n")
+  }
   invisible(x)
 }
 
@@ -142,10 +267,10 @@ mc_setup_trophic <- function(st) {
         stop("`trophic` must name the species of the simulation (", k_all, ") in `attack`",
              call. = FALSE)
       }
-      if (lottery || !is.null(evolution)) {
-        stop("`trophic` does not yet work with `evolution` or `recruitment = \"lottery\"`",
-             call. = FALSE)
+      if (lottery) {
+        stop("`trophic` does not yet work with `recruitment = \"lottery\"`", call. = FALSE)
       }
+      trophic_check_evolution(evolution, trophic)
       o <- match(species, rownames(trophic$attack))
       att <- trophic$attack
       if (length(dim(att)) == 3) {
@@ -166,6 +291,9 @@ mc_setup_trophic <- function(st) {
                       mortality = unname(trophic$mortality[o]),
                       consumer = unname(trophic$consumer[o]), dt = trophic$step_length,
                       deterministic = trophic$deterministic, threshold = trophic$threshold)
+        if (!is.null(trophic$trait_attack)) {
+          troph$trait <- trophic_trait_state(trophic$trait_attack, species)
+        }
       }
     }
   }), st)
@@ -207,4 +335,135 @@ trophic_lambda <- function(n, lam, troph, alive) {
   out <- lam
   out[, cons] <- n[, cons] * exp(rate[, cons] * dt)
   out * exp(-eaten * dt)
+}
+
+#' stops when the settings of `evolution` cannot go with those of `trophic`
+#' @noRd
+trophic_check_evolution <- function(evolution, trophic) {
+  if (is.null(evolution)) {
+    if (!is.null(trophic$trait_attack)) {
+      stop("`trait_attack` of `trophic` needs `evolution`", call. = FALSE)
+    }
+    return(invisible(trophic))
+  }
+  check_evolution(evolution)
+  several <- evolution_is_mv(evolution) || is_covariance(evolution$genetic_var)
+  if (several || !is.null(evolution$loci) || isTRUE(evolution$immigrant_selection) ||
+        !isFALSE(evolution$variance_selection)) {
+    stop("`trophic` does not yet work with several traits, `loci`, `immigrant_selection` or ",
+         "`variance_selection` in `evolution`", call. = FALSE)
+  }
+  invisible(trophic)
+}
+
+#' the trait-dependent rates of `trait_attack` in the order of the `species` of the engine:
+#' which species have them (`has`), their functions and the limits of their traits
+#' @noRd
+trophic_trait_state <- function(trait_attack, species) {
+  k_all <- length(species)
+  out <- list(has = species %in% names(trait_attack), lo = rep(-Inf, k_all),
+              hi = rep(Inf, k_all), consumption = vector("list", k_all),
+              vulnerability = vector("list", k_all))
+  for (sp in names(trait_attack)) {
+    i <- match(sp, species)
+    out$lo[i] <- trait_attack[[sp]]$range[1]
+    out$hi[i] <- trait_attack[[sp]]$range[2]
+    for (part in intersect(names(trait_attack[[sp]]), c("consumption", "vulnerability"))) {
+      out[[part]][[i]] <- trait_attack[[sp]][[part]]
+    }
+  }
+  out
+}
+
+#' the traits `x` (sites x alive species) kept inside the limits of `trait`; NA stays NA
+#' @noRd
+trophic_clamp <- function(x, trait, alive) {
+  x[] <- pmin(pmax(x, rep(trait$lo[alive], each = nrow(x))),
+              rep(trait$hi[alive], each = nrow(x)))
+  x
+}
+
+#' the multipliers of the attack rates of each population from its trait `x` (sites x alive
+#' species): `consumption` and `vulnerability`, and their derivatives `d_consumption` and
+#' `d_vulnerability` by central differences inside the limits of the trait
+#' @noRd
+trophic_trait_multipliers <- function(x, trait, alive) {
+  x <- trophic_clamp(x, trait, alive)
+  one <- matrix(1, nrow(x), ncol(x))
+  out <- list(consumption = one, vulnerability = one, d_consumption = 0 * one,
+              d_vulnerability = 0 * one)
+  for (i in which(trait$has[alive])) {
+    sp <- alive[i]
+    h <- 1e-6 * (trait$hi[sp] - trait$lo[sp])
+    up <- pmin(x[, i] + h, trait$hi[sp])
+    down <- pmax(x[, i] - h, trait$lo[sp])
+    for (part in c("consumption", "vulnerability")) {
+      f <- trait[[part]][[sp]]
+      if (!is.null(f)) {
+        out[[part]][, i] <- f(x[, i])
+        out[[paste0("d_", part)]][, i] <- (f(up) - f(down)) / (up - down)
+      }
+    }
+  }
+  out
+}
+
+#' trophic_lambda() with `evolution`: the expected abundances (`lambda`) and the selection
+#' gradient of the trait of each population (`gradient`, the derivative of its per capita
+#' growth rate with respect to the trait of an individual, 0 without `trait_attack`), from the
+#' phenotypes `x` (sites x alive species); see trophic_control()
+#' @noRd
+trophic_lambda_trait <- function(n, lam, troph, alive, x) {
+  zero <- matrix(0, nrow(n), ncol(n))
+  if (is.null(troph$trait)) {
+    return(list(lambda = trophic_lambda(n, lam, troph, alive), gradient = zero))
+  }
+  h <- troph$handling[alive, alive, drop = FALSE]
+  e <- troph$efficiency[alive, alive, drop = FALSE]
+  cons <- troph$consumer[alive]
+  dt <- troph$dt
+  by_site <- length(dim(troph$attack)) == 3
+  a <- if (by_site) troph$attack[alive, alive, , drop = FALSE] else
+    troph$attack[alive, alive, drop = FALSE]
+  if (!any(a > 0)) return(list(lambda = lam, gradient = zero))
+  mult <- trophic_trait_multipliers(x, troph$trait, alive)
+  # prey weighted by their vulnerability
+  vn <- mult$vulnerability * n
+  # per unit of the consumption multiplier: handling and intake of each consumer
+  busy <- intake <- zero
+  if (by_site) {
+    for (s in seq_len(nrow(n))) {
+      busy[s, ] <- c((a[, , s] * h) %*% vn[s, ])
+      intake[s, ] <- c((a[, , s] * e) %*% vn[s, ])
+    }
+  } else {
+    busy <- vn %*% t(a * h)
+    intake <- vn %*% t(a * e)
+  }
+  denom <- 1 + mult$consumption * busy
+  hunters <- mult$consumption * n / denom
+  # per unit of the vulnerability multiplier: per capita rate at which each prey is eaten
+  pressure <- zero
+  if (by_site) {
+    for (s in seq_len(nrow(n))) pressure[s, ] <- c(crossprod(a[, , s], hunters[s, ]))
+  } else {
+    pressure <- hunters %*% a
+  }
+  gain <- mult$consumption * intake / denom
+  eaten <- mult$vulnerability * pressure
+  rate <- zero
+  rate[, cons] <- gain[, cons] - rep(troph$mortality[alive][cons], each = nrow(n))
+  out <- lam
+  out[, cons] <- n[, cons] * exp(rate[, cons] * dt)
+  list(lambda = out * exp(-eaten * dt),
+       gradient = mult$d_consumption * intake / denom^2 - mult$d_vulnerability * pressure)
+}
+
+#' the change of the genetic means by selection in a step with `trophic`: consumers are not
+#' selected toward the environment (`shift`, sites x alive species), and every population
+#' follows the gradient of its trophic growth rate (`gradient`) with genetic variance `g`
+#' @noRd
+trophic_selection <- function(shift, g, gradient, troph, alive) {
+  shift[, troph$consumer[alive]] <- 0
+  shift + g * gradient * troph$dt
 }
