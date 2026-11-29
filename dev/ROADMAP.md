@@ -344,6 +344,21 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    (I de Moran 0,18–0,25). Previsão registrada confirmada só para C2. Aberto: por que nos dados a
    variação do predador vai aos resíduos e não ao espaço. Próximo: (vii), evolução de traits
    tróficos (Guariento et al. 2026).
+2r. **Bloco I, mecanismo da falha em Livingston, feito em 2026-11-29: post hoc, sem valor de
+   replicação** (branch `block-i-livingston-mechanism`; pedido do usuário depois de 2q).
+   `liv_mechanism()` compara as transições semanais de presença do Didinium: observado,
+   persistência 0,91, colonização com vizinho ocupado 0,064, de manchas isoladas 0,030, I de Moran
+   0,08 (semanas 4–6); rodada 2, 0,86/0,26/0/0,30; com cisto, 0,84/0,10/0/0,21. O predador
+   simulado avança em frentes e fica agregado, e os MEMs do modelo parcial absorvem sua variação
+   (C3). Com dispersão semanal do predador de 0,01–0,02 (presas 0,1), C1–C3 passam com e sem
+   cisto (conjuntos 1 e 2 da rodada 2; colonização com vizinho 0,03–0,07, I de Moran 0,07–0,14).
+   Detecção imperfeita (`p_det`, opcional em `liv_simulate()`) não é necessária e com 0,7 quebra
+   C1; com dispersão 0,1 e detecção 0,85 ou 0,7, C1 e C3 falham. Leitura não testada: o Didinium
+   é raro em cada mancha e a transferência semanal raramente leva um indivíduo vivo (coerente
+   com contagens locais não publicadas, fora do texto público). Fração explicada ainda maior no
+   motor (61% contra 47% sem distúrbio). Artigo `replication-livingston` com GIF
+   (`data-raw/animation_livingston2017.R`): presença do Didinium nas semanas 3–6, observado
+   contra dispersão 0,1 e 0,02, e partição completa contra parcial.
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças
@@ -644,7 +659,8 @@ Letters, doi:10.1111/ele.13162), em que os níveis diferem em dispersão e escal
 Protótipo de (i), (ii) e (v) feito em 2026-11-29 (`trophic_control()`, ver 2o).
 Dados de Livingston et al. (2017) e replicação feitos em 2026-11-29 (ver 2p): empírica exata,
 qualitativa falhou. Banco de dormência e cisto feitos em 2026-11-29 (`dormancy_control()`, ver
-2q): o cisto explica a queda do efeito do predador com o distúrbio, não o C3.
+2q): o cisto explica a queda do efeito do predador com o distúrbio, não o C3. Mecanismo post
+hoc (ver 2r): com dispersão do predador 5–10 vezes menor que a das presas, C1–C3 passam.
 Plano: (i) ler Guzman et al. e os modelos espaciais de teias já publicados antes de escrever
 código, entre eles Pillai et al. (2011, PNAS, doi:10.1073/pnas.1106235108), Gravel et al.
 (2011, PLoS ONE, doi:10.1371/journal.pone.0019374) e Haegeman & Loreau (2014, Ecology
