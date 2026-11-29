@@ -297,6 +297,29 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    doi:10.1002/ecy.2820), só se houver forrageio entre manchas. Próximo: dados de Livingston et
    al. (2017) e replicação qualitativa; depois (vii), evolução de traits tróficos (Guariento et
    al. 2026).
+2p. **Bloco I, dados de Livingston et al. (2017), feito em 2026-11-29: replicação empírica
+   exata, replicação qualitativa no motor falhou** (branch `block-i-livingston`). Novo dataset
+   `livingston2017` (Dryad doi:10.5061/dryad.79hb8, CC0; 3900 linhas, 3 réplicas × 3 distúrbios
+   × semanas 2–6 × 100 manchas; seis presenças de ~5000 discordam do kcross_all.csv, mantidas).
+   `data-raw/replication_livingston2017.R`: varpart de Hellinger com recurso, Didinium e MEMs
+   largos (1–19) e finos (20–38), como no script suplementar; os 38 MEMs são os primeiros 38 dos
+   44 positivos (rook com toro, como no original), sem teste por permutação, e geram os mesmos
+   subespaços dos MEMs arquivados. As 16 frações das 30 paisagens com Didinium batem com as dos
+   autores (diferença 0). Semanas 4–6: Didinium 28,9/13,5/7,4% (artigo 29/13/7), recurso
+   4,4/8,8/5,6%, espaço 10,0/6,4/12,0%, total 39,7% contra 23,1% sem Didinium (artigo 39 e 22);
+   C1–C3 passam nos dados (C3 por pouco). Critério combinado antes, (c) "omitir o predador passa
+   o efeito ao espaço", contradiz o artigo e foi trocado por C3 antes de rodar. Simulação (grade
+   10 × 10 sem toro, passo = dia, dispersão semanal, 50 réplicas por nível): rodada 1 calibrada
+   nas ocupações da Fig. 2 (Didinium 0,35/0,15; Paramecium 0,37 com e 0,99 sem predador) falhou
+   C1–C3 (recurso 25%, Didinium ~8% e plano); diagnósticos fora do varpart: Didinium agregado
+   demais (I de Moran ~0,3 contra 0,00–0,15) e Colpidium ausente das manchas sem semente (0
+   contra 0,23). Rodada 2, post hoc, com esses alvos e regra fixada antes (melhor conjunto,
+   mais dois de sensibilidade): conjunto 1 falha C1–C3, conjunto 2 passa os três (mas recurso
+   12–17%), conjunto 3 só C1. O efeito do predador depende da sua dispersão (exploratório:
+   fração única 45% a 1% de 0,01 a 0,3 por semana) e não cai com o distúrbio, embora a ocupação
+   caia. Hipótese não testada: falta o estágio de cisto (predador que persiste sem presas e não
+   dispersa); no motor, mortalidade e dispersão não dependem das presas. Próximo: (vii),
+   evolução de traits tróficos (Guariento et al. 2026), ou o cisto como item aberto do bloco I.
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças
@@ -595,6 +618,9 @@ Thompson et al. (2020) de `simulate_metacommunity()`, hoje de um nível trófico
 e competição de Beverton-Holt), para vários níveis, no quadro de Guzman et al. (Ecology
 Letters, doi:10.1111/ele.13162), em que os níveis diferem em dispersão e escala espacial.
 Protótipo de (i), (ii) e (v) feito em 2026-11-29 (`trophic_control()`, ver 2o).
+Dados de Livingston et al. (2017) e replicação feitos em 2026-11-29 (ver 2p): empírica exata,
+qualitativa falhou; limitação aberta: estágio de resistência do consumidor (cisto), com
+mortalidade e dispersão que dependem das presas.
 Plano: (i) ler Guzman et al. e os modelos espaciais de teias já publicados antes de escrever
 código, entre eles Pillai et al. (2011, PNAS, doi:10.1073/pnas.1106235108), Gravel et al.
 (2011, PLoS ONE, doi:10.1371/journal.pone.0019374) e Haegeman & Loreau (2014, Ecology

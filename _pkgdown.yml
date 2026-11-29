@@ -187,6 +187,7 @@ reference:
 - title: Example data
   contents:
   - anurans
+  - livingston2017
   - daphniids
 - title: Rule-based assembly
   desc: Community assembly without population dynamics.
