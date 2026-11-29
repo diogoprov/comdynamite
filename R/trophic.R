@@ -55,9 +55,10 @@
 #' a <- matrix(c(0, 2, 0, 0), 2, dimnames = list(c("R", "C"), c("R", "C")))
 #' dt <- 0.05
 #' troph <- trophic_control(a, mortality = 1, step_length = dt, deterministic = TRUE)
-#' out <- mc_dynamics(matrix(c(1 + dt, 1), 2, 2), diag(c(dt, 0)), dispersal = c(0.01, 0.01),
-#'                    n_steps = 2000, seed_steps = numeric(0),
-#'                    initial = matrix(c(1, 1, 0.1, 0.1), 2), trophic = troph)
+#' start <- matrix(c(1, 1, 0.1, 0.1), 2, dimnames = list(NULL, c("R", "C")))
+#' out <- mc_dynamics(matrix(c(1 + dt, 1), 2, 2, byrow = TRUE), diag(c(dt, 0)),
+#'                    dispersal = c(0.01, 0.01), n_steps = 2000, seed_steps = numeric(0),
+#'                    initial = start, species = c("R", "C"), trophic = troph)
 #' out$abundance
 #' @export
 trophic_control <- function(attack, handling = 0, efficiency = 1, mortality = 0,

@@ -271,6 +271,32 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    direto do aquecimento (G = 1, b = 0: +0,16 contra −0,12), só nas populações que persistem.
    Price (1972) não foi necessário; Govaert et al. (2016) segue não verificado. Próximo:
    `abc_npe()` (ver 2m).
+2o. **Bloco I (i), (ii) e (v), protótipo do motor multitrófico, feito em 2026-11-29, critério
+   atingido** (branch `block-i-trophic`; o usuário trocou `abc_npe()` por este bloco, pensando
+   nos artigos da Bocaina e das bactérias e nos dados de Livingston et al. 2017). Alvo de
+   replicação escolhido em (i): Haegeman & Loreau (2014), modelo consumidor-recurso em duas
+   manchas com dispersão diferente por nível. `data-raw/replication_haegeman2014.R` resolve a
+   ODE (deSolve, só em `data-raw`) numa grade 61 × 51 de α × β nos quatro painéis da figura 2:
+   os dez critérios fixados antes (quatro casos-limite e a exclusão dos especialistas no painel
+   c) passaram, maior derivada no fim 9e-10, e as regiões batem com a figura (G aparece com
+   α ≈ 4, S2 some com β entre 8 e 10). Nova `trophic_control()` (experimental), argumento
+   `trophic` em `simulate_metacommunity()` e `mc_dynamics()`: espécies com presas na matriz
+   `attack` são consumidores, com resposta funcional tipo II (`handling`, linear com 0),
+   `efficiency` e `mortality`; ataque por sítio num array; basais seguem Beverton-Holt entre si;
+   dispersão por nível pelo `dispersal` por espécie que já existia; `step_length` dá as taxas
+   por unidade de tempo e `deterministic = TRUE` usa valores esperados (para comparar com
+   EDOs). Sem consumidores, resultados idênticos aos de antes para a mesma semente (teste).
+   Ainda não funciona com `evolution` nem com loteria. Validação em
+   `data-raw/trophic_validation.R` (passo 0,05, 2000 unidades de tempo, grade 31 × 26): mesma
+   composição que a ODE em 99,5%, 98,3%, 98,8% e 98,6% das células (critério ≥ 95%), diferença
+   relativa mediana de biomassa de 2% a 4%; as 39 células discordantes ficam nas fronteiras
+   entre regiões (provavelmente o passo e o horizonte fixo; não testado com passo menor).
+   Lidos e não adotados como alvo: Moisset de Espanés et al. (2026, Scientific Reports,
+   doi:10.1038/s41598-026-59353-6; código MATLAB sem licença, só leitura), candidato a teste
+   qualitativo com muitas espécies; García-Callejas et al. (2019, Ecology,
+   doi:10.1002/ecy.2820), só se houver forrageio entre manchas. Próximo: dados de Livingston et
+   al. (2017) e replicação qualitativa; depois (vii), evolução de traits tróficos (Guariento et
+   al. 2026).
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças
@@ -568,6 +594,7 @@ local deles; seção "Stronger selection" no artigo. Corrigido de passagem: `sam
 Thompson et al. (2020) de `simulate_metacommunity()`, hoje de um nível trófico (nicho abiótico
 e competição de Beverton-Holt), para vários níveis, no quadro de Guzman et al. (Ecology
 Letters, doi:10.1111/ele.13162), em que os níveis diferem em dispersão e escala espacial.
+Protótipo de (i), (ii) e (v) feito em 2026-11-29 (`trophic_control()`, ver 2o).
 Plano: (i) ler Guzman et al. e os modelos espaciais de teias já publicados antes de escrever
 código, entre eles Pillai et al. (2011, PNAS, doi:10.1073/pnas.1106235108), Gravel et al.
 (2011, PLoS ONE, doi:10.1371/journal.pone.0019374) e Haegeman & Loreau (2014, Ecology

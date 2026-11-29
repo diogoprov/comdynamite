@@ -18,7 +18,8 @@ trophic_control(
 \item{attack}{Matrix of attack rates with species on rows (consumers) and columns (prey),
 0 or more, named by species: all the species of the simulation, in any order. A species
 with a positive value in its row is a consumer, one without is basal. A species cannot eat
-itself.}
+itself. For rates that differ among sites, as in Haegeman & Loreau (2014), an array of
+species x species x sites, with the sites named or in their order.}
 
 \item{handling}{Handling times, 0 or more: one value or a matrix like \code{attack}.}
 
@@ -74,9 +75,10 @@ description of food webs (block A of the roadmap).
 a <- matrix(c(0, 2, 0, 0), 2, dimnames = list(c("R", "C"), c("R", "C")))
 dt <- 0.05
 troph <- trophic_control(a, mortality = 1, step_length = dt, deterministic = TRUE)
-out <- mc_dynamics(matrix(c(1 + dt, 1), 2, 2), diag(c(dt, 0)), dispersal = c(0.01, 0.01),
-                   n_steps = 2000, seed_steps = numeric(0),
-                   initial = matrix(c(1, 1, 0.1, 0.1), 2), trophic = troph)
+start <- matrix(c(1, 1, 0.1, 0.1), 2, dimnames = list(NULL, c("R", "C")))
+out <- mc_dynamics(matrix(c(1 + dt, 1), 2, 2, byrow = TRUE), diag(c(dt, 0)),
+                   dispersal = c(0.01, 0.01), n_steps = 2000, seed_steps = numeric(0),
+                   initial = start, species = c("R", "C"), trophic = troph)
 out$abundance
 }
 \references{

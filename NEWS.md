@@ -1,5 +1,19 @@
 # comdynamite (development version)
 
+- New `trophic_control()` (experimental) makes some species consumers of others in
+  `simulate_metacommunity()` and `mc_dynamics()`, through the new argument `trophic`. Consumers
+  eat their prey with a type II functional response (linear without handling times), with
+  attack rates that may differ among sites, conversion efficiencies and mortality, while basal
+  species keep their Beverton-Holt competition; each trophic level disperses with its own
+  probability through `dispersal`. Rates are per unit of time, with the length of a step set in
+  `step_length`, and `deterministic = TRUE` uses expected values instead of random draws, for
+  comparison with differential equations. Without consumers, results are unchanged for the
+  same seed. In `data-raw/replication_haegeman2014.R`, the equations of Haegeman & Loreau
+  (2014) reproduced the four limiting cases and the panels of their Fig. 2, and in
+  `data-raw/trophic_validation.R` the engine in its deterministic mode had the same persisting
+  consumers as the equations in 98% to 99.5% of the combinations of consumer and resource
+  dispersal of each panel. It does not yet work with `evolution` or a lottery.
+
 - New `trait_change()` splits the change of the community-weighted mean trait between
   recorded steps into sorting, turnover, change within species and covariance (the Price
   equation among the species present at both steps, and the temporal counterpart of
