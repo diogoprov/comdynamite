@@ -19,6 +19,7 @@ reference:
   - mc_dynamics
   - evolution_control
   - trophic_control
+  - dormancy_control
   - genetic_matrices
   - maladaptation
   - simulate_evolving_metacommunity

@@ -81,6 +81,15 @@ method_papers <- list(
     title = paste("General relationships between consumer dispersal, resource dispersal and",
                   "metacommunity diversity"),
     journal = "Ecology Letters", volume = "17", pages = "175--184", doi = "10.1111/ele.12214"),
+  wisnoski2019 = list(
+    authors = c("Wisnoski, N. I.", "Leibold, M. A.", "Lennon, J. T."), year = 2019,
+    title = "Dormancy in metacommunities", journal = "The American Naturalist",
+    volume = "194", pages = "135--151", doi = "10.1086/704168"),
+  wisnoski2022 = list(
+    authors = c("Wisnoski, N. I.", "Shoemaker, L. G."), year = 2022,
+    title = paste("Seed banks alter metacommunity diversity: the interactive effects of",
+                  "competition, dispersal and dormancy"),
+    journal = "Ecology Letters", volume = "25", pages = "740--753", doi = "10.1111/ele.13944"),
   price1970 = list(
     authors = "Price, G. R.", year = 1970, title = "Selection and covariance",
     journal = "Nature", volume = "227", pages = "520--521", doi = "10.1038/227520a0"),
@@ -177,6 +186,7 @@ method_functions <- list(
   trait_flex = "leps2011",
   trait_change = c("ellner2011", "hairston2005", "price1970", "leps2011"),
   trophic_control = "haegeman2014",
+  dormancy_control = c("wisnoski2022", "wisnoski2019"),
   nested_variance = "messier2010",
   trait_gradient = "ackerly2007",
   trait_gradient_test = "ackerly2007",

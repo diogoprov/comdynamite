@@ -31,7 +31,8 @@ simulate_metacommunity(
   kernel_group = NULL,
   dispersal_site = NULL,
   disturbance_sensitivity = 1,
-  trophic = NULL
+  trophic = NULL,
+  dormancy = NULL
 )
 }
 \arguments{
@@ -171,6 +172,10 @@ populations.}
 
 \item{trophic}{Optional settings from \code{\link[=trophic_control]{trophic_control()}} that make some species consumers of
 others (experimental). Not yet available with \code{evolution} or a lottery.}
+
+\item{dormancy}{Optional settings from \code{\link[=dormancy_control]{dormancy_control()}} for a local bank of dormant
+individuals in each population (experimental). Not yet available with \code{evolution} or a
+lottery.}
 }
 \value{
 An \code{mc_sim} object: a list with \code{abundance} (sites x species matrix
@@ -181,7 +186,9 @@ tree, the colonisation history (\code{arrival}, \code{propagule}, \code{immigran
 see the section Colonisation history), \code{n_steps}, and the settings \code{dispersal_time},
 \code{kernels} (rescaled), \code{kernel_step}, \code{kernel_group}, \code{dispersal_site},
 \code{disturbance_sensitivity} (one per species), \code{disturbance}, \code{recruitment}, \code{microsites} and
-\code{mortality}. With \code{evolution}, also \code{evolution}, a
+\code{mortality}. With \code{dormancy}, also the dormant individuals at the last step (\code{bank}, sites
+x species) and at \code{record_steps} (\code{bank_history}); \code{abundance} and \code{history} then hold the
+active individuals. With \code{evolution}, also \code{evolution}, a
 list with the genetic mean of the optimum in each population (\code{genetic}), the plastic part
 of its phenotype at the last step (\code{plastic}), the phenotype after dispersal (\code{phenotype},
 which mixes residents and immigrants), the genetic means and the environment at
@@ -336,6 +343,7 @@ Leibold, M. A., Urban, M. C., De Meester, L., Klausmeier, C. A., & Vanoverbeke, 
 Other simulate metacommunities:
 \code{\link[=as_metacommunity]{as_metacommunity()}},
 \code{\link[=colonisation_history]{colonisation_history()}},
+\code{\link[=dormancy_control]{dormancy_control()}},
 \code{\link[=evolution_control]{evolution_control()}},
 \code{\link[=genetic_matrices]{genetic_matrices()}},
 \code{\link[=growth_rates]{growth_rates()}},

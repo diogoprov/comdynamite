@@ -46,6 +46,8 @@
 # Run from the root of the package: Rscript data-raw/replication_livingston2017.R
 # Needs vegan, spdep and adespatial (data-raw only) and the installed comdynamite.
 
+options(comdynamite.cite = FALSE)
+
 liv_mem <- function() {
   load("data/livingston2017.rda")
   xy <- unique(livingston2017[livingston2017$replicate == 1 & livingston2017$week == 2 &
@@ -141,6 +143,24 @@ liv_parameters <- function(set = 1) {
 }
 
 # one landscape: n_dist patches emptied each week from week 2; returns the counts at weeks 2-6
+# resting cysts (exploratory, after the failure of rounds 1 and 2): calibrated on the same
+# targets as round 2, sweeping attack, mortality and weekly dispersal of active Didinium, the
+# hatching probability g and half-saturation K of the cysts, their daily survival s, and the
+# competition of Paramecium on Colpidium; set = 1 is the best, 2 and 3 are run as sensitivity
+liv_cyst_parameters <- function(set = 1) {
+  v <- list(c(attack = 0.2, mortality = 0.05, disp_pred = 0.1, g = 1, K = 1, s = 0.99, a_cp = 0.6),
+            c(attack = 0.2, mortality = 0.05, disp_pred = 0.1, g = 1, K = 1, s = 0.95, a_cp = 1.5),
+            c(attack = 1, mortality = 0.05, disp_pred = 0.1, g = 1, K = 10, s = 0.95,
+              a_cp = 1.5))[[set]]
+  par <- liv_parameters(1)
+  par$attack["P"] <- v[["attack"]]
+  par$mortality <- v[["mortality"]]
+  par$disp_pred <- v[["disp_pred"]]
+  par$alpha["C", "P"] <- v[["a_cp"]] / 150
+  par$cyst <- list(g = v[["g"]], s = v[["s"]], K = v[["K"]])
+  par
+}
+
 liv_simulate <- function(n_dist, par = liv_parameters(), side = 10) {
   n <- side^2
   sp <- c("P", "C", "D")
@@ -153,6 +173,15 @@ liv_simulate <- function(n_dist, par = liv_parameters(), side = 10) {
   troph <- comdynamite::trophic_control(a, handling = par$handling, efficiency = par$efficiency,
                                         mortality = par$mortality)
   disp <- liv_rook(side)
+  # resting cysts of Didinium (par$cyst = list(g, s, K)): they hatch with probability
+  # g F / (F + K), F the encounter rate with prey, survive with probability s per day, do not
+  # disperse, and are removed with the medium when a patch is disturbed
+  dorm <- if (!is.null(par$cyst)) {
+    comdynamite::dormancy_control(c(P = 1, C = 1, D = par$cyst$g),
+                                  c(P = 1, C = 1, D = par$cyst$s),
+                                  cue_half = c(P = NA, C = NA, D = par$cyst$K),
+                                  bank_disturbance = 1)
+  }
   # within a step, dispersal follows growth and precedes losses (disturbance) and recording: the
   # patches are disturbed on the first day of each week and dispersal follows on the second day,
   # so that the counts at the end of the week do not include migrants that have just arrived
@@ -170,7 +199,7 @@ liv_simulate <- function(n_dist, par = liv_parameters(), side = 10) {
                              seed_steps = numeric(0), disp_matrix = disp,
                              record_steps = seq(7, steps, 7), initial = initial,
                              species = sp, disturbance = dist, dispersal_time = weekly(steps, days),
-                             trophic = troph)
+                             trophic = troph, dormancy = dorm)
   }
   first <- run(start, 14, 0, 8)
   init <- first$abundance
@@ -178,14 +207,15 @@ liv_simulate <- function(n_dist, par = liv_parameters(), side = 10) {
   dist <- matrix(0, n, 28)
   for (w in seq(1, 28, 7)) dist[sample(n, n_dist), w] <- 1
   second <- run(init, 28, dist, seq(2, 28, 7))
-  wk <- function(h, i, week) {
+  # as in the experiment, cysts count as presence of Didinium
+  wk <- function(x, i, week) {
+    h <- x$history
+    d <- h[, "D", i] + if (is.null(x$bank_history)) 0 else x$bank_history[, "D", i]
     data.frame(patch = seq_len(n), week = week, seeded = seeded,
-               didinium = if (week == 2) NA else h[, "D", i] > 0,
+               didinium = if (week == 2) NA else d > 0,
                paramecium = h[, "P", i], colpidium = h[, "C", i])
   }
-  rbind(wk(first$history, 2, 2), do.call(rbind, lapply(1:4, function(i) {
-    wk(second$history, i, i + 2)
-  })))
+  rbind(wk(first, 2, 2), do.call(rbind, lapply(1:4, function(i) wk(second, i, i + 2))))
 }
 
 liv_sim_landscapes <- function(n_rep = 50, levels = c(none = 0, intermediate = 15, high = 30),
@@ -229,6 +259,19 @@ if (sys.nframe() == 0) {
     print(liv_criteria(sm))
     list(partition = simp, occupancy = occ, summary = sm, criteria = liv_criteria(sm))
   })
+  cyst <- lapply(1:3, function(set) {
+    sim <- liv_sim_landscapes(50, par = liv_cyst_parameters(set), cores = cores)
+    occ <- stats::aggregate(cbind(P = paramecium > 0, C = colpidium > 0, D = didinium) ~
+                              disturbance, sim[sim$week >= 4, ], mean)
+    simp <- do.call(rbind, parallel::mclapply(split(sim, sim$replicate), liv_landscapes,
+                                              mem = mem, mc.cores = cores))
+    sm <- liv_summary(simp)
+    cat("\ncyst parameter set", set, "\n")
+    print(occ, digits = 2)
+    print(sm, digits = 3)
+    print(liv_criteria(sm))
+    list(partition = simp, occupancy = occ, summary = sm, criteria = liv_criteria(sm))
+  })
   simp <- runs[[1]]$partition
   occ <- runs[[1]]$occupancy
   # exploratory: weekly dispersal of the predator, without disturbance
@@ -246,6 +289,8 @@ if (sys.nframe() == 0) {
   })
   explore <- do.call(rbind, explore)
   print(explore, digits = 3)
-  saveRDS(list(observed = obs, simulated = runs, explore = explore,
-               parameters = lapply(1:3, liv_parameters)), "data-raw/replication_livingston2017.rds")
+  saveRDS(list(observed = obs, simulated = runs, cyst = cyst, explore = explore,
+               parameters = lapply(1:3, liv_parameters),
+               cyst_parameters = lapply(1:3, liv_cyst_parameters)),
+          "data-raw/replication_livingston2017.rds")
 }

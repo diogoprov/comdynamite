@@ -1,0 +1,132 @@
+# Replication of the dispersal-diversity relationships with seed banks of Wisnoski & Shoemaker
+# (2022, Ecology Letters 25: 740-753, doi:10.1111/ele.13944), Figure 2 (equal intra- and
+# interspecific competition), with dormancy_control(). Their model is that of Thompson et al.
+# (2020) with a local seed bank: each step, individuals germinate with probability g, those that
+# do not survive in the bank with probability s, and only the germinated grow and disperse. The
+# setup follows their article and code (metacom-seedbank, GPL-3, read only): 100 patches at
+# random on a 100 x 100 plane, 40 species with optima at random on [0, 1], niche breadth 0.5,
+# r_max 5, competition 1 x 0.05 for every pair, exponential dispersal kernel, the environment of
+# Thompson et al. (env_space_time(), as in validation_thompson.R), one individual of every
+# species in every patch at the start and Poisson seeds (mean 0.5) every 10 steps to step 100,
+# 3000 steps, and richness at the last step: alpha is the mean number of species per patch,
+# gamma the number in the metacommunity and beta = gamma / alpha. Their seeds also went to the
+# bank; ours go to the active populations. Reduced grid: g in {0.1, 0.5, 1}, s in {0.5, 0.99},
+# 12 dispersal rates from 1e-5 to 1, 5 replicate landscapes.
+#
+# Criteria fixed before running (from the text and caption of their Figure 2):
+#   W1 g = 1 gives the same results as no bank for the same seed (tests/testthat);
+#   W2 without a bank (g = 1), mean alpha peaks at an intermediate dispersal rate (not the
+#      lowest or highest), and beta and gamma decline with dispersal (Spearman rho < 0);
+#   W3 with s = 0.99 and g = 0.1, over the rates d > 1e-2, mean alpha is at least 2 times and
+#      gamma at least 3 times that without a bank (about 4 and 10 times in the article);
+#   W4 with s = 0.99 and d < 1e-4, gamma is lower with g = 0.1 than without a bank;
+#   W5 with s = 0.5 and g = 0.1, no species persists at d < 1e-3, and some do at higher rates.
+#
+# Run from the root of the package: Rscript data-raw/replication_wisnoski2022.R [n_rep]
+library(comdynamite)
+options(comdynamite.cite = FALSE)
+args <- commandArgs(trailingOnly = TRUE)
+n_rep <- if (length(args)) as.integer(args[1]) else 5
+RNGkind("L'Ecuyer-CMRG")
+set.seed(2022)
+n_sites <- 100
+n_species <- 40
+n_steps <- 3000
+seeds <- seq(10, 100, 10)
+dispersal_rates <- 10^seq(-5, 0, length.out = 12)
+design <- rbind(data.frame(g = 1, s = 1),
+                expand.grid(g = c(0.1, 0.5), s = c(0.5, 0.99)))
+
+richness <- function(n) {
+  pa <- n > 0
+  gamma <- sum(colSums(pa) > 0)
+  alpha <- mean(rowSums(pa))
+  c(alpha = alpha, beta = if (alpha > 0) gamma / alpha else NA, gamma = gamma)
+}
+
+one_landscape <- function(replicate) {
+  xy <- matrix(runif(2 * n_sites, 1, 100), n_sites)
+  kernel <- exp(-0.1 * as.matrix(stats::dist(xy)))
+  diag(kernel) <- 0
+  kernel <- kernel / rowSums(kernel)
+  env <- env_space_time(xy, n_steps = n_steps, burn_in = 200)
+  traits <- data.frame(optimum = runif(n_species), sigma = sqrt(2) * 0.5, r_max = 5)
+  alpha <- matrix(0.05, n_species, n_species)
+  sp <- paste0("sp", seq_len(n_species))
+  start <- matrix(1L, n_sites, n_species, dimnames = list(NULL, sp))
+  grid <- merge(design, data.frame(d = dispersal_rates))
+  out <- t(vapply(seq_len(nrow(grid)), function(i) {
+    bank <- if (grid$g[i] < 1) dormancy_control(grid$g[i], grid$s[i])
+    sim <- mc_dynamics(function(step) growth_rates(env[, step], traits), alpha, grid$d[i],
+                       n_steps = n_steps, seed_steps = seeds, disp_matrix = kernel,
+                       initial = start, species = sp, dormancy = bank)
+    richness(sim$abundance)
+  }, numeric(3)))
+  cbind(replicate = replicate, grid, out)
+}
+
+w_criteria <- function(res) {
+  m <- stats::aggregate(cbind(alpha, beta, gamma) ~ g + s + d, res, mean,
+                        na.action = stats::na.pass)
+  none <- m[m$g == 1, ]
+  none <- none[order(none$d), ]
+  pick <- function(g, s) {
+    x <- m[m$g == g & !is.na(m$s) & m$s == s, ]
+    x[order(x$d), ]
+  }
+  b <- pick(0.1, 0.99)
+  hi <- none$d > 1e-2
+  lo <- none$d < 1e-4
+  low5 <- pick(0.1, 0.5)
+  peak <- which.max(none$alpha)
+  c(W2 = peak > 1 && peak < nrow(none) &&
+      stats::cor(log(none$d), none$beta, method = "spearman", use = "complete.obs") < 0 &&
+      stats::cor(log(none$d), none$gamma, method = "spearman") < 0,
+    W3 = mean(b$alpha[hi]) >= 2 * mean(none$alpha[hi]) &&
+      mean(b$gamma[hi]) >= 3 * mean(none$gamma[hi]),
+    W4 = mean(b$gamma[lo]) < mean(none$gamma[lo]),
+    W5 = all(low5$gamma[low5$d < 1e-3] == 0) && any(low5$gamma[low5$d >= 1e-3] > 0))
+}
+
+# Post hoc checks, run after W4 and W5 failed. (a) With s = 0.5 and g = 0.1, a population
+# cannot grow even at its optimum without competitors (g r_max + (1 - g) s = 0.95 < 1), so W5 as
+# written could not pass; the threshold of the article is checked at g = 0.2 and 0.3. (b) Their
+# code draws the survival of the non-germinated with probability s (1 - g), not s as in their
+# eqn 4, and adds the seeds of the first 100 steps to the bank as well; W3 and W4 are checked
+# with that survival (s = 0.99 (1 - 0.1) = 0.891 for g = 0.1).
+post_hoc <- function(n_rep = 5) {
+  design <<- data.frame(g = c(1, 0.2, 0.3, 0.1), s = c(1, 0.5, 0.5, 0.99 * 0.9))
+  res <- do.call(rbind, parallel::mclapply(seq_len(n_rep), one_landscape,
+                                           mc.cores = max(1, parallel::detectCores() - 2)))
+  m <- stats::aggregate(cbind(alpha, beta, gamma) ~ g + s + d, res, mean,
+                        na.action = stats::na.pass)
+  none <- m[m$g == 1, ]
+  b <- m[m$g == 0.1, ]
+  hi <- none$d > 1e-2
+  lo <- none$d < 1e-4
+  thr <- function(g) {
+    x <- m[m$g == g, ]
+    x <- x[order(x$d), ]
+    min(c(x$d[x$gamma > 0], Inf))
+  }
+  list(means = m,
+       checks = c(W3_code = mean(b$alpha[hi]) >= 2 * mean(none$alpha[hi]) &&
+                    mean(b$gamma[hi]) >= 3 * mean(none$gamma[hi]),
+                  W4_code = mean(b$gamma[lo]) < mean(none$gamma[lo])),
+       lowest_persisting_d = c(g0.2 = thr(0.2), g0.3 = thr(0.3)))
+}
+
+if (sys.nframe() == 0 && !exists("pilot")) {
+  res <- do.call(rbind, parallel::mclapply(seq_len(n_rep), one_landscape,
+                                           mc.cores = max(1, parallel::detectCores() - 2)))
+  m <- stats::aggregate(cbind(alpha, beta, gamma) ~ g + s + d, res, mean,
+                        na.action = stats::na.pass)
+  print(m[order(m$g, m$s, m$d), ], digits = 3)
+  print(w_criteria(res))
+  ph <- post_hoc(n_rep)
+  print(ph$means[order(ph$means$g, ph$means$d), ], digits = 3)
+  print(ph$checks)
+  print(ph$lowest_persisting_d)
+  saveRDS(list(results = res, criteria = w_criteria(res), post_hoc = ph),
+          "data-raw/replication_wisnoski2022.rds", version = 2)
+}
