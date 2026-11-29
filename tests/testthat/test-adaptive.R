@@ -1,5 +1,6 @@
 local_ad <- function(...) {
-  withr::local_options(comdynamite.cite = FALSE)
+  op <- options(comdynamite.cite = FALSE)
+  on.exit(options(op))
   adaptive_dynamics(...)
 }
 
