@@ -181,6 +181,28 @@ bibentry(
 )
 bibentry(
   bibtype = "Article",
+  author = c(person("S. A. H.", "Geritz"), person("E.", "Kisdi"), person("G.", "Meszena"), person("J. A. J.", "Metz")),
+  year = "1998",
+  title = "Evolutionarily singular strategies and the adaptive growth and branching of the evolutionary tree",
+  journal = "Evolutionary Ecology",
+  volume = "12",
+  pages = "35--57",
+  doi = "10.1023/A:1006554906681",
+  textVersion = "Geritz, S. A. H., Kisdi, E., Meszena, G., & Metz, J. A. J. (1998). Evolutionarily singular strategies and the adaptive growth and branching of the evolutionary tree. Evolutionary Ecology, 12, 35-57. https://doi.org/10.1023/A:1006554906681"
+)
+bibentry(
+  bibtype = "Article",
+  author = c(person("R. D.", "Guariento"), person("F.", "Meirelles-Pereira"), person("A.", "da Rocha Gripp"), person("J. M.", "Santangelo"), person("L. S.", "Carneiro"), person("A.", "Caliman")),
+  year = "2026",
+  title = "Defense-competition trade-offs shape prey eco-evolutionary dynamics across environmental gradients",
+  journal = "Ecology",
+  volume = "107",
+  pages = "e70518",
+  doi = "10.1002/ecy.70518",
+  textVersion = "Guariento, R. D., Meirelles-Pereira, F., da Rocha Gripp, A., Santangelo, J. M., Carneiro, L. S., & Caliman, A. (2026). Defense-competition trade-offs shape prey eco-evolutionary dynamics across environmental gradients. Ecology, 107, e70518. https://doi.org/10.1002/ecy.70518"
+)
+bibentry(
+  bibtype = "Article",
   author = person("G. R.", "Price"),
   year = "1970",
   title = "Selection and covariance",

@@ -90,6 +90,18 @@ method_papers <- list(
     title = paste("Seed banks alter metacommunity diversity: the interactive effects of",
                   "competition, dispersal and dormancy"),
     journal = "Ecology Letters", volume = "25", pages = "740--753", doi = "10.1111/ele.13944"),
+  geritz1998 = list(
+    authors = c("Geritz, S. A. H.", "Kisdi, E.", "Meszena, G.", "Metz, J. A. J."), year = 1998,
+    title = paste("Evolutionarily singular strategies and the adaptive growth and branching of",
+                  "the evolutionary tree"),
+    journal = "Evolutionary Ecology", volume = "12", pages = "35--57",
+    doi = "10.1023/A:1006554906681"),
+  guariento2026 = list(
+    authors = c("Guariento, R. D.", "Meirelles-Pereira, F.", "da Rocha Gripp, A.",
+                "Santangelo, J. M.", "Carneiro, L. S.", "Caliman, A."), year = 2026,
+    title = paste("Defense-competition trade-offs shape prey eco-evolutionary dynamics across",
+                  "environmental gradients"),
+    journal = "Ecology", volume = "107", pages = "e70518", doi = "10.1002/ecy.70518"),
   price1970 = list(
     authors = "Price, G. R.", year = 1970, title = "Selection and covariance",
     journal = "Nature", volume = "227", pages = "520--521", doi = "10.1038/227520a0"),
@@ -187,6 +199,7 @@ method_functions <- list(
   trait_change = c("ellner2011", "hairston2005", "price1970", "leps2011"),
   trophic_control = "haegeman2014",
   dormancy_control = c("wisnoski2022", "wisnoski2019"),
+  adaptive_dynamics = c("geritz1998", "guariento2026"),
   nested_variance = "messier2010",
   trait_gradient = "ackerly2007",
   trait_gradient_test = "ackerly2007",

@@ -94,6 +94,7 @@ phylogenetics. \emph{Ecology}, 93, S14--S30. \doi{10.1890/11-0494.1}
 }
 \seealso{
 Other simulate metacommunities:
+\code{\link[=adaptive_dynamics]{adaptive_dynamics()}},
 \code{\link[=as_metacommunity]{as_metacommunity()}},
 \code{\link[=colonisation_history]{colonisation_history()}},
 \code{\link[=dormancy_control]{dormancy_control()}},

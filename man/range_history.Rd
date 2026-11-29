@@ -61,6 +61,7 @@ colSums(h$mapped.edge)
 \code{\link[=history_rates]{history_rates()}}, \code{\link[=as_herodotools]{as_herodotools()}}, \code{\link[=arrival_ages]{arrival_ages()}}
 
 Other simulate metacommunities:
+\code{\link[=adaptive_dynamics]{adaptive_dynamics()}},
 \code{\link[=as_metacommunity]{as_metacommunity()}},
 \code{\link[=colonisation_history]{colonisation_history()}},
 \code{\link[=dormancy_control]{dormancy_control()}},

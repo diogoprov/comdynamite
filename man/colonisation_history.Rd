@@ -33,6 +33,7 @@ head(colonisation_history(sim))
 \code{\link[=sample_individuals]{sample_individuals()}}, whose \code{founder_sd} and \code{monopolization} use this history.
 
 Other simulate metacommunities:
+\code{\link[=adaptive_dynamics]{adaptive_dynamics()}},
 \code{\link[=as_metacommunity]{as_metacommunity()}},
 \code{\link[=dormancy_control]{dormancy_control()}},
 \code{\link[=evolution_control]{evolution_control()}},
