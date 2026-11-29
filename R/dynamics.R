@@ -182,6 +182,9 @@
 #'   populations.
 #' @param trophic Optional settings from [trophic_control()] that make some species consumers of
 #'   others (experimental). Not yet available with `evolution` or a lottery.
+#' @param dormancy Optional settings from [dormancy_control()] for a local bank of dormant
+#'   individuals in each population (experimental). Not yet available with `evolution` or a
+#'   lottery.
 #' @param mortality With `recruitment = "lottery"`, the probability that an adult dies at each step,
 #'   whatever its phenotype, one number greater than 0 and up to 1: 1 (the default) for discrete
 #'   generations, lower values for overlapping generations, with a generation time of about
@@ -207,7 +210,9 @@
 #'   see the section Colonisation history), `n_steps`, and the settings `dispersal_time`,
 #'   `kernels` (rescaled), `kernel_step`, `kernel_group`, `dispersal_site`,
 #'   `disturbance_sensitivity` (one per species), `disturbance`, `recruitment`, `microsites` and
-#'   `mortality`. With `evolution`, also `evolution`, a
+#'   `mortality`. With `dormancy`, also the dormant individuals at the last step (`bank`, sites
+#'   x species) and at `record_steps` (`bank_history`); `abundance` and `history` then hold the
+#'   active individuals. With `evolution`, also `evolution`, a
 #'   list with the genetic mean of the optimum in each population (`genetic`), the plastic part
 #'   of its phenotype at the last step (`plastic`), the phenotype after dispersal (`phenotype`,
 #'   which mixes residents and immigrants), the genetic means and the environment at
@@ -269,7 +274,7 @@ simulate_metacommunity <- function(landscape, traits, alpha, dispersal = 0.01,
                                    dispersal_time = NULL, kernels = NULL,
                                    kernel_step = NULL, kernel_group = NULL,
                                    dispersal_site = NULL, disturbance_sensitivity = 1,
-                                   trophic = NULL) {
+                                   trophic = NULL, dormancy = NULL) {
   cite_method("simulate_metacommunity")
   if (!inherits(landscape, "mc_landscape")) {
     stop("`landscape` must be an `mc_landscape` object, such as one from ",
@@ -291,7 +296,7 @@ simulate_metacommunity <- function(landscape, traits, alpha, dispersal = 0.01,
                      kernel_step = kernel_step, kernel_group = kernel_group,
                      dispersal_site = dispersal_site,
                      disturbance_sensitivity = disturbance_sensitivity,
-                     trophic = trophic)
+                     trophic = trophic, dormancy = dormancy)
   structure(c(out, list(landscape = landscape, env = inp$env, traits = inp$niche,
                         alpha = inp$alpha, dispersal = dispersal,
                         dispersal_time = dispersal_time, kernels = kernels,
@@ -302,7 +307,7 @@ simulate_metacommunity <- function(landscape, traits, alpha, dispersal = 0.01,
                         tree = attr(inp$traits, "tree"), recruitment = recruitment,
                         microsites = if (recruitment == "lottery") microsites,
                         mortality = if (recruitment == "lottery") mortality,
-                        trophic = trophic)),
+                        trophic = trophic, dormancy = dormancy)),
             class = "mc_sim")
 }
 
@@ -490,7 +495,7 @@ mc_dynamics <- function(r, alpha, dispersal, n_steps = 1000,
                         recruitment = c("beverton_holt", "lottery"), microsites = NULL,
                         mortality = 1, dispersal_time = NULL, kernels = NULL,
                         kernel_step = NULL, kernel_group = NULL, dispersal_site = NULL,
-                        disturbance_sensitivity = 1, trophic = NULL) {
+                        disturbance_sensitivity = 1, trophic = NULL, dormancy = NULL) {
   # the state lives in this frame; the preparation, each step and the end are evaluated in it, so
   # that simulate_evolving_metacommunity() can run the same steps and change species in between
   mc_setup(environment())
@@ -506,6 +511,7 @@ mc_setup <- function(st) {
   mc_setup_dispersal(st)
   mc_setup_trophic(st)
   mc_setup_start(st)
+  mc_setup_dormancy(st)
   mc_setup_abundance(st)
   mc_setup_evolution(st)
   eval(quote({
@@ -940,6 +946,7 @@ mc_step <- function(st, step) {
   mc_step_seeds(st)
   mc_step_prune(st)
   if (st$k > 0) {
+    mc_step_dormancy(st)
     mc_step_growth(st)
     mc_step_reproduce(st)
     mc_step_select(st)
@@ -1041,9 +1048,12 @@ mc_seed_traits <- function(st) {
 mc_step_prune <- function(st) {
   eval(quote({
     keep <- colSums(n) > 0
+    # species that survive only in the bank are kept
+    if (!is.null(bank)) keep <- keep | colSums(bank) > 0
     if (step > last_seed && !all(keep)) {
       alive <- alive[keep]
       n <- n[, keep, drop = FALSE]
+      if (!is.null(bank)) bank <- bank[, keep, drop = FALSE]
       at <- at[keep, keep, drop = FALSE]
       k <- length(alive)
       p_em <- rep(dispersal[alive], each = m)
@@ -1449,9 +1459,14 @@ mc_step_losses <- function(st) {
           0L
         n[hit, ] <- sub
       }
+      mc_bank_losses(environment())
     }
     if (!is.null(inside)) n[!inside] <- 0L
     if (isTRUE(troph$deterministic)) n[n < troph$threshold] <- 0
+    if (!is.null(bank)) {
+      if (!is.null(inside)) bank[!inside] <- 0
+      if (isTRUE(troph$deterministic)) bank[bank < troph$threshold] <- 0
+    }
   }), st)
   invisible(st)
 }
@@ -1557,6 +1572,7 @@ mc_step_record <- function(st) {
   eval(quote({
     if (!is.null(history) && step %in% record_steps) {
       history[, alive, match(step, record_steps)] <- n
+      if (!is.null(bank)) bank_history[, alive, match(step, record_steps)] <- bank
       if (isTRUE(ev$mv)) {
         z_history[, alive, , match(step, record_steps)] <- z[, alive, ]
       } else if (!is.null(ev)) {
@@ -1583,6 +1599,11 @@ mc_finish <- function(st) {
     out <- list(abundance = abundance, history = history, pool = pool, arrival = arrival,
                 propagule = propagule, immigrants = immigrants, migrant_load = load,
                 n_steps = n_steps)
+    if (!is.null(bank)) {
+      out$bank <- matrix(0, m, k_all, dimnames = labels)
+      out$bank[, alive] <- bank
+      out$bank_history <- bank_history
+    }
   }), st)
   if (isTRUE(st$ev$mv)) {
     mc_finish_evolution_mv(st)

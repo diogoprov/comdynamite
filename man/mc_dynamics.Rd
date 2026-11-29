@@ -31,7 +31,8 @@ mc_dynamics(
   kernel_group = NULL,
   dispersal_site = NULL,
   disturbance_sensitivity = 1,
-  trophic = NULL
+  trophic = NULL,
+  dormancy = NULL
 )
 }
 \arguments{
@@ -161,6 +162,10 @@ populations.}
 
 \item{trophic}{Optional settings from \code{\link[=trophic_control]{trophic_control()}} that make some species consumers of
 others (experimental). Not yet available with \code{evolution} or a lottery.}
+
+\item{dormancy}{Optional settings from \code{\link[=dormancy_control]{dormancy_control()}} for a local bank of dormant
+individuals in each population (experimental). Not yet available with \code{evolution} or a
+lottery.}
 }
 \value{
 List with \code{abundance}, \code{history}, the colonisation history (\code{arrival},
@@ -181,6 +186,7 @@ mean(out$abundance)
 Other simulate metacommunities:
 \code{\link[=as_metacommunity]{as_metacommunity()}},
 \code{\link[=colonisation_history]{colonisation_history()}},
+\code{\link[=dormancy_control]{dormancy_control()}},
 \code{\link[=evolution_control]{evolution_control()}},
 \code{\link[=genetic_matrices]{genetic_matrices()}},
 \code{\link[=growth_rates]{growth_rates()}},

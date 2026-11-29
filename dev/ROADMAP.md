@@ -320,6 +320,30 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    caia. Hipótese não testada: falta o estágio de cisto (predador que persiste sem presas e não
    dispersa); no motor, mortalidade e dispersão não dependem das presas. Próximo: (vii),
    evolução de traits tróficos (Guariento et al. 2026), ou o cisto como item aberto do bloco I.
+2q. **Bloco I, banco de dormência e cisto, feito em 2026-11-29: replicação parcial** (branch
+   `block-i-dormancy`; pedido do usuário depois de 2p). Lidos Wisnoski, Leibold & Lennon (2019,
+   AmNat 194: 135–151, doi:10.1086/704168; síntese sem modelo próprio, Box 3 com modelo de taxas
+   constantes; cita Livingston et al. 2017 como "legado" críptico do predador dormente) e
+   Wisnoski & Shoemaker (2022, Ecology Letters 25: 740–753, doi:10.1111/ele.13944, o modelo de
+   Thompson et al. 2020 com banco de sementes); repositórios MCdorm e metacom-seedbank (GPL-3, só
+   leitura). Nova `dormancy_control()` (experimental), argumento `dormancy`: germinação g e
+   sobrevivência s binomiais por passo, só os ativos crescem, competem, são comidos e dispersam;
+   `cue_half` para consumidores (g·F/(F+K), F = encontro com presas); `bank_disturbance`; saída
+   `bank` e `bank_history`; g = 1 idêntico ao motor (teste). Ainda não funciona com `evolution`
+   nem com loteria. `data-raw/replication_wisnoski2022.R` (grade reduzida: g 0,1/0,5/1, s
+   0,5/0,99, 12 dispersões, 5 paisagens; critérios fixados antes): W1–W3 passam (sem banco, alfa
+   unimodal e beta e gama em queda; com s 0,99 e g 0,1 em d > 10⁻², alfa 6× e gama 10× sem banco,
+   artigo ~4× e ~10×); W4 falha (gama não cai com banco em d < 10⁻⁴: 29 contra 29); W5 mal
+   especificado por mim (g 0,1 e s 0,5 não crescem nem no ótimo: g·r_max + (1−g)·s = 0,95).
+   Post hoc: com g 0,2 a alfa desaba abaixo de d ≈ 2×10⁻⁴, o limiar do artigo, sem extinção
+   total; o código deles usa sobrevivência s(1−g), não s como na eqn 4 (seguimos o artigo), e
+   com essa convenção W3 passa e W4 falha. Cisto em Livingston (exploratório, mesmos alvos e
+   regra da rodada 2 de 2p): conjuntos com cisto passam C1/C2/C3 = s/s/n, s/s/n, s/n/s (7 de 9,
+   contra 4 de 9 sem cisto); a fração única do predador passa a cair com o distúrbio (18, 15,
+   11%), mas sem ele o espaço ainda absorve sua variação (C3), e a agregação do predador não caiu
+   (I de Moran 0,18–0,25). Previsão registrada confirmada só para C2. Aberto: por que nos dados a
+   variação do predador vai aos resíduos e não ao espaço. Próximo: (vii), evolução de traits
+   tróficos (Guariento et al. 2026).
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças
@@ -619,8 +643,8 @@ e competição de Beverton-Holt), para vários níveis, no quadro de Guzman et a
 Letters, doi:10.1111/ele.13162), em que os níveis diferem em dispersão e escala espacial.
 Protótipo de (i), (ii) e (v) feito em 2026-11-29 (`trophic_control()`, ver 2o).
 Dados de Livingston et al. (2017) e replicação feitos em 2026-11-29 (ver 2p): empírica exata,
-qualitativa falhou; limitação aberta: estágio de resistência do consumidor (cisto), com
-mortalidade e dispersão que dependem das presas.
+qualitativa falhou. Banco de dormência e cisto feitos em 2026-11-29 (`dormancy_control()`, ver
+2q): o cisto explica a queda do efeito do predador com o distúrbio, não o C3.
 Plano: (i) ler Guzman et al. e os modelos espaciais de teias já publicados antes de escrever
 código, entre eles Pillai et al. (2011, PNAS, doi:10.1073/pnas.1106235108), Gravel et al.
 (2011, PLoS ONE, doi:10.1371/journal.pone.0019374) e Haegeman & Loreau (2014, Ecology

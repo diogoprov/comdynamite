@@ -1,5 +1,22 @@
 # comdynamite (development version)
 
+- New `dormancy_control()` (experimental) gives each population of `simulate_metacommunity()`
+  and `mc_dynamics()` a local bank of dormant individuals, through the new argument
+  `dormancy`, as in the seed-bank model of Wisnoski & Shoemaker (2022): at each step,
+  individuals become active with probability `germination` and those that stay dormant survive
+  with probability `survival`; only active individuals grow, compete, are eaten and disperse,
+  and the bank is returned as `bank` and `bank_history`. For consumers of `trophic_control()`,
+  `cue_half` makes germination depend on the encounter rate with prey (resting cysts that hatch
+  when prey arrive), and `bank_disturbance` sets whether disturbance also removes the bank. With
+  `germination = 1`, results are unchanged for the same seed. In
+  `data-raw/replication_wisnoski2022.R`, the engine reproduced the dispersal-diversity
+  relationships of their Figure 2 without a bank and the gain of local and regional diversity
+  with a persistent bank at high dispersal (alpha 6 and gamma 10 times that without a bank),
+  but not the slight loss of regional diversity at very low dispersal, and a criterion on the
+  minimum dispersal for persistence was wrongly specified (see the script). In the scenario of
+  Livingston et al. (2017), predator cysts made the unique fraction of the predator fall with
+  disturbance, as observed, but its variation still moved to space when it was omitted.
+
 - New dataset `livingston2017`: counts of two bacterivorous and herbivorous protists
   (Paramecium and Colpidium) and the presence of their predator (Didinium) in 900 microcosm
   patches on 10 x 10 grids at three levels of disturbance, weeks 2 to 6, from the Dryad
