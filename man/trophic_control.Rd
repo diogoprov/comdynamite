@@ -11,7 +11,8 @@ trophic_control(
   mortality = 0,
   step_length = 1,
   deterministic = FALSE,
-  threshold = 1e-06
+  threshold = 1e-06,
+  trait_attack = NULL
 )
 }
 \arguments{
@@ -34,6 +35,13 @@ or in the order of \code{attack}; the values of basal species are not used.}
 
 \item{threshold}{With \code{deterministic = TRUE}, the abundance below which a population is lost,
 0 or more.}
+
+\item{trait_attack}{Optional (experimental): a list named by species, each element a list
+with \code{consumption}, \code{vulnerability} or both, functions of the trait that return
+multipliers, 0 or more, of the attack rates of the species on its prey and of its
+consumers on it, and optionally \code{range}, the two limits of the trait (0 and 1 by
+default). The functions take a vector of traits and return one value for each. Needs
+\code{evolution}; see the section on rates that depend on an evolving trait.}
 }
 \value{
 A list of class \code{trophic_control} with the settings.
@@ -70,6 +78,50 @@ Without \code{trophic}, or with an \code{attack} matrix of zeros, results are th
 existed, for the same seed. The interface will change when the engine gets a general
 description of food webs (block A of the roadmap).
 }
+\section{Rates that depend on an evolving trait}{
+
+\strong{Experimental.} With \code{evolution} (from \code{\link[=evolution_control]{evolution_control()}}, one trait), \code{trait_attack}
+makes the attack rates depend on the trait of each population, so that the trait evolves
+through consumption. For a species \eqn{i} with trait \eqn{x_i} in a site, the attack rates
+of that site become
+\deqn{a_{ij}\, c_i(x_i)\, v_j(x_j),}{a_ij c_i(x_i) v_j(x_j),}
+where \eqn{c_i} (\code{consumption}) multiplies the rates at which the species eats and
+\eqn{v_j} (\code{vulnerability}) those at which it is eaten; both are 1 for species without
+them. The trait is the phenotype of \code{evolution} (the genetic mean plus the plastic part, if
+any), kept inside \code{range}, and the optimum of the species in \code{traits} is the trait of the
+regional pool and of the populations at the start. The rates are those of the mean trait
+of each population: the variance among individuals within a population does not enter
+them.
+
+Selection follows the gradient of the per capita growth rate \eqn{w_i} of an individual
+with respect to its own trait, at the mean of its population (Lande 1976; Iwasa et al.
+1991), with the functional responses of its consumers held at that mean:
+\deqn{\Delta \bar x_i = G\, \frac{\partial w_i}{\partial x}\, \Delta t, \qquad
+\frac{\partial w_i}{\partial x} = c_i'(x) \frac{\sum_j e_{ij} a_{ij} v_j N_j}{(1 +
+c_i \sum_l a_{il} h_{il} v_l N_l)^2} - v_i'(x) \sum_c \frac{a_{ci} c_c N_c}{1 + c_c
+\sum_l a_{cl} h_{cl} v_l N_l},}{Delta xbar_i = G dw_i/dx dt, dw_i/dx = c_i'(x) sum_j
+e_ij a_ij v_j N_j / (1 + c_i sum_l a_il h_il v_l N_l)^2 - v_i'(x) sum_c a_ci c_c N_c /
+(1 + c_c sum_l a_cl h_cl v_l N_l),}
+with \eqn{G} the \code{genetic_var} of \code{evolution}, the abundances at the start of the step and
+the derivatives \eqn{c'} and \eqn{v'} taken numerically (central differences inside
+\code{range}). The change is per unit of time, so \code{steps_per_generation} does not scale it. The
+genetic mean is then kept inside \code{range}. Drift (\code{ne_ratio}), the sampling of founders
+(\code{founder}), gene flow, seeds and the mutation-drift dynamics of the variance
+(\code{mutation_var}) act as in \code{\link[=evolution_control]{evolution_control()}}.
+
+With \code{trophic}, consumers are not selected toward the environment, since their growth does
+not depend on it: without \code{trait_attack} their trait changes by drift and gene flow alone.
+Basal species are selected toward the environment as without \code{trophic}, and also through
+their \code{vulnerability}, if they have one. Several traits, \code{loci}, \code{immigrant_selection} and
+\code{variance_selection} are not yet available with \code{trophic}. For a run without random draws,
+use \code{deterministic = TRUE} with \code{ne_ratio = Inf} and \code{founder = FALSE}.
+
+The example of Guariento et al. (2026) is a prey that allocates \eqn{x} between
+competition and defence: it eats the resource at the rate \eqn{g x} and is eaten by the
+predator at the rate \eqn{f x^\alpha}{f x^alpha}, i.e. \code{attack} holds \eqn{g} and \eqn{f}
+and \code{trait_attack = list(prey = list(consumption = function(x) x, vulnerability = function(x) x^alpha))}.
+}
+
 \examples{
 # one resource and one consumer in two sites, as in Haegeman & Loreau (2014)
 a <- matrix(c(0, 2, 0, 0), 2, dimnames = list(c("R", "C"), c("R", "C")))
@@ -80,14 +132,48 @@ out <- mc_dynamics(matrix(c(1 + dt, 1), 2, 2, byrow = TRUE), diag(c(dt, 0)),
                    dispersal = c(0.01, 0.01), n_steps = 2000, seed_steps = numeric(0),
                    initial = start, species = c("R", "C"), trophic = troph)
 out$abundance
+
+# a prey that evolves its allocation between competition and defence (Guariento et al.
+# 2026): it eats the resource at the rate 5 x and is eaten at the rate 4 x^2
+sp <- c("R", "N", "P")
+a <- matrix(0, 3, 3, dimnames = list(sp, sp))
+a["N", "R"] <- 5
+a["P", "N"] <- 4
+dt <- 0.01
+troph <- trophic_control(a, efficiency = 0.1, mortality = c(R = 0, N = 0.3, P = 0.2),
+                         step_length = dt, deterministic = TRUE,
+                         trait_attack = list(N = list(consumption = function(x) x,
+                                                      vulnerability = function(x) x^2)))
+# the optimum of the prey is its allocation at the start; the resource grows logistically
+tr <- data.frame(optimum = c(0, 0.5, 0), sigma = 1, r_max = c(exp(5 * dt), 1, 1),
+                 row.names = sp)
+evo <- evolution_control(genetic_var = c(0, 0.05, 0), ne_ratio = Inf, founder = FALSE,
+                         env = 0, traits = tr)
+out <- mc_dynamics(matrix(1, 1, 3), diag(c((exp(5 * dt) - 1) / 5, 0, 0)), dispersal = 0,
+                   n_steps = 2000, seed_steps = numeric(0), species = sp, evolution = evo,
+                   trophic = troph,
+                   initial = matrix(c(5, 0.5, 0.2), 1, dimnames = list(NULL, sp)))
+out$evolution$genetic
 }
 \references{
 Haegeman, B., & Loreau, M. (2014). General relationships between consumer
 dispersal, resource dispersal and metacommunity diversity. \emph{Ecology Letters}, 17,
 175--184. \doi{10.1111/ele.12214}
+
+Guariento, R. D., Meirelles-Pereira, F., da Rocha Gripp, A., Santangelo, J. M., Carneiro,
+L. S., & Caliman, A. (2026). Defense-competition trade-offs shape prey eco-evolutionary
+dynamics across environmental gradients. \emph{Ecology}, 107(9), e70518. \doi{10.1002/ecy.70518}
+
+Iwasa, Y., Pomiankowski, A., & Nee, S. (1991). The evolution of costly mate preferences
+II. The "handicap" principle. \emph{Evolution}, 45, 1431--1442.
+\doi{10.1111/j.1558-5646.1991.tb02646.x}
+
+Lande, R. (1976). Natural selection and random genetic drift in phenotypic evolution.
+\emph{Evolution}, 30, 314--334. \doi{10.1111/j.1558-5646.1976.tb00911.x}
 }
 \seealso{
 Other simulate metacommunities:
+\code{\link[=adaptive_dynamics]{adaptive_dynamics()}},
 \code{\link[=as_metacommunity]{as_metacommunity()}},
 \code{\link[=colonisation_history]{colonisation_history()}},
 \code{\link[=dormancy_control]{dormancy_control()}},

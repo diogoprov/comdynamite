@@ -164,6 +164,7 @@ mechanisms structuring ecological communities. \emph{Molecular Ecology Resources
 }
 \seealso{
 Other simulate metacommunities:
+\code{\link[=adaptive_dynamics]{adaptive_dynamics()}},
 \code{\link[=as_metacommunity]{as_metacommunity()}},
 \code{\link[=colonisation_history]{colonisation_history()}},
 \code{\link[=dormancy_control]{dormancy_control()}},

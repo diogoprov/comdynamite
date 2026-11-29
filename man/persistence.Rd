@@ -57,6 +57,7 @@ Letters}, 28, e70021. \doi{10.1111/ele.70021}
 }
 \seealso{
 Other simulate metacommunities:
+\code{\link[=adaptive_dynamics]{adaptive_dynamics()}},
 \code{\link[=as_metacommunity]{as_metacommunity()}},
 \code{\link[=colonisation_history]{colonisation_history()}},
 \code{\link[=dormancy_control]{dormancy_control()}},

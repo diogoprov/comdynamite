@@ -77,6 +77,7 @@ interactive effects of competition, dispersal and dormancy. \emph{Ecology Letter
 }
 \seealso{
 Other simulate metacommunities:
+\code{\link[=adaptive_dynamics]{adaptive_dynamics()}},
 \code{\link[=as_metacommunity]{as_metacommunity()}},
 \code{\link[=colonisation_history]{colonisation_history()}},
 \code{\link[=evolution_control]{evolution_control()}},

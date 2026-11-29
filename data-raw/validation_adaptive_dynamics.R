@@ -1,0 +1,104 @@
+# Validation of adaptive_dynamics() against the singular strategies of the defence-competition
+# trade-off of Guariento et al. (2026, Ecology 107: e70518, doi:10.1002/ecy.70518), with the
+# invasion fitness computed by the engine. Their model is a diamond web with a logistic resource
+# R, prey and one predator P, with linear responses: a prey with allocation x consumes R at rate
+# g x and is attacked by P at rate f x^alpha. Parameters of their Table S1: d_N 0.3, d_P 0.2, f 4,
+# g 5, e_N = e_P = 0.1, lambda 1 and r = lambda K. The invasion fitness of a mutant y in a
+# resident x is obtained from the deterministic mode of trophic_control(): the resident, the
+# resource and the predator are run to equilibrium (500 time units in steps of 0.01, without
+# immigration), the mutant is added at a density of 1e-10, and its fitness is the log of its
+# change over one step divided by the step length. Their analytic singular strategies, from
+# their eqns (solved in closed form for alpha = 2), are x* = 0.739, 0.370, 0.1845 and 0.074 at
+# K = 5, 10, 20 and 50, and x = 1 (directional selection) for alpha = 0.5 and 1.
+#
+# Criteria fixed before running:
+#   A1 with alpha = 2, adaptive_dynamics() finds a single singular strategy at each K, within
+#      0.01 of the analytic x*, classified as a CSS (their ESS and convergence-stable strategy);
+#   A2 with alpha = 0.5 and 1, it finds no interior singular strategy at any K, and selection
+#      leads to the upper limit of x.
+#
+# Result: A2 passed; A1 failed, the engine placed x* about 0.015 above the analytic value at
+# every K (0.756, 0.386, 0.201 and 0.089). Post hoc, after that failure: the resource grew by a
+# Beverton-Holt step with r = 1 + lambda K dt and alpha = lambda dt, which approximates the
+# logistic only when lambda K dt is small (0.1 at K = 10), so the equilibrium of R was too low
+# (2.81 against 3.24 at K = 10 and x = 0.37). The Beverton-Holt step with r = exp(lambda K dt)
+# and alpha = (r - 1) / K is the exact solution of the logistic over a step; A1 and A2 are
+# rerun with it (exact = TRUE) and reported as post hoc.
+#
+# Run from the root of the package: Rscript data-raw/validation_adaptive_dynamics.R
+library(comdynamite)
+options(comdynamite.cite = FALSE)
+p <- list(dN = 0.3, dP = 0.2, f = 4, g = 5, eN = 0.1, eP = 0.1, lambda = 1)
+dt <- 0.01
+sp <- c("R", "resident", "mutant", "P")
+
+ad_model <- function(x, K, a, exact = FALSE) {
+  att <- matrix(0, 4, 4, dimnames = list(sp, sp))
+  att[2:3, "R"] <- p$g * x
+  att["P", 2:3] <- p$f * x^a
+  eff <- att * 0
+  eff[2:3, "R"] <- p$eN
+  eff["P", 2:3] <- p$eP
+  alpha <- matrix(0, 4, 4)
+  r0 <- if (exact) exp(p$lambda * K * dt) else 1 + p$lambda * K * dt
+  alpha[1, 1] <- if (exact) (r0 - 1) / K else p$lambda * dt
+  list(r = matrix(c(r0, 1, 1, 1), 1), alpha = alpha,
+       trophic = trophic_control(att, efficiency = eff, mortality = c(0, p$dN, p$dN, p$dP),
+                                 step_length = dt, deterministic = TRUE, threshold = 1e-14))
+}
+ad_run <- function(m, start, n) {
+  mc_dynamics(m$r, m$alpha, dispersal = 0, n_steps = n, seed_steps = integer(0),
+              initial = start, species = sp, trophic = m$trophic)$abundance
+}
+
+# invasion fitness from the engine, with the equilibria of the residents kept in a cache
+engine_fitness <- function(K, a, exact = FALSE) {
+  cache <- new.env()
+  function(invader, resident) {
+    key <- format(resident, digits = 12)
+    if (is.null(cache[[key]])) {
+      start <- matrix(c(K, 1, 0, 1), 1, dimnames = list(NULL, sp))
+      cache[[key]] <- ad_run(ad_model(c(resident, resident), K, a, exact), start, 50000)
+    }
+    eq <- cache[[key]]
+    if (eq[, "resident"] <= 0) return(NA)
+    eq[, "mutant"] <- 1e-10
+    out <- ad_run(ad_model(c(resident, invader), K, a, exact), eq, 1)
+    log(out[, "mutant"] / 1e-10) / dt
+  }
+}
+
+analytic <- c("5" = 0.739, "10" = 0.37, "20" = 0.1845, "50" = 0.074)
+
+validate <- function(exact) {
+  grid <- expand.grid(K = c(5, 10, 20, 50), alpha = c(0.5, 1, 2))
+  res <- parallel::mclapply(seq_len(nrow(grid)), function(i) {
+    adaptive_dynamics(engine_fitness(grid$K[i], grid$alpha[i], exact), range = c(0.02, 1),
+                      n = 50)
+  }, mc.cores = max(1, parallel::detectCores() - 2))
+  tab <- do.call(rbind, lapply(seq_len(nrow(grid)), function(i) {
+    s <- res[[i]]$singular
+    data.frame(grid[i, ], n_singular = nrow(s),
+               x_star = if (nrow(s)) paste(signif(s$x, 4), collapse = ", ") else NA,
+               type = if (nrow(s)) paste(s$type, collapse = ", ") else NA,
+               direction = res[[i]]$direction,
+               analytic = if (grid$alpha[i] == 2) analytic[[as.character(grid$K[i])]] else 1)
+  }))
+  two <- tab[tab$alpha == 2, ]
+  A1 <- all(two$n_singular == 1) && all(abs(as.numeric(two$x_star) - two$analytic) < 0.01) &&
+    all(two$type == "CSS")
+  A2 <- all(tab$n_singular[tab$alpha < 2] == 0) && all(tab$direction[tab$alpha < 2] == "upper")
+  list(table = tab, criteria = c(A1 = A1, A2 = A2), pip = lapply(res, `[[`, "pip"), grid = grid)
+}
+
+if (sys.nframe() == 0) {
+  pre <- validate(FALSE)
+  print(pre$table, row.names = FALSE)
+  print(pre$criteria)
+  post <- validate(TRUE)
+  cat("\npost hoc, exact logistic step for the resource\n")
+  print(post$table, row.names = FALSE)
+  print(post$criteria)
+  saveRDS(list(preregistered = pre, post_hoc = post),
+          "data-raw/validation_adaptive_dynamics.rds", version = 2)
+}
