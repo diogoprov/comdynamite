@@ -33,6 +33,8 @@ test_that("consumers reduce their prey and persist on them", {
   expect_lt(sum(fed$abundance[, sp[2:3]]), sum(plain$abundance[, sp[2:3]]))
   expect_gt(sum(fed$abundance[, sp[1]]), 0)
   expect_output(print(troph), "1 consumers, 4 basal species, 2 links")
+  expect_output(shown <- print(trophic_control(a, deterministic = TRUE)), "deterministic")
+  expect_identical(shown$deterministic, TRUE)
 })
 
 test_that("one step matches a hand calculation", {
