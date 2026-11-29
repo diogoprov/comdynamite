@@ -148,6 +148,17 @@ bibentry(
 )
 bibentry(
   bibtype = "Article",
+  author = c(person("B.", "Haegeman"), person("M.", "Loreau")),
+  year = "2014",
+  title = "General relationships between consumer dispersal, resource dispersal and metacommunity diversity",
+  journal = "Ecology Letters",
+  volume = "17",
+  pages = "175--184",
+  doi = "10.1111/ele.12214",
+  textVersion = "Haegeman, B., & Loreau, M. (2014). General relationships between consumer dispersal, resource dispersal and metacommunity diversity. Ecology Letters, 17, 175-184. https://doi.org/10.1111/ele.12214"
+)
+bibentry(
+  bibtype = "Article",
   author = person("G. R.", "Price"),
   year = "1970",
   title = "Selection and covariance",

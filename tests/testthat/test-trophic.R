@@ -1,0 +1,133 @@
+tr_setup <- function() {
+  set.seed(1)
+  ls <- landscape_grid(4)
+  tr <- ape::rcoal(5)
+  list(ls = ls, traits = species_traits(tr), alpha = competition_matrix(tr, "phylo"))
+}
+
+tr_zero <- function(species) matrix(0, length(species), length(species),
+                                    dimnames = list(species, species))
+
+test_that("results are unchanged without consumers", {
+  s <- tr_setup()
+  set.seed(2)
+  plain <- simulate_metacommunity(s$ls, s$traits, s$alpha, n_steps = 60)
+  set.seed(2)
+  zero <- simulate_metacommunity(s$ls, s$traits, s$alpha, n_steps = 60,
+                                 trophic = trophic_control(tr_zero(rownames(s$traits))))
+  expect_identical(plain$abundance, zero$abundance)
+  expect_s3_class(zero$trophic, "trophic_control")
+})
+
+test_that("consumers reduce their prey and persist on them", {
+  s <- tr_setup()
+  sp <- rownames(s$traits)
+  a <- tr_zero(sp)
+  a[sp[1], sp[2:3]] <- 0.05
+  troph <- trophic_control(a, efficiency = 0.5, mortality = 0.5)
+  expect_identical(unname(troph$consumer), c(TRUE, FALSE, FALSE, FALSE, FALSE))
+  set.seed(2)
+  plain <- simulate_metacommunity(s$ls, s$traits, s$alpha, n_steps = 100)
+  set.seed(2)
+  fed <- simulate_metacommunity(s$ls, s$traits, s$alpha, n_steps = 100, trophic = troph)
+  expect_lt(sum(fed$abundance[, sp[2:3]]), sum(plain$abundance[, sp[2:3]]))
+  expect_gt(sum(fed$abundance[, sp[1]]), 0)
+  expect_output(print(troph), "1 consumers, 4 basal species, 2 links")
+})
+
+test_that("one step matches a hand calculation", {
+  sp <- c("R", "C")
+  a <- matrix(c(0, 2, 0, 0), 2, dimnames = list(sp, sp))
+  h <- matrix(c(0, 0.5, 0, 0), 2, dimnames = list(sp, sp))
+  troph <- trophic_control(a, handling = h, efficiency = 0.4, mortality = 0.3,
+                           step_length = 0.1, deterministic = TRUE)
+  out <- mc_dynamics(matrix(c(2, 1), 1), matrix(c(0.1, 0, 0, 0), 2), dispersal = 0,
+                     n_steps = 1, seed_steps = numeric(0),
+                     initial = matrix(c(5, 2), 1, dimnames = list(NULL, sp)), species = sp,
+                     trophic = troph)
+  f <- 2 * 5 / (1 + 2 * 0.5 * 5)
+  expect_equal(out$abundance[1, "C"], 2 * exp((0.4 * f - 0.3) * 0.1))
+  expect_equal(out$abundance[1, "R"], 2 * 5 / (1 + 0.1 * 5) * exp(-f * 2 / 5 * 0.1))
+})
+
+test_that("the deterministic mode approaches the equations of Haegeman & Loreau", {
+  # one consumer on a logistic resource in one site: equilibrium R = m / (e c), N = b (B - R) / c
+  sp <- c("R", "C")
+  a <- matrix(c(0, 2, 0, 0), 2, dimnames = list(sp, sp))
+  dt <- 0.02
+  troph <- trophic_control(a, mortality = 1, step_length = dt, deterministic = TRUE)
+  out <- mc_dynamics(matrix(c(1 + dt, 1), 1), matrix(c(dt, 0, 0, 0), 2), dispersal = 0,
+                     n_steps = 5000, seed_steps = numeric(0),
+                     initial = matrix(c(1, 0.1), 1, dimnames = list(NULL, sp)), species = sp,
+                     trophic = troph)
+  expect_equal(out$abundance[1, "R"], 0.5, tolerance = 0.02)
+  expect_equal(out$abundance[1, "C"], 0.25, tolerance = 0.02)
+  # attack rates by site, and populations below the threshold lost
+  att <- array(0, c(2, 2, 2), list(sp, sp, c("site1", "site2")))
+  att["C", "R", "site1"] <- 2
+  troph <- trophic_control(att, mortality = 1, step_length = dt, deterministic = TRUE,
+                           threshold = 1e-3)
+  out <- mc_dynamics(matrix(c(1 + dt, 1), 2, 2, byrow = TRUE), matrix(c(dt, 0, 0, 0), 2),
+                     dispersal = 0, n_steps = 2000, seed_steps = numeric(0),
+                     initial = matrix(c(1, 1, 0.1, 0.1), 2, dimnames = list(NULL, sp)),
+                     species = sp, trophic = troph)
+  expect_gt(out$abundance["site1", "C"], 0.1)
+  expect_identical(out$abundance["site2", "C"], 0)
+  expect_equal(out$abundance["site2", "R"], 1, tolerance = 1e-6)
+})
+
+test_that("deterministic dispersal mixes two sites at the expected rate", {
+  troph <- trophic_control(tr_zero("x"), step_length = 1, deterministic = TRUE, threshold = 0)
+  out <- mc_dynamics(matrix(1, 2, 1), matrix(0), dispersal = 0.1, n_steps = 1,
+                     seed_steps = numeric(0), initial = matrix(c(10, 0), 2,
+                                                               dimnames = list(NULL, "x")),
+                     species = "x", trophic = troph)
+  expect_equal(c(out$abundance), c(9, 1))
+  grid <- landscape_grid(2, disp_scale = 1)
+  out <- mc_dynamics(matrix(1, 4, 1), matrix(0), dispersal = 0.2, n_steps = 1,
+                     disp_matrix = grid$dispersal, seed_steps = 1, seed_mean = 0.5,
+                     initial = matrix(c(4, 0, 0, 0), 4, dimnames = list(NULL, "x")),
+                     species = "x", trophic = troph)
+  expect_equal(sum(out$abundance), 4 + 4 * 0.5)
+})
+
+test_that("inputs are checked", {
+  sp <- c("a", "b")
+  a <- tr_zero(sp)
+  expect_error(trophic_control(matrix(1, 2, 2)), "square numeric matrix")
+  bad <- a
+  bad[1, 1] <- 1
+  expect_error(trophic_control(bad), "cannot eat itself")
+  bad <- a
+  bad[1, 2] <- -1
+  expect_error(trophic_control(bad), "square numeric matrix")
+  expect_error(trophic_control(a, handling = 1:2), "one value or a matrix")
+  expect_error(trophic_control(a, handling = matrix(1, 3, 3)), "one value or a matrix")
+  expect_error(trophic_control(a, efficiency = -1), "0 or more")
+  expect_error(trophic_control(a, mortality = c(1, 2, 3)), "one rate")
+  expect_error(trophic_control(a, mortality = c(x = 1, y = 2)), "names of `mortality`")
+  expect_identical(unname(trophic_control(a, mortality = c(b = 2, a = 1))$mortality), c(1, 2))
+  expect_error(trophic_control(a, step_length = 0), "step_length")
+  expect_error(trophic_control(a, deterministic = NA), "deterministic")
+  expect_error(trophic_control(a, threshold = -1), "threshold")
+  r <- matrix(1, 2, 2)
+  expect_error(mc_dynamics(r, diag(2), 0.1, n_steps = 1, species = sp, trophic = list()),
+               "trophic_control")
+  expect_error(mc_dynamics(r, diag(2), 0.1, n_steps = 1, species = c("a", "z"),
+                           trophic = trophic_control(a)), "name the species")
+  expect_error(mc_dynamics(r, diag(2), 0.1, n_steps = 1, species = sp, recruitment = "lottery",
+                           microsites = 10, trophic = trophic_control(a)), "not yet work")
+  arr <- array(0, c(2, 2, 3), list(sp, sp, NULL))
+  expect_error(mc_dynamics(r, diag(2), 0.1, n_steps = 1, species = sp,
+                           trophic = trophic_control(arr)), "one matrix per site")
+  arr <- array(0, c(2, 2, 2), list(sp, sp, c("p", "q")))
+  expect_error(mc_dynamics(r, diag(2), 0.1, n_steps = 1, species = sp,
+                           trophic = trophic_control(arr)), "sites of `attack`")
+  expect_error(mc_dynamics(r, diag(2), 0.1, n_steps = 1, species = sp, seed_steps = numeric(0),
+                           initial = matrix(-1, 2, 2, dimnames = list(NULL, sp)),
+                           trophic = trophic_control(a, deterministic = TRUE)), "zero or more")
+  expect_error(mc_dynamics(r, diag(2), 0.1, n_steps = 1, species = sp, seed_steps = numeric(0),
+                           pool = matrix(c(TRUE, FALSE), 2, 2, dimnames = list(NULL, sp)),
+                           initial = matrix(0.5, 2, 2, dimnames = list(NULL, sp)),
+                           trophic = trophic_control(a, deterministic = TRUE)), "outside")
+})

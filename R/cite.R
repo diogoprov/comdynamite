@@ -76,6 +76,11 @@ method_papers <- list(
     title = "Rapid evolution and the convergence of ecological and evolutionary time",
     journal = "Ecology Letters", volume = "8", pages = "1114--1127",
     doi = "10.1111/j.1461-0248.2005.00812.x"),
+  haegeman2014 = list(
+    authors = c("Haegeman, B.", "Loreau, M."), year = 2014,
+    title = paste("General relationships between consumer dispersal, resource dispersal and",
+                  "metacommunity diversity"),
+    journal = "Ecology Letters", volume = "17", pages = "175--184", doi = "10.1111/ele.12214"),
   price1970 = list(
     authors = "Price, G. R.", year = 1970, title = "Selection and covariance",
     journal = "Nature", volume = "227", pages = "520--521", doi = "10.1038/227520a0"),
@@ -171,6 +176,7 @@ method_functions <- list(
   community_index = "taudiere2016",
   trait_flex = "leps2011",
   trait_change = c("ellner2011", "hairston2005", "price1970", "leps2011"),
+  trophic_control = "haegeman2014",
   nested_variance = "messier2010",
   trait_gradient = "ackerly2007",
   trait_gradient_test = "ackerly2007",
