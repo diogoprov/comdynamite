@@ -33,6 +33,7 @@ An `mc_sim` object.
 ## See also
 
 Other simulate metacommunities:
+[`adaptive_dynamics()`](https://provetelab.org/comdynamite/reference/adaptive_dynamics.md),
 [`colonisation_history()`](https://provetelab.org/comdynamite/reference/colonisation_history.md),
 [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md),
 [`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md),

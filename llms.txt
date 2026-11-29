@@ -323,6 +323,8 @@ The process-based model, from landscape and traits to abundances.
   : Settings for consumers in a metacommunity
 - [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md)
   : Settings for a dormant bank in a metacommunity
+- [`adaptive_dynamics()`](https://provetelab.org/comdynamite/reference/adaptive_dynamics.md)
+  : Adaptive dynamics of a single trait
 - [`genetic_matrices()`](https://provetelab.org/comdynamite/reference/genetic_matrices.md)
   : Genetic and environmental covariance matrices for several traits
 - [`maladaptation()`](https://provetelab.org/comdynamite/reference/maladaptation.md)

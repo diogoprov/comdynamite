@@ -158,7 +158,8 @@ description of food webs (block A of the roadmap).</p>
 <span>  mortality <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  step_length <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  deterministic <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  threshold <span class="op">=</span> <span class="fl">1e-06</span></span>
+<span>  threshold <span class="op">=</span> <span class="fl">1e-06</span>,</span>
+<span>  trait_attack <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -199,20 +200,78 @@ or in the order of <code>attack</code>; the values of basal species are not used
 <dd><p>With <code>deterministic = TRUE</code>, the abundance below which a population is lost,
 0 or more.</p></dd>
 
+
+<dt id="arg-trait-attack">trait_attack<a class="anchor" aria-label="anchor" href="#arg-trait-attack"></a></dt>
+<dd><p>Optional (experimental): a list named by species, each element a list
+with <code>consumption</code>, <code>vulnerability</code> or both, functions of the trait that return
+multipliers, 0 or more, of the attack rates of the species on its prey and of its
+consumers on it, and optionally <code>range</code>, the two limits of the trait (0 and 1 by
+default). The functions take a vector of traits and return one value for each. Needs
+<code>evolution</code>; see the section on rates that depend on an evolving trait.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A list of class <code>trophic_control</code> with the settings.</p>
     </div>
     <div class="section level2">
+    <h2 id="rates-that-depend-on-an-evolving-trait">Rates that depend on an evolving trait<a class="anchor" aria-label="anchor" href="#rates-that-depend-on-an-evolving-trait"></a></h2>
+
+
+<p><strong>Experimental.</strong> With <code>evolution</code> (from <code><a href="evolution_control.html">evolution_control()</a></code>, one trait), <code>trait_attack</code>
+makes the attack rates depend on the trait of each population, so that the trait evolves
+through consumption. For a species \(i\) with trait \(x_i\) in a site, the attack rates
+of that site become
+$$a_{ij}\, c_i(x_i)\, v_j(x_j),$$
+where \(c_i\) (<code>consumption</code>) multiplies the rates at which the species eats and
+\(v_j\) (<code>vulnerability</code>) those at which it is eaten; both are 1 for species without
+them. The trait is the phenotype of <code>evolution</code> (the genetic mean plus the plastic part, if
+any), kept inside <code>range</code>, and the optimum of the species in <code>traits</code> is the trait of the
+regional pool and of the populations at the start. The rates are those of the mean trait
+of each population: the variance among individuals within a population does not enter
+them.</p>
+<p>Selection follows the gradient of the per capita growth rate \(w_i\) of an individual
+with respect to its own trait, at the mean of its population (Lande 1976; Iwasa et al.
+1991), with the functional responses of its consumers held at that mean:
+$$\Delta \bar x_i = G\, \frac{\partial w_i}{\partial x}\, \Delta t, \qquad
+\frac{\partial w_i}{\partial x} = c_i'(x) \frac{\sum_j e_{ij} a_{ij} v_j N_j}{(1 +
+c_i \sum_l a_{il} h_{il} v_l N_l)^2} - v_i'(x) \sum_c \frac{a_{ci} c_c N_c}{1 + c_c
+\sum_l a_{cl} h_{cl} v_l N_l},$$
+with \(G\) the <code>genetic_var</code> of <code>evolution</code>, the abundances at the start of the step and
+the derivatives \(c'\) and \(v'\) taken numerically (central differences inside
+<code>range</code>). The change is per unit of time, so <code>steps_per_generation</code> does not scale it. The
+genetic mean is then kept inside <code>range</code>. Drift (<code>ne_ratio</code>), the sampling of founders
+(<code>founder</code>), gene flow, seeds and the mutation-drift dynamics of the variance
+(<code>mutation_var</code>) act as in <code><a href="evolution_control.html">evolution_control()</a></code>.</p>
+<p>With <code>trophic</code>, consumers are not selected toward the environment, since their growth does
+not depend on it: without <code>trait_attack</code> their trait changes by drift and gene flow alone.
+Basal species are selected toward the environment as without <code>trophic</code>, and also through
+their <code>vulnerability</code>, if they have one. Several traits, <code>loci</code>, <code>immigrant_selection</code> and
+<code>variance_selection</code> are not yet available with <code>trophic</code>. For a run without random draws,
+use <code>deterministic = TRUE</code> with <code>ne_ratio = Inf</code> and <code>founder = FALSE</code>.</p>
+<p>The example of Guariento et al. (2026) is a prey that allocates \(x\) between
+competition and defence: it eats the resource at the rate \(g x\) and is eaten by the
+predator at the rate \(f x^\alpha\), i.e. <code>attack</code> holds \(g\) and \(f\)
+and <code>trait_attack = list(prey = list(consumption = function(x) x, vulnerability = function(x) x^alpha))</code>.</p>
+    </div>
+    <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Haegeman, B., &amp; Loreau, M. (2014). General relationships between consumer
 dispersal, resource dispersal and metacommunity diversity. <em>Ecology Letters</em>, 17,
 175–184. <a href="https://doi.org/10.1111/ele.12214" class="external-link">doi:10.1111/ele.12214</a></p>
+<p>Guariento, R. D., Meirelles-Pereira, F., da Rocha Gripp, A., Santangelo, J. M., Carneiro,
+L. S., &amp; Caliman, A. (2026). Defense-competition trade-offs shape prey eco-evolutionary
+dynamics across environmental gradients. <em>Ecology</em>, 107(9), e70518. <a href="https://doi.org/10.1002/ecy.70518" class="external-link">doi:10.1002/ecy.70518</a></p>
+<p>Iwasa, Y., Pomiankowski, A., &amp; Nee, S. (1991). The evolution of costly mate preferences
+II. The "handicap" principle. <em>Evolution</em>, 45, 1431–1442.
+<a href="https://doi.org/10.1111/j.1558-5646.1991.tb02646.x" class="external-link">doi:10.1111/j.1558-5646.1991.tb02646.x</a></p>
+<p>Lande, R. (1976). Natural selection and random genetic drift in phenotypic evolution.
+<em>Evolution</em>, 30, 314–334. <a href="https://doi.org/10.1111/j.1558-5646.1976.tb00911.x" class="external-link">doi:10.1111/j.1558-5646.1976.tb00911.x</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p>Other simulate metacommunities:
+<code><a href="adaptive_dynamics.html">adaptive_dynamics()</a></code>,
 <code><a href="as_metacommunity.html">as_metacommunity()</a></code>,
 <code><a href="colonisation_history.html">colonisation_history()</a></code>,
 <code><a href="dormancy_control.html">dormancy_control()</a></code>,
@@ -249,6 +308,30 @@ dispersal, resource dispersal and metacommunity diversity. <em>Ecology Letters</
 <span class="r-out co"><span class="r-pr">#&gt;</span>         R         C</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> site1 0.5 0.2409755</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> site2 0.5 0.2409755</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># a prey that evolves its allocation between competition and defence (Guariento et al.</span></span></span>
+<span class="r-in"><span><span class="co"># 2026): it eats the resource at the rate 5 x and is eaten at the rate 4 x^2</span></span></span>
+<span class="r-in"><span><span class="va">sp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R"</span>, <span class="st">"N"</span>, <span class="st">"P"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">3</span>, <span class="fl">3</span>, dimnames <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">sp</span>, <span class="va">sp</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">a</span><span class="op">[</span><span class="st">"N"</span>, <span class="st">"R"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">5</span></span></span>
+<span class="r-in"><span><span class="va">a</span><span class="op">[</span><span class="st">"P"</span>, <span class="st">"N"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">4</span></span></span>
+<span class="r-in"><span><span class="va">dt</span> <span class="op">&lt;-</span> <span class="fl">0.01</span></span></span>
+<span class="r-in"><span><span class="va">troph</span> <span class="op">&lt;-</span> <span class="fu">trophic_control</span><span class="op">(</span><span class="va">a</span>, efficiency <span class="op">=</span> <span class="fl">0.1</span>, mortality <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>R <span class="op">=</span> <span class="fl">0</span>, N <span class="op">=</span> <span class="fl">0.3</span>, P <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>                         step_length <span class="op">=</span> <span class="va">dt</span>, deterministic <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
+<span class="r-in"><span>                         trait_attack <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>N <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>consumption <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="va">x</span>,</span></span>
+<span class="r-in"><span>                                                      vulnerability <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="va">x</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># the optimum of the prey is its allocation at the start; the resource grows logistically</span></span></span>
+<span class="r-in"><span><span class="va">tr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>optimum <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.5</span>, <span class="fl">0</span><span class="op">)</span>, sigma <span class="op">=</span> <span class="fl">1</span>, r_max <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fl">5</span> <span class="op">*</span> <span class="va">dt</span><span class="op">)</span>, <span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>                 row.names <span class="op">=</span> <span class="va">sp</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">evo</span> <span class="op">&lt;-</span> <span class="fu"><a href="evolution_control.html">evolution_control</a></span><span class="op">(</span>genetic_var <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.05</span>, <span class="fl">0</span><span class="op">)</span>, ne_ratio <span class="op">=</span> <span class="cn">Inf</span>, founder <span class="op">=</span> <span class="cn">FALSE</span>,</span></span>
+<span class="r-in"><span>                         env <span class="op">=</span> <span class="fl">0</span>, traits <span class="op">=</span> <span class="va">tr</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="mc_dynamics.html">mc_dynamics</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">3</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fl">5</span> <span class="op">*</span> <span class="va">dt</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">/</span> <span class="fl">5</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span>, dispersal <span class="op">=</span> <span class="fl">0</span>,</span></span>
+<span class="r-in"><span>                   n_steps <span class="op">=</span> <span class="fl">2000</span>, seed_steps <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>, species <span class="op">=</span> <span class="va">sp</span>, evolution <span class="op">=</span> <span class="va">evo</span>,</span></span>
+<span class="r-in"><span>                   trophic <span class="op">=</span> <span class="va">troph</span>,</span></span>
+<span class="r-in"><span>                   initial <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">0.5</span>, <span class="fl">0.2</span><span class="op">)</span>, <span class="fl">1</span>, dimnames <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="cn">NULL</span>, <span class="va">sp</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">out</span><span class="op">$</span><span class="va">evolution</span><span class="op">$</span><span class="va">genetic</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       R         N P</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> site1 0 0.7065511 0</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -61,6 +61,7 @@ metacommunity phylogenetics. *Ecology*, 93, S14–S30.
 ## See also
 
 Other simulate metacommunities:
+[`adaptive_dynamics()`](https://provetelab.org/comdynamite/reference/adaptive_dynamics.md),
 [`as_metacommunity()`](https://provetelab.org/comdynamite/reference/as_metacommunity.md),
 [`colonisation_history()`](https://provetelab.org/comdynamite/reference/colonisation_history.md),
 [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md),

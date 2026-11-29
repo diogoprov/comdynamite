@@ -246,8 +246,9 @@ mc_dynamics(
 
   Optional settings from
   [`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md)
-  that make some species consumers of others (experimental). Not yet
-  available with `evolution` or a lottery.
+  that make some species consumers of others (experimental). With
+  `evolution`, the attack rates can depend on the evolving trait
+  (`trait_attack`). Not yet available with a lottery.
 
 - dormancy:
 
@@ -266,6 +267,7 @@ and `pool` as a logical matrix, or `NULL` without it.
 ## See also
 
 Other simulate metacommunities:
+[`adaptive_dynamics()`](https://provetelab.org/comdynamite/reference/adaptive_dynamics.md),
 [`as_metacommunity()`](https://provetelab.org/comdynamite/reference/as_metacommunity.md),
 [`colonisation_history()`](https://provetelab.org/comdynamite/reference/colonisation_history.md),
 [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md),

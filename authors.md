@@ -242,6 +242,36 @@ https://doi.org/10.1111/ele.13944
       doi = {10.1111/ele.13944},
     }
 
+Geritz, S. A. H., Kisdi, E., Meszena, G., & Metz, J. A. J. (1998).
+Evolutionarily singular strategies and the adaptive growth and branching
+of the evolutionary tree. Evolutionary Ecology, 12, 35-57.
+https://doi.org/10.1023/A:1006554906681
+
+    @Article{,
+      author = {S. A. H. Geritz and E. Kisdi and G. Meszena and J. A. J. Metz},
+      year = {1998},
+      title = {Evolutionarily singular strategies and the adaptive growth and branching of the evolutionary tree},
+      journal = {Evolutionary Ecology},
+      volume = {12},
+      pages = {35--57},
+      doi = {10.1023/A:1006554906681},
+    }
+
+Guariento, R. D., Meirelles-Pereira, F., da Rocha Gripp, A., Santangelo,
+J. M., Carneiro, L. S., & Caliman, A. (2026). Defense-competition
+trade-offs shape prey eco-evolutionary dynamics across environmental
+gradients. Ecology, 107, e70518. https://doi.org/10.1002/ecy.70518
+
+    @Article{,
+      author = {R. D. Guariento and F. Meirelles-Pereira and A. {da Rocha Gripp} and J. M. Santangelo and L. S. Carneiro and A. Caliman},
+      year = {2026},
+      title = {Defense-competition trade-offs shape prey eco-evolutionary dynamics across environmental gradients},
+      journal = {Ecology},
+      volume = {107},
+      pages = {e70518},
+      doi = {10.1002/ecy.70518},
+    }
+
 Price, G. R. (1970). Selection and covariance. Nature, 227, 520-521.
 https://doi.org/10.1038/227520a0
 

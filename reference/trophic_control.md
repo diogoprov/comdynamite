@@ -48,7 +48,8 @@ trophic_control(
   mortality = 0,
   step_length = 1,
   deterministic = FALSE,
-  threshold = 1e-06
+  threshold = 1e-06,
+  trait_attack = NULL
 )
 ```
 
@@ -92,9 +93,68 @@ trophic_control(
   With `deterministic = TRUE`, the abundance below which a population is
   lost, 0 or more.
 
+- trait_attack:
+
+  Optional (experimental): a list named by species, each element a list
+  with `consumption`, `vulnerability` or both, functions of the trait
+  that return multipliers, 0 or more, of the attack rates of the species
+  on its prey and of its consumers on it, and optionally `range`, the
+  two limits of the trait (0 and 1 by default). The functions take a
+  vector of traits and return one value for each. Needs `evolution`; see
+  the section on rates that depend on an evolving trait.
+
 ## Value
 
 A list of class `trophic_control` with the settings.
+
+## Rates that depend on an evolving trait
+
+**Experimental.** With `evolution` (from
+[`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md),
+one trait), `trait_attack` makes the attack rates depend on the trait of
+each population, so that the trait evolves through consumption. For a
+species \\i\\ with trait \\x_i\\ in a site, the attack rates of that
+site become \$\$a\_{ij}\\ c_i(x_i)\\ v_j(x_j),\$\$ where \\c_i\\
+(`consumption`) multiplies the rates at which the species eats and
+\\v_j\\ (`vulnerability`) those at which it is eaten; both are 1 for
+species without them. The trait is the phenotype of `evolution` (the
+genetic mean plus the plastic part, if any), kept inside `range`, and
+the optimum of the species in `traits` is the trait of the regional pool
+and of the populations at the start. The rates are those of the mean
+trait of each population: the variance among individuals within a
+population does not enter them.
+
+Selection follows the gradient of the per capita growth rate \\w_i\\ of
+an individual with respect to its own trait, at the mean of its
+population (Lande 1976; Iwasa et al. 1991), with the functional
+responses of its consumers held at that mean: \$\$\Delta \bar x_i = G\\
+\frac{\partial w_i}{\partial x}\\ \Delta t, \qquad \frac{\partial
+w_i}{\partial x} = c_i'(x) \frac{\sum_j e\_{ij} a\_{ij} v_j N_j}{(1 +
+c_i \sum_l a\_{il} h\_{il} v_l N_l)^2} - v_i'(x) \sum_c \frac{a\_{ci}
+c_c N_c}{1 + c_c \sum_l a\_{cl} h\_{cl} v_l N_l},\$\$ with \\G\\ the
+`genetic_var` of `evolution`, the abundances at the start of the step
+and the derivatives \\c'\\ and \\v'\\ taken numerically (central
+differences inside `range`). The change is per unit of time, so
+`steps_per_generation` does not scale it. The genetic mean is then kept
+inside `range`. Drift (`ne_ratio`), the sampling of founders
+(`founder`), gene flow, seeds and the mutation-drift dynamics of the
+variance (`mutation_var`) act as in
+[`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md).
+
+With `trophic`, consumers are not selected toward the environment, since
+their growth does not depend on it: without `trait_attack` their trait
+changes by drift and gene flow alone. Basal species are selected toward
+the environment as without `trophic`, and also through their
+`vulnerability`, if they have one. Several traits, `loci`,
+`immigrant_selection` and `variance_selection` are not yet available
+with `trophic`. For a run without random draws, use
+`deterministic = TRUE` with `ne_ratio = Inf` and `founder = FALSE`.
+
+The example of Guariento et al. (2026) is a prey that allocates \\x\\
+between competition and defence: it eats the resource at the rate \\g
+x\\ and is eaten by the predator at the rate \\f x^\alpha\\, i.e.
+`attack` holds \\g\\ and \\f\\ and
+`trait_attack = list(prey = list(consumption = function(x) x, vulnerability = function(x) x^alpha))`.
 
 ## References
 
@@ -103,9 +163,25 @@ consumer dispersal, resource dispersal and metacommunity diversity.
 *Ecology Letters*, 17, 175–184.
 [doi:10.1111/ele.12214](https://doi.org/10.1111/ele.12214)
 
+Guariento, R. D., Meirelles-Pereira, F., da Rocha Gripp, A., Santangelo,
+J. M., Carneiro, L. S., & Caliman, A. (2026). Defense-competition
+trade-offs shape prey eco-evolutionary dynamics across environmental
+gradients. *Ecology*, 107(9), e70518.
+[doi:10.1002/ecy.70518](https://doi.org/10.1002/ecy.70518)
+
+Iwasa, Y., Pomiankowski, A., & Nee, S. (1991). The evolution of costly
+mate preferences II. The "handicap" principle. *Evolution*, 45,
+1431–1442.
+[doi:10.1111/j.1558-5646.1991.tb02646.x](https://doi.org/10.1111/j.1558-5646.1991.tb02646.x)
+
+Lande, R. (1976). Natural selection and random genetic drift in
+phenotypic evolution. *Evolution*, 30, 314–334.
+[doi:10.1111/j.1558-5646.1976.tb00911.x](https://doi.org/10.1111/j.1558-5646.1976.tb00911.x)
+
 ## See also
 
 Other simulate metacommunities:
+[`adaptive_dynamics()`](https://provetelab.org/comdynamite/reference/adaptive_dynamics.md),
 [`as_metacommunity()`](https://provetelab.org/comdynamite/reference/as_metacommunity.md),
 [`colonisation_history()`](https://provetelab.org/comdynamite/reference/colonisation_history.md),
 [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md),
@@ -142,4 +218,28 @@ out$abundance
 #>         R         C
 #> site1 0.5 0.2409755
 #> site2 0.5 0.2409755
+
+# a prey that evolves its allocation between competition and defence (Guariento et al.
+# 2026): it eats the resource at the rate 5 x and is eaten at the rate 4 x^2
+sp <- c("R", "N", "P")
+a <- matrix(0, 3, 3, dimnames = list(sp, sp))
+a["N", "R"] <- 5
+a["P", "N"] <- 4
+dt <- 0.01
+troph <- trophic_control(a, efficiency = 0.1, mortality = c(R = 0, N = 0.3, P = 0.2),
+                         step_length = dt, deterministic = TRUE,
+                         trait_attack = list(N = list(consumption = function(x) x,
+                                                      vulnerability = function(x) x^2)))
+# the optimum of the prey is its allocation at the start; the resource grows logistically
+tr <- data.frame(optimum = c(0, 0.5, 0), sigma = 1, r_max = c(exp(5 * dt), 1, 1),
+                 row.names = sp)
+evo <- evolution_control(genetic_var = c(0, 0.05, 0), ne_ratio = Inf, founder = FALSE,
+                         env = 0, traits = tr)
+out <- mc_dynamics(matrix(1, 1, 3), diag(c((exp(5 * dt) - 1) / 5, 0, 0)), dispersal = 0,
+                   n_steps = 2000, seed_steps = numeric(0), species = sp, evolution = evo,
+                   trophic = troph,
+                   initial = matrix(c(5, 0.5, 0.2), 1, dimnames = list(NULL, sp)))
+out$evolution$genetic
+#>       R         N P
+#> site1 0 0.7065511 0
 ```
