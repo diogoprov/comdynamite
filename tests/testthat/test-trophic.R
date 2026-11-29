@@ -91,6 +91,38 @@ test_that("deterministic dispersal mixes two sites at the expected rate", {
   expect_equal(sum(out$abundance), 4 + 4 * 0.5)
 })
 
+test_that("the deterministic mode respects sites that open later", {
+  troph <- trophic_control(tr_zero("x"), deterministic = TRUE, threshold = 0)
+  start <- matrix(c(10, 0, 0), 3, dimnames = list(NULL, "x"))
+  opens <- matrix(c(1, 1, 3), 3, dimnames = list(NULL, "x"))
+  out <- mc_dynamics(matrix(1, 3, 1), matrix(0), dispersal = 0.2, n_steps = 2,
+                     seed_steps = numeric(0), initial = start, pool_from = opens,
+                     species = "x", record_steps = 1:2, trophic = troph)
+  # emigrants that would go to the closed third site stay home, and nothing is lost
+  expect_equal(out$history[, , 1], c(9, 1, 0), ignore_attr = TRUE)
+  expect_equal(sum(out$abundance), 10)
+  grid <- landscape_grid(2, disp_scale = 1)
+  out <- mc_dynamics(matrix(1, 4, 1), matrix(0), dispersal = 0.2, n_steps = 1,
+                     disp_matrix = grid$dispersal, seed_steps = numeric(0),
+                     initial = matrix(c(4, 0, 0, 0), 4, dimnames = list(NULL, "x")),
+                     pool_from = matrix(c(1, 1, 1, 5), 4, dimnames = list(NULL, "x")),
+                     species = "x", trophic = troph)
+  expect_identical(out$abundance[4, 1], 0)
+  expect_equal(sum(out$abundance), 4)
+})
+
+test_that("consumers that die out leave basal species as without them", {
+  sp <- c("R", "C")
+  att <- array(0, c(2, 2, 2), list(sp, sp, NULL))
+  att["C", "R", ] <- 2
+  troph <- trophic_control(att, mortality = 1, deterministic = TRUE)
+  start <- matrix(c(1, 1, 0, 0), 2, dimnames = list(NULL, sp))
+  with_c <- mc_dynamics(matrix(c(2, 1), 2, 2, byrow = TRUE), diag(c(0.1, 0)), dispersal = 0,
+                        n_steps = 30, seed_steps = numeric(0), initial = start, species = sp,
+                        trophic = troph)
+  expect_equal(unname(with_c$abundance[, "R"]), c(10, 10), tolerance = 1e-6)
+})
+
 test_that("inputs are checked", {
   sp <- c("a", "b")
   a <- tr_zero(sp)

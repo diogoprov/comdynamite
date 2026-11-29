@@ -1222,9 +1222,9 @@ mc_step_immigrate <- function(st) {
       if (!is.null(open_to)) w[!open_to] <- 0
       imm <- matrix(0L, m, k)
       for (j in which(tot > 0)) {
-        imm[, j] <- if (isTRUE(troph$deterministic)) {
-          if (sum(w[, j]) > 0) tot[j] * w[, j] / sum(w[, j]) else 0
-        } else stats::rmultinom(1, tot[j], w[, j])
+        # with emigrants, some other open site receives them, so the weights do not sum to 0
+        imm[, j] <- if (isTRUE(troph$deterministic)) tot[j] * w[, j] / sum(w[, j]) else
+          stats::rmultinom(1, tot[j], w[, j])
       }
     } else if (isTRUE(troph$deterministic)) {
       imm <- kernel_flow(disp_matrix, em_to)
