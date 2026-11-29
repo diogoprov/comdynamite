@@ -180,6 +180,8 @@
 #'   disturbed site, as without this argument; lower values let species that resist the disturbance
 #'   (for instance drought-tolerant or air-breathing fish when a lake dries out) keep their
 #'   populations.
+#' @param trophic Optional settings from [trophic_control()] that make some species consumers of
+#'   others (experimental). Not yet available with `evolution` or a lottery.
 #' @param mortality With `recruitment = "lottery"`, the probability that an adult dies at each step,
 #'   whatever its phenotype, one number greater than 0 and up to 1: 1 (the default) for discrete
 #'   generations, lower values for overlapping generations, with a generation time of about
@@ -266,7 +268,8 @@ simulate_metacommunity <- function(landscape, traits, alpha, dispersal = 0.01,
                                    microsites = NULL, mortality = 1,
                                    dispersal_time = NULL, kernels = NULL,
                                    kernel_step = NULL, kernel_group = NULL,
-                                   dispersal_site = NULL, disturbance_sensitivity = 1) {
+                                   dispersal_site = NULL, disturbance_sensitivity = 1,
+                                   trophic = NULL) {
   cite_method("simulate_metacommunity")
   if (!inherits(landscape, "mc_landscape")) {
     stop("`landscape` must be an `mc_landscape` object, such as one from ",
@@ -287,7 +290,8 @@ simulate_metacommunity <- function(landscape, traits, alpha, dispersal = 0.01,
                      dispersal_time = dispersal_time, kernels = kernels,
                      kernel_step = kernel_step, kernel_group = kernel_group,
                      dispersal_site = dispersal_site,
-                     disturbance_sensitivity = disturbance_sensitivity)
+                     disturbance_sensitivity = disturbance_sensitivity,
+                     trophic = trophic)
   structure(c(out, list(landscape = landscape, env = inp$env, traits = inp$niche,
                         alpha = inp$alpha, dispersal = dispersal,
                         dispersal_time = dispersal_time, kernels = kernels,
@@ -297,7 +301,8 @@ simulate_metacommunity <- function(landscape, traits, alpha, dispersal = 0.01,
                         extirpation = extirpation, disturbance = disturbance, pool = out$pool,
                         tree = attr(inp$traits, "tree"), recruitment = recruitment,
                         microsites = if (recruitment == "lottery") microsites,
-                        mortality = if (recruitment == "lottery") mortality)),
+                        mortality = if (recruitment == "lottery") mortality,
+                        trophic = trophic)),
             class = "mc_sim")
 }
 
@@ -485,7 +490,7 @@ mc_dynamics <- function(r, alpha, dispersal, n_steps = 1000,
                         recruitment = c("beverton_holt", "lottery"), microsites = NULL,
                         mortality = 1, dispersal_time = NULL, kernels = NULL,
                         kernel_step = NULL, kernel_group = NULL, dispersal_site = NULL,
-                        disturbance_sensitivity = 1) {
+                        disturbance_sensitivity = 1, trophic = NULL) {
   # the state lives in this frame; the preparation, each step and the end are evaluated in it, so
   # that simulate_evolving_metacommunity() can run the same steps and change species in between
   mc_setup(environment())
@@ -499,6 +504,7 @@ mc_dynamics <- function(r, alpha, dispersal, n_steps = 1000,
 mc_setup <- function(st) {
   mc_setup_arguments(st)
   mc_setup_dispersal(st)
+  mc_setup_trophic(st)
   mc_setup_start(st)
   mc_setup_abundance(st)
   mc_setup_evolution(st)
@@ -702,7 +708,9 @@ mc_sensitivity <- function(disturbance_sensitivity, k_all) {
 mc_setup_start <- function(st) {
   eval(quote({
     if (!is.null(pool)) pool <- mc_pool(pool, sites, species)
-    if (!is.null(initial)) initial <- mc_initial(initial, pool, sites, species)
+    if (!is.null(initial)) {
+      initial <- mc_initial(initial, pool, sites, species, whole = !isTRUE(troph$deterministic))
+    }
     record_steps <- sort(unique(record_steps[record_steps >= 1 & record_steps <= n_steps]))
     history <- if (length(record_steps))
       array(0L, c(m, k_all, length(record_steps)),
@@ -713,6 +721,8 @@ mc_setup_start <- function(st) {
     p_em <- rep(dispersal, each = m)
     p_ex <- rep(extirpation, each = m)
     at <- t(alpha)
+    # consumers do not crowd basal species
+    if (!is.null(troph)) at[troph$consumer, ] <- 0
     if (!is.null(pool_from)) pool_from <- mc_pool_from(pool_from, initial, sites, species)
     # sites open to each species at a step: `pool` and, with `pool_from`, from that step on
     inside_at <- function(step, cols) {
@@ -759,8 +769,17 @@ mc_pool <- function(pool, sites, species) {
 #' the abundances at the start as an integer matrix of sites x species; stops unless they are
 #' whole numbers, zero or more, inside `pool`
 #' @noRd
-mc_initial <- function(initial, pool, sites, species) {
+mc_initial <- function(initial, pool, sites, species, whole = TRUE) {
   initial <- site_species(initial, sites, species, "`initial`")
+  if (!whole) {
+    if (anyNA(initial) || any(initial < 0)) {
+      stop("`initial` must hold abundances, zero or more", call. = FALSE)
+    }
+    if (!is.null(pool) && any(initial[!pool] > 0)) {
+      stop("`initial` has individuals outside `pool`", call. = FALSE)
+    }
+    return(initial)
+  }
   if (any(initial < 0) || any(initial != round(initial))) {
     stop("`initial` must hold whole numbers of individuals, zero or more", call. = FALSE)
   }
@@ -947,7 +966,9 @@ mc_step_seeds <- function(st) {
     added <- 0L
     if (!is.null(pool_from)) inside <- inside_at(step, alive)
     if (step %in% seed_steps) {
-      seeds <- stats::rpois(m * k, seed_rates(seed_mean, alive, m))
+      seeds <- if (isTRUE(troph$deterministic)) {
+        matrix(seed_rates(seed_mean, alive, m), m, k)
+      } else stats::rpois(m * k, seed_rates(seed_mean, alive, m))
       added <- if (is.null(inside)) seeds else seeds * inside
       if (isTRUE(ev$mv)) {
         mc_seed_traits_mv(environment())
@@ -1111,8 +1132,9 @@ mc_step_reproduce <- function(st) {
       # depends on the phenotypes in each site
       crowding <- if (is.null(competition_hook)) n %*% at else competition_hook(n, pa)
       lam <- r_now * n / (1 + crowding)
+      if (!is.null(troph)) lam <- trophic_lambda(n, lam, troph, alive)
     }
-    n <- matrix(stats::rpois(m * k, lam), m, k)
+    n <- if (isTRUE(troph$deterministic)) lam else matrix(stats::rpois(m * k, lam), m, k)
   }), st)
   invisible(st)
 }
@@ -1169,7 +1191,8 @@ mc_step_emigrate <- function(st) {
         structure(kernels[kernel_step[step, ]], group = kernel_group[alive])
     }
     if (is.null(pool_from)) {
-      em <- em_to <- matrix(stats::rbinom(m * k, n, p_go), m, k)
+      em <- em_to <- if (isTRUE(troph$deterministic)) n * p_go else
+        matrix(stats::rbinom(m * k, n, p_go), m, k)
       open_to <- NULL
     } else {
       # sites not yet open through `pool_from` are not destinations: the emigrants that would
@@ -1178,7 +1201,8 @@ mc_step_emigrate <- function(st) {
       share <- if (is.null(disp_matrix)) {
         (matrix(colSums(open_to), m, k, byrow = TRUE) - open_to) / (m - 1)
       } else kernel_product(disp_matrix, open_to)
-      em <- matrix(stats::rbinom(m * k, n, p_go * share), m, k)
+      em <- if (isTRUE(troph$deterministic)) n * p_go * share else
+        matrix(stats::rbinom(m * k, n, p_go * share), m, k)
       em_to <- ifelse(share > 0, em / share, 0)
     }
     tot <- colSums(em)
@@ -1197,7 +1221,13 @@ mc_step_immigrate <- function(st) {
       w <- sweep(-em, 2, tot, "+")
       if (!is.null(open_to)) w[!open_to] <- 0
       imm <- matrix(0L, m, k)
-      for (j in which(tot > 0)) imm[, j] <- stats::rmultinom(1, tot[j], w[, j])
+      for (j in which(tot > 0)) {
+        # with emigrants, some other open site receives them, so the weights do not sum to 0
+        imm[, j] <- if (isTRUE(troph$deterministic)) tot[j] * w[, j] / sum(w[, j]) else
+          stats::rmultinom(1, tot[j], w[, j])
+      }
+    } else if (isTRUE(troph$deterministic)) {
+      imm <- kernel_flow(disp_matrix, em_to)
     } else if (immigration == "multinomial") {
       imm <- place_emigrants(em, disp_matrix, open_to)
     } else if (isTRUE(ev$imm_sel) && isTRUE(ev$mv)) {
@@ -1421,6 +1451,7 @@ mc_step_losses <- function(st) {
       }
     }
     if (!is.null(inside)) n[!inside] <- 0L
+    if (isTRUE(troph$deterministic)) n[n < troph$threshold] <- 0
   }), st)
   invisible(st)
 }

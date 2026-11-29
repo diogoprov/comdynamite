@@ -107,6 +107,7 @@ Other simulate metacommunities:
 \code{\link[=simulate_evolving_metacommunity]{simulate_evolving_metacommunity()}},
 \code{\link[=simulate_logistic]{simulate_logistic()}},
 \code{\link[=simulate_metacommunity]{simulate_metacommunity()}},
-\code{\link[=speciation_control]{speciation_control()}}
+\code{\link[=speciation_control]{speciation_control()}},
+\code{\link[=trophic_control]{trophic_control()}}
 }
 \concept{simulate metacommunities}

@@ -30,7 +30,8 @@ mc_dynamics(
   kernel_step = NULL,
   kernel_group = NULL,
   dispersal_site = NULL,
-  disturbance_sensitivity = 1
+  disturbance_sensitivity = 1,
+  trophic = NULL
 )
 }
 \arguments{
@@ -157,6 +158,9 @@ between 0 and 1: one value or one per species. 1 (the default) removes all the p
 disturbed site, as without this argument; lower values let species that resist the disturbance
 (for instance drought-tolerant or air-breathing fish when a lake dries out) keep their
 populations.}
+
+\item{trophic}{Optional settings from \code{\link[=trophic_control]{trophic_control()}} that make some species consumers of
+others (experimental). Not yet available with \code{evolution} or a lottery.}
 }
 \value{
 List with \code{abundance}, \code{history}, the colonisation history (\code{arrival},
@@ -188,6 +192,7 @@ Other simulate metacommunities:
 \code{\link[=simulate_logistic]{simulate_logistic()}},
 \code{\link[=simulate_metacommunity]{simulate_metacommunity()}},
 \code{\link[=simulate_static]{simulate_static()}},
-\code{\link[=speciation_control]{speciation_control()}}
+\code{\link[=speciation_control]{speciation_control()}},
+\code{\link[=trophic_control]{trophic_control()}}
 }
 \concept{simulate metacommunities}
