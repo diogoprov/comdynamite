@@ -704,6 +704,8 @@ Original papers of the methods implemented in the package.
 
 - [`anurans`](https://provetelab.org/comdynamite/reference/anurans.md) :
   Anurans of urban ponds in two Brazilian cities
+- [`livingston2017`](https://provetelab.org/comdynamite/reference/livingston2017.md)
+  : Protists in microcosm landscapes with a predator
 - [`daphniids`](https://provetelab.org/comdynamite/reference/daphniids.md)
   : Daphniids of the northeastern United States
 
