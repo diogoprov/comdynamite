@@ -74,7 +74,8 @@ Other simulate metacommunities:
 [`simulate_logistic()`](https://provetelab.org/comdynamite/reference/simulate_logistic.md),
 [`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md),
 [`simulate_static()`](https://provetelab.org/comdynamite/reference/simulate_static.md),
-[`speciation_control()`](https://provetelab.org/comdynamite/reference/speciation_control.md)
+[`speciation_control()`](https://provetelab.org/comdynamite/reference/speciation_control.md),
+[`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md)
 
 ## Examples
 

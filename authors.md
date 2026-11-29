@@ -199,6 +199,20 @@ https://doi.org/10.1111/j.1461-0248.2005.00812.x
       doi = {10.1111/j.1461-0248.2005.00812.x},
     }
 
+Haegeman, B., & Loreau, M. (2014). General relationships between
+consumer dispersal, resource dispersal and metacommunity diversity.
+Ecology Letters, 17, 175-184. https://doi.org/10.1111/ele.12214
+
+    @Article{,
+      author = {B. Haegeman and M. Loreau},
+      year = {2014},
+      title = {General relationships between consumer dispersal, resource dispersal and metacommunity diversity},
+      journal = {Ecology Letters},
+      volume = {17},
+      pages = {175--184},
+      doi = {10.1111/ele.12214},
+    }
+
 Price, G. R. (1970). Selection and covariance. Nature, 227, 520-521.
 https://doi.org/10.1038/227520a0
 

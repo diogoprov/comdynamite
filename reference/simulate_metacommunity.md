@@ -39,7 +39,8 @@ simulate_metacommunity(
   kernel_step = NULL,
   kernel_group = NULL,
   dispersal_site = NULL,
-  disturbance_sensitivity = 1
+  disturbance_sensitivity = 1,
+  trophic = NULL
 )
 ```
 
@@ -262,6 +263,13 @@ simulate_metacommunity(
   drought-tolerant or air-breathing fish when a lake dries out) keep
   their populations.
 
+- trophic:
+
+  Optional settings from
+  [`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md)
+  that make some species consumers of others (experimental). Not yet
+  available with `evolution` or a lottery.
+
 ## Value
 
 An `mc_sim` object: a list with `abundance` (sites x species matrix at
@@ -450,7 +458,8 @@ Other simulate metacommunities:
 [`simulate_evolving_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_evolving_metacommunity.md),
 [`simulate_logistic()`](https://provetelab.org/comdynamite/reference/simulate_logistic.md),
 [`simulate_static()`](https://provetelab.org/comdynamite/reference/simulate_static.md),
-[`speciation_control()`](https://provetelab.org/comdynamite/reference/speciation_control.md)
+[`speciation_control()`](https://provetelab.org/comdynamite/reference/speciation_control.md),
+[`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md)
 
 ## Examples
 

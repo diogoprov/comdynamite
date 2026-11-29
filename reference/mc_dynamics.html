@@ -98,7 +98,8 @@ their own growth rates (e.g. responses to several environmental variables).</p>
 <span>  kernel_step <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  kernel_group <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  dispersal_site <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  disturbance_sensitivity <span class="op">=</span> <span class="fl">1</span></span>
+<span>  disturbance_sensitivity <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  trophic <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -277,6 +278,11 @@ disturbed site, as without this argument; lower values let species that resist t
 (for instance drought-tolerant or air-breathing fish when a lake dries out) keep their
 populations.</p></dd>
 
+
+<dt id="arg-trophic">trophic<a class="anchor" aria-label="anchor" href="#arg-trophic"></a></dt>
+<dd><p>Optional settings from <code><a href="trophic_control.html">trophic_control()</a></code> that make some species consumers of
+others (experimental). Not yet available with <code>evolution</code> or a lottery.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -300,7 +306,8 @@ populations.</p></dd>
 <code><a href="simulate_logistic.html">simulate_logistic()</a></code>,
 <code><a href="simulate_metacommunity.html">simulate_metacommunity()</a></code>,
 <code><a href="simulate_static.html">simulate_static()</a></code>,
-<code><a href="speciation_control.html">speciation_control()</a></code></p></div>
+<code><a href="speciation_control.html">speciation_control()</a></code>,
+<code><a href="trophic_control.html">trophic_control()</a></code></p></div>
     </div>
 
     <div class="section level2">

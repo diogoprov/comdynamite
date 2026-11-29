@@ -110,7 +110,8 @@ Other simulate metacommunities:
 [`simulate_evolving_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_evolving_metacommunity.md),
 [`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md),
 [`simulate_static()`](https://provetelab.org/comdynamite/reference/simulate_static.md),
-[`speciation_control()`](https://provetelab.org/comdynamite/reference/speciation_control.md)
+[`speciation_control()`](https://provetelab.org/comdynamite/reference/speciation_control.md),
+[`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md)
 
 ## Examples
 

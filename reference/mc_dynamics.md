@@ -34,7 +34,8 @@ mc_dynamics(
   kernel_step = NULL,
   kernel_group = NULL,
   dispersal_site = NULL,
-  disturbance_sensitivity = 1
+  disturbance_sensitivity = 1,
+  trophic = NULL
 )
 ```
 
@@ -240,6 +241,13 @@ mc_dynamics(
   drought-tolerant or air-breathing fish when a lake dries out) keep
   their populations.
 
+- trophic:
+
+  Optional settings from
+  [`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md)
+  that make some species consumers of others (experimental). Not yet
+  available with `evolution` or a lottery.
+
 ## Value
 
 List with `abundance`, `history`, the colonisation history (`arrival`,
@@ -263,7 +271,8 @@ Other simulate metacommunities:
 [`simulate_logistic()`](https://provetelab.org/comdynamite/reference/simulate_logistic.md),
 [`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md),
 [`simulate_static()`](https://provetelab.org/comdynamite/reference/simulate_static.md),
-[`speciation_control()`](https://provetelab.org/comdynamite/reference/speciation_control.md)
+[`speciation_control()`](https://provetelab.org/comdynamite/reference/speciation_control.md),
+[`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md)
 
 ## Examples
 
