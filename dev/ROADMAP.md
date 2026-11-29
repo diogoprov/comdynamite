@@ -359,6 +359,24 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    motor (61% contra 47% sem distúrbio). Artigo `replication-livingston` com GIF
    (`data-raw/animation_livingston2017.R`): presença do Didinium nas semanas 3–6, observado
    contra dispersão 0,1 e 0,02, e partição completa contra parcial.
+2s. **Bloco I, item (vii), evolução de traits tróficos (Guariento et al. 2026), feito em
+   2026-11-29: (a)–(c) validados** (branch `block-i-adaptive`). (a) `trophic_control(trait_attack
+   = )` (experimental, feito por um agente Fable): ataque efetivo a_ij·c_i(x_i)·v_j(x_j), com o
+   traço único de `evolution_control()` (média genética presa a `range`), seleção ΔX = G·dw/dx·dt
+   a partir da taxa per capita trófica; consumidores não são selecionados pelo ambiente; recusa
+   vários traços, `loci`, `immigrant_selection`, `variance_selection` e loteria.
+   `data-raw/validation_guariento2026.R` (critério fixado antes, recurso com passo logístico
+   exato r = exp(λK·dt)): 24 de 24 passam, x final 0,742/0,372/0,187/0,076 contra 0,739/0,370/
+   0,1845/0,074 (K 5–50, α = 2, de x0 = 0,2 e 0,9) e x = 1 com α ≤ 1. (b) `adaptive_dynamics()`
+   (experimental): PIP, gradiente de seleção e classificação das estratégias singulares (ES, CS:
+   CSS, ramificação, Garden of Eden, repelente; Geritz et al. 1998), `plot()` em ggplot2. (c)
+   `data-raw/validation_adaptive_dynamics.R`, fitness de invasão pelo motor: A2 (α ≤ 1, seleção
+   para x = 1) passa; A1 (x* a menos de 0,01, CSS) falhou como pré-registrado (0,756/0,386/0,201/
+   0,089), porque o passo de Beverton–Holt com r = 1 + λK·dt baixa o R de equilíbrio (2,81
+   contra 3,24 em K = 10); post hoc, com o passo exato, passa (0,744/0,374/0,189/0,078). O piloto
+   de clones tinha o mesmo viés. Abertos: fenótipo registrado com plasticidade pode sair de
+   `range`; o `optimum` dos basais com `vulnerability` faz dois papéis; (d) extensão espacial ao
+   longo do gradiente de K.
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças
@@ -661,6 +679,8 @@ Dados de Livingston et al. (2017) e replicação feitos em 2026-11-29 (ver 2p): 
 qualitativa falhou. Banco de dormência e cisto feitos em 2026-11-29 (`dormancy_control()`, ver
 2q): o cisto explica a queda do efeito do predador com o distúrbio, não o C3. Mecanismo post
 hoc (ver 2r): com dispersão do predador 5–10 vezes menor que a das presas, C1–C3 passam.
+Evolução de traits tróficos (vii) feita em 2026-11-29 (ver 2s): `trait_attack` e
+`adaptive_dynamics()` reproduzem os x* de Guariento et al. (2026).
 Plano: (i) ler Guzman et al. e os modelos espaciais de teias já publicados antes de escrever
 código, entre eles Pillai et al. (2011, PNAS, doi:10.1073/pnas.1106235108), Gravel et al.
 (2011, PLoS ONE, doi:10.1371/journal.pone.0019374) e Haegeman & Loreau (2014, Ecology

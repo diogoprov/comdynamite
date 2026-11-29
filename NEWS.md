@@ -1,5 +1,22 @@
 # comdynamite (development version)
 
+- `trophic_control()` gains `trait_attack` (experimental): with `evolution`, the attack rates
+  of a consumer on its resources and of its predators on it can depend on an evolving trait,
+  through functions of the trait given by the user, and the trait evolves along the gradient of
+  the trophic per capita growth rate. `trophic` now works together with `evolution` (one
+  trait). In `data-raw/validation_guariento2026.R`, a prey that allocates between consumption
+  and defence evolved to the singular strategies of Guariento et al. (2026) at four carrying
+  capacities, within 0.003, and to full allocation to consumption with a strong or neutral
+  trade-off, as in the article.
+
+- New `adaptive_dynamics()` (experimental) analyses the evolution of a trait by small mutations
+  from an invasion fitness given by the user: pairwise invasibility plot, selection gradient and
+  singular strategies classified by evolutionary and convergence stability (Geritz et al. 1998),
+  with a `plot()` method. In `data-raw/validation_adaptive_dynamics.R`, with the invasion fitness
+  computed by the engine, it found the singular strategies of Guariento et al. (2026) only after
+  the logistic growth of the resource was written as its exact one-step solution; with the
+  first, approximate encoding, they lay about 0.015 too high (see the script).
+
 - New `dormancy_control()` (experimental) gives each population of `simulate_metacommunity()`
   and `mc_dynamics()` a local bank of dormant individuals, through the new argument
   `dormancy`, as in the seed-bank model of Wisnoski & Shoemaker (2022): at each step,
