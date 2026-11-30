@@ -8,6 +8,13 @@
   the rise of trait variation with urban cover smaller. Lower connectivity lowered, rather than
   raised, maladaptation, and trait variation rose with urban cover in every setting.
 
+- New `trophic_levels()` and `trophic_stats()` (experimental). `trophic_levels()` assigns each
+  species of a food web from `trophic_control()` to a trophic level by the shortest chain to a
+  basal species, and `trophic_stats()` gives the community and temporal statistics of
+  `summary_stats()` for each level, with the share of species that persist. The help of
+  `trophic_control()` now explains how levels disperse, are lost and move along routes of
+  their own, and how it relates to `food_web_dynamics()`.
+
 - New article "Defence along a gradient of resource supply", with an animation: the
   defence-competition trade-off of Guariento et al. (2026) on a chain of patches along a
   gradient of carrying capacity (`data-raw/spatial_guariento2026.R`). Dispersal kept variation in

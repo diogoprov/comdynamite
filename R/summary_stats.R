@@ -269,8 +269,8 @@ temporal_stats <- function(series) {
     mean_or_na(apply(values, 1, stats::sd)[means > 0] / means[means > 0])
   }
   turnover <- vapply(seq_len(steps - 1), function(t) {
-    now <- series[, , t]
-    after <- series[, , t + 1]
+    now <- matrix(series[, , t], dim(series)[1])
+    after <- matrix(series[, , t + 1], dim(series)[1])
     rowSums(abs(now - after)) / (rowSums(now) + rowSums(after))
   }, numeric(dim(series)[1]))
   c(cv_population = cv(matrix(series, ncol = steps)), cv_site = cv(apply(series, c(1, 3), sum)),
