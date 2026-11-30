@@ -421,6 +421,20 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    espaço em passos discretos); `food_web_rates()` é análise de taxas em árvores e fica com o
    item (iv) do Bloco D. Ficam abertos, fora do fechamento: os dois itens de depois do D5 e a
    interface geral de teias que a ajuda de `trophic_control()` anuncia.
+2w. **Bloco K, item (ii), gradiente de urbanização, feito em 2026-11-29: U1, U3 e U4 passam, U2
+   falha no sentido oposto** (branch `block-k-urban`). `data-raw/urban_gradient.R`: as 40 poças
+   de `anurans` (kernel exponencial de 3 km, cidades isoladas), cobertura urbana como ambiente,
+   44 espécies com ótimo realizado (média da cobertura urbana ponderada pelas contagens), G = 10,
+   urbanização em rampa (`env_time`, de metade da cobertura observada até ela) com ruído de
+   desvio 10; fatorial conectividade (`dispersal_site`, 1 − 0,8u/100) × variância (ruído vezes o
+   mesmo fator), 100 réplicas, mais 10 locos para o U4. Critérios na diferença de inclinações
+   contra a cobertura urbana: U1 (variação de traits, menor variância) −12% da inclinação, passa;
+   U2 (carga, menor conectividade) −14%, falha, a carga das poças urbanas cai de 0,32 para 0,29,
+   carga de migração (interpretação); U3 (extirpação) +14%, passa, 0,37 para 0,41; U4
+   (variância genética com locos) −7%, passa. U1 e U4 só passam em termos relativos: variação de
+   traits e variância genética sobem com a cobertura urbana em todas as células (26 contra 310;
+   22 contra 56), sem homogeneização em termos absolutos. Artigo `urban-gradient` com GIF
+   (`data-raw/animation_urban_gradient.R`).
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças
@@ -825,7 +839,7 @@ conectividade (`dispersal_site`, `kernels`), com `evolution`, medindo maladapta�
 persistência e variância de traits ao longo do gradiente, para testar as hipóteses do projeto
 (homogeneização e restrição da variação de traits; isolamento, menos fluxo gênico, fixação mais
 rápida, maladaptação e extinção local). Ancorar só nos dados públicos de `anurans`; resultados
-de manuscritos não publicados ficam fora. Objetivos 1 e 3.
+de manuscritos não publicados ficam fora. Objetivos 1 e 3. **Feito em 2026-11-29 (ver 2w).**
 (iii) o item (i) do Bloco D (traits de indivíduos que afetam a dinâmica) serve ao objetivo 3;
 a análise intra e interespecífica em várias paisagens já é coberta por `trait_flex()` (com
 `city` em `env`), `trait_gradient()` e `nested_variance()`.
@@ -834,6 +848,39 @@ a análise intra e interespecífica em várias paisagens já é coberta por `tra
 simulada (ótimos e `sigma`). Depende do item (i) do Bloco D, porque hoje os indivíduos são
 sorteados depois da simulação e não têm aptidão própria; no lado empírico, exige uma medida de
 aptidão junto da morfometria. Objetivo 1.
+
+**Bloco L, motor individual (IBM), próximo bloco depois do K (pedido em 2026-11-29).** Item (i)
+do Bloco D (traits de indivíduos que afetam a dinâmica) como motor separado e opcional, sem
+mexer em `simulate_metacommunity()`. Razão científica: o artigo de replicação de Leibold et
+al. (2019) e o Bloco H descartaram, uma a uma, as explicações do lado das populações para a
+falta de dominância local (imigrantes fundidos à média, deriva e efeito fundador, G constante,
+G dinâmica, locos, seleção mais forte); a explicação que sobra é a individual (imigrantes mal
+adaptados removidos um a um, populações pequenas com menos variância), que o motor de
+populações não testa. Plano: (i) `simulate_individuals()` (nome provisório): indivíduos com
+vetor de traits e valor genético; prole com a média dos pais mais desvio de segregação G/2, ou
+clonal; sobrevivência ou fecundidade pelo nicho gaussiano de `growth_rates()`; dispersão
+individual pelos kernels existentes; recrutamento em loteria de microsítios, como o motor de
+populações já faz; (ii) saída na classe `mc_sim`, com `history`, médias e variâncias genéticas
+por população e retratos dos indivíduos em `record_steps`, para que `summary_stats()`,
+`maladaptation()`, `persistence()`, `trait_change()` e `sample_individuals()` funcionem sem
+mudança; (iii) validação com critérios fixados antes: no limite de muitos microsítios,
+reproduzir o motor de populações com loteria; depois, os modelos individuais de Urban & De
+Meester (2009) e Leibold et al. (2019), com a dominância local como alvo; (iv) R puro e
+vetorizado, sem Rcpp (o pacote não tem `src/`); medir o custo e só reconsiderar código
+compilado se os estudos ficarem inviáveis. Alternativa a avaliar antes de escrever o motor
+(sugestão do usuário em 2026-11-29): reaproveitar pacotes MIT do CRAN em `Suggests`, o
+`individual` (mrc-ide, 0.1.9, R6 e C++, tempo discreto, variáveis por indivíduo, processos e
+eventos; feito para epidemiologia) e o `IBMPopSim` (1.1.0, tempo contínuo com eventos de
+Poisson e interações por kernel, mas compila o modelo em C++ na máquina do usuário e importa
+dplyr e readr); critério: um protótipo do caso de Leibold et al. (2019) em cada um, comparando
+custo, encaixe com a saída `mc_sim` e peso de dependências com a versão em R puro; (v) ligar com o item (iv) do Bloco K (gradientes de
+Lande & Arnold com aptidão individual realizada) e preencher as lacunas dos modelos
+individuais no mapa de aninhamento. Estimativa: 800 a 1.200 linhas de R mais testes, três ou
+quatro blocos de trabalho, com o núcleo para um subagente Fable. Custos: dois motores para
+manter coerentes, mais API e documentação srr antes do CRAN (adia a 1.0.0 se entrar antes), e
+uma exceção à frase de posicionamento "populações e genética quantitativa no tempo ecológico"
+(o preprint em revisão não muda). Coerente com o posicionamento modular (Cabral et al. 2017)
+por ser opcional e ter a mesma saída.
 
 **Limitações do manuscrito fora do escopo.** A segunda (estrutura de estágios, restrições
 metabólicas, paisagens que mudam em tempo geológico) não entra: o pacote fica no tempo
@@ -846,7 +893,7 @@ descrito na seção de métodos; só entra no pacote se tiver poder.
 **v1.0.0 (CRAN).** Depois do bloco A e da Fase 4, que são os que ainda mexem na API. Os blocos
 C a H são estudos e artigos que podem seguir depois do CRAN, sem mudar assinaturas. O bloco I
 muda o motor; se entrar antes do CRAN, adia a 1.0.0, e depois dele pode vir como função nova
-sem quebrar `simulate_metacommunity()`. O bloco J (artigo-vitrine) entra antes da 1.0.0, depois do bloco A.
+sem quebrar `simulate_metacommunity()`. O bloco J (artigo-vitrine) entra antes da 1.0.0, depois do bloco A. O bloco L (IBM) segue o bloco K; se entrar antes do CRAN, adia a 1.0.0, como o I.
 
 ## Visão
 
