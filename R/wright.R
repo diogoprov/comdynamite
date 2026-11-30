@@ -27,7 +27,11 @@
 #' phenotypic wright, and a significant difference is not evidence of adaptation by itself.
 #' The value of \eqn{\sigma}{sigma} is rarely known for natural populations: giving several
 #' values shows how the conclusion depends on it. In a simulation it can be computed from the
-#' dispersal kernel with [kernel_sigma()].
+#' dispersal kernel with [kernel_sigma()]. In simulations with known dispersal (article "What
+#' the wright can and cannot tell"), the size of the phenotypic wright did not identify
+#' whether divergence came from local selection, plasticity or drift, since their ranking
+#' changed with the dispersal kernel; the association between divergence and environmental
+#' difference, given distance, separated them better.
 #'
 #' @param x Numeric vector with the trait of each individual, without missing values.
 #' @param group Population of each individual, a vector of the same length as `x` (converted
