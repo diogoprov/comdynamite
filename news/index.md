@@ -1,6 +1,6 @@
 # Changelog
 
-## comdynamite (development version)
+## comdynamite 0.13.0
 
 - New
   [`trophic_levels()`](https://provetelab.org/comdynamite/reference/trophic_levels.md)
