@@ -403,6 +403,20 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    trecho menor do gradiente (variância local em d_N = 0,01 cai de 0,0036 para 0,0018). Artigo
    `defence-gradient` atualizado e passa a citar McPeek, Resetarits & Holt (2024, Phil. Trans.
    R. Soc. B, doi:10.1098/rstb.2023.0126) sobre distorções de abundância pela dispersão em teias.
+2v. **Bloco K, item (ii), gradiente de urbanização, feito em 2026-11-29: U1, U3 e U4 passam, U2
+   falha no sentido oposto** (branch `block-k-urban`). `data-raw/urban_gradient.R`: as 40 poças
+   de `anurans` (kernel exponencial de 3 km, cidades isoladas), cobertura urbana como ambiente,
+   44 espécies com ótimo realizado (média da cobertura urbana ponderada pelas contagens), G = 10,
+   urbanização em rampa (`env_time`, de metade da cobertura observada até ela) com ruído de
+   desvio 10; fatorial conectividade (`dispersal_site`, 1 − 0,8u/100) × variância (ruído vezes o
+   mesmo fator), 100 réplicas, mais 10 locos para o U4. Critérios na diferença de inclinações
+   contra a cobertura urbana: U1 (variação de traits, menor variância) −12% da inclinação, passa;
+   U2 (carga, menor conectividade) −14%, falha, a carga das poças urbanas cai de 0,32 para 0,29,
+   carga de migração (interpretação); U3 (extirpação) +14%, passa, 0,37 para 0,41; U4
+   (variância genética com locos) −7%, passa. U1 e U4 só passam em termos relativos: variação de
+   traits e variância genética sobem com a cobertura urbana em todas as células (26 contra 310;
+   22 contra 56), sem homogeneização em termos absolutos. Artigo `urban-gradient` com GIF
+   (`data-raw/animation_urban_gradient.R`).
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças
@@ -807,7 +821,7 @@ conectividade (`dispersal_site`, `kernels`), com `evolution`, medindo maladapta�
 persistência e variância de traits ao longo do gradiente, para testar as hipóteses do projeto
 (homogeneização e restrição da variação de traits; isolamento, menos fluxo gênico, fixação mais
 rápida, maladaptação e extinção local). Ancorar só nos dados públicos de `anurans`; resultados
-de manuscritos não publicados ficam fora. Objetivos 1 e 3.
+de manuscritos não publicados ficam fora. Objetivos 1 e 3. **Feito em 2026-11-29 (ver 2v).**
 (iii) o item (i) do Bloco D (traits de indivíduos que afetam a dinâmica) serve ao objetivo 3;
 a análise intra e interespecífica em várias paisagens já é coberta por `trait_flex()` (com
 `city` em `env`), `trait_gradient()` e `nested_variance()`.

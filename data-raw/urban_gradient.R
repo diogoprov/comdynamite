@@ -40,6 +40,16 @@
 #      variance is lower than with unchanged connectivity, and the interval excludes 0.
 # The same differences in the other level of the other factor are reported, not tested.
 #
+# Result (2026-11-29, 100 replicates per cell, 1.3 min with 12 cores): U1, U3 and U4 passed and
+# U2 failed in the opposite direction. Differences of slopes (95% interval): U1 -0.57 (-0.67 to
+# -0.47); U2 -0.00056 (-0.00066 to -0.00046); U3 +0.00052 (+0.00042 to +0.00062); U4 -0.030
+# (-0.035 to -0.024). U1 and U4 pass only as relative effects: trait variation and genetic
+# variance rise with urban cover in every cell (trait variation 26 in ponds with at most 10%
+# cover against 310 above 50%; genetic variance with loci 22 against 56), and the reduced
+# variance or connectivity only makes the rise smaller (12% and 7% of the slope). Reduced
+# connectivity lowered the load of urban ponds (0.32 to 0.29 above 50% cover), which seems to
+# reflect a lower migration load, and raised their extirpation (0.37 to 0.41).
+#
 # Run from the root of the package: Rscript data-raw/urban_gradient.R. REPS, CORES and OUTPUT
 # change the run (REPS = 3 for the pilot).
 suppressMessages(devtools::load_all(".", quiet = TRUE))
@@ -69,7 +79,7 @@ reduction <- 1 - 0.8 * urban / 100
 land <- landscape_points(anurans$coords, env = pre, disp_scale = 3, lonlat = TRUE)
 loci <- list(n = 10, effect = 5, mutation = 1e-3)
 
-one_run <- function(connectivity, variance, rep, genetics = "infinitesimal") {
+one_run <- function(connectivity, variance, rep, genetics = "infinitesimal", keep = FALSE) {
   set.seed(1000 * rep + 11)
   z <- matrix(stats::rnorm(length(urban) * n_steps), length(urban))
   noise_sd <- if (variance == "reduced") 10 * reduction else rep(10, length(urban))
@@ -80,6 +90,7 @@ one_run <- function(connectivity, variance, rep, genetics = "infinitesimal") {
   sim <- simulate_metacommunity(land, traits, alpha, dispersal = 0.05, n_steps = n_steps,
                                 env_time = env_time, record_steps = record,
                                 dispersal_site = dsite, evolution = evo)
+  if (keep) return(sim)
   responses(sim, genetics)
 }
 
