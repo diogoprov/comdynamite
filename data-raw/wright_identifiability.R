@@ -48,6 +48,27 @@
 #      AUC of a logistic regression on the median phenotypic wright and the environmental
 #      association (fitted on half the replicates, assessed on the other half) is at least
 #      0.8, in every cell.
+#
+# Result (2026-11-29, 19200 runs in 1.2 min): W1 passed, W2, W3 and W4 failed.
+#   W1 no microgeographic pair in any null replicate.
+#   W2 failed in part: the median wright under selection exceeded the 95th percentile of the
+#      null in every replicate of every cell, but with a Gaussian kernel of scale 1 the share
+#      of microgeographic pairs was 0.11 to 0.12, below 0.2.
+#   W3 failed in its first part: the median phenotypic wright did separate selection from
+#      plasticity in most cells, but in a direction that changed with the kernel (AUC of
+#      selection over plasticity from 0.001 with wide kernels, where plasticity gave larger
+#      values, to 0.997 with a narrow Gaussian kernel); the genetic wright separated them
+#      perfectly (AUC 1) in every cell.
+#   W4 failed in its first part for the same reason (AUC 0.01 to 0.97); the logistic
+#      regression on the wright and the environmental association separated drift from
+#      selection in every cell (AUC 0.97 to 1).
+# The calibration matched the magnitude of divergence on average over cells, not within each:
+# the median wright under selection stayed near 0.9 to 1.0 at every kernel scale, whereas
+# under drift and plasticity it rose from 0.7-0.8 to 1.3-1.4 with the scale. So the magnitude
+# of the phenotypic wright does not identify the process: which process gives the larger
+# value depends on dispersal. Post hoc, not in the criteria: the environmental association
+# was 0.91 under plasticity, 0.24 to 0.27 under selection and 0 under drift (medians), and
+# separated plasticity from selection with AUC 0.84 to 1 (1 in 11 of 12 cells).
 library(comdynamite)
 options(comdynamite.cite = FALSE)
 
