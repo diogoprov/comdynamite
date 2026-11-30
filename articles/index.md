@@ -37,6 +37,8 @@
   supply](https://provetelab.org/comdynamite/articles/defence-gradient.md):
 - [Evolution along a gradient of
   urbanisation](https://provetelab.org/comdynamite/articles/urban-gradient.md):
+- [Measuring selection on simulated
+  individuals](https://provetelab.org/comdynamite/articles/selection-gradients.md):
 - [Quantitative genetics in the
   metacommunity](https://provetelab.org/comdynamite/articles/quantitative-genetics.md):
 
