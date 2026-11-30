@@ -233,6 +233,7 @@ articles:
   - articles/river-persistence
   - articles/defence-gradient
   - articles/urban-gradient
+  - articles/selection-gradients
   - articles/quantitative-genetics
 - title: Validation
   navbar: Validation

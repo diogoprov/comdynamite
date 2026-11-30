@@ -32,6 +32,18 @@
 #      interval covers the true value in 90% to 98% of the populations.
 # For each criterion, the smallest n that meets it is reported as well.
 #
+# Result (2026-11-29, 20 simulations, 15492 of 15904 populations kept): L1, L2 and L3 passed,
+# and each criterion was met from n = 25. The mean error of beta was below 0.001 (mean |beta|
+# 0.06 to 0.08) and of gamma below 0.004 (mean |gamma| 0.017 to 0.020), and the intervals
+# covered the true values in 94.6% to 96.5% of the populations.
+#
+# Post hoc (computed after the criteria, and declared as such): precision and power. The root
+# mean square error of beta fell from 0.128 (n = 25) to 0.027 (n = 400), and the share of
+# populations in which beta differed from 0 rose from 10% to 56%; for |beta| > 0.1 it rose from
+# 18% to 98%, with 84% at n = 200. Gamma, about -0.02 here, was detected in 5% to 7% of the
+# populations at any n, the rate of false positives: the weak stabilising selection of a niche
+# much wider than the phenotypic variation seems out of reach of the quadratic regression.
+#
 # Run from the root of the package: Rscript data-raw/selection_gradients.R. REPS, CORES and
 # OUTPUT change the run.
 suppressMessages(devtools::load_all(".", quiet = TRUE))
@@ -122,8 +134,18 @@ if (sys.nframe() == 0) {
     i <- which(rev(cumprod(rev(ok))) == 1)
     if (length(i)) by_n$n[min(i)] else NA_real_
   }, numeric(1))
+  # post hoc, after the criteria: precision and power by n
+  power <- do.call(rbind, lapply(split(est, est$n), function(d) {
+    strong <- abs(d$beta) > 0.1
+    data.frame(n = d$n[1], rmse_beta = sqrt(mean((d$beta_hat - d$beta)^2)),
+               rmse_gamma = sqrt(mean((d$gamma_hat - d$gamma)^2)),
+               power_beta = mean(d$beta_lo > 0 | d$beta_hi < 0),
+               power_beta_strong = mean((d$beta_lo > 0 | d$beta_hi < 0)[strong]),
+               power_gamma = mean(d$gamma_lo > 0 | d$gamma_hi < 0))
+  }))
   minutes <- as.numeric(difftime(Sys.time(), started, units = "mins"))
   saveRDS(list(estimates = est_all, by_n = by_n, criteria = criteria, smallest = smallest,
+               post_hoc_power = power,
                excluded = c(total = nrow(est_all), kept = nrow(est)), minutes = minutes,
                settings = list(reps = reps, sizes = sizes, sigma = sigma, r_max = r_max,
                                g_var = g_var, e_var = e_var, n_steps = n_steps),
@@ -131,6 +153,7 @@ if (sys.nframe() == 0) {
   print(by_n, digits = 3, row.names = FALSE)
   print(criteria)
   print(smallest)
+  print(power, digits = 3, row.names = FALSE)
   cat("populations kept:", nrow(est), "of", nrow(est_all), "\n")
   cat(round(minutes, 1), "min\n")
 }

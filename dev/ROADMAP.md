@@ -417,6 +417,21 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    traits e variância genética sobem com a cobertura urbana em todas as células (26 contra 310;
    22 contra 56), sem homogeneização em termos absolutos. Artigo `urban-gradient` com GIF
    (`data-raw/animation_urban_gradient.R`).
+2w. **Bloco K, item (iv), recuperação dos gradientes de seleção, feito em 2026-11-29: L1, L2 e L3
+   passam; Bloco K fechado** (branch `block-k-lande-arnold`). `data-raw/selection_gradients.R`:
+   20 simulações (grade 6 × 6, oito espécies, σ = 15, G = 4, V_E = 1, aquecimento de 0,1 por
+   passo), indivíduos de `sample_individuals(source = "evolution")` com n de 25 a 400 e prole
+   Poisson com média igual à taxa de crescimento do nicho gaussiano; β e γ de Lande & Arnold
+   (1983, Evolution 37: 1210–1226, doi:10.1111/j.1558-5646.1983.tb00236.x, conferido no
+   Crossref) contra os valores analíticos. Os três critérios passam já com n = 25 (erro médio de
+   β < 0,001, de γ < 0,004; cobertura de 94,6% a 96,5%). Post hoc: poder para β ≠ 0 de 10% (n =
+   25) a 56% (n = 400), e para |β| > 0,1 de 18% a 98% (84% com n = 200); γ (≈ −0,02, nicho
+   largo) detectado em 5% a 7% com qualquer n, a taxa de falsos positivos. Feito sem o item (i)
+   do Bloco D: a aptidão vem do nicho do modelo aplicado aos indivíduos amostrados. Artigo
+   `selection-gradients` com GIF (`data-raw/animation_selection_gradients.R`). O item (iii) foi
+   fechado como coberto: a análise intra e interespecífica já existe (`trait_flex()`,
+   `trait_gradient()`, `nested_variance()`), e traits de indivíduos que afetam a dinâmica ficam
+   no Bloco L (IBM).
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças
@@ -792,7 +807,7 @@ de navegação como porta de entrada da seção "Simulating data". Depende de a 
 estar estável; recomendação: escrever depois do bloco A e antes da 1.0.0, e usar o texto
 também no preprint.
 
-**Bloco K, projeto FUNDECT/CNPq "Reconciling phenotypic evolution with metacommunity theory"
+**Bloco K, projeto FUNDECT/CNPq "Reconciling phenotypic evolution with metacommunity theory" (fechado em 2026-11-29: (i), (ii) e (iv) feitos, (iii) coberto; ver 2n, 2v e 2w)
 (pedido em 2026-11-21).** Objetivos em
 https://provetelab.org/projects.html#reconciling-phenotypic-evolution-with-metacommunity-theory:
 (1) urbanização e paisagem adaptativa de traits de várias dimensões do nicho; (2) contribuição
@@ -824,12 +839,12 @@ rápida, maladaptação e extinção local). Ancorar só nos dados públicos de 
 de manuscritos não publicados ficam fora. Objetivos 1 e 3. **Feito em 2026-11-29 (ver 2v).**
 (iii) o item (i) do Bloco D (traits de indivíduos que afetam a dinâmica) serve ao objetivo 3;
 a análise intra e interespecífica em várias paisagens já é coberta por `trait_flex()` (com
-`city` em `env`), `trait_gradient()` e `nested_variance()`.
+`city` em `env`), `trait_gradient()` e `nested_variance()`. **Fechado como coberto em 2026-11-29 (ver 2w); traits de indivíduos que afetam a dinâmica passam ao Bloco L.**
 (iv) opcional: estudo de recuperação de gradientes de seleção de Lande & Arnold (1983)
 [referência a conferir] a partir de indivíduos simulados, contra a paisagem adaptativa
 simulada (ótimos e `sigma`). Depende do item (i) do Bloco D, porque hoje os indivíduos são
 sorteados depois da simulação e não têm aptidão própria; no lado empírico, exige uma medida de
-aptidão junto da morfometria. Objetivo 1.
+aptidão junto da morfometria. Objetivo 1. **Feito em 2026-11-29 sem o Bloco D (ver 2w).**
 
 **Bloco L, motor individual (IBM), próximo bloco depois do K (pedido em 2026-11-29).** Item (i)
 do Bloco D (traits de indivíduos que afetam a dinâmica) como motor separado e opcional, sem
