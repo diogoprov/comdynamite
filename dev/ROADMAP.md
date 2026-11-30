@@ -10,7 +10,13 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
 
 ## Próximos passos (2026-11-26)
 
-0. **0.12.0 em 2026-11-26** (tag `v0.12.0`; release no GitHub em 2026-11-27, DOI
+0. **0.13.0 em 2026-11-29** (tag `v0.13.0`): fecha o bloco I (metacomunidades multitróficas),
+   com `trophic_control()` (PR #184), `dormancy_control()` (PR #186), `trait_attack` e
+   `adaptive_dynamics()` (PR #188), `trophic_levels()` e `trophic_stats()` (PR #191), além de
+   `trait_change()` do bloco K, item (i) (PR #183), e os estudos e artigos em `data-raw` e no
+   site (ver 2n a 2v). Seguem abertos: os dois itens de depois do D5 e a interface geral de
+   teias.
+0a. **0.12.0 em 2026-11-26** (tag `v0.12.0`; release no GitHub em 2026-11-27, DOI
    `10.5281/zenodo.24588970`): fecha o bloco C (inferência por ABC: robustez),
    itens (i) a (v) e (vii) a (xii), com `abc_calibrate()` (PR #179), `abc_sequential()` (PR
    #180), `temporal_step` em `population_stats()` (PR #177), o DOI de download do GBIF para os
