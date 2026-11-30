@@ -199,6 +199,31 @@ when the predator also dispersed and at <span class="math inline">d_N =
 0.5</span> when it did not, and then declined. The relationship has the
 expected hump shape, but the peak lies at a dispersal about 20 times
 higher than we anticipated.</p>
+<p>After D4 failed, we proposed an explanation and tested it with new
+criteria fixed before running (script
+<code>data-raw/spatial_guariento2026_d5.R</code>). With clones, a patch
+keeps the phenotypes of other patches as sink populations, at a share
+that should depend on the ratio between dispersal and the deficit in
+growth rate of an immigrant phenotype. On the chain of 10 patches, the
+optimal phenotype of a neighbour grows about 0.019 per unit of time more
+slowly than the local one, which would place the peak of local variance
+near the rates we observed. With 20 patches over the same range of <span class="math inline">K</span>, that deficit falls to about a quarter, so
+the peak should move to lower dispersal. We predicted (D5a) that the
+peak would fall by a factor of 2 to 8, and (D5b) that with 20 patches
+the regional variance would collapse at high dispersal only when the
+predator dispersed. D5b passed: the regional variance fell from 0.008 to
+0.003 when the predator dispersed and did not fall when it stayed put.
+D5a failed, and in the opposite direction: with 20 patches the peak
+moved to higher dispersal, from 0.2 to 0.5 when the predator dispersed
+and from 0.75 to the end of the grid (2) when it did not. The
+explanation by the deficit of a neighbouring phenotype alone is
+therefore refuted. A possible reason, which we did not test, is that
+with more patches the same dispersal rate per patch moves genes over a
+shorter stretch of the gradient, so that homogenising the chain requires
+more dispersal. In agreement with this, the local variance at each low
+rate of dispersal was about half as large with 20 patches as with 10
+(0.0018 against 0.0036 at <span class="math inline">d_N =
+0.01</span>).</p>
 <div class="float">
 <img src="defence_variance.png" alt="Variance of the allocation among clones, weighted by biomass, within patches (mean over patches) and over the whole chain, against prey dispersal. Notice that the regional variance collapses at high dispersal only when the predator also disperses. Rates above 0.2 per unit of time are post hoc."><div class="figcaption">Variance of the allocation among clones,
 weighted by biomass, within patches (mean over patches) and over the
@@ -215,7 +240,11 @@ variance remained high. Our interpretation, which we did not test, is
 that a sedentary predator keeps densities that differ among patches, so
 the selection on defence keeps differing as well, whereas a mobile
 predator spreads its pressure evenly and removes the gradient of
-selection.</p>
+selection. McPeek et al. (2024) showed, in simple food webs, that
+dispersal shifts local abundances away from those favoured by local
+conditions, and that the size of these shifts depends on how each
+interacting species disperses, which is consistent with the decisive
+role of predator movement here.</p>
 <div class="float">
 <img src="defence_clones.gif" alt="Share of prey biomass held by each clone along the gradient, over the first 1500 units of time, without dispersal and with a prey dispersal of 0.2 per unit of time, with and without dispersal of the predator. Crosses mark the singular strategy of an isolated patch."><div class="figcaption">Share of prey biomass held by each clone along
 the gradient, over the first 1500 units of time, without dispersal and
@@ -233,8 +262,10 @@ dispersal far higher than we expected. Gene flow also made poor patches
 more defended than their local optimum, since it came mostly from the
 productive patches. Whether variation in defence survives at the scale
 of the region depends on the predator: it was lost when the predator
-moved as fast as the prey, and kept when the predator stayed put. These
-results come from one chain of ten patches, one trade-off shape (<span class="math inline">\alpha = 2</span>) and deterministic dynamics, and
+moved as fast as the prey, and kept when the predator stayed put. The
+position of the peak of local variation depended on the number of
+patches in a way our first explanation did not predict. These results
+come from chains of ten and twenty patches, one trade-off shape (<span class="math inline">\alpha = 2</span>) and deterministic dynamics, and
 they extend the single-patch model of Guariento et al. (2026), which did
 not consider space.</p>
 </div>
@@ -245,6 +276,10 @@ not consider space.</p>
 Santangelo, J. M., Carneiro, L. S., &amp; Caliman, A. (2026).
 Defense-competition trade-offs shape prey eco-evolutionary dynamics
 across environmental gradients. <em>Ecology</em>, 107, e70518. <a href="https://doi.org/10.1002/ecy.70518" class="external-link uri">https://doi.org/10.1002/ecy.70518</a></p>
+<p>McPeek, M. A., Resetarits, W. J., &amp; Holt, R. D. (2024). The
+evolution of passive dispersal versus habitat selection have differing
+emergent consequences in metacommunities. <em>Philosophical Transactions
+of the Royal Society B</em>, 379, 20230126. <a href="https://doi.org/10.1098/rstb.2023.0126" class="external-link uri">https://doi.org/10.1098/rstb.2023.0126</a></p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
