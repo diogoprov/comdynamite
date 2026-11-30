@@ -63,6 +63,15 @@
 #   U1 to U4 as above, each judged again on the calibrated run.
 # Output in data-raw/urban_gradient_calibrated.rds.
 #
+# Calibrated result (2026-11-29, 100 replicates per cell, 2.9 min with 12 cores): C0 passed with
+# a median of 0.0059 haldanes (67th percentile of the PROCEED records with 100 to 1000
+# generations, against 0.020 and the 95th percentile for the original ramp, by the same
+# measure), above the target, perhaps because the noise of the environment enters the change
+# between the two ends of the ramp. U1, U3 and U4 passed and U2 failed again in the opposite
+# direction: U1 -1.22 (-1.28 to -1.15); U2 -0.00025 (-0.00030 to -0.00020); U3 +0.00052
+# (+0.00043 to +0.00062); U4 -0.043 (-0.049 to -0.038). The slower ramp lowered the slope of
+# the load about tenfold and left the conclusions unchanged.
+#
 # Run from the root of the package: Rscript data-raw/urban_gradient.R. REPS, CORES, RAMP and
 # OUTPUT change the run (REPS = 3 for the pilot; RAMP = 500 for the calibrated run).
 suppressMessages(devtools::load_all(".", quiet = TRUE))

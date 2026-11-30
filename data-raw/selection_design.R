@@ -42,6 +42,14 @@
 #      PROCEED the change of beta along the gradient is hard to detect with 2000 individuals.
 # Output in data-raw/selection_design_calibrated.rds.
 #
+# Calibrated result (2026-11-29, 500 samplings per design, b = 0.014): D3 and C2 passed, D1 and
+# D2 failed. The power was 6% to 8% in every design, close to the rate of false positives, so it
+# no longer fell from many to few populations (D2); the mean error, below 0.0035, was up to 25%
+# of a b this small (D1); the coverage stayed between 0.938 and 0.958. With rates of evolution
+# like the median of PROCEED, the change of beta along the gradient was out of reach of 2000
+# individuals in any design, and the advantage of many populations holds only for gradients of
+# selection as steep as those of the original run.
+#
 # Run from the root of the package: Rscript data-raw/selection_design.R. REPS, CORES, RATE_MAX,
 # RATE_SD and OUTPUT change the run (RATE_MAX = 0.017 and RATE_SD = 0.0034 for the calibrated
 # run).

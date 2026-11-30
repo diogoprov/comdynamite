@@ -56,6 +56,15 @@
 #   C1 the median |beta| of the kept populations is below 0.03, against 0.06 with RATE = 0.1.
 # Output in data-raw/selection_gradients_calibrated.rds.
 #
+# Calibrated result (2026-11-29, 20 simulations, 14771 of 15404 populations kept): L1, L2, L3
+# and C1 passed, L1 and L2 from n = 25 and L3 from n = 50. The median |beta| fell from 0.06 to
+# 0.027, not to the 0.005 expected from warming alone, so most of the remaining selection seems
+# to come from dispersal into sites far from the optimum of a species. The power for
+# |beta| > 0.1 hardly changed (83% at n = 200), and the power over all populations fell to 8%
+# (n = 25) and 27% (n = 400). With the median rate of PROCEED, beta of the size reported by
+# Morrissey (2016, J. Evol. Biol. 29: 1882-1904, doi:10.1111/jeb.12950; mean |beta| 0.090)
+# would need a heritability near 0.04 if selection kept its direction (interpretation).
+#
 # Run from the root of the package: Rscript data-raw/selection_gradients.R. REPS, CORES, RATE and
 # OUTPUT change the run (RATE = 0.0085 for the calibrated run).
 suppressMessages(devtools::load_all(".", quiet = TRUE))

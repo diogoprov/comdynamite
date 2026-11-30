@@ -475,6 +475,21 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    adaptação local ao ambiente (inclinação de 0,72-0,99 a 0,02-0,06), e a plasticidade mantém a
    associação em 0,90-0,92. Artigo `wright` com GIF (`data-raw/animation_wright.R`). Abertos: a
    variante contínua (inclinação por distância) e o porquê do H4.
+2za. **Calibração das taxas do Bloco K com o PROCEED v6.2, feita em 2026-11-29** (branch
+   `block-k-calibration`). PROCEED v6.2 (Gotanda & Gorné 2022, Borealis
+   doi:10.5683/SP3/NXSL3Q, CC0; Gorné et al. 2025, Ecology 106: e70009, conferidos no DataCite
+   e no Crossref), baixado pelo `data-raw/proceed_calibration.R` sem entrar no pacote: mediana de
+   0,0036 haldanes com 100 a 1000 gerações. As simulações eram rápidas demais (rampa urbana 0,020
+   haldanes, percentil 95; aquecimento dos gradientes de seleção 0,045, acima do percentil 99),
+   embora o β simulado (mediana 0,06) bata com Morrissey (2016, JEB 29: 1882-1904,
+   doi:10.1111/jeb.12950, |β| médio 0,090). Rodadas de sensibilidade com critérios fixados antes
+   (686bbe91): urbanização com rampa de 500 passos (0,0059 haldanes, C0 passa; U1, U3 e U4
+   passam e U2 falha no mesmo sentido); gradientes de seleção com 0,0085 por passo (L1-L3 e C1
+   passam, |β| mediano 0,027); desenho de campo com taxas reduzidas (D3 e C2 passam, D1 e D2
+   falham: poder de 6% a 8% em todos os desenhos). Leitura: com β = haldanes / h², a mediana do
+   PROCEED e o β de Morrissey pedem h² ≈ 0,04 se a seleção mantém a direção (interpretação,
+   ligada ao paradoxo da estase, sem referência conferida). Seções novas nos artigos
+   `urban-gradient` e `selection-gradients`.
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças

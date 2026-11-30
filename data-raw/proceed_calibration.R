@@ -1,6 +1,7 @@
 # Calibration of the rates of evolution of the simulations of block K against PROCEED, the
-# Phenotypic Rates of Change Evolutionary and Ecological Database (Gotanda & Gorne 2022, version
-# 6.2, Borealis, doi:10.5683/SP3/NXSL3Q, CC0 1.0). The file of rates (about 11 MB) is
+# Phenotypic Rates of Change Evolutionary and Ecological Database (Gotanda & Gorné 2022, version
+# 6.2, Borealis, doi:10.5683/SP3/NXSL3Q, CC0 1.0; described by Gorné et al. 2025, Ecology 106:
+# e70009, doi:10.1002/ecy.70009). The file of rates (about 11 MB) is
 # downloaded to a temporary folder, or read from PROCEED_FILE, and not kept in the package.
 #
 # Haldanes follow the basic code distributed with the database (PROCEEDv6.2_BasicCode.txt):
@@ -13,6 +14,11 @@
 # data-raw/selection_gradients.R and data-raw/selection_design.R are the median haldanes of the
 # records with intervals of 100 to 1000 generations, since haldanes fall with the length of the
 # interval and the simulations span hundreds of generations.
+#
+# Result (2026-11-29): 7290 records passed the checks. Median haldanes fell with the interval:
+# 0.75 with up to one generation, 0.12 with 1 to 10, 0.011 with 10 to 100 and 0.0036 with 100
+# to 1000 (2728 records; 10th to 90th percentile 0.00055 to 0.0138). The median total change
+# was 0.50 standard deviations.
 #
 # Run from the root of the package: Rscript data-raw/proceed_calibration.R. Writes
 # data-raw/proceed_calibration.rds (summaries only).
