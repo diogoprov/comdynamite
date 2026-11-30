@@ -2,6 +2,17 @@
 
 ## comdynamite (development version)
 
+- New article “Defence along a gradient of resource supply”, with an
+  animation: the defence-competition trade-off of Guariento et
+  al. (2026) on a chain of patches along a gradient of carrying capacity
+  (`data-raw/spatial_guariento2026.R`). Dispersal kept variation in
+  defence within patches that evolution removes locally, but only at
+  rates far higher than anticipated, so two of the four criteria fixed
+  in advance failed; a post hoc extension showed a hump-shaped
+  relationship between dispersal and local variation. Variation at the
+  scale of the region was lost at high dispersal only when the predator
+  dispersed as well.
+
 - [`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md)
   gains `trait_attack` (experimental): with `evolution`, the attack
   rates of a consumer on its resources and of its predators on it can
