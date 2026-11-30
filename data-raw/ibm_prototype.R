@@ -35,6 +35,18 @@
 #       nor new heavy dependencies (dplyr, readr); otherwise the engine stays in pure R.
 # Not a criterion, but checked: without dispersal, extinction or evolution, every patch
 # stays at 400 individuals and the species of each patch does not change.
+#
+# Result (2026-11-30, 1000 generations, one replicate per mode, one core of an Apple M5 Pro,
+# R 4.6.1): L-a and L-b passed in both modes. The engine took 0.0084 s per generation in the
+# clonal mode and 0.0114 s in the sexual mode, with about 39,000 adults and 190,000 offspring
+# per generation, so 10,000 generations and 10 replicates would take about 2 min on 12 cores.
+# summary_stats(), persistence() and maladaptation() ran on the output with no change to R/.
+# The sanity check passed. Both species persisted in both modes; the mean genetic variance
+# per population fell from 4 to 0.4 in the clonal mode, which has no mutation, and stayed near
+# 4.1 in the sexual mode. L-c: IBMPopSim took 0.072 s per generation on its translation of the
+# case (data-raw/ibm_prototype_ibmpopsim.R), about 6 to 9 times slower than the pure R engine,
+# besides needing a compiler, so the engine stays in pure R. Post hoc profile (300
+# generations): the order() of the lottery took 25% to 43% of the time.
 
 # ---- prototype engine (provisional; lives here, not in R/) --------------------------------
 #

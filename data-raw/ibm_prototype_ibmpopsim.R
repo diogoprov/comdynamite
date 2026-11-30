@@ -19,6 +19,12 @@
 # that about 40,000 births and 40,000 deaths occur per generation, as in the discrete engine.
 # The time to compile the model is reported apart from the time to simulate.
 #
+# Result (2026-11-30, 100 generations, Apple M5 Pro): 2.3 s to compile and 0.072 s per
+# generation to simulate, with about 378 individuals per patch at the end. Of 365 million
+# proposed events, 7.2 million (2%) were accepted, since partners of interaction are drawn
+# from the whole population. The pure R engine of data-raw/ibm_prototype.R was 6 to 9 times
+# faster, so IBMPopSim fails criterion L-c.
+#
 # Run from the root of the package: R_LIBS=<library with IBMPopSim> Rscript
 # data-raw/ibm_prototype_ibmpopsim.R. GENERATIONS (default 100) changes the length.
 suppressMessages(devtools::load_all(".", quiet = TRUE))

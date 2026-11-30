@@ -17,7 +17,7 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    gradiente de urbanização (PR #192), os gradientes de seleção (PR #194), o desenho de campo
    (PR #195), `wright()` e `kernel_sigma()` com o estudo do wright (PR #196) e a calibração das
    taxas com o PROCEED v6.2 (PR #197), ver 2w a 2za. Funções novas: `wright()` e
-   `kernel_sigma()`. Próximo bloco: L, motor individual (IBM). Abertos do K: a variante contínua do wright, o
+   `kernel_sigma()`. Bloco L em andamento: item (i), protótipo em R puro, ver 2zb. Abertos do K: a variante contínua do wright, o
    porquê do H4 e um custo fixo por população no desenho de campo.
 0a. **0.13.0 em 2026-11-29** (tag `v0.13.0`; release no GitHub em 2026-11-29, DOI
    `10.5281/zenodo.24668892`): fecha o bloco I (metacomunidades multitróficas),
@@ -499,6 +499,20 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    PROCEED e o β de Morrissey pedem h² ≈ 0,04 se a seleção mantém a direção (interpretação,
    ligada ao paradoxo da estase, sem referência conferida). Seções novas nos artigos
    `urban-gradient` e `selection-gradients`.
+2zb. **Bloco L, item (i): protótipo do motor individual, feito em 2026-11-30.** Critérios
+   L-a a L-c fixados antes de rodar (249cae1d). `data-raw/ibm_prototype.R`: o caso de Leibold
+   et al. (2019) com indivíduos (grade 10 × 10, 40.000 indivíduos, loteria de 400 microsítios,
+   fecundidade de Poisson pelo nicho, herança clonal ou sexual com segregação G/2), em R puro
+   e vetorizado. L-a passa: 0,0084 s por geração (clonal) e 0,0114 s (sexual), com 90 a 120
+   vezes de folga sobre o limite de 1 s. L-b passa: saída na classe `mc_sim`, e
+   `summary_stats()`, `persistence()` e `maladaptation()` rodam sem mudança. L-c: o IBMPopSim
+   (`data-raw/ibm_prototype_ibmpopsim.R`, tradução em tempo contínuo) levou 0,072 s por geração
+   e precisa de compilador, então o motor fica em R puro. O `individual` (mrc-ide) saiu do CRAN
+   em 2022 e ficou de fora. Escolha do modo sexual a conferir: pai sorteado na mancha e espécie
+   da mãe com peso pela aptidão. Próximo: levar o motor para `R/` como `simulate_individuals()`
+   e validar com critérios fixados antes (item iii), no limite de muitos microsítios contra o
+   motor de populações com loteria e depois contra Urban & De Meester (2009) e Leibold et al.
+   (2019). O SLiM (GPL-3) pode servir de referência externa em `data-raw`, nunca no pacote.
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças
