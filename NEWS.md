@@ -6,7 +6,10 @@
   defence within patches that evolution removes locally, but only at rates far higher than
   anticipated, so two of the four criteria fixed in advance failed; a post hoc extension showed
   a hump-shaped relationship between dispersal and local variation. Variation at the scale of
-  the region was lost at high dispersal only when the predator dispersed as well.
+  the region was lost at high dispersal only when the predator dispersed as well. A second test
+  with criteria fixed in advance (`data-raw/spatial_guariento2026_d5.R`) refuted our first
+  explanation of the position of the peak: with 20 patches instead of 10, the peak moved to
+  higher dispersal, not lower.
 
 - `trophic_control()` gains `trait_attack` (experimental): with `evolution`, the attack rates
   of a consumer on its resources and of its predators on it can depend on an evolving trait,
