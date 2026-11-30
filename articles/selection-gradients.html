@@ -221,6 +221,37 @@ populations.</div>
 </div>
 </div>
 <div class="section level2">
+<h2 id="rates-of-evolution-and-the-strength-of-selection">Rates of evolution and the strength of selection<a class="anchor" aria-label="anchor" href="#rates-of-evolution-and-the-strength-of-selection"></a>
+</h2>
+<p>The median <span class="math inline">|\beta|</span> of these
+populations, 0.06, is close to the mean of 0.090 (95% interval 0.076 to
+0.108) that Morrissey (2016) estimated for directional selection
+gradients in natural populations. The rate of evolution that the warming
+asks for is not: 0.1 per step is 0.045 haldanes, above the 99th
+percentile of the rates of PROCEED v6.2 measured over 100 to 1000
+generations, whose median is 0.0036 (Gotanda &amp; Gorné 2022; Gorné et
+al. 2025; script <code>data-raw/proceed_calibration.R</code>). Under an
+optimum that moves at a steady rate, the breeder’s equation sets the lag
+at which the standardised <span class="math inline">\beta</span> equals
+the rate in haldanes divided by the heritability, here 0.8, so a
+realistic rate should give much weaker selection. We ran both analyses
+again with the environment warming at 0.0085 per step (0.0038 haldanes),
+with criteria fixed before the runs.</p>
+<p>The gradients were again recovered without bias and with nominal
+coverage, now from 25 individuals for <span class="math inline">\beta</span> and 50 for <span class="math inline">\gamma</span>. The median <span class="math inline">|\beta|</span> fell to 0.027, not to the 0.005 that
+warming alone would give, which suggests that most of the remaining
+selection comes from dispersal into sites far from the optimum of a
+species. Along the gradient, the slope of <span class="math inline">\beta</span> fell to 0.014 and was detected in only
+6% to 8% of the samplings in every design, close to the rate of false
+positives, so the advantage of many populations disappeared together
+with the signal. Read the other way, the median rate of PROCEED combined
+with the mean <span class="math inline">|\beta|</span> of Morrissey
+(2016) would require a heritability near 0.04 if selection kept its
+direction for hundreds of generations; that typical selection does not
+translate into the evolution it predicts seems more likely than such low
+heritabilities, but this comparison cannot tell why.</p>
+</div>
+<div class="section level2">
 <h2 id="summary">Summary<a class="anchor" aria-label="anchor" href="#summary"></a>
 </h2>
 <p>Selection gradients estimated from individuals sampled from
@@ -234,13 +265,25 @@ few individuals each gave more power than few populations measured
 intensively. These results come from one niche breadth, one phenotypic
 variance and normal phenotypes with fitness that depends only on the
 trait; a narrower niche would give a larger <span class="math inline">\gamma</span>, and real data add measurement error
-and fitness components that the regression does not see.</p>
+and fitness components that the regression does not see. With rates of
+environmental change like the median of PROCEED, selection along a
+gradient was too weak to be detected with 2000 individuals.</p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
+<p>Gorné, L. D., Hendry, A. P., Pelletier, F., Sanderson, S., Correa,
+C., Arias, M. B., et al. (2025). PROCEED v6.1: Phenotypic rates of
+change evolutionary and ecological database. <em>Ecology</em>, 106,
+e70009. <a href="https://doi.org/10.1002/ecy.70009" class="external-link uri">https://doi.org/10.1002/ecy.70009</a></p>
+<p>Gotanda, K. M., &amp; Gorné, L. D. (2022). Phenotypic Rates of Change
+Evolutionary and Ecological Database (version 6.2) [Data set]. Borealis.
+<a href="https://doi.org/10.5683/SP3/NXSL3Q" class="external-link uri">https://doi.org/10.5683/SP3/NXSL3Q</a></p>
 <p>Lande, R., &amp; Arnold, S. J. (1983). The measurement of selection
 on correlated characters. <em>Evolution</em>, 37, 1210–1226. <a href="https://doi.org/10.1111/j.1558-5646.1983.tb00236.x" class="external-link uri">https://doi.org/10.1111/j.1558-5646.1983.tb00236.x</a></p>
+<p>Morrissey, M. B. (2016). Meta-analysis of magnitudes, differences and
+variation in evolutionary parameters. <em>Journal of Evolutionary
+Biology</em>, 29, 1882–1904. <a href="https://doi.org/10.1111/jeb.12950" class="external-link uri">https://doi.org/10.1111/jeb.12950</a></p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

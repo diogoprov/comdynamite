@@ -42,6 +42,15 @@
   beta changes along an environmental gradient than few populations with
   many (`data-raw/selection_design.R`).
 
+- Rates of evolution in the articles on urbanisation and on selection
+  gradients are compared with PROCEED v6.2
+  (`data-raw/proceed_calibration.R`, which downloads the database). The
+  original simulations evolved faster than 95% to 99% of the rates
+  measured over 100 to 1000 generations; with rates near the empirical
+  median, the conclusions on urbanisation held, selection gradients were
+  still recovered without bias, but the change of beta along a gradient
+  was no longer detectable with 2000 individuals in any design.
+
 - New article “Evolution along a gradient of urbanisation”, with an
   animation: the 40 ponds of `anurans` with urban cover as the
   environment, an evolving niche optimum and urbanisation advancing in

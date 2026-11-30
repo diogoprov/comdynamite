@@ -129,6 +129,26 @@ Lag load of each pond (colour) in one replicate, from just before the
 ramp of urbanisation until the end of the run, with emigration unchanged
 or reduced in urban ponds. Point size is the urban cover of the pond.
 
+## How fast does the trait evolve?
+
+We compared the rates of evolution of the model with those of PROCEED
+v6.2 (Gotanda & Gorné 2022; Gorné et al. 2025), a database of phenotypic
+rates of change measured in natural populations (script
+`data-raw/proceed_calibration.R`). Rates in haldanes, the change of the
+mean in phenotypic standard deviations per generation, fall with the
+length of the interval over which they are measured, and the records
+with 100 to 1000 generations had a median of 0.0036. Over the ramp of
+100 steps the populations of the model changed at a median of 0.020
+haldanes, the 95th percentile of those records, so urbanisation in the
+model is fast for the trait it moves. We therefore ran the design again,
+with criteria fixed before the run, with a ramp of 500 steps, which gave
+a median of 0.0059 haldanes (67th percentile). The conclusions did not
+change: lower variance again made the rise of trait variation with urban
+cover smaller (by twice as much as before), lower connectivity again
+raised extirpation and lowered genetic variance in urban ponds, and it
+again lowered their maladaptation, although the load itself was about
+ten times smaller with the slower ramp.
+
 ## Summary
 
 In this model, lower connectivity of urban ponds made populations more
@@ -143,3 +163,14 @@ genetic variance, niche breadth and dispersal, and deterministic
 reductions of connectivity and variance proportional to urban cover.
 They are a test of what the two mechanisms do on their own, not a
 description of the communities of the dataset.
+
+## References
+
+Gorné, L. D., Hendry, A. P., Pelletier, F., Sanderson, S., Correa, C.,
+Arias, M. B., et al. (2025). PROCEED v6.1: Phenotypic rates of change
+evolutionary and ecological database. *Ecology*, 106, e70009.
+<https://doi.org/10.1002/ecy.70009>
+
+Gotanda, K. M., & Gorné, L. D. (2022). Phenotypic Rates of Change
+Evolutionary and Ecological Database (version 6.2) \[Data set\].
+Borealis. <https://doi.org/10.5683/SP3/NXSL3Q>
