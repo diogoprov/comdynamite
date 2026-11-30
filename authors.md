@@ -11,14 +11,14 @@ Source:
 [`inst/CITATION`](https://github.com/diogoprov/comdynamite/blob/main/inst/CITATION)
 
 Provete, D. B. (2026). comdynamite: Linking traits, phylogenies and
-biogeography in metacommunities. R package version 0.13.0.
+biogeography in metacommunities. R package version 0.13.0.9000.
 https://doi.org/10.5281/zenodo.23993533
 
     @Manual{,
       title = {comdynamite: Linking Traits, Phylogenies and Biogeography in Metacommunities},
       author = {Diogo B. Provete},
       year = {2026},
-      note = {R package version 0.13.0},
+      note = {R package version 0.13.0.9000},
       url = {https://github.com/diogoprov/comdynamite},
       doi = {10.5281/zenodo.23993533},
     }
@@ -498,4 +498,19 @@ along environmental gradients and other covariates. Evolution, 61,
       volume = {61},
       pages = {510--515},
       doi = {10.1111/j.1558-5646.2007.00063.x},
+    }
+
+Richardson, J. L., Urban, M. C., Bolnick, D. I., & Skelly, D. K. (2014).
+Microgeographic adaptation and the spatial scale of evolution. Trends in
+Ecology & Evolution, 29, 165-176.
+https://doi.org/10.1016/j.tree.2014.01.002
+
+    @Article{,
+      author = {J. L. Richardson and M. C. Urban and D. I. Bolnick and D. K. Skelly},
+      year = {2014},
+      title = {Microgeographic adaptation and the spatial scale of evolution},
+      journal = {Trends in Ecology & Evolution},
+      volume = {29},
+      pages = {165--176},
+      doi = {10.1016/j.tree.2014.01.002},
     }

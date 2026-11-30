@@ -143,6 +143,7 @@ Other trait variation among individuals:
 [`coef.mc_trait_gradient()`](https://provetelab.org/comdynamite/reference/coef.mc_trait_gradient.md),
 [`coef.population_shifts()`](https://provetelab.org/comdynamite/reference/coef.population_shifts.md),
 [`community_index()`](https://provetelab.org/comdynamite/reference/community_index.md),
+[`kernel_sigma()`](https://provetelab.org/comdynamite/reference/kernel_sigma.md),
 [`neighbour_metrics`](https://provetelab.org/comdynamite/reference/neighbour_metrics.md),
 [`nested_variance()`](https://provetelab.org/comdynamite/reference/nested_variance.md),
 [`null_intervals()`](https://provetelab.org/comdynamite/reference/null_intervals.md),
@@ -169,7 +170,8 @@ Other trait variation among individuals:
 [`trait_gradient_weights()`](https://provetelab.org/comdynamite/reference/trait_gradient_weights.md),
 [`trait_rarefaction()`](https://provetelab.org/comdynamite/reference/trait_rarefaction.md),
 [`tstats()`](https://provetelab.org/comdynamite/reference/tstats.md),
-[`tstats_summary()`](https://provetelab.org/comdynamite/reference/tstats_summary.md)
+[`tstats_summary()`](https://provetelab.org/comdynamite/reference/tstats_summary.md),
+[`wright()`](https://provetelab.org/comdynamite/reference/wright.md)
 
 ## Examples
 

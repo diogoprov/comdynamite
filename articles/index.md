@@ -39,6 +39,8 @@
   urbanisation](https://provetelab.org/comdynamite/articles/urban-gradient.md):
 - [Measuring selection on simulated
   individuals](https://provetelab.org/comdynamite/articles/selection-gradients.md):
+- [What the wright can and cannot
+  tell](https://provetelab.org/comdynamite/articles/wright.md):
 - [Quantitative genetics in the
   metacommunity](https://provetelab.org/comdynamite/articles/quantitative-genetics.md):
 

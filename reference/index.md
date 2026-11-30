@@ -310,6 +310,10 @@ analysis, community trait indices and decompositions of trait variation.
   [`fitted(`*`<population_shifts>`*`)`](https://provetelab.org/comdynamite/reference/coef.population_shifts.md)
   [`residuals(`*`<population_shifts>`*`)`](https://provetelab.org/comdynamite/reference/coef.population_shifts.md)
   : Coefficients, intervals and fitted values of population shifts
+- [`wright()`](https://provetelab.org/comdynamite/reference/wright.md) :
+  Divergence between populations in units of dispersal neighbourhoods
+- [`kernel_sigma()`](https://provetelab.org/comdynamite/reference/kernel_sigma.md)
+  : Axial standard deviation of a dispersal kernel
 - [`trait_gradient()`](https://provetelab.org/comdynamite/reference/trait_gradient.md)
   : Trait-gradient analysis
 - [`trait_gradient_weights()`](https://provetelab.org/comdynamite/reference/trait_gradient_weights.md)
