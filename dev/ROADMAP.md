@@ -391,6 +391,18 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    alta a cadeia toda fica tão defendida quanto os sítios produtivos (x ≈ 0,15), fluxo gênico
    assimétrico a partir dos sítios ricos (interpretação). Artigo `defence-gradient` com GIF
    (`data-raw/animation_spatial_guariento2026.R`).
+2u. **Bloco I, item (vii)(d), teste D5, feito em 2026-11-29: D5a falha, D5b passa** (branch
+   `block-i-defence-d5`). `data-raw/spatial_guariento2026_d5.R`: teste novo, com critérios
+   fixados antes, da explicação da falha do D4 pelo déficit s do fenótipo vizinho (s ≈ 0,019 com
+   10 sítios, 0,0042 com 20). Clones em cadeias de 10 e 20 sítios, grade de d_N de 0 a 2. D5a
+   (pico da variância local cai por um fator de 2 a 8 com 20 sítios) falha no sentido oposto: o
+   pico sobe de 0,2 para 0,5 (d_P = d_N) e de 0,75 para ≥ 2 (d_P = 0), razões 0,40 e 0,375. D5b
+   (com 20 sítios, a regional cai abaixo da metade em d_N = 2 só se o predador dispersa) passa:
+   0,0035 contra 0,0081 com d_P = d_N, 0,0087 com d_P = 0. A explicação por s sozinho está
+   refutada; interpretação não testada: com mais sítios a mesma taxa por sítio move genes por um
+   trecho menor do gradiente (variância local em d_N = 0,01 cai de 0,0036 para 0,0018). Artigo
+   `defence-gradient` atualizado e passa a citar McPeek, Resetarits & Holt (2024, Phil. Trans.
+   R. Soc. B, doi:10.1098/rstb.2023.0126) sobre distorções de abundância pela dispersão em teias.
 2v. **Bloco I fechado em 2026-11-29** (branch `block-i-close`). (vi) `trophic_levels()` (nível
    pela cadeia mais curta até uma basal; `NA` para consumidores sem caminho até uma basal) e
    `trophic_stats()` (estatísticas de comunidade e temporais de `summary_stats()` por nível,
@@ -708,7 +720,17 @@ hoc (ver 2r): com dispersão do predador 5–10 vezes menor que a das presas, C1
 Evolução de traits tróficos (vii) feita em 2026-11-29 (ver 2s): `trait_attack` e
 `adaptive_dynamics()` reproduzem os x* de Guariento et al. (2026). Extensão espacial (d) feita
 em 2026-11-29 (ver 2t): a dispersão mantém variação local de defesa só com taxas altas, e a
-regional depende de o predador dispersar.
+regional depende de o predador dispersar. Teste D5 (ver 2u): a explicação do pico pelo déficit
+do fenótipo vizinho foi refutada.
+Abertos após o D5 (2026-11-29): (a) testar, com critérios fixados antes, a interpretação da
+escala espacial da dispersão, por exemplo mantendo constante a dispersão por unidade do
+gradiente de K (d_N proporcional ao número de sítios) e verificando se o pico de 10 e 20 sítios
+coincide; não rodado; (b) estratégias de dispersão além da passiva com taxa fixa: seleção de
+habitat demográfica e evolução da propensão a dispersar de presa e predador, como em McPeek,
+Resetarits & Holt (2024, Phil. Trans. R. Soc. B 379, 20230126, doi:10.1098/rstb.2023.0126,
+conferido no Crossref), que mostram que a seleção de habitat distorce mais as abundâncias que a
+dispersão passiva; só então o trabalho entra em `R/cite.R` e `inst/CITATION` como referência de
+função.
 Plano: (i) ler Guzman et al. e os modelos espaciais de teias já publicados antes de escrever
 código, entre eles Pillai et al. (2011, PNAS, doi:10.1073/pnas.1106235108), Gravel et al.
 (2011, PLoS ONE, doi:10.1371/journal.pone.0019374) e Haegeman & Loreau (2014, Ecology
