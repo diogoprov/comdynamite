@@ -2,6 +2,17 @@
 
 ## comdynamite 0.13.0
 
+- New article “Evolution along a gradient of urbanisation”, with an
+  animation: the 40 ponds of `anurans` with urban cover as the
+  environment, an evolving niche optimum and urbanisation advancing in
+  time, crossing lower connectivity and lower environmental variance of
+  urban ponds (`data-raw/urban_gradient.R`). Of four criteria fixed in
+  advance, three passed: lower connectivity raised local extirpation and
+  lowered genetic variance, and lower variance made the rise of trait
+  variation with urban cover smaller. Lower connectivity lowered, rather
+  than raised, maladaptation, and trait variation rose with urban cover
+  in every setting.
+
 - New
   [`trophic_levels()`](https://provetelab.org/comdynamite/reference/trophic_levels.md)
   and

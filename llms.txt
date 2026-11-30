@@ -792,6 +792,8 @@ Colonisation and local extinction along the tree (DAMOCLES).
   pulse](https://provetelab.org/comdynamite/articles/river-persistence.md):
 - [Defence along a gradient of resource
   supply](https://provetelab.org/comdynamite/articles/defence-gradient.md):
+- [Evolution along a gradient of
+  urbanisation](https://provetelab.org/comdynamite/articles/urban-gradient.md):
 - [Quantitative genetics in the
   metacommunity](https://provetelab.org/comdynamite/articles/quantitative-genetics.md):
 
