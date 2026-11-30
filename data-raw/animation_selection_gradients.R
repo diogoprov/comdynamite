@@ -47,3 +47,19 @@ anim <- ggplot(frames, aes(true, estimate)) +
   transition_manual(frame)
 animate(anim, nframes = nlevels(frames$frame), fps = 1, width = 900, height = 450, res = 96,
         renderer = gifski_renderer("vignettes/articles/selection_recovery.gif", loop = TRUE))
+
+# Figure: power and error of the slope of beta on the gradient for a fixed budget of 2000
+# individuals (data-raw/selection_design.R)
+des <- readRDS("data-raw/selection_design.rds")$by_design
+des$design <- factor(paste(des$m, "x", des$n), paste(des$m, "x", des$n))
+des_long <- rbind(data.frame(design = des$design, measure = "Power to detect the slope",
+                             value = des$power),
+                  data.frame(design = des$design, measure = "Root mean square error of the slope",
+                             value = des$rmse))
+fig_design <- ggplot(des_long, aes(design, value, group = 1)) +
+  geom_line(linewidth = 0.9, colour = "#0072B2") +
+  geom_point(size = 2.2, colour = "#0072B2") +
+  facet_wrap(~measure, scales = "free_y") +
+  labs(x = "Populations x individuals per population (2000 individuals in all)", y = NULL) +
+  base_theme
+ggsave("vignettes/articles/selection_design.png", fig_design, width = 9, height = 4, dpi = 110)
