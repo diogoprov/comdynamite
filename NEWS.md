@@ -1,4 +1,4 @@
-# comdynamite (development version)
+# comdynamite 0.13.0
 
 - New `trophic_levels()` and `trophic_stats()` (experimental). `trophic_levels()` assigns each
   species of a food web from `trophic_control()` to a trophic level by the shortest chain to a
