@@ -1,6 +1,6 @@
 # Changelog
 
-## comdynamite (development version)
+## comdynamite 0.14.0
 
 - New
   [`wright()`](https://provetelab.org/comdynamite/reference/wright.md)
