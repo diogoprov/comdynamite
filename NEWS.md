@@ -1,4 +1,18 @@
-# comdynamite 0.13.0
+# comdynamite (development version)
+
+- New `wright()` and `kernel_sigma()`. `wright()` computes the wright of Richardson et al.
+  (2014), the divergence of a trait between populations in pooled standard deviations per
+  dispersal neighbourhood, for every pair of populations and one or more values of the axial
+  standard deviation of dispersal, with a Welch test and microgeographic pairs marked.
+  `kernel_sigma()` gives that standard deviation for a dispersal kernel on discrete sites.
+- New article "What the wright can and cannot tell", with an animation. In simulations with
+  known dispersal (`data-raw/wright_identifiability.R`), the phenotypic wright detected
+  divergence, but its size did not identify the process: which of local selection, plasticity
+  and drift gave the larger value changed with the scale and shape of the kernel, so three of
+  four criteria fixed in advance failed. The association between divergence and environmental
+  difference, given distance, separated drift from selection. A second test
+  (`data-raw/wright_gene_flow.R`) showed that gene flow erodes the match between local
+  adaptation and the environment, which plasticity keeps at any rate of dispersal.
 
 - New article "Measuring selection on simulated individuals", with an animation: the linear
   and quadratic selection gradients of Lande & Arnold (1983), estimated from individuals of
@@ -18,6 +32,8 @@
   connectivity raised local extirpation and lowered genetic variance, and lower variance made
   the rise of trait variation with urban cover smaller. Lower connectivity lowered, rather than
   raised, maladaptation, and trait variation rose with urban cover in every setting.
+
+# comdynamite 0.13.0
 
 - New `trophic_levels()` and `trophic_stats()` (experimental). `trophic_levels()` assigns each
   species of a food web from `trophic_control()` to a trophic level by the shortest chain to a

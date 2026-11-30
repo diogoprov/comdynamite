@@ -106,6 +106,7 @@ Other trait variation among individuals:
 \code{\link[=coef.population_shifts]{coef.population_shifts()}},
 \code{\link[=community_index]{community_index()}},
 \code{\link[=drift_test]{drift_test()}},
+\code{\link[=kernel_sigma]{kernel_sigma()}},
 \code{\link{neighbour_metrics}},
 \code{\link[=null_intervals]{null_intervals()}},
 \code{\link[=plot.mc_trait_gradient]{plot.mc_trait_gradient()}},
@@ -131,6 +132,7 @@ Other trait variation among individuals:
 \code{\link[=trait_gradient_weights]{trait_gradient_weights()}},
 \code{\link[=trait_rarefaction]{trait_rarefaction()}},
 \code{\link[=tstats]{tstats()}},
-\code{\link[=tstats_summary]{tstats_summary()}}
+\code{\link[=tstats_summary]{tstats_summary()}},
+\code{\link[=wright]{wright()}}
 }
 \concept{trait variation among individuals}

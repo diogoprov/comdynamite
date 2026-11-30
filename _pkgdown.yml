@@ -153,6 +153,8 @@ reference:
   - population_shifts
   - plot.population_shifts
   - coef.population_shifts
+  - wright
+  - kernel_sigma
   - trait_gradient
   - trait_gradient_weights
   - trait_gradient_test
@@ -236,6 +238,7 @@ articles:
   - articles/defence-gradient
   - articles/urban-gradient
   - articles/selection-gradients
+  - articles/wright
   - articles/quantitative-genetics
 - title: Validation
   navbar: Validation

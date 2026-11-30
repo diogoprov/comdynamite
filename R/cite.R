@@ -96,6 +96,11 @@ method_papers <- list(
                   "the evolutionary tree"),
     journal = "Evolutionary Ecology", volume = "12", pages = "35--57",
     doi = "10.1023/A:1006554906681"),
+  richardson2014 = list(
+    authors = c("Richardson, J. L.", "Urban, M. C.", "Bolnick, D. I.", "Skelly, D. K."),
+    year = 2014, title = "Microgeographic adaptation and the spatial scale of evolution",
+    journal = "Trends in Ecology & Evolution", volume = "29", pages = "165--176",
+    doi = "10.1016/j.tree.2014.01.002"),
   guariento2026 = list(
     authors = c("Guariento, R. D.", "Meirelles-Pereira, F.", "da Rocha Gripp, A.",
                 "Santangelo, J. M.", "Carneiro, L. S.", "Caliman, A."), year = 2026,
@@ -200,6 +205,7 @@ method_functions <- list(
   trophic_control = "haegeman2014",
   dormancy_control = c("wisnoski2022", "wisnoski2019"),
   adaptive_dynamics = c("geritz1998", "guariento2026"),
+  wright = "richardson2014",
   nested_variance = "messier2010",
   trait_gradient = "ackerly2007",
   trait_gradient_test = "ackerly2007",

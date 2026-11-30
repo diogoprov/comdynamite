@@ -375,3 +375,14 @@ bibentry(
   doi = "10.1111/j.1558-5646.2007.00063.x",
   textVersion = "Adams, D. C., & Collyer, M. L. (2007). Analysis of character divergence along environmental gradients and other covariates. Evolution, 61, 510-515. https://doi.org/10.1111/j.1558-5646.2007.00063.x"
 )
+bibentry(
+  bibtype = "Article",
+  author = c(person("J. L.", "Richardson"), person("M. C.", "Urban"), person("D. I.", "Bolnick"), person("D. K.", "Skelly")),
+  year = "2014",
+  title = "Microgeographic adaptation and the spatial scale of evolution",
+  journal = "Trends in Ecology & Evolution",
+  volume = "29",
+  pages = "165--176",
+  doi = "10.1016/j.tree.2014.01.002",
+  textVersion = "Richardson, J. L., Urban, M. C., Bolnick, D. I., & Skelly, D. K. (2014). Microgeographic adaptation and the spatial scale of evolution. Trends in Ecology & Evolution, 29, 165-176. https://doi.org/10.1016/j.tree.2014.01.002"
+)

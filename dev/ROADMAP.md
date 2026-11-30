@@ -10,7 +10,8 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
 
 ## Próximos passos (2026-11-26)
 
-0. **0.13.0 em 2026-11-29** (tag `v0.13.0`): fecha o bloco I (metacomunidades multitróficas),
+0. **0.13.0 em 2026-11-29** (tag `v0.13.0`; release no GitHub em 2026-11-29, DOI
+   `10.5281/zenodo.24668892`): fecha o bloco I (metacomunidades multitróficas),
    com `trophic_control()` (PR #184), `dormancy_control()` (PR #186), `trait_attack` e
    `adaptive_dynamics()` (PR #188), `trophic_levels()` e `trophic_stats()` (PR #191), além de
    `trait_change()` do bloco K, item (i) (PR #183), e os estudos e artigos em `data-raw` e no
@@ -458,6 +459,22 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    cobertura de 0,950 a 0,958. Para a pergunta de como β muda ao longo do gradiente, muitas
    populações com poucos indivíduos rendem mais; com custo fixo por população, o ótimo vai para
    menos populações (não modelado). Seção nova no artigo `selection-gradients`.
+2z. **`wright()` e `kernel_sigma()`, e estudo do wright, feitos em 2026-11-29** (branch
+   `block-k-wright`; pedido da sessão do Cap 1, ECY25-0086). Wright de Richardson et al. (2014,
+   TREE 29: 165-176, doi:10.1016/j.tree.2014.01.002, conferido no Crossref e no PDF, Box 2);
+   d = D / (σ√k), com raio da vizinhança 2σ para k = 4, é leitura nossa do Box 2.
+   `data-raw/wright_identifiability.R` (4 processos x escala e forma do kernel x paisagem, 100
+   réplicas, σ exato): W1 passa (nenhum par microgeográfico no nulo); W2 falha em parte (kernel
+   gaussiano de escala 1: 11-12% de pares microgeográficos sob seleção); W3 e W4 falham porque
+   o w fenotípico separa os processos em sentido que muda com o kernel (seleção fica em 0,8-1,0;
+   deriva e plasticidade sobem de 0,6-0,9 a 1,3-1,4); o w genético separa seleção e plasticidade
+   (AUC 1) e w com a associação ambiental separa deriva e seleção (AUC 0,97-1). Post hoc: a
+   associação ambiental separa plasticidade e seleção (AUC 0,84-1). `data-raw/wright_gene_flow.R`
+   (teste novo, critérios fixados antes): H2 e H3 passam, H1 falha só no primeiro passo com
+   seleção fraca (7 de 18) e H4 falha no sentido oposto; o fluxo gênico desfaz o ajuste da
+   adaptação local ao ambiente (inclinação de 0,72-0,99 a 0,02-0,06), e a plasticidade mantém a
+   associação em 0,90-0,92. Artigo `wright` com GIF (`data-raw/animation_wright.R`). Abertos: a
+   variante contínua (inclinação por distância) e o porquê do H4.
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças
