@@ -817,6 +817,33 @@ simulada (ótimos e `sigma`). Depende do item (i) do Bloco D, porque hoje os ind
 sorteados depois da simulação e não têm aptidão própria; no lado empírico, exige uma medida de
 aptidão junto da morfometria. Objetivo 1.
 
+**Bloco L, motor individual (IBM), próximo bloco depois do K (pedido em 2026-11-29).** Item (i)
+do Bloco D (traits de indivíduos que afetam a dinâmica) como motor separado e opcional, sem
+mexer em `simulate_metacommunity()`. Razão científica: o artigo de replicação de Leibold et
+al. (2019) e o Bloco H descartaram, uma a uma, as explicações do lado das populações para a
+falta de dominância local (imigrantes fundidos à média, deriva e efeito fundador, G constante,
+G dinâmica, locos, seleção mais forte); a explicação que sobra é a individual (imigrantes mal
+adaptados removidos um a um, populações pequenas com menos variância), que o motor de
+populações não testa. Plano: (i) `simulate_individuals()` (nome provisório): indivíduos com
+vetor de traits e valor genético; prole com a média dos pais mais desvio de segregação G/2, ou
+clonal; sobrevivência ou fecundidade pelo nicho gaussiano de `growth_rates()`; dispersão
+individual pelos kernels existentes; recrutamento em loteria de microsítios, como o motor de
+populações já faz; (ii) saída na classe `mc_sim`, com `history`, médias e variâncias genéticas
+por população e retratos dos indivíduos em `record_steps`, para que `summary_stats()`,
+`maladaptation()`, `persistence()`, `trait_change()` e `sample_individuals()` funcionem sem
+mudança; (iii) validação com critérios fixados antes: no limite de muitos microsítios,
+reproduzir o motor de populações com loteria; depois, os modelos individuais de Urban & De
+Meester (2009) e Leibold et al. (2019), com a dominância local como alvo; (iv) R puro e
+vetorizado, sem Rcpp (o pacote não tem `src/`); medir o custo e só reconsiderar código
+compilado se os estudos ficarem inviáveis; (v) ligar com o item (iv) do Bloco K (gradientes de
+Lande & Arnold com aptidão individual realizada) e preencher as lacunas dos modelos
+individuais no mapa de aninhamento. Estimativa: 800 a 1.200 linhas de R mais testes, três ou
+quatro blocos de trabalho, com o núcleo para um subagente Fable. Custos: dois motores para
+manter coerentes, mais API e documentação srr antes do CRAN (adia a 1.0.0 se entrar antes), e
+uma exceção à frase de posicionamento "populações e genética quantitativa no tempo ecológico"
+(o preprint em revisão não muda). Coerente com o posicionamento modular (Cabral et al. 2017)
+por ser opcional e ter a mesma saída.
+
 **Limitações do manuscrito fora do escopo.** A segunda (estrutura de estágios, restrições
 metabólicas, paisagens que mudam em tempo geológico) não entra: o pacote fica no tempo
 ecológico e em paisagens estáticas, e o gen3sis e o BioGEEM cobrem o tempo profundo (ver
@@ -828,7 +855,7 @@ descrito na seção de métodos; só entra no pacote se tiver poder.
 **v1.0.0 (CRAN).** Depois do bloco A e da Fase 4, que são os que ainda mexem na API. Os blocos
 C a H são estudos e artigos que podem seguir depois do CRAN, sem mudar assinaturas. O bloco I
 muda o motor; se entrar antes do CRAN, adia a 1.0.0, e depois dele pode vir como função nova
-sem quebrar `simulate_metacommunity()`. O bloco J (artigo-vitrine) entra antes da 1.0.0, depois do bloco A.
+sem quebrar `simulate_metacommunity()`. O bloco J (artigo-vitrine) entra antes da 1.0.0, depois do bloco A. O bloco L (IBM) segue o bloco K; se entrar antes do CRAN, adia a 1.0.0, como o I.
 
 ## Visão
 
