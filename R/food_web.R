@@ -163,6 +163,13 @@ fw_check_signs <- function(p) {
 #' no extinction threshold. It has no predator, so the predator level rests on the equations
 #' of the book alone.
 #'
+#' This model has one patch, three levels with one species each and continuous time, and its
+#' rates of attack and growth are functions of the traits. For food webs of many species in
+#' many patches, with dispersal and extirpation that differ among levels, use
+#' [trophic_control()] in [simulate_metacommunity()] or [mc_dynamics()], where attack rates can
+#' also depend on an evolving trait through `trait_attack`, and [trophic_levels()] and
+#' [trophic_stats()] to summarise the result by level.
+#'
 #' @param times Times at which to return the state, increasing; the run starts at the first.
 #' @param init Abundances at the first time, or at introduction for the levels in
 #'   `introductions`, named `R`, `N` and `P` or in that order. Zero means absent.

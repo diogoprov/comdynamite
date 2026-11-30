@@ -114,6 +114,13 @@ and selection gradients, and trajectories of figure 2 of that article (figure 3.
 book is one unit of time. That code floors the mean traits at zero (\code{trait_floor}) and has
 no extinction threshold. It has no predator, so the predator level rests on the equations
 of the book alone.
+
+This model has one patch, three levels with one species each and continuous time, and its
+rates of attack and growth are functions of the traits. For food webs of many species in
+many patches, with dispersal and extirpation that differ among levels, use
+\code{\link[=trophic_control]{trophic_control()}} in \code{\link[=simulate_metacommunity]{simulate_metacommunity()}} or \code{\link[=mc_dynamics]{mc_dynamics()}}, where attack rates can
+also depend on an evolving trait through \code{trait_attack}, and \code{\link[=trophic_levels]{trophic_levels()}} and
+\code{\link[=trophic_stats]{trophic_stats()}} to summarise the result by level.
 }
 \examples{
 # a consumer invades a resource at its demographic and evolutionary equilibrium
