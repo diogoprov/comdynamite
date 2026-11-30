@@ -44,13 +44,27 @@
 # populations at any n, the rate of false positives: the weak stabilising selection of a niche
 # much wider than the phenotypic variation seems out of reach of the quadratic regression.
 #
-# Run from the root of the package: Rscript data-raw/selection_gradients.R. REPS, CORES and
-# OUTPUT change the run.
+# Calibrated sensitivity run, fixed before running (2026-11-29). Warming by 0.1 per step asks
+# for 0.1 / sqrt(P) = 0.045 haldanes, above the 99th percentile of the records of PROCEED v6.2
+# with 100 to 1000 generations (data-raw/proceed_calibration.R, median 0.0036). With RATE =
+# 0.0085 the optimum moves at 0.0038 haldanes. Under a steadily moving optimum the breeder's
+# equation gives a lag at which the standardised beta equals the rate in haldanes over the
+# heritability, here 0.0038 / 0.8 = 0.0048, so selection from warming should become an order
+# of magnitude weaker, and what remains of beta should come from the mismatch between the
+# optima of species and the environment of the sites they reach by dispersal. Criteria:
+#   L1 to L3 as above, judged again on the calibrated run;
+#   C1 the median |beta| of the kept populations is below 0.03, against 0.06 with RATE = 0.1.
+# Output in data-raw/selection_gradients_calibrated.rds.
+#
+# Run from the root of the package: Rscript data-raw/selection_gradients.R. REPS, CORES, RATE and
+# OUTPUT change the run (RATE = 0.0085 for the calibrated run).
 suppressMessages(devtools::load_all(".", quiet = TRUE))
 options(comdynamite.cite = FALSE)
 reps <- as.integer(Sys.getenv("REPS", "20"))
 cores <- as.integer(Sys.getenv("CORES", "12"))
-output <- Sys.getenv("OUTPUT", "data-raw/selection_gradients.rds")
+rate <- as.numeric(Sys.getenv("RATE", "0.1"))
+output <- Sys.getenv("OUTPUT", if (rate == 0.1) "data-raw/selection_gradients.rds" else
+  "data-raw/selection_gradients_calibrated.rds")
 sizes <- c(25, 50, 100, 200, 400)
 sigma <- 15
 r_max <- 4
@@ -65,7 +79,7 @@ one_sim <- function(rep) {
   tr <- ape::rcoal(8)
   traits <- species_traits(tr, sigma = rep(sigma, 8), r_max = rep(r_max, 8))
   alpha <- competition_matrix(tr, "phylo") * 0.01
-  env_time <- outer(ls$env, 0.1 * seq_len(n_steps), "+")
+  env_time <- outer(ls$env, rate * seq_len(n_steps), "+")
   simulate_metacommunity(ls, traits, alpha, n_steps = n_steps, env_time = env_time,
                          evolution = evolution_control(g_var, env_var = e_var))
 }
@@ -128,7 +142,8 @@ if (sys.nframe() == 0) {
   by_n$l3 <- abs(by_n$bias_gamma) <= 0.2 * by_n$mean_abs_gamma &
     by_n$cover_gamma >= 0.9 & by_n$cover_gamma <= 0.98
   big <- by_n$n >= 100
-  criteria <- c(L1 = all(by_n$l1[big]), L2 = all(by_n$l2[big]), L3 = by_n$l3[by_n$n == 400])
+  criteria <- c(L1 = all(by_n$l1[big]), L2 = all(by_n$l2[big]), L3 = by_n$l3[by_n$n == 400],
+                C1 = stats::median(abs(est$beta)) < 0.03)
   smallest <- vapply(c("l1", "l2", "l3"), function(k) {
     ok <- by_n[[k]]
     i <- which(rev(cumprod(rev(ok))) == 1)
@@ -148,12 +163,13 @@ if (sys.nframe() == 0) {
                post_hoc_power = power,
                excluded = c(total = nrow(est_all), kept = nrow(est)), minutes = minutes,
                settings = list(reps = reps, sizes = sizes, sigma = sigma, r_max = r_max,
-                               g_var = g_var, e_var = e_var, n_steps = n_steps),
+                               g_var = g_var, e_var = e_var, n_steps = n_steps, rate = rate),
                date = Sys.Date()), output, compress = "xz")
   print(by_n, digits = 3, row.names = FALSE)
   print(criteria)
   print(smallest)
   print(power, digits = 3, row.names = FALSE)
   cat("populations kept:", nrow(est), "of", nrow(est_all), "\n")
+  cat("median |beta|:", signif(stats::median(abs(est$beta)), 3), "\n")
   cat(round(minutes, 1), "min\n")
 }
