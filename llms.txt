@@ -325,6 +325,10 @@ The process-based model, from landscape and traits to abundances.
   : Settings for a dormant bank in a metacommunity
 - [`adaptive_dynamics()`](https://provetelab.org/comdynamite/reference/adaptive_dynamics.md)
   : Adaptive dynamics of a single trait
+- [`trophic_levels()`](https://provetelab.org/comdynamite/reference/trophic_levels.md)
+  : Trophic level of each species
+- [`trophic_stats()`](https://provetelab.org/comdynamite/reference/trophic_stats.md)
+  : Statistics of a metacommunity by trophic level
 - [`genetic_matrices()`](https://provetelab.org/comdynamite/reference/genetic_matrices.md)
   : Genetic and environmental covariance matrices for several traits
 - [`maladaptation()`](https://provetelab.org/comdynamite/reference/maladaptation.md)

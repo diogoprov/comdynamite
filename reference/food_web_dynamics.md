@@ -163,6 +163,22 @@ unit of time. That code floors the mean traits at zero (`trait_floor`)
 and has no extinction threshold. It has no predator, so the predator
 level rests on the equations of the book alone.
 
+This model has one patch, three levels with one species each and
+continuous time, and its rates of attack and growth are functions of the
+traits. For food webs of many species in many patches, with dispersal
+and extirpation that differ among levels, use
+[`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md)
+in
+[`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md)
+or
+[`mc_dynamics()`](https://provetelab.org/comdynamite/reference/mc_dynamics.md),
+where attack rates can also depend on an evolving trait through
+`trait_attack`, and
+[`trophic_levels()`](https://provetelab.org/comdynamite/reference/trophic_levels.md)
+and
+[`trophic_stats()`](https://provetelab.org/comdynamite/reference/trophic_stats.md)
+to summarise the result by level.
+
 ## References
 
 McPeek, M. A. (2017). *Evolutionary Community Ecology*. Princeton

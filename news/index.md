@@ -2,6 +2,24 @@
 
 ## comdynamite (development version)
 
+- New
+  [`trophic_levels()`](https://provetelab.org/comdynamite/reference/trophic_levels.md)
+  and
+  [`trophic_stats()`](https://provetelab.org/comdynamite/reference/trophic_stats.md)
+  (experimental).
+  [`trophic_levels()`](https://provetelab.org/comdynamite/reference/trophic_levels.md)
+  assigns each species of a food web from
+  [`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md)
+  to a trophic level by the shortest chain to a basal species, and
+  [`trophic_stats()`](https://provetelab.org/comdynamite/reference/trophic_stats.md)
+  gives the community and temporal statistics of
+  [`summary_stats()`](https://provetelab.org/comdynamite/reference/summary_stats.md)
+  for each level, with the share of species that persist. The help of
+  [`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md)
+  now explains how levels disperse, are lost and move along routes of
+  their own, and how it relates to
+  [`food_web_dynamics()`](https://provetelab.org/comdynamite/reference/food_web_dynamics.md).
+
 - New article “Defence along a gradient of resource supply”, with an
   animation: the defence-competition trade-off of Guariento et
   al. (2026) on a chain of patches along a gradient of carrying capacity
