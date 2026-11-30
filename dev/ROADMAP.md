@@ -422,6 +422,35 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    espaço em passos discretos); `food_web_rates()` é análise de taxas em árvores e fica com o
    item (iv) do Bloco D. Ficam abertos, fora do fechamento: os dois itens de depois do D5 e a
    interface geral de teias que a ajuda de `trophic_control()` anuncia.
+2w. **Bloco K, item (ii), gradiente de urbanização, feito em 2026-11-29: U1, U3 e U4 passam, U2
+   falha no sentido oposto** (branch `block-k-urban`). `data-raw/urban_gradient.R`: as 40 poças
+   de `anurans` (kernel exponencial de 3 km, cidades isoladas), cobertura urbana como ambiente,
+   44 espécies com ótimo realizado (média da cobertura urbana ponderada pelas contagens), G = 10,
+   urbanização em rampa (`env_time`, de metade da cobertura observada até ela) com ruído de
+   desvio 10; fatorial conectividade (`dispersal_site`, 1 − 0,8u/100) × variância (ruído vezes o
+   mesmo fator), 100 réplicas, mais 10 locos para o U4. Critérios na diferença de inclinações
+   contra a cobertura urbana: U1 (variação de traits, menor variância) −12% da inclinação, passa;
+   U2 (carga, menor conectividade) −14%, falha, a carga das poças urbanas cai de 0,32 para 0,29,
+   carga de migração (interpretação); U3 (extirpação) +14%, passa, 0,37 para 0,41; U4
+   (variância genética com locos) −7%, passa. U1 e U4 só passam em termos relativos: variação de
+   traits e variância genética sobem com a cobertura urbana em todas as células (26 contra 310;
+   22 contra 56), sem homogeneização em termos absolutos. Artigo `urban-gradient` com GIF
+   (`data-raw/animation_urban_gradient.R`).
+2x. **Bloco K, item (iv), recuperação dos gradientes de seleção, feito em 2026-11-29: L1, L2 e L3
+   passam; Bloco K fechado** (branch `block-k-lande-arnold`). `data-raw/selection_gradients.R`:
+   20 simulações (grade 6 × 6, oito espécies, σ = 15, G = 4, V_E = 1, aquecimento de 0,1 por
+   passo), indivíduos de `sample_individuals(source = "evolution")` com n de 25 a 400 e prole
+   Poisson com média igual à taxa de crescimento do nicho gaussiano; β e γ de Lande & Arnold
+   (1983, Evolution 37: 1210–1226, doi:10.1111/j.1558-5646.1983.tb00236.x, conferido no
+   Crossref) contra os valores analíticos. Os três critérios passam já com n = 25 (erro médio de
+   β < 0,001, de γ < 0,004; cobertura de 94,6% a 96,5%). Post hoc: poder para β ≠ 0 de 10% (n =
+   25) a 56% (n = 400), e para |β| > 0,1 de 18% a 98% (84% com n = 200); γ (≈ −0,02, nicho
+   largo) detectado em 5% a 7% com qualquer n, a taxa de falsos positivos. Feito sem o item (i)
+   do Bloco D: a aptidão vem do nicho do modelo aplicado aos indivíduos amostrados. Artigo
+   `selection-gradients` com GIF (`data-raw/animation_selection_gradients.R`). O item (iii) foi
+   fechado como coberto: a análise intra e interespecífica já existe (`trait_flex()`,
+   `trait_gradient()`, `nested_variance()`), e traits de indivíduos que afetam a dinâmica ficam
+   no Bloco L (IBM).
 2z. **`wright()` e `kernel_sigma()`, e estudo do wright, feitos em 2026-11-29** (branch
    `block-k-wright`; pedido da sessão do Cap 1, ECY25-0086). Wright de Richardson et al. (2014,
    TREE 29: 165-176, doi:10.1016/j.tree.2014.01.002, conferido no Crossref e no PDF, Box 2);
@@ -813,7 +842,7 @@ de navegação como porta de entrada da seção "Simulating data". Depende de a 
 estar estável; recomendação: escrever depois do bloco A e antes da 1.0.0, e usar o texto
 também no preprint.
 
-**Bloco K, projeto FUNDECT/CNPq "Reconciling phenotypic evolution with metacommunity theory"
+**Bloco K, projeto FUNDECT/CNPq "Reconciling phenotypic evolution with metacommunity theory" (fechado em 2026-11-29: (i), (ii) e (iv) feitos, (iii) coberto; ver 2n, 2w e 2x)
 (pedido em 2026-11-21).** Objetivos em
 https://provetelab.org/projects.html#reconciling-phenotypic-evolution-with-metacommunity-theory:
 (1) urbanização e paisagem adaptativa de traits de várias dimensões do nicho; (2) contribuição
@@ -842,15 +871,48 @@ conectividade (`dispersal_site`, `kernels`), com `evolution`, medindo maladapta�
 persistência e variância de traits ao longo do gradiente, para testar as hipóteses do projeto
 (homogeneização e restrição da variação de traits; isolamento, menos fluxo gênico, fixação mais
 rápida, maladaptação e extinção local). Ancorar só nos dados públicos de `anurans`; resultados
-de manuscritos não publicados ficam fora. Objetivos 1 e 3.
+de manuscritos não publicados ficam fora. Objetivos 1 e 3. **Feito em 2026-11-29 (ver 2w).**
 (iii) o item (i) do Bloco D (traits de indivíduos que afetam a dinâmica) serve ao objetivo 3;
 a análise intra e interespecífica em várias paisagens já é coberta por `trait_flex()` (com
-`city` em `env`), `trait_gradient()` e `nested_variance()`.
+`city` em `env`), `trait_gradient()` e `nested_variance()`. **Fechado como coberto em 2026-11-29 (ver 2x); traits de indivíduos que afetam a dinâmica passam ao Bloco L.**
 (iv) opcional: estudo de recuperação de gradientes de seleção de Lande & Arnold (1983)
 [referência a conferir] a partir de indivíduos simulados, contra a paisagem adaptativa
 simulada (ótimos e `sigma`). Depende do item (i) do Bloco D, porque hoje os indivíduos são
 sorteados depois da simulação e não têm aptidão própria; no lado empírico, exige uma medida de
-aptidão junto da morfometria. Objetivo 1.
+aptidão junto da morfometria. Objetivo 1. **Feito em 2026-11-29 sem o Bloco D (ver 2x).**
+
+**Bloco L, motor individual (IBM), próximo bloco depois do K (pedido em 2026-11-29).** Item (i)
+do Bloco D (traits de indivíduos que afetam a dinâmica) como motor separado e opcional, sem
+mexer em `simulate_metacommunity()`. Razão científica: o artigo de replicação de Leibold et
+al. (2019) e o Bloco H descartaram, uma a uma, as explicações do lado das populações para a
+falta de dominância local (imigrantes fundidos à média, deriva e efeito fundador, G constante,
+G dinâmica, locos, seleção mais forte); a explicação que sobra é a individual (imigrantes mal
+adaptados removidos um a um, populações pequenas com menos variância), que o motor de
+populações não testa. Plano: (i) `simulate_individuals()` (nome provisório): indivíduos com
+vetor de traits e valor genético; prole com a média dos pais mais desvio de segregação G/2, ou
+clonal; sobrevivência ou fecundidade pelo nicho gaussiano de `growth_rates()`; dispersão
+individual pelos kernels existentes; recrutamento em loteria de microsítios, como o motor de
+populações já faz; (ii) saída na classe `mc_sim`, com `history`, médias e variâncias genéticas
+por população e retratos dos indivíduos em `record_steps`, para que `summary_stats()`,
+`maladaptation()`, `persistence()`, `trait_change()` e `sample_individuals()` funcionem sem
+mudança; (iii) validação com critérios fixados antes: no limite de muitos microsítios,
+reproduzir o motor de populações com loteria; depois, os modelos individuais de Urban & De
+Meester (2009) e Leibold et al. (2019), com a dominância local como alvo; (iv) R puro e
+vetorizado, sem Rcpp (o pacote não tem `src/`); medir o custo e só reconsiderar código
+compilado se os estudos ficarem inviáveis. Alternativa a avaliar antes de escrever o motor
+(sugestão do usuário em 2026-11-29): reaproveitar pacotes MIT do CRAN em `Suggests`, o
+`individual` (mrc-ide, 0.1.9, R6 e C++, tempo discreto, variáveis por indivíduo, processos e
+eventos; feito para epidemiologia) e o `IBMPopSim` (1.1.0, tempo contínuo com eventos de
+Poisson e interações por kernel, mas compila o modelo em C++ na máquina do usuário e importa
+dplyr e readr); critério: um protótipo do caso de Leibold et al. (2019) em cada um, comparando
+custo, encaixe com a saída `mc_sim` e peso de dependências com a versão em R puro; (v) ligar com o item (iv) do Bloco K (gradientes de
+Lande & Arnold com aptidão individual realizada) e preencher as lacunas dos modelos
+individuais no mapa de aninhamento. Estimativa: 800 a 1.200 linhas de R mais testes, três ou
+quatro blocos de trabalho, com o núcleo para um subagente Fable. Custos: dois motores para
+manter coerentes, mais API e documentação srr antes do CRAN (adia a 1.0.0 se entrar antes), e
+uma exceção à frase de posicionamento "populações e genética quantitativa no tempo ecológico"
+(o preprint em revisão não muda). Coerente com o posicionamento modular (Cabral et al. 2017)
+por ser opcional e ter a mesma saída.
 
 **Limitações do manuscrito fora do escopo.** A segunda (estrutura de estágios, restrições
 metabólicas, paisagens que mudam em tempo geológico) não entra: o pacote fica no tempo
@@ -863,7 +925,7 @@ descrito na seção de métodos; só entra no pacote se tiver poder.
 **v1.0.0 (CRAN).** Depois do bloco A e da Fase 4, que são os que ainda mexem na API. Os blocos
 C a H são estudos e artigos que podem seguir depois do CRAN, sem mudar assinaturas. O bloco I
 muda o motor; se entrar antes do CRAN, adia a 1.0.0, e depois dele pode vir como função nova
-sem quebrar `simulate_metacommunity()`. O bloco J (artigo-vitrine) entra antes da 1.0.0, depois do bloco A.
+sem quebrar `simulate_metacommunity()`. O bloco J (artigo-vitrine) entra antes da 1.0.0, depois do bloco A. O bloco L (IBM) segue o bloco K; se entrar antes do CRAN, adia a 1.0.0, como o I.
 
 ## Visão
 

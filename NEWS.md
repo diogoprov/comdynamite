@@ -14,6 +14,22 @@
   (`data-raw/wright_gene_flow.R`) showed that gene flow erodes the match between local
   adaptation and the environment, which plasticity keeps at any rate of dispersal.
 
+- New article "Measuring selection on simulated individuals", with an animation: the linear
+  and quadratic selection gradients of Lande & Arnold (1983), estimated from individuals of
+  `sample_individuals(source = "evolution")` with Poisson offspring under the niche of the
+  model, recover the adaptive landscape without bias and with nominal coverage from 25
+  individuals per population (`data-raw/selection_gradients.R`). A post hoc analysis of power
+  shows that directional selection of |beta| > 0.1 needs about 200 individuals and that the
+  stabilising selection of a wide niche was not detected with up to 400.
+
+- New article "Evolution along a gradient of urbanisation", with an animation: the 40 ponds
+  of `anurans` with urban cover as the environment, an evolving niche optimum and urbanisation
+  advancing in time, crossing lower connectivity and lower environmental variance of urban
+  ponds (`data-raw/urban_gradient.R`). Of four criteria fixed in advance, three passed: lower
+  connectivity raised local extirpation and lowered genetic variance, and lower variance made
+  the rise of trait variation with urban cover smaller. Lower connectivity lowered, rather than
+  raised, maladaptation, and trait variation rose with urban cover in every setting.
+
 # comdynamite 0.13.0
 
 - New `trophic_levels()` and `trophic_stats()` (experimental). `trophic_levels()` assigns each
