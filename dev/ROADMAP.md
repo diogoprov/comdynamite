@@ -710,6 +710,15 @@ Evolução de traits tróficos (vii) feita em 2026-11-29 (ver 2s): `trait_attack
 em 2026-11-29 (ver 2t): a dispersão mantém variação local de defesa só com taxas altas, e a
 regional depende de o predador dispersar. Teste D5 (ver 2u): a explicação do pico pelo déficit
 do fenótipo vizinho foi refutada.
+Abertos após o D5 (2026-11-29): (a) testar, com critérios fixados antes, a interpretação da
+escala espacial da dispersão, por exemplo mantendo constante a dispersão por unidade do
+gradiente de K (d_N proporcional ao número de sítios) e verificando se o pico de 10 e 20 sítios
+coincide; não rodado; (b) estratégias de dispersão além da passiva com taxa fixa: seleção de
+habitat demográfica e evolução da propensão a dispersar de presa e predador, como em McPeek,
+Resetarits & Holt (2024, Phil. Trans. R. Soc. B 379, 20230126, doi:10.1098/rstb.2023.0126,
+conferido no Crossref), que mostram que a seleção de habitat distorce mais as abundâncias que a
+dispersão passiva; só então o trabalho entra em `R/cite.R` e `inst/CITATION` como referência de
+função.
 Plano: (i) ler Guzman et al. e os modelos espaciais de teias já publicados antes de escrever
 código, entre eles Pillai et al. (2011, PNAS, doi:10.1073/pnas.1106235108), Gravel et al.
 (2011, PLoS ONE, doi:10.1371/journal.pone.0019374) e Haegeman & Loreau (2014, Ecology
