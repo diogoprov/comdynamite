@@ -377,6 +377,20 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    de clones tinha o mesmo viés. Abertos: fenótipo registrado com plasticidade pode sair de
    `range`; o `optimum` dos basais com `vulnerability` faz dois papéis; (d) extensão espacial ao
    longo do gradiente de K.
+2t. **Bloco I, item (vii)(d), defesa ao longo de um gradiente de recurso, feito em 2026-11-29:
+   D1 e D3 passam, D2 e D4 falham** (branch `block-i-spatial-defence`).
+   `data-raw/spatial_guariento2026.R`: cadeia de 10 sítios com K de 5 a 50 (log), α = 2, recurso
+   parado, presa com d_N e predador com d_P = d_N ou 0; versão de genética quantitativa
+   (`trait_attack`) e de 25 clones fixos com chuva mínima. Critérios fixados antes: D1 (sem
+   dispersão, x a 0,03 do x* local) passa, desvio 0,002; D2 falha por pouco (variância entre
+   sítios cai de forma monotônica, 0,049 a 0,021 em d_N = 0,2, mas o desvio do x* cai de 0,0020
+   a 0,0016 nas taxas baixas antes de subir a 0,069); D3 (um clone por sítio sem dispersão) passa;
+   D4 falha (variância local só sobe na grade, 0,004 em 0,01 e 0,014–0,019 em 0,2; a regional não
+   cai). Post hoc, até d_N = 2: variância local unimodal, pico em 0,2 (predador dispersa) ou 0,5
+   (predador parado); a regional desaba (0,008 a 0,0003) só se o predador dispersa; com dispersão
+   alta a cadeia toda fica tão defendida quanto os sítios produtivos (x ≈ 0,15), fluxo gênico
+   assimétrico a partir dos sítios ricos (interpretação). Artigo `defence-gradient` com GIF
+   (`data-raw/animation_spatial_guariento2026.R`).
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças
@@ -680,7 +694,9 @@ qualitativa falhou. Banco de dormência e cisto feitos em 2026-11-29 (`dormancy_
 2q): o cisto explica a queda do efeito do predador com o distúrbio, não o C3. Mecanismo post
 hoc (ver 2r): com dispersão do predador 5–10 vezes menor que a das presas, C1–C3 passam.
 Evolução de traits tróficos (vii) feita em 2026-11-29 (ver 2s): `trait_attack` e
-`adaptive_dynamics()` reproduzem os x* de Guariento et al. (2026).
+`adaptive_dynamics()` reproduzem os x* de Guariento et al. (2026). Extensão espacial (d) feita
+em 2026-11-29 (ver 2t): a dispersão mantém variação local de defesa só com taxas altas, e a
+regional depende de o predador dispersar.
 Plano: (i) ler Guzman et al. e os modelos espaciais de teias já publicados antes de escrever
 código, entre eles Pillai et al. (2011, PNAS, doi:10.1073/pnas.1106235108), Gravel et al.
 (2011, PLoS ONE, doi:10.1371/journal.pone.0019374) e Haegeman & Loreau (2014, Ecology
