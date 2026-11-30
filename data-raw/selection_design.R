@@ -24,6 +24,14 @@
 #      monotonically from (80, 25) to (5, 400);
 #   D3 for every design, the interval of b covers the true b in 90% to 98% of the samplings.
 #
+# Result (2026-11-29, 500 samplings per design, b about 0.13): D1, D2 and D3 passed. The power
+# to detect b fell from 93% with 80 populations of 25 individuals to 86%, 82%, 60% and 32% with
+# 40 x 50, 20 x 100, 10 x 200 and 5 x 400; the root mean square error rose from 0.039 to 0.084;
+# the mean error stayed below 0.006 and the coverage between 0.950 and 0.958. The cost of a
+# population was taken as that of 25 individuals of it or less, as nothing else enters the
+# budget; a fixed cost per population, usual in the field, would move the best design towards
+# fewer populations.
+#
 # Run from the root of the package: Rscript data-raw/selection_design.R. REPS, CORES and
 # OUTPUT change the run.
 suppressMessages(devtools::load_all(".", quiet = TRUE))
