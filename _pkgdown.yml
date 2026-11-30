@@ -21,6 +21,8 @@ reference:
   - trophic_control
   - dormancy_control
   - adaptive_dynamics
+  - trophic_levels
+  - trophic_stats
   - genetic_matrices
   - maladaptation
   - simulate_evolving_metacommunity
