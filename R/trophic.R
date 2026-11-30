@@ -16,8 +16,16 @@
 #' for a basal species, where the sum runs over basal species only. Abundances are then drawn
 #' from a Poisson distribution with that mean, as for basal species without consumers. Growth
 #' rates and competition coefficients of consumers are not used. Each trophic level, or each
-#' species, disperses with its own probability through `dispersal`, which takes one value per
-#' species.
+#' species, disperses with its own probability through `dispersal` and is lost from a site
+#' with its own probability through `extirpation`, which both take one value per species, and
+#' can follow its own routes of dispersal through `kernels` and `kernel_group` (for example,
+#' predators that move farther than their prey). [trophic_levels()] assigns species to levels
+#' and [trophic_stats()] gives the statistics of [summary_stats()] for each level.
+#'
+#' [food_web_dynamics()] is a separate model, after McPeek (2017): one patch, a resource, a
+#' consumer and a predator in continuous time, with coevolving traits. It is not a special
+#' case of this engine, whose basal species grow by Beverton-Holt competition in discrete
+#' steps; use it to study coevolution within a site, and this engine for food webs in space.
 #'
 #' The rates are per unit of time and \eqn{\Delta t}{dt} is `step_length`: the update is exact
 #' for each process alone, and with a short step the model approaches the continuous one of
@@ -109,6 +117,9 @@
 #'
 #'   Lande, R. (1976). Natural selection and random genetic drift in phenotypic evolution.
 #'   *Evolution*, 30, 314--334. \doi{10.1111/j.1558-5646.1976.tb00911.x}
+#'
+#'   McPeek, M. A. (2017). *Evolutionary Community Ecology*. Princeton University Press.
+#'   \doi{10.23943/princeton/9780691088778.001.0001}
 #' @family simulate metacommunities
 #' @examples
 #' # one resource and one consumer in two sites, as in Haegeman & Loreau (2014)
