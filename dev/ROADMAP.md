@@ -451,6 +451,14 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    fechado como coberto: a análise intra e interespecífica já existe (`trait_flex()`,
    `trait_gradient()`, `nested_variance()`), e traits de indivíduos que afetam a dinâmica ficam
    no Bloco L (IBM).
+2y. **Desenho de campo para gradientes de seleção, feito em 2026-11-29: D1, D2 e D3 passam**
+   (branch `block-k-design`). `data-raw/selection_design.R`: uma espécie em grade 10 × 10, com
+   aquecimento mais rápido ao longo de um gradiente (0,15g + ruído por sítio), inclinação de β
+   no gradiente ≈ 0,13; orçamento de 2000 indivíduos em 80 × 25, 40 × 50, 20 × 100, 10 × 200 e
+   5 × 400; estimativa em duas etapas. Poder de 93%, 86%, 82%, 60% e 32%; viés < 0,006,
+   cobertura de 0,950 a 0,958. Para a pergunta de como β muda ao longo do gradiente, muitas
+   populações com poucos indivíduos rendem mais; com custo fixo por população, o ótimo vai para
+   menos populações (não modelado). Seção nova no artigo `selection-gradients`.
 2z. **`wright()` e `kernel_sigma()`, e estudo do wright, feitos em 2026-11-29** (branch
    `block-k-wright`; pedido da sessão do Cap 1, ECY25-0086). Wright de Richardson et al. (2014,
    TREE 29: 165-176, doi:10.1016/j.tree.2014.01.002, conferido no Crossref e no PDF, Box 2);

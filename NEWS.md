@@ -20,7 +20,10 @@
   model, recover the adaptive landscape without bias and with nominal coverage from 25
   individuals per population (`data-raw/selection_gradients.R`). A post hoc analysis of power
   shows that directional selection of |beta| > 0.1 needs about 200 individuals and that the
-  stabilising selection of a wide niche was not detected with up to 400.
+  stabilising selection of a wide niche was not detected with up to 400. With a fixed budget of
+  individuals, many populations with few individuals each gave more power to detect how beta
+  changes along an environmental gradient than few populations with many
+  (`data-raw/selection_design.R`).
 
 - New article "Evolution along a gradient of urbanisation", with an animation: the 40 ponds
   of `anurans` with urban cover as the environment, an evolving niche optimum and urbanisation
