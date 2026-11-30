@@ -32,14 +32,36 @@
 # budget; a fixed cost per population, usual in the field, would move the best design towards
 # fewer populations.
 #
-# Run from the root of the package: Rscript data-raw/selection_design.R. REPS, CORES and
-# OUTPUT change the run.
+# Calibrated sensitivity run, fixed before running (2026-11-29). The rates above ask for up to
+# 0.15 / sqrt(P) = 0.067 haldanes, far above the records of PROCEED v6.2 with 100 to 1000
+# generations (data-raw/proceed_calibration.R, median 0.0036). With RATE_MAX = 0.017 and
+# RATE_SD = 0.0034 (both scaled by the same factor) the mean rate is about 0.0038 haldanes and
+# the true slope b should shrink by about the same factor, to about 0.015. Criteria:
+#   D1 to D3 as above, judged again on the calibrated run;
+#   C2 the power of every design is below 0.5, so that with rates of evolution like those of
+#      PROCEED the change of beta along the gradient is hard to detect with 2000 individuals.
+# Output in data-raw/selection_design_calibrated.rds.
+#
+# Calibrated result (2026-11-29, 500 samplings per design, b = 0.014): D3 and C2 passed, D1 and
+# D2 failed. The power was 6% to 8% in every design, close to the rate of false positives, so it
+# no longer fell from many to few populations (D2); the mean error, below 0.0035, was up to 25%
+# of a b this small (D1); the coverage stayed between 0.938 and 0.958. With rates of evolution
+# like the median of PROCEED, the change of beta along the gradient was out of reach of 2000
+# individuals in any design, and the advantage of many populations holds only for gradients of
+# selection as steep as those of the original run.
+#
+# Run from the root of the package: Rscript data-raw/selection_design.R. REPS, CORES, RATE_MAX,
+# RATE_SD and OUTPUT change the run (RATE_MAX = 0.017 and RATE_SD = 0.0034 for the calibrated
+# run).
 suppressMessages(devtools::load_all(".", quiet = TRUE))
 options(comdynamite.cite = FALSE)
 reps <- as.integer(Sys.getenv("REPS", "20"))
 samplings <- as.integer(Sys.getenv("SAMPLINGS", "25"))
 cores <- as.integer(Sys.getenv("CORES", "12"))
-output <- Sys.getenv("OUTPUT", "data-raw/selection_design.rds")
+rate_max <- as.numeric(Sys.getenv("RATE_MAX", "0.15"))
+rate_sd <- as.numeric(Sys.getenv("RATE_SD", "0.03"))
+output <- Sys.getenv("OUTPUT", if (rate_max == 0.15) "data-raw/selection_design.rds" else
+  "data-raw/selection_design_calibrated.rds")
 designs <- data.frame(m = c(80, 40, 20, 10, 5), n = c(25, 50, 100, 200, 400))
 sigma <- 15
 r_max <- 4
@@ -50,7 +72,7 @@ one_sim <- function(rep) {
   set.seed(4000 + rep)
   ls <- landscape_grid(10)
   g <- (ls$coords[, 1] - min(ls$coords[, 1])) / diff(range(ls$coords[, 1]))
-  rate <- pmax(0.15 * g + stats::rnorm(length(g), 0, 0.03), 0)
+  rate <- pmax(rate_max * g + stats::rnorm(length(g), 0, rate_sd), 0)
   traits <- data.frame(optimum = 50, sigma = sigma, r_max = r_max, row.names = "sp1")
   alpha <- matrix(0.001, 1, 1, dimnames = list("sp1", "sp1"))
   env_time <- 50 + outer(rate, seq_len(n_steps))
@@ -107,10 +129,12 @@ if (sys.nframe() == 0) {
   by_design <- by_design[order(-by_design$m), ]
   criteria <- c(D1 = all(abs(by_design$bias) <= 0.1 * by_design$mean_b),
                 D2 = all(diff(by_design$power) < 0),
-                D3 = all(by_design$coverage >= 0.9 & by_design$coverage <= 0.98))
+                D3 = all(by_design$coverage >= 0.9 & by_design$coverage <= 0.98),
+                C2 = all(by_design$power < 0.5))
   minutes <- as.numeric(difftime(Sys.time(), started, units = "mins"))
   saveRDS(list(estimates = est, by_design = by_design, criteria = criteria, minutes = minutes,
-               settings = list(reps = reps, samplings = samplings, designs = designs),
+               settings = list(reps = reps, samplings = samplings, designs = designs,
+                               rate_max = rate_max, rate_sd = rate_sd),
                date = Sys.Date()), output, compress = "xz")
   print(by_design, digits = 3, row.names = FALSE)
   print(criteria)

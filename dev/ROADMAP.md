@@ -8,16 +8,23 @@ Tags: `v0.1.0`, `v0.2.0`, `v0.5.0`, `v0.5.1`, `v0.5.2`, `v0.6.0` a `v0.6.3`, `v0
 `v0.9.0`, `v0.10.0`, `v0.11.0` e `v0.12.0`.
 O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
 
-## Próximos passos (2026-11-26)
+## Próximos passos (2026-11-30)
 
-0. **0.13.0 em 2026-11-29** (tag `v0.13.0`; release no GitHub em 2026-11-29, DOI
+0. **Depois da 0.13.0, Bloco K encerrado com estudos e artigos** (ainda sem release): o
+   gradiente de urbanização (PR #192), os gradientes de seleção (PR #194), o desenho de campo
+   (PR #195), `wright()` e `kernel_sigma()` com o estudo do wright (PR #196) e a calibração das
+   taxas com o PROCEED v6.2 (PR #197), ver 2w a 2za. Candidato a 0.14.0 por trazer funções
+   novas (`wright()`, `kernel_sigma()`); perguntar antes do release no GitHub (DOI do Zenodo).
+   Próximo bloco: L, motor individual (IBM). Abertos do K: a variante contínua do wright, o
+   porquê do H4 e um custo fixo por população no desenho de campo.
+0a. **0.13.0 em 2026-11-29** (tag `v0.13.0`; release no GitHub em 2026-11-29, DOI
    `10.5281/zenodo.24668892`): fecha o bloco I (metacomunidades multitróficas),
    com `trophic_control()` (PR #184), `dormancy_control()` (PR #186), `trait_attack` e
    `adaptive_dynamics()` (PR #188), `trophic_levels()` e `trophic_stats()` (PR #191), além de
    `trait_change()` do bloco K, item (i) (PR #183), e os estudos e artigos em `data-raw` e no
    site (ver 2n a 2v). Seguem abertos: os dois itens de depois do D5 e a interface geral de
    teias.
-0a. **0.12.0 em 2026-11-26** (tag `v0.12.0`; release no GitHub em 2026-11-27, DOI
+0b. **0.12.0 em 2026-11-26** (tag `v0.12.0`; release no GitHub em 2026-11-27, DOI
    `10.5281/zenodo.24588970`): fecha o bloco C (inferência por ABC: robustez),
    itens (i) a (v) e (vii) a (xii), com `abc_calibrate()` (PR #179), `abc_sequential()` (PR
    #180), `temporal_step` em `population_stats()` (PR #177), o DOI de download do GBIF para os
@@ -27,7 +34,7 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    exige Julia) fica de fora; (vi) likelihood sintética por sítio para PSIS-LOO, adiada sem data. Próximo
    marco de código: `abc_npe()` (decidido em 2026-11-27; ver 2m), depois do bloco K, item
    (i), feito em 2026-11-27 (`trait_change()`, ver 2n).
-0b. **0.11.0 em 2026-11-22** (tag `v0.11.0`): fecha os padrões do rOpenSci. Todos os padrões
+0c. **0.11.0 em 2026-11-22** (tag `v0.11.0`): fecha os padrões do rOpenSci. Todos os padrões
    aplicáveis do `srr` documentados (blocos A a D, PRs #150 a #153), com as tags também nos
    arquivos de teste, e o pkgcheck local sem falhas nos checks principais (PR #155). Restam só
    avisos de estilo do goodpractice. Release no GitHub com DOI `10.5281/zenodo.24446713`. A
@@ -423,7 +430,7 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    item (iv) do Bloco D. Ficam abertos, fora do fechamento: os dois itens de depois do D5 e a
    interface geral de teias que a ajuda de `trophic_control()` anuncia.
 2w. **Bloco K, item (ii), gradiente de urbanização, feito em 2026-11-29: U1, U3 e U4 passam, U2
-   falha no sentido oposto** (branch `block-k-urban`). `data-raw/urban_gradient.R`: as 40 poças
+   falha no sentido oposto** (PR #192, mesclado em 2026-11-29). `data-raw/urban_gradient.R`: as 40 poças
    de `anurans` (kernel exponencial de 3 km, cidades isoladas), cobertura urbana como ambiente,
    44 espécies com ótimo realizado (média da cobertura urbana ponderada pelas contagens), G = 10,
    urbanização em rampa (`env_time`, de metade da cobertura observada até ela) com ruído de
@@ -437,7 +444,7 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    22 contra 56), sem homogeneização em termos absolutos. Artigo `urban-gradient` com GIF
    (`data-raw/animation_urban_gradient.R`).
 2x. **Bloco K, item (iv), recuperação dos gradientes de seleção, feito em 2026-11-29: L1, L2 e L3
-   passam; Bloco K fechado** (branch `block-k-lande-arnold`). `data-raw/selection_gradients.R`:
+   passam; Bloco K fechado** (PR #194, mesclado em 2026-11-29). `data-raw/selection_gradients.R`:
    20 simulações (grade 6 × 6, oito espécies, σ = 15, G = 4, V_E = 1, aquecimento de 0,1 por
    passo), indivíduos de `sample_individuals(source = "evolution")` com n de 25 a 400 e prole
    Poisson com média igual à taxa de crescimento do nicho gaussiano; β e γ de Lande & Arnold
@@ -452,15 +459,15 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    `trait_gradient()`, `nested_variance()`), e traits de indivíduos que afetam a dinâmica ficam
    no Bloco L (IBM).
 2y. **Desenho de campo para gradientes de seleção, feito em 2026-11-29: D1, D2 e D3 passam**
-   (branch `block-k-design`). `data-raw/selection_design.R`: uma espécie em grade 10 × 10, com
+   (PR #195, mesclado em 2026-11-29). `data-raw/selection_design.R`: uma espécie em grade 10 × 10, com
    aquecimento mais rápido ao longo de um gradiente (0,15g + ruído por sítio), inclinação de β
    no gradiente ≈ 0,13; orçamento de 2000 indivíduos em 80 × 25, 40 × 50, 20 × 100, 10 × 200 e
    5 × 400; estimativa em duas etapas. Poder de 93%, 86%, 82%, 60% e 32%; viés < 0,006,
    cobertura de 0,950 a 0,958. Para a pergunta de como β muda ao longo do gradiente, muitas
    populações com poucos indivíduos rendem mais; com custo fixo por população, o ótimo vai para
    menos populações (não modelado). Seção nova no artigo `selection-gradients`.
-2z. **`wright()` e `kernel_sigma()`, e estudo do wright, feitos em 2026-11-29** (branch
-   `block-k-wright`; pedido da sessão do Cap 1, ECY25-0086). Wright de Richardson et al. (2014,
+2z. **`wright()` e `kernel_sigma()`, e estudo do wright, feitos em 2026-11-29** (PR #196,
+   mesclado em 2026-11-30; pedido da sessão do Cap 1, ECY25-0086). Wright de Richardson et al. (2014,
    TREE 29: 165-176, doi:10.1016/j.tree.2014.01.002, conferido no Crossref e no PDF, Box 2);
    d = D / (σ√k), com raio da vizinhança 2σ para k = 4, é leitura nossa do Box 2.
    `data-raw/wright_identifiability.R` (4 processos x escala e forma do kernel x paisagem, 100
@@ -475,6 +482,21 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    adaptação local ao ambiente (inclinação de 0,72-0,99 a 0,02-0,06), e a plasticidade mantém a
    associação em 0,90-0,92. Artigo `wright` com GIF (`data-raw/animation_wright.R`). Abertos: a
    variante contínua (inclinação por distância) e o porquê do H4.
+2za. **Calibração das taxas do Bloco K com o PROCEED v6.2, feita em 2026-11-29** (PR
+   #197). PROCEED v6.2 (Gotanda & Gorné 2022, Borealis
+   doi:10.5683/SP3/NXSL3Q, CC0; Gorné et al. 2025, Ecology 106: e70009, conferidos no DataCite
+   e no Crossref), baixado pelo `data-raw/proceed_calibration.R` sem entrar no pacote: mediana de
+   0,0036 haldanes com 100 a 1000 gerações. As simulações eram rápidas demais (rampa urbana 0,020
+   haldanes, percentil 95; aquecimento dos gradientes de seleção 0,045, acima do percentil 99),
+   embora o β simulado (mediana 0,06) bata com Morrissey (2016, JEB 29: 1882-1904,
+   doi:10.1111/jeb.12950, |β| médio 0,090). Rodadas de sensibilidade com critérios fixados antes
+   (686bbe91): urbanização com rampa de 500 passos (0,0059 haldanes, C0 passa; U1, U3 e U4
+   passam e U2 falha no mesmo sentido); gradientes de seleção com 0,0085 por passo (L1-L3 e C1
+   passam, |β| mediano 0,027); desenho de campo com taxas reduzidas (D3 e C2 passam, D1 e D2
+   falham: poder de 6% a 8% em todos os desenhos). Leitura: com β = haldanes / h², a mediana do
+   PROCEED e o β de Morrissey pedem h² ≈ 0,04 se a seleção mantém a direção (interpretação,
+   ligada ao paradoxo da estase, sem referência conferida). Seções novas nos artigos
+   `urban-gradient` e `selection-gradients`.
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças

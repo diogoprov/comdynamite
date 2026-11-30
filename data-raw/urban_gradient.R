@@ -50,16 +50,39 @@
 # connectivity lowered the load of urban ponds (0.32 to 0.29 above 50% cover), which seems to
 # reflect a lower migration load, and raised their extirpation (0.37 to 0.41).
 #
-# Run from the root of the package: Rscript data-raw/urban_gradient.R. REPS, CORES and OUTPUT
-# change the run (REPS = 3 for the pilot).
+# Calibrated sensitivity run, fixed before running (2026-11-29). The ramp above gives a median
+# rate of evolution of about 0.018 haldanes, above the 90th percentile of the records of PROCEED
+# v6.2 with intervals of 100 to 1000 generations (data-raw/proceed_calibration.R), whose median
+# is 0.0036. With RAMP = 500 the same total change takes five times longer, which should bring
+# the median close to 0.0036 (burn-in and post-ramp phases unchanged, 900 steps in all).
+# Criteria, the same four with the same directions:
+#   C0 the rate over the ramp, |change of the genetic mean| / sqrt(G) / RAMP for the
+#      populations present at its start and end (median per pond, then median over ponds and
+#      runs without loci), lies between 0.0018 and 0.0072 (a factor of
+#      two around the target); if it does not, U1 to U4 are still reported;
+#   U1 to U4 as above, each judged again on the calibrated run.
+# Output in data-raw/urban_gradient_calibrated.rds.
+#
+# Calibrated result (2026-11-29, 100 replicates per cell, 2.9 min with 12 cores): C0 passed with
+# a median of 0.0059 haldanes (67th percentile of the PROCEED records with 100 to 1000
+# generations, against 0.020 and the 95th percentile for the original ramp, by the same
+# measure), above the target, perhaps because the noise of the environment enters the change
+# between the two ends of the ramp. U1, U3 and U4 passed and U2 failed again in the opposite
+# direction: U1 -1.22 (-1.28 to -1.15); U2 -0.00025 (-0.00030 to -0.00020); U3 +0.00052
+# (+0.00043 to +0.00062); U4 -0.043 (-0.049 to -0.038). The slower ramp lowered the slope of
+# the load about tenfold and left the conclusions unchanged.
+#
+# Run from the root of the package: Rscript data-raw/urban_gradient.R. REPS, CORES, RAMP and
+# OUTPUT change the run (REPS = 3 for the pilot; RAMP = 500 for the calibrated run).
 suppressMessages(devtools::load_all(".", quiet = TRUE))
 options(comdynamite.cite = FALSE)
 reps <- as.integer(Sys.getenv("REPS", "100"))
 cores <- as.integer(Sys.getenv("CORES", "12"))
-output <- Sys.getenv("OUTPUT", "data-raw/urban_gradient.rds")
+ramp <- as.integer(Sys.getenv("RAMP", "100"))
+output <- Sys.getenv("OUTPUT", if (ramp == 100) "data-raw/urban_gradient.rds" else
+  "data-raw/urban_gradient_calibrated.rds")
 
 burn <- 300
-ramp <- 100
 post <- 100
 n_steps <- burn + ramp + post
 record <- seq(10, n_steps, 10)
@@ -123,7 +146,17 @@ responses <- function(sim, genetics) {
   extirpation <- rowSums(start & !end) / pmax(rowSums(start), 1)
   out <- data.frame(site = seq_along(urban), urban = urban, trait_var = trait_var, load = load,
                     extirpation = extirpation, richness_end = rowSums(end),
-                    genetic_var = NA_real_)
+                    genetic_var = NA_real_, haldanes = NA_real_)
+  if (genetics != "loci") {
+    # rate of evolution over the ramp, median over the populations present at its start and end
+    a0 <- sim$history[, , paste0("step", burn)]
+    a1 <- sim$history[, , paste0("step", burn + ramp)]
+    z0 <- sim$evolution$history[, , paste0("step", burn)]
+    z1 <- sim$evolution$history[, , paste0("step", burn + ramp)]
+    h <- abs(z1 - z0) / sqrt(10) / ramp
+    h[!(a0 > 0 & a1 > 0)] <- NA
+    out$haldanes <- apply(h, 1, stats::median, na.rm = TRUE)
+  }
   if (genetics == "loci") {
     g <- sim$evolution$genetic_variance
     a <- sim$history[, , paste0("step", n_steps)]
@@ -193,14 +226,18 @@ if (sys.nframe() == 0) {
     contrast(sl, "load", cell("reduced", "reduced"), cell("unchanged", "reduced"), 1),
     contrast(sl, "extirpation", cell("reduced", "reduced"), cell("unchanged", "reduced"), 1))
   mean_slopes <- stats::aggregate(cbind(trait_var, load, extirpation) ~ cell, sl, mean)
+  haldanes <- stats::median(sites$haldanes, na.rm = TRUE)
+  criteria_c0 <- haldanes >= 0.0018 && haldanes <= 0.0072
   minutes <- as.numeric(difftime(Sys.time(), started, units = "mins"))
   saveRDS(list(slopes = sl, sites = sites, criteria = criteria, reported = reported,
-               mean_slopes = mean_slopes, minutes = minutes,
+               mean_slopes = mean_slopes, haldanes = haldanes, c0 = criteria_c0,
+               minutes = minutes,
                settings = list(reps = reps, burn = burn, ramp = ramp, post = post,
                                optima = optima, loci = loci),
                date = Sys.Date()), output, compress = "xz")
   print(mean_slopes, digits = 3)
   print(criteria, digits = 3)
   print(reported, digits = 3)
+  cat("median haldanes over the ramp:", signif(haldanes, 3), "C0:", criteria_c0, "\n")
   cat(round(minutes, 1), "min\n")
 }
