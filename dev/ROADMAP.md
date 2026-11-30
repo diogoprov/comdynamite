@@ -849,7 +849,13 @@ mudança; (iii) validação com critérios fixados antes: no limite de muitos mi
 reproduzir o motor de populações com loteria; depois, os modelos individuais de Urban & De
 Meester (2009) e Leibold et al. (2019), com a dominância local como alvo; (iv) R puro e
 vetorizado, sem Rcpp (o pacote não tem `src/`); medir o custo e só reconsiderar código
-compilado se os estudos ficarem inviáveis; (v) ligar com o item (iv) do Bloco K (gradientes de
+compilado se os estudos ficarem inviáveis. Alternativa a avaliar antes de escrever o motor
+(sugestão do usuário em 2026-11-29): reaproveitar pacotes MIT do CRAN em `Suggests`, o
+`individual` (mrc-ide, 0.1.9, R6 e C++, tempo discreto, variáveis por indivíduo, processos e
+eventos; feito para epidemiologia) e o `IBMPopSim` (1.1.0, tempo contínuo com eventos de
+Poisson e interações por kernel, mas compila o modelo em C++ na máquina do usuário e importa
+dplyr e readr); critério: um protótipo do caso de Leibold et al. (2019) em cada um, comparando
+custo, encaixe com a saída `mc_sim` e peso de dependências com a versão em R puro; (v) ligar com o item (iv) do Bloco K (gradientes de
 Lande & Arnold com aptidão individual realizada) e preencher as lacunas dos modelos
 individuais no mapa de aninhamento. Estimativa: 800 a 1.200 linhas de R mais testes, três ou
 quatro blocos de trabalho, com o núcleo para um subagente Fable. Custos: dois motores para
