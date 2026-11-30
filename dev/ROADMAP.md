@@ -391,6 +391,18 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    alta a cadeia toda fica tão defendida quanto os sítios produtivos (x ≈ 0,15), fluxo gênico
    assimétrico a partir dos sítios ricos (interpretação). Artigo `defence-gradient` com GIF
    (`data-raw/animation_spatial_guariento2026.R`).
+2v. **Bloco I fechado em 2026-11-29** (branch `block-i-close`). (vi) `trophic_levels()` (nível
+   pela cadeia mais curta até uma basal; `NA` para consumidores sem caminho até uma basal) e
+   `trophic_stats()` (estatísticas de comunidade e temporais de `summary_stats()` por nível,
+   mais `species` e `persisting`), as duas experimentais; `summary_stats()` não mudou, para
+   não alterar os nomes usados no ABC; os testes conferem que cada nível dá o mesmo que
+   `summary_stats()` só com suas espécies. (iii) já estava coberto: `dispersal`, `extirpation`
+   e `kernel_group` aceitam valores por espécie; agora documentado em `trophic_control()` e
+   testado junto com `trophic`. (iv) ajudas de `trophic_control()` e `food_web_dynamics()`
+   explicam a relação (modelos separados: um sítio, tempo contínuo e coevolução contra teias no
+   espaço em passos discretos); `food_web_rates()` é análise de taxas em árvores e fica com o
+   item (iv) do Bloco D. Ficam abertos, fora do fechamento: os dois itens de depois do D5 e a
+   interface geral de teias que a ajuda de `trophic_control()` anuncia.
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças
@@ -684,7 +696,7 @@ quase nada muda (43--52% trocadas com Nm 1). A força da seleção não explica 
 local deles; seção "Stronger selection" no artigo. Corrigido de passagem: `sample_individuals()` com
 `mutation_var` lia a matriz de variâncias por casamento parcial de nome.
 
-**Bloco I, metacomunidades multitróficas (pedido em 2026-11-19).** Estender o modelo de
+**Bloco I, metacomunidades multitróficas (pedido em 2026-11-19; fechado em 2026-11-29, ver 2v).** Estender o modelo de
 Thompson et al. (2020) de `simulate_metacommunity()`, hoje de um nível trófico (nicho abiótico
 e competição de Beverton-Holt), para vários níveis, no quadro de Guzman et al. (Ecology
 Letters, doi:10.1111/ele.13162), em que os níveis diferem em dispersão e escala espacial.
