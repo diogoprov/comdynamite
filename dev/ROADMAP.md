@@ -429,7 +429,7 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    traits e variância genética sobem com a cobertura urbana em todas as células (26 contra 310;
    22 contra 56), sem homogeneização em termos absolutos. Artigo `urban-gradient` com GIF
    (`data-raw/animation_urban_gradient.R`).
-2w. **Bloco K, item (iv), recuperação dos gradientes de seleção, feito em 2026-11-29: L1, L2 e L3
+2x. **Bloco K, item (iv), recuperação dos gradientes de seleção, feito em 2026-11-29: L1, L2 e L3
    passam; Bloco K fechado** (branch `block-k-lande-arnold`). `data-raw/selection_gradients.R`:
    20 simulações (grade 6 × 6, oito espécies, σ = 15, G = 4, V_E = 1, aquecimento de 0,1 por
    passo), indivíduos de `sample_individuals(source = "evolution")` com n de 25 a 400 e prole
@@ -819,7 +819,7 @@ de navegação como porta de entrada da seção "Simulating data". Depende de a 
 estar estável; recomendação: escrever depois do bloco A e antes da 1.0.0, e usar o texto
 também no preprint.
 
-**Bloco K, projeto FUNDECT/CNPq "Reconciling phenotypic evolution with metacommunity theory" (fechado em 2026-11-29: (i), (ii) e (iv) feitos, (iii) coberto; ver 2n, 2v e 2w)
+**Bloco K, projeto FUNDECT/CNPq "Reconciling phenotypic evolution with metacommunity theory" (fechado em 2026-11-29: (i), (ii) e (iv) feitos, (iii) coberto; ver 2n, 2w e 2x)
 (pedido em 2026-11-21).** Objetivos em
 https://provetelab.org/projects.html#reconciling-phenotypic-evolution-with-metacommunity-theory:
 (1) urbanização e paisagem adaptativa de traits de várias dimensões do nicho; (2) contribuição
@@ -851,12 +851,12 @@ rápida, maladaptação e extinção local). Ancorar só nos dados públicos de 
 de manuscritos não publicados ficam fora. Objetivos 1 e 3. **Feito em 2026-11-29 (ver 2w).**
 (iii) o item (i) do Bloco D (traits de indivíduos que afetam a dinâmica) serve ao objetivo 3;
 a análise intra e interespecífica em várias paisagens já é coberta por `trait_flex()` (com
-`city` em `env`), `trait_gradient()` e `nested_variance()`. **Fechado como coberto em 2026-11-29 (ver 2w); traits de indivíduos que afetam a dinâmica passam ao Bloco L.**
+`city` em `env`), `trait_gradient()` e `nested_variance()`. **Fechado como coberto em 2026-11-29 (ver 2x); traits de indivíduos que afetam a dinâmica passam ao Bloco L.**
 (iv) opcional: estudo de recuperação de gradientes de seleção de Lande & Arnold (1983)
 [referência a conferir] a partir de indivíduos simulados, contra a paisagem adaptativa
 simulada (ótimos e `sigma`). Depende do item (i) do Bloco D, porque hoje os indivíduos são
 sorteados depois da simulação e não têm aptidão própria; no lado empírico, exige uma medida de
-aptidão junto da morfometria. Objetivo 1. **Feito em 2026-11-29 sem o Bloco D (ver 2w).**
+aptidão junto da morfometria. Objetivo 1. **Feito em 2026-11-29 sem o Bloco D (ver 2x).**
 
 **Bloco L, motor individual (IBM), próximo bloco depois do K (pedido em 2026-11-29).** Item (i)
 do Bloco D (traits de indivíduos que afetam a dinâmica) como motor separado e opcional, sem
