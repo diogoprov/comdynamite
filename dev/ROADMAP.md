@@ -10,12 +10,11 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
 
 ## Próximos passos (2026-11-30)
 
-0. **Depois da 0.13.0, Bloco K encerrado com estudos e artigos** (ainda sem release): o
+0. **0.14.0 em 2026-11-30** (tag `v0.14.0`): fecha o Bloco K (projeto FUNDECT/CNPq), com o
    gradiente de urbanização (PR #192), os gradientes de seleção (PR #194), o desenho de campo
    (PR #195), `wright()` e `kernel_sigma()` com o estudo do wright (PR #196) e a calibração das
-   taxas com o PROCEED v6.2 (PR #197), ver 2w a 2za. Candidato a 0.14.0 por trazer funções
-   novas (`wright()`, `kernel_sigma()`); perguntar antes do release no GitHub (DOI do Zenodo).
-   Próximo bloco: L, motor individual (IBM). Abertos do K: a variante contínua do wright, o
+   taxas com o PROCEED v6.2 (PR #197), ver 2w a 2za. Funções novas: `wright()` e
+   `kernel_sigma()`. Próximo bloco: L, motor individual (IBM). Abertos do K: a variante contínua do wright, o
    porquê do H4 e um custo fixo por população no desenho de campo.
 0a. **0.13.0 em 2026-11-29** (tag `v0.13.0`; release no GitHub em 2026-11-29, DOI
    `10.5281/zenodo.24668892`): fecha o bloco I (metacomunidades multitróficas),

@@ -1,4 +1,4 @@
-# comdynamite (development version)
+# comdynamite 0.14.0
 
 - New `wright()` and `kernel_sigma()`. `wright()` computes the wright of Richardson et al.
   (2014), the divergence of a trait between populations in pooled standard deviations per
