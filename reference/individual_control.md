@@ -39,7 +39,9 @@ individual_control(
 
   `"sexual"` (the default): an offspring has two parents of the same
   species and site; or `"clonal"`: it has the breeding value of its
-  mother. Explicit `loci` need `"sexual"`.
+  mother or, with explicit `loci`, her whole genotype (see the section
+  Inheritance of
+  [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md)).
 
 - microsites:
 
@@ -49,9 +51,9 @@ individual_control(
 - capacity:
 
   With `selection = "survival"`, the number of individuals \\K\\ at
-  which the births of a site stop: one finite number greater than 0.
-  With fewer `microsites` than `capacity`, births never stop and the
-  microsites limit the site.
+  which the births of a site stop: one number greater than 0. With fewer
+  `microsites` than `capacity`, births never stop and the microsites
+  limit the site; with `Inf`, the birth rate per individual is constant.
 
 - birth:
 

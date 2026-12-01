@@ -205,7 +205,8 @@ population at the last step is returned as <code>linkage_disequilibrium</code>.<
 for a genetic architecture of a few loci of large effect, with <code>n</code>, the number of
 diploid loci with two alleles and additive effects; <code>effect</code>, the effect of one copy of
 allele 1 on the optimum, greater than 0; <code>mutation</code>, the probability that an allele
-changes into the other per generation, between 0 and 0.5; and, optionally, <code>origin</code>,
+changes into the other per generation, between 0 and 0.5, one value or one per species
+in the order of <code>traits</code>; and, optionally, <code>origin</code>,
 the optimum with allele 0 at every locus (0 by default). Each population then carries
 the frequency \(p_l\) of allele 1 at each locus, and its genetic mean and variance
 follow from them under Hardy-Weinberg proportions and linkage equilibrium:
@@ -233,7 +234,10 @@ optimum in <code>traits</code>, with the first loci fixed for allele 1, at most 
 intermediate frequency and the others fixed for allele 0, so that it starts without
 variance when the optimum is a whole number of alleles; the optima must lie between
 <code>origin</code> and <code>origin + 2 * effect * n</code>. Populations at the start and seeds carry these
-frequencies. The frequencies at the last step are returned as <code>allele_frequency</code> and the
+frequencies. An optional <code>frequency</code> gives the frequencies of allele 1 in the pool
+instead (standing variation): one number between 0 and 1, one per locus, or a matrix of
+species x loci; the optima in <code>traits</code> are then not used for the pool, whose mean is
+<code>origin</code> plus <code>2 * effect</code> times the sum of the frequencies. The frequencies at the last step are returned as <code>allele_frequency</code> and the
 variance that follows from them as <code>genetic_variance</code>. Not available with
 <code>mutation_var</code>, <code>variance_selection</code>, <code>immigrant_selection</code>, several traits or
 <code><a href="simulate_evolving_metacommunity.html">simulate_evolving_metacommunity()</a></code>.</p></dd>

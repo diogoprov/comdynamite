@@ -110,8 +110,9 @@ depends on the phenotype and a lottery for the microsites. See the sections of
 
 <dt id="arg-inheritance">inheritance<a class="anchor" aria-label="anchor" href="#arg-inheritance"></a></dt>
 <dd><p><code>"sexual"</code> (the default): an offspring has two parents of the same
-species and site; or <code>"clonal"</code>: it has the breeding value of its mother. Explicit <code>loci</code>
-need <code>"sexual"</code>.</p></dd>
+species and site; or <code>"clonal"</code>: it has the breeding value of its mother or, with
+explicit <code>loci</code>, her whole genotype (see the section Inheritance of
+<code><a href="simulate_individuals.html">simulate_individuals()</a></code>).</p></dd>
 
 
 <dt id="arg-microsites">microsites<a class="anchor" aria-label="anchor" href="#arg-microsites"></a></dt>
@@ -121,8 +122,9 @@ whole number, 1 or more.</p></dd>
 
 <dt id="arg-capacity">capacity<a class="anchor" aria-label="anchor" href="#arg-capacity"></a></dt>
 <dd><p>With <code>selection = "survival"</code>, the number of individuals \(K\) at
-which the births of a site stop: one finite number greater than 0. With fewer <code>microsites</code>
-than <code>capacity</code>, births never stop and the microsites limit the site.</p></dd>
+which the births of a site stop: one number greater than 0. With fewer <code>microsites</code>
+than <code>capacity</code>, births never stop and the microsites limit the site; with <code>Inf</code>, the
+birth rate per individual is constant.</p></dd>
 
 
 <dt id="arg-birth">birth<a class="anchor" aria-label="anchor" href="#arg-birth"></a></dt>

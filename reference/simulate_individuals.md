@@ -26,7 +26,8 @@ simulate_individuals(
   record_steps = NULL,
   disturbance = 0,
   evolution = NULL,
-  control = individual_control()
+  control = individual_control(),
+  pool_from = NULL
 )
 ```
 
@@ -60,7 +61,8 @@ simulate_individuals(
 - dispersal:
 
   Probability that an offspring is born or settles in a site other than
-  that of its mother (\\m\\ above), one number between 0 and 1.
+  that of its mother (\\m\\ above): one number between 0 and 1, or one
+  per species in the order of `traits`.
 
 - n_steps:
 
@@ -91,6 +93,16 @@ simulate_individuals(
 
   Settings of the individuals and of their life cycle, from
   [`individual_control()`](https://provetelab.org/comdynamite/reference/individual_control.md).
+
+- pool_from:
+
+  Optional matrix (sites x species) with the first step at which each
+  species can recruit in each site (1 for the start), as in
+  [`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md);
+  `NULL` (the default) for no restriction. Until that step the site is
+  not a destination for the offspring of the species, which stay in the
+  site of their mother, and `initial` must have no individuals of the
+  species there.
 
 ## Value
 
@@ -180,7 +192,9 @@ generations. At each time step, in this order:
     (`landscape$dispersal`: the probability that an emigrant from \\j\\
     reaches \\p\\; uniform on spatially implicit landscapes). \\x_p\\ is
     rounded to the nearest whole number, and a value below 1 becomes 1
-    with that probability.
+    with that probability. With `capacity = Inf` the contribution of
+    each survivor is 1: a constant birth rate, as in Urban and De
+    Meester (2009), and the microsites alone limit a site.
 
 4.  **Settlement.** The offspring of a site take empty microsites drawn
     at random, up to the number of empty microsites (`microsites` minus
@@ -192,6 +206,18 @@ generations. At each time step, in this order:
     is drawn with equal probabilities among the survivors of the species
     of the mother in her site, the mother included. Recruits do not
     reproduce in the step in which they are born.
+
+With one `dispersal` per species, or with `pool_from`, \\P(j \to p)\\ is
+that of each species: the sum of step 3 runs over the survivors of each
+species in each site, with \\m\\ of that species, and the mother is
+drawn first by the site and species (with probability proportional to
+its term in the sum), then with equal probabilities among those
+survivors. A site that `pool_from` has not yet opened to a species is
+not a destination for it: \\P(j \to p) = 0\\ there, and that share is
+added to \\P(j \to j)\\, so that the offspring that would go there stay
+in the site of their mother. With one `dispersal` and no `pool_from` the
+two ways of drawing the mother have the same distribution; the first is
+kept so that a seed gives the same run as before.
 
 Fecundity does not depend on the phenotype: selection acts through
 survival alone, at every step of the life of an individual. A generation
@@ -218,8 +244,10 @@ with `mortality = 1`. At each time step, which is one generation:
     species in `traits` and \\E\\ the environment of its site.
 
 2.  **Dispersal.** Each offspring leaves its site with probability
-    `dispersal` and reaches another one drawn from the kernel of the
-    landscape.
+    `dispersal` (that of its species when one per species is given) and
+    reaches another one drawn from the kernel of the landscape; one
+    drawn to a site that `pool_from` has not yet opened to its species
+    stays in the site of its mother.
 
 3.  **Lottery.** In each site, the `microsites` are filled by a draw
     without replacement among the offspring present, local and
@@ -264,8 +292,24 @@ for allele 1, as in
 so that they have no variance when the optimum is a whole number of
 alleles. Each parent passes one of its two copies of each locus,
 independently among loci (free recombination), and each copy passed
-changes into the other allele with probability `mutation`. `loci` need
-sexual inheritance.
+changes into the other allele with probability `mutation`. With
+`frequency` in `loci`, each of the `2 * n` genes of a founder is allele
+1 with that probability instead, independently among genes and founders
+(standing variation), and the optima in `traits` are not used for the
+genotypes of the founders.
+
+With `loci` and clonal inheritance, an offspring copies the whole
+genotype of its mother, and each of its `2 * n` genes changes into the
+other allele with probability `mutation`. `mutation` may be one value or
+one per species: a species with `mutation` 0 and founders without
+variation does not evolve next to one that does. Without segregation,
+`n` diploid loci copied in this way are exactly `2 * n` haploid loci:
+the 20 haploid loci of the asexual species of Urban and De Meester
+(2009), whose phenotype is the mean of the alleles and whose environment
+runs from 0 to 1, are `loci = list(n = 10, effect = 5, mutation = 1e-4)`
+on a scale of 0 to 100 (each allele 1 adds 100 / 20 = 5). In the output,
+the `allele_frequency` of locus \\l\\ is then the mean of the
+frequencies of the haploid loci \\l\\ and \\l + n\\.
 
 The other settings of
 [`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md)

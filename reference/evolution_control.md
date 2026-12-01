@@ -149,20 +149,21 @@ evolution_control(
   with `n`, the number of diploid loci with two alleles and additive
   effects; `effect`, the effect of one copy of allele 1 on the optimum,
   greater than 0; `mutation`, the probability that an allele changes
-  into the other per generation, between 0 and 0.5; and, optionally,
-  `origin`, the optimum with allele 0 at every locus (0 by default).
-  Each population then carries the frequency \\p_l\\ of allele 1 at each
-  locus, and its genetic mean and variance follow from them under
-  Hardy-Weinberg proportions and linkage equilibrium: \\\bar z =
-  origin + 2 a \sum_l p_l\\ and \\G = 2 a^2 \sum_l p_l (1 - p_l)\\, with
-  \\a\\ the `effect`. These take the place of the constant \\G\\ in
-  growth and selection, so that the variance is lost when alleles fix
-  and returns with mutation or gene flow. Selection changes each
-  frequency by the formula of Wright (1937), \\\Delta p_l = (p_l (1 -
-  p_l) / 2) \\ \partial \ln \bar W / \partial p_l\\, with the mean
-  fitness of the growth rate above, \\\ln \bar W = -\ln(V) / 2 - d^2 /
-  (2 V)\\, \\V = \sigma^2 + P\\ and \\d = E - p\\: \$\$\Delta p_l = p_l
-  (1 - p_l) \left\[\frac{a d}{V} - \frac{a^2 (1 - 2 p_l)}{2 V} \left(1 -
+  into the other per generation, between 0 and 0.5, one value or one per
+  species in the order of `traits`; and, optionally, `origin`, the
+  optimum with allele 0 at every locus (0 by default). Each population
+  then carries the frequency \\p_l\\ of allele 1 at each locus, and its
+  genetic mean and variance follow from them under Hardy-Weinberg
+  proportions and linkage equilibrium: \\\bar z = origin + 2 a \sum_l
+  p_l\\ and \\G = 2 a^2 \sum_l p_l (1 - p_l)\\, with \\a\\ the `effect`.
+  These take the place of the constant \\G\\ in growth and selection, so
+  that the variance is lost when alleles fix and returns with mutation
+  or gene flow. Selection changes each frequency by the formula of
+  Wright (1937), \\\Delta p_l = (p_l (1 - p_l) / 2) \\ \partial \ln \bar
+  W / \partial p_l\\, with the mean fitness of the growth rate above,
+  \\\ln \bar W = -\ln(V) / 2 - d^2 / (2 V)\\, \\V = \sigma^2 + P\\ and
+  \\d = E - p\\: \$\$\Delta p_l = p_l (1 - p_l) \left\[\frac{a d}{V} -
+  \frac{a^2 (1 - 2 p_l)}{2 V} \left(1 -
   \frac{d^2}{V}\right)\right\].\$\$ The first term changes the mean and,
   summed over loci, is the response of Lande (1976). The second comes
   from \\G\\ in \\V\\: near the optimum it moves each locus towards the
@@ -179,10 +180,15 @@ evolution_control(
   0, so that it starts without variance when the optimum is a whole
   number of alleles; the optima must lie between `origin` and
   `origin + 2 * effect * n`. Populations at the start and seeds carry
-  these frequencies. The frequencies at the last step are returned as
-  `allele_frequency` and the variance that follows from them as
-  `genetic_variance`. Not available with `mutation_var`,
-  `variance_selection`, `immigrant_selection`, several traits or
+  these frequencies. An optional `frequency` gives the frequencies of
+  allele 1 in the pool instead (standing variation): one number between
+  0 and 1, one per locus, or a matrix of species x loci; the optima in
+  `traits` are then not used for the pool, whose mean is `origin` plus
+  `2 * effect` times the sum of the frequencies. The frequencies at the
+  last step are returned as `allele_frequency` and the variance that
+  follows from them as `genetic_variance`. Not available with
+  `mutation_var`, `variance_selection`, `immigrant_selection`, several
+  traits or
   [`simulate_evolving_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_evolving_metacommunity.md).
 
 ## Value

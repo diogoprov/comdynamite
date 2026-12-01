@@ -104,7 +104,8 @@ fate of the individuals rather than from equations for the mean. The output has 
 <span>  record_steps <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  disturbance <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  evolution <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  control <span class="op">=</span> <span class="fu"><a href="individual_control.html">individual_control</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  control <span class="op">=</span> <span class="fu"><a href="individual_control.html">individual_control</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  pool_from <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -133,7 +134,8 @@ individuals than <code>microsites</code>. There are no seeds from outside: speci
 
 <dt id="arg-dispersal">dispersal<a class="anchor" aria-label="anchor" href="#arg-dispersal"></a></dt>
 <dd><p>Probability that an offspring is born or settles in a site other than
-that of its mother (\(m\) above), one number between 0 and 1.</p></dd>
+that of its mother (\(m\) above): one number between 0 and 1, or one per species in
+the order of <code>traits</code>.</p></dd>
 
 
 <dt id="arg-n-steps">n_steps<a class="anchor" aria-label="anchor" href="#arg-n-steps"></a></dt>
@@ -160,6 +162,14 @@ is <code>evolution_control(genetic_var = 0)</code>: no genetic or environmental 
 <dt id="arg-control">control<a class="anchor" aria-label="anchor" href="#arg-control"></a></dt>
 <dd><p>Settings of the individuals and of their life cycle, from
 <code><a href="individual_control.html">individual_control()</a></code>.</p></dd>
+
+
+<dt id="arg-pool-from">pool_from<a class="anchor" aria-label="anchor" href="#arg-pool-from"></a></dt>
+<dd><p>Optional matrix (sites x species) with the first step at which each species
+can recruit in each site (1 for the start), as in <code><a href="simulate_metacommunity.html">simulate_metacommunity()</a></code>; <code>NULL</code> (the
+default) for no restriction. Until that step the site is not a destination for the
+offspring of the species, which stay in the site of their mother, and <code>initial</code> must have
+no individuals of the species there.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -222,7 +232,9 @@ with \(b\) the <code>birth</code> rate, \(P(p \to p) = 1 - m\) and
 <code>dispersal</code> and \(k_{jp}\) the kernel of the landscape (<code>landscape$dispersal</code>:
 the probability that an emigrant from \(j\) reaches \(p\); uniform on spatially
 implicit landscapes). \(x_p\) is rounded to the nearest whole number, and a value
-below 1 becomes 1 with that probability.</p></li>
+below 1 becomes 1 with that probability. With <code>capacity = Inf</code> the contribution of each
+survivor is 1: a constant birth rate, as in Urban and De Meester (2009), and the
+microsites alone limit a site.</p></li>
 <li><p><strong>Settlement.</strong> The offspring of a site take empty microsites drawn at random, up to the
 number of empty microsites (<code>microsites</code> minus the survivors), and the others are lost.
 The mother of each offspring is drawn in two steps: the site \(j\) with probability
@@ -231,7 +243,16 @@ of its survivors, of any species, with equal probabilities. The offspring has th
 of its mother. With sexual inheritance, the father is drawn with equal probabilities
 among the survivors of the species of the mother in her site, the mother included.
 Recruits do not reproduce in the step in which they are born.</p></li>
-</ol><p>Fecundity does not depend on the phenotype: selection acts through survival alone, at every
+</ol><p>With one <code>dispersal</code> per species, or with <code>pool_from</code>, \(P(j \to p)\) is that
+of each species: the sum of step 3 runs over the survivors of each species in each site,
+with \(m\) of that species, and the mother is drawn first by the site and species
+(with probability proportional to its term in the sum), then with equal probabilities among
+those survivors. A site that <code>pool_from</code> has not yet opened to a species is not a
+destination for it: \(P(j \to p) = 0\) there, and that share is added to
+\(P(j \to j)\), so that the offspring that would go there stay in the site of
+their mother. With one <code>dispersal</code> and no <code>pool_from</code> the two ways of drawing the mother
+have the same distribution; the first is kept so that a seed gives the same run as before.</p>
+<p>Fecundity does not depend on the phenotype: selection acts through survival alone, at every
 step of the life of an individual. A generation lasts about \(1 / d\) steps.
 Because births fall as a site fills, a site near its equilibrium exports few offspring: the
 immigrants that recruit per generation are far fewer than \(b K m / d\), the
@@ -249,8 +270,10 @@ in <code>recruitment = "lottery"</code> of <code><a href="simulate_metacommunity
 time step, which is one generation:</p><ol><li><p><strong>Reproduction.</strong> Each individual leaves a Poisson number of offspring with mean
 \(r_{max} f(z, E)\), with \(r_{max}\) of its species in <code>traits</code>
 and \(E\) the environment of its site.</p></li>
-<li><p><strong>Dispersal.</strong> Each offspring leaves its site with probability <code>dispersal</code> and reaches
-another one drawn from the kernel of the landscape.</p></li>
+<li><p><strong>Dispersal.</strong> Each offspring leaves its site with probability <code>dispersal</code> (that of its
+species when one per species is given) and reaches another one drawn from the kernel of
+the landscape; one drawn to a site that <code>pool_from</code> has not yet opened to its species
+stays in the site of its mother.</p></li>
 <li><p><strong>Lottery.</strong> In each site, the <code>microsites</code> are filled by a draw without replacement
 among the offspring present, local and immigrant; if they are fewer than the microsites,
 all recruit. All adults die.</p></li>
@@ -282,7 +305,20 @@ genotypes drawn from the allele frequencies that give the optimum of their speci
 first loci fixed for allele 1, as in <code><a href="evolution_control.html">evolution_control()</a></code>), so that they have no variance
 when the optimum is a whole number of alleles. Each parent passes one of its two copies of
 each locus, independently among loci (free recombination), and each copy passed changes
-into the other allele with probability <code>mutation</code>. <code>loci</code> need sexual inheritance.</p>
+into the other allele with probability <code>mutation</code>. With <code>frequency</code> in <code>loci</code>, each of the
+<code>2 * n</code> genes of a founder is allele 1 with that probability instead, independently among
+genes and founders (standing variation), and the optima in <code>traits</code> are not used for the
+genotypes of the founders.</p>
+<p>With <code>loci</code> and clonal inheritance, an offspring copies the whole genotype of its mother,
+and each of its <code>2 * n</code> genes changes into the other allele with probability <code>mutation</code>.
+<code>mutation</code> may be one value or one per species: a species with <code>mutation</code> 0 and founders
+without variation does not evolve next to one that does.
+Without segregation, <code>n</code> diploid loci copied in this way are exactly <code>2 * n</code> haploid loci:
+the 20 haploid loci of the asexual species of Urban and De Meester (2009), whose phenotype
+is the mean of the alleles and whose environment runs from 0 to 1, are
+<code>loci = list(n = 10, effect = 5, mutation = 1e-4)</code> on a scale of 0 to 100 (each allele 1
+adds 100 / 20 = 5). In the output, the <code>allele_frequency</code> of locus \(l\) is then the mean
+of the frequencies of the haploid loci \(l\) and \(l + n\).</p>
 <p>The other settings of <code><a href="evolution_control.html">evolution_control()</a></code> describe the dynamics of population means and
 have no place here: <code>ne_ratio</code>, <code>plasticity</code>, <code>steps_per_generation</code>, <code>founder</code>,
 <code>immigrant_selection</code> and <code>variance_selection</code> must keep their defaults, and several traits
