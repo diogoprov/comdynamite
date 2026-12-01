@@ -157,6 +157,32 @@
 # predator set of the base model, and step B ranking by the nine targets (the colonisation of
 # isolated patches added). A variant is supported under the same rule, with P1 including the
 # isolated colonisation within 0.02.
+#
+# Result of the amendment and stage 2 (2026-12-01, 7.8 min; MODE=amended, saved in
+# data-raw/livingston_predictive_amended.rds). P0 passed again. Step A chose the same prey for
+# the three models (c_seed 1.6, c_noseed 1.4, a_cp 0.8), and the occupancy of Colpidium in
+# unseeded patches was then 0.26-0.29, so the flaw of stage 1 was removed. No model was
+# supported:
+#   P1 still failed for all three, now on the predator. The best set of M1 (dispersal 0.005)
+#      kept colonisation of neighbours at 0.039 but Didinium occupied 0.196 of the patches
+#      (observed 0.307); that of M3 (attack 0.1, mortality 0.01, K_e 300) occupied 0.251 but
+#      colonised neighbours at 0.148 and had Moran's I 0.215; that of M2 colonised at 0.254.
+#      In M1 and M3 the sets that colonised little also occupied little: no set reached both.
+#   P2 C1-C3 passed with M1; C2 failed with M2 and M3.
+#   P3a failed for all, and the resource fraction was now 0.006-0.011 in every model (observed
+#      0.044-0.088). The unique fraction of Didinium stayed at 0.30 across disturbance with M3
+#      and fell only from 0.44 to 0.31 with M1 (observed 0.29 to 0.07).
+#   P4 failed for all: persistence under intermediate and high disturbance 0.77-0.83 and
+#      0.63-0.70 (observed 0.904 and 0.759), occupancy 0.07-0.17 (observed 0.211 and 0.130).
+#   P5 the receiving slope was positive with M2 and M3 (median 0.19-0.56); the observed -0.17
+#      fell outside the simulated 95% with M3, inside with M1.
+# Stage 2 ran on M3 (total deviation 1.36, against 1.70 for M2). The best value of each
+# variant was the largest of its grid (epsilon 0.1, v 0.5). Contamination raised the
+# colonisation of isolated patches to 0.011 (observed 0.028, within 0.02) but left the
+# colonisation of neighbours at 0.154; detection that depends on density gave 0.003. Neither
+# variant was supported, and both kept the constant unique fraction of Didinium across
+# disturbance (0.30-0.36) and the positive receiving slope (0.52-0.55). By the rule, stage 4
+# is next; it has not been run.
 
 options(comdynamite.cite = FALSE)
 source("data-raw/replication_livingston2017.R")  # liv_*(); its main block is guarded
