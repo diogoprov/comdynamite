@@ -18,7 +18,7 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    (PR #195), `wright()` e `kernel_sigma()` com o estudo do wright (PR #196) e a calibração das
    taxas com o PROCEED v6.2 (PR #197), ver 2w a 2za. Funções novas: `wright()` e
    `kernel_sigma()`. Bloco L em andamento: protótipo em R puro e validação (2zb a 2zf), motor de populações com a dispersão realizada (2zg) e motor em `R/` como
-   `simulate_individuals()` e `individual_control()` (2zh). Abertos do K: a variante contínua do wright, o
+   `simulate_individuals()` e `individual_control()` (2zh), com o estudo de Urban & De Meester (2009) no motor individual (2zj). Abertos do K: a variante contínua do wright, o
    porquê do H4 e um custo fixo por população no desenho de campo.
 0a. **0.13.0 em 2026-11-29** (tag `v0.13.0`; release no GitHub em 2026-11-29, DOI
    `10.5281/zenodo.24668892`): fecha o bloco I (metacomunidades multitróficas),
@@ -611,7 +611,15 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    `tests/testthat/test-simulate_individuals.R` (equilíbrio logístico, equação do criador,
    V1 barato contra o motor de populações). Próximos: item (iii) com o motor de `R/` contra
    Urban & De Meester (2009), item (v) (gradientes de Lande & Arnold com aptidão individual)
-   e o artigo com a demografia de Leibold et al. (2019).
+   e o artigo com a demografia de Leibold et al. (2019). Opções novas para o modelo individual de
+   Urban & De Meester (2009), em 2026-11-30: `dispersal` por espécie, `pool_from` (o sítio
+   fechado não é destino e a prole fica na mancha da mãe), `capacity = Inf` (natalidade
+   constante), `loci` com herança clonal (cópia do genótipo da mãe com mutação por gene; n
+   locos diploides = 2n haploides) e `loci$frequency` (variação permanente nos fundadores,
+   também aceita pelo motor de populações como frequências do pool); o caso deles está em
+   `data-raw/ibm_urban.R` (`run_urban_ibm()`), sem estudo rodado. `loci$mutation` também
+   aceita um valor por espécie, nos dois motores: com mutação 0 e fundadores fixos a espécie 2
+   não evolui (cenários `mutation_sp1` e `standing_sp1`).
 2zi. **Bloco I, teste preditivo de Livingston et al. (2017), feito em 2026-12-01: nenhum
    mecanismo apoiado** (`data-raw/livingston_predictive.R`; critérios P0–P5 fixados antes,
    72918af5, com emenda declarada f038c849 e detalhes de cada etapa fixados antes de rodar).
@@ -633,6 +641,19 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    Didinium incluem cistos (o cisto exploratório de 2q já reproduzia a queda do efeito do
    predador com o distúrbio). Próximo possível: teste com recurso reposto pelo distúrbio e
    cistos na contagem, com critérios novos.
+2zj. **Bloco L, item (iii): Urban & De Meester (2009) no motor individual, feito em
+   2026-12-01.** Critérios fixados antes de rodar (971a203d) em `data-raw/ibm_urban_study.R`;
+   figuras em `data-raw/figures_ibm_urban.R`; seção nova no artigo `replication-urban`. A
+   imigração realizada bate com a deles (26,0 por fonte e geração contra 25,6; 232 no sítio
+   novo nos 10 primeiros passos contra ~250). Cinco de sete hipóteses suportadas: H-U1 (0,972),
+   H-U3 (0,778), H-U4 (+0,031), H-U5 (0,39) e H-U6 (−0,33). H-U2 falha por pouco (0,747 e
+   +0,141 sobre o `none`, contra 0,75 e 0,15) e H-U7 falha (perda da própria fonte em 60%, 45%
+   e 48% das réplicas a m = 0,01, 0,05 e 0,10). Com 20 passos ou mais de vantagem, o primeiro a
+   chegar fica com 87–98% do sítio novo (51–61% sem evolução): o efeito de ordem que o motor de
+   populações não deu. Leitura post hoc: as fontes se misturam perto de 50:50 até o passo 2000
+   em todas as taxas, o que parece deriva ecológica entre espécies equivalentes, não fluxo
+   gênico do sítio novo. Próximos do Bloco L: item (v) (gradientes de Lande & Arnold com
+   aptidão individual) e o artigo com a demografia de Leibold et al. (2019).
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças

@@ -24,15 +24,17 @@ depends on the phenotype and a lottery for the microsites. See the sections of
 \code{\link[=simulate_individuals]{simulate_individuals()}}.}
 
 \item{inheritance}{\code{"sexual"} (the default): an offspring has two parents of the same
-species and site; or \code{"clonal"}: it has the breeding value of its mother. Explicit \code{loci}
-need \code{"sexual"}.}
+species and site; or \code{"clonal"}: it has the breeding value of its mother or, with
+explicit \code{loci}, her whole genotype (see the section Inheritance of
+\code{\link[=simulate_individuals]{simulate_individuals()}}).}
 
 \item{microsites}{Number of microsites of each site, the most individuals it can hold: one
 whole number, 1 or more.}
 
 \item{capacity}{With \code{selection = "survival"}, the number of individuals \eqn{K}{K} at
-which the births of a site stop: one finite number greater than 0. With fewer \code{microsites}
-than \code{capacity}, births never stop and the microsites limit the site.}
+which the births of a site stop: one number greater than 0. With fewer \code{microsites}
+than \code{capacity}, births never stop and the microsites limit the site; with \code{Inf}, the
+birth rate per individual is constant.}
 
 \item{birth}{With \code{selection = "survival"}, the birth rate \eqn{b}{b} per individual and
 step in an empty site: one finite number greater than 0.}

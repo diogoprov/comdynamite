@@ -161,7 +161,8 @@
 #'   for a genetic architecture of a few loci of large effect, with `n`, the number of
 #'   diploid loci with two alleles and additive effects; `effect`, the effect of one copy of
 #'   allele 1 on the optimum, greater than 0; `mutation`, the probability that an allele
-#'   changes into the other per generation, between 0 and 0.5; and, optionally, `origin`,
+#'   changes into the other per generation, between 0 and 0.5, one value or one per species
+#'   in the order of `traits`; and, optionally, `origin`,
 #'   the optimum with allele 0 at every locus (0 by default). Each population then carries
 #'   the frequency \eqn{p_l}{p_l} of allele 1 at each locus, and its genetic mean and variance
 #'   follow from them under Hardy-Weinberg proportions and linkage equilibrium:
@@ -191,7 +192,10 @@
 #'   intermediate frequency and the others fixed for allele 0, so that it starts without
 #'   variance when the optimum is a whole number of alleles; the optima must lie between
 #'   `origin` and `origin + 2 * effect * n`. Populations at the start and seeds carry these
-#'   frequencies. The frequencies at the last step are returned as `allele_frequency` and the
+#'   frequencies. An optional `frequency` gives the frequencies of allele 1 in the pool
+#'   instead (standing variation): one number between 0 and 1, one per locus, or a matrix of
+#'   species x loci; the optima in `traits` are then not used for the pool, whose mean is
+#'   `origin` plus `2 * effect` times the sum of the frequencies. The frequencies at the last step are returned as `allele_frequency` and the
 #'   variance that follows from them as `genetic_variance`. Not available with
 #'   `mutation_var`, `variance_selection`, `immigrant_selection`, several traits or
 #'   [simulate_evolving_metacommunity()].
@@ -354,7 +358,8 @@ evolution_state <- function(evolution, m, k_all, species) {
        imm_sel = isTRUE(evolution$immigrant_selection),
        dyn = !is.null(evolution$mutation_var) || !is.null(evolution$loci),
        loci_on = !is.null(evolution$loci), loci = evolution$loci,
-       loci_pool = if (!is.null(evolution$loci)) loci_initial(traits$optimum, evolution$loci),
+       loci_pool = if (!is.null(evolution$loci)) loci_pool(traits$optimum, evolution$loci),
+       loci_mu = if (!is.null(evolution$loci)) loci_mutation(evolution$loci, k_all),
        vm = if (is.null(evolution$mutation_var)) NULL else each(evolution$mutation_var),
        vsel = !isFALSE(evolution$variance_selection %||% FALSE),
        sexual = identical(evolution$variance_selection, "sexual"))

@@ -13,7 +13,8 @@ simulate_individuals(
   record_steps = NULL,
   disturbance = 0,
   evolution = NULL,
-  control = individual_control()
+  control = individual_control(),
+  pool_from = NULL
 )
 }
 \arguments{
@@ -31,7 +32,8 @@ individuals than \code{microsites}. There are no seeds from outside: species abs
 \code{initial} never appear.}
 
 \item{dispersal}{Probability that an offspring is born or settles in a site other than
-that of its mother (\eqn{m}{m} above), one number between 0 and 1.}
+that of its mother (\eqn{m}{m} above): one number between 0 and 1, or one per species in
+the order of \code{traits}.}
 
 \item{n_steps}{Number of time steps, one whole number, 1 or more.}
 
@@ -48,6 +50,12 @@ is \code{evolution_control(genetic_var = 0)}: no genetic or environmental varian
 
 \item{control}{Settings of the individuals and of their life cycle, from
 \code{\link[=individual_control]{individual_control()}}.}
+
+\item{pool_from}{Optional matrix (sites x species) with the first step at which each species
+can recruit in each site (1 for the start), as in \code{\link[=simulate_metacommunity]{simulate_metacommunity()}}; \code{NULL} (the
+default) for no restriction. Until that step the site is not a destination for the
+offspring of the species, which stay in the site of their mother, and \code{initial} must have
+no individuals of the species there.}
 }
 \value{
 An \code{mc_sim} object, as from \code{\link[=simulate_metacommunity]{simulate_metacommunity()}}: a list with \code{abundance}
@@ -124,7 +132,9 @@ with \eqn{b}{b} the \code{birth} rate, \eqn{P(p \to p) = 1 - m}{P(p -> p) = 1 - 
 \code{dispersal} and \eqn{k_{jp}}{k_jp} the kernel of the landscape (\code{landscape$dispersal}:
 the probability that an emigrant from \eqn{j}{j} reaches \eqn{p}{p}; uniform on spatially
 implicit landscapes). \eqn{x_p}{x_p} is rounded to the nearest whole number, and a value
-below 1 becomes 1 with that probability.
+below 1 becomes 1 with that probability. With \code{capacity = Inf} the contribution of each
+survivor is 1: a constant birth rate, as in Urban and De Meester (2009), and the
+microsites alone limit a site.
 \item \strong{Settlement.} The offspring of a site take empty microsites drawn at random, up to the
 number of empty microsites (\code{microsites} minus the survivors), and the others are lost.
 The mother of each offspring is drawn in two steps: the site \eqn{j}{j} with probability
@@ -134,6 +144,16 @@ of its mother. With sexual inheritance, the father is drawn with equal probabili
 among the survivors of the species of the mother in her site, the mother included.
 Recruits do not reproduce in the step in which they are born.
 }
+
+With one \code{dispersal} per species, or with \code{pool_from}, \eqn{P(j \to p)}{P(j -> p)} is that
+of each species: the sum of step 3 runs over the survivors of each species in each site,
+with \eqn{m}{m} of that species, and the mother is drawn first by the site and species
+(with probability proportional to its term in the sum), then with equal probabilities among
+those survivors. A site that \code{pool_from} has not yet opened to a species is not a
+destination for it: \eqn{P(j \to p) = 0}{P(j -> p) = 0} there, and that share is added to
+\eqn{P(j \to j)}{P(j -> j)}, so that the offspring that would go there stay in the site of
+their mother. With one \code{dispersal} and no \code{pool_from} the two ways of drawing the mother
+have the same distribution; the first is kept so that a seed gives the same run as before.
 
 Fecundity does not depend on the phenotype: selection acts through survival alone, at every
 step of the life of an individual. A generation lasts about \eqn{1 / d}{1 / d} steps.
@@ -154,8 +174,10 @@ time step, which is one generation:
 \item \strong{Reproduction.} Each individual leaves a Poisson number of offspring with mean
 \eqn{r_{max} f(z, E)}{r_max f(z, E)}, with \eqn{r_{max}}{r_max} of its species in \code{traits}
 and \eqn{E}{E} the environment of its site.
-\item \strong{Dispersal.} Each offspring leaves its site with probability \code{dispersal} and reaches
-another one drawn from the kernel of the landscape.
+\item \strong{Dispersal.} Each offspring leaves its site with probability \code{dispersal} (that of its
+species when one per species is given) and reaches another one drawn from the kernel of
+the landscape; one drawn to a site that \code{pool_from} has not yet opened to its species
+stays in the site of its mother.
 \item \strong{Lottery.} In each site, the \code{microsites} are filled by a draw without replacement
 among the offspring present, local and immigrant; if they are fewer than the microsites,
 all recruit. All adults die.
@@ -189,7 +211,21 @@ genotypes drawn from the allele frequencies that give the optimum of their speci
 first loci fixed for allele 1, as in \code{\link[=evolution_control]{evolution_control()}}), so that they have no variance
 when the optimum is a whole number of alleles. Each parent passes one of its two copies of
 each locus, independently among loci (free recombination), and each copy passed changes
-into the other allele with probability \code{mutation}. \code{loci} need sexual inheritance.
+into the other allele with probability \code{mutation}. With \code{frequency} in \code{loci}, each of the
+\code{2 * n} genes of a founder is allele 1 with that probability instead, independently among
+genes and founders (standing variation), and the optima in \code{traits} are not used for the
+genotypes of the founders.
+
+With \code{loci} and clonal inheritance, an offspring copies the whole genotype of its mother,
+and each of its \code{2 * n} genes changes into the other allele with probability \code{mutation}.
+\code{mutation} may be one value or one per species: a species with \code{mutation} 0 and founders
+without variation does not evolve next to one that does.
+Without segregation, \code{n} diploid loci copied in this way are exactly \code{2 * n} haploid loci:
+the 20 haploid loci of the asexual species of Urban and De Meester (2009), whose phenotype
+is the mean of the alleles and whose environment runs from 0 to 1, are
+\code{loci = list(n = 10, effect = 5, mutation = 1e-4)} on a scale of 0 to 100 (each allele 1
+adds 100 / 20 = 5). In the output, the \code{allele_frequency} of locus \eqn{l}{l} is then the mean
+of the frequencies of the haploid loci \eqn{l}{l} and \eqn{l + n}{l + n}.
 
 The other settings of \code{\link[=evolution_control]{evolution_control()}} describe the dynamics of population means and
 have no place here: \code{ne_ratio}, \code{plasticity}, \code{steps_per_generation}, \code{founder},
