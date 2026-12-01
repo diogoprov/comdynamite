@@ -193,7 +193,7 @@
 # smallest step B deviation; criteria and decision rule as in stage 2. 4b is not run.
 #
 # Result of stage 4a (2026-12-01, 1.7 min; MODE=stage4, saved in
-# data-raw/livingston_predictive_stage4.rds). K_d 10, the strongest dependence on prey of the
+# data-raw/livingston_predictive_stage4a.rds). K_d 10, the strongest dependence on prey of the
 # grid, gave the smallest deviation (0.262, against 0.30-0.33). Its best set (attack 0.05,
 # mortality 0.05, efficiency 0.2, K_e 300) was not supported. It matched the occupancy of
 # Didinium (0.304) and its persistence (0.995), but colonised neighbours at 0.129 (observed
@@ -205,6 +205,16 @@
 # predictive test thus ends without a supported mechanism: none of the dispersal mechanisms
 # reproduced the fall of the unique fraction of Didinium with disturbance, which was the
 # failure common to every model and stage.
+#
+# Stage 4b, approved by the user and fixed before running (2026-12-01). The engine change is
+# the new argument `interference` of trophic_control(): the denominator of the functional
+# response of Didinium gains c N_D, its own count in the patch (Beddington-DeAngelis). As 4a,
+# it is added to M3 with contamination epsilon 0.1, without the prey-dependent emigration of
+# 4a; for each c (0.01, 0.03, 0.1, 0.3) steps A and B are repeated, step A from the best set of
+# that variant of stage 2 and step B ranking by the nine targets; the value of c is the one of
+# the smallest step B deviation; criteria and decision rule as in stage 2. The grid of c spans
+# interference much weaker to as strong as handling, since a h P is about 1 with the attack
+# rates and prey counts of the grid and Didinium counts are of the order of 10.
 
 options(comdynamite.cite = FALSE)
 source("data-raw/replication_livingston2017.R")  # liv_*(); its main block is guarded
@@ -256,8 +266,10 @@ lp_simulate <- function(n_dist, par, side = 10) {
   a <- matrix(0, 3, 3, dimnames = list(sp, sp))
   a["D", "P"] <- par$attack["P"]
   a["D", "C"] <- par$attack["C"]
+  # 4b: interference among Didinium (c of a Beddington-DeAngelis response)
+  inter <- if (is.null(par$interference)) 0 else c(P = 0, C = 0, D = par$interference)
   troph <- comdynamite::trophic_control(a, handling = par$handling, efficiency = par$efficiency,
-                                        mortality = par$mortality)
+                                        mortality = par$mortality, interference = inter)
   disp <- lp_kernel(if (is.null(par$epsilon)) 0 else par$epsilon, side)
   imm <- if (is.null(par$immigration)) "poisson" else par$immigration
   run <- function(initial, steps, dist = 0, disp_days = integer(0), site = NULL) {
@@ -554,13 +566,20 @@ if (sys.nframe() == 0) {
     vbase <- names(tot)[which.min(tot)]
     base_stage <- list(as.numeric(sub(".*=", "", vbase)))
     names(base_stage) <- sub("=.*", "", vbase)
-    cat("stage 4a on", s2$base, vbase, "\n")
+    cat("stage", Sys.getenv("VARIANT", "4a"), "on", s2$base, vbase, "\n")
     start <- s2$calibration[[vbase]]$step_b[1, ]
     t0 <- Sys.time()
-    kd <- c(10, 30, 100, 300)
-    s4 <- lapply(kd, function(k) lp_two_step(s2$base, start, cores,
-                                             stage = c(base_stage, list(K_d = k)), iso = TRUE))
-    names(s4) <- paste0("K_d=", kd)
+    variant <- Sys.getenv("VARIANT", "4a")
+    if (variant == "4a") {
+      kd <- c(10, 30, 100, 300)
+      extra4 <- lapply(kd, function(k) list(K_d = k))
+    } else {
+      kd <- c(0.01, 0.03, 0.1, 0.3)
+      extra4 <- lapply(kd, function(k) list(interference = k))
+    }
+    s4 <- lapply(extra4, function(x) lp_two_step(s2$base, start, cores,
+                                                 stage = c(base_stage, x), iso = TRUE))
+    names(s4) <- paste0(names(extra4[[1]]), "=", kd)
     dev4 <- vapply(s4, function(x) x$step_b$deviation[1], numeric(1))
     print(round(dev4, 3))
     for (k in names(s4)) {
@@ -568,7 +587,7 @@ if (sys.nframe() == 0) {
       print(head(s4[[k]]$step_b, 3), digits = 3)
     }
     ix <- which.min(dev4)
-    st <- c(base_stage, list(K_d = kd[ix]))
+    st <- c(base_stage, extra4[[ix]])
     pred4 <- lapply(1:3, function(k) {
       b <- s4[[ix]]$step_b[k, ]
       pr <- lp_predict(lp_par_row(b, st), cores, observed_slopes, b, mem, TRUE)
@@ -581,7 +600,7 @@ if (sys.nframe() == 0) {
     cat("time", format(Sys.time() - t0), "\n")
     saveRDS(list(base = s2$base, stage2_variant = vbase, calibration = s4, prediction = pred4,
                  supported = pred4[[1]]$criteria$supported),
-            "data-raw/livingston_predictive_stage4.rds", version = 2)
+            paste0("data-raw/livingston_predictive_stage", variant, ".rds"), version = 2)
     quit(save = "no")
   }
   if (mode == "amended") {
