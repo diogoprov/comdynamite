@@ -132,6 +132,31 @@
 # colonisation of neighbours below 0.25 at an occupancy of Didinium of 0.25 or more (M1 0.055,
 # M3 0.136). Establishment failure (M3) lowered colonisation and passed C1-C3, but predicted the
 # dependence on prey in the receiving patch that the data do not show.
+#
+# Amendment, made after seeing stage 1 (2026-12-01), so post hoc as a design but fixed before
+# the runs below. The prey parameters are calibrated too. A pilot with the best set of M1
+# (occupancies only, 10 landscapes) showed that no value of the growth of Colpidium in unseeded
+# patches matches both of its occupancies when the other prey parameters stay at set 1: lower
+# competition of Paramecium on Colpidium raises the unseeded occupancy to 0.26 but the seeded
+# one to 0.8. Three prey parameters are therefore free: the daily growth of Colpidium in seeded
+# patches (c_seed 1.1, 1.3, 1.6, 2) and in unseeded ones (c_noseed 1, 1.1, 1.2, 1.3, 1.4, kept
+# at or below c_seed), and the competition of Paramecium on Colpidium (a_cp 0.6, 0.8, 1, 1.25,
+# 1.5, in units of 1/150). A joint grid would multiply the runs by about 70, so the calibration
+# is sequential:
+#   step A: for each model, the prey grid with the best predator set of stage 1, ranked by the
+#      total absolute deviation of the four occupancies of the prey (Paramecium with and
+#      without Didinium, Colpidium seeded and unseeded); the best prey set is frozen;
+#   step B: the predator grid of stage 1 with that prey, ranked by the eight targets, as before.
+# The criteria P0-P5, the predictions and the decision rule are unchanged.
+#
+# Stage 2 runs, as registered, only if neither M2 nor M3 is supported after the amendment. Two
+# details not fixed above are fixed here. The base model is the one of M2 and M3 with the
+# smaller sum of absolute deviations over the eight targets of P1, the nine values of P3a and
+# the six of P4 (best set). 2a and 2b are run as two separate variants of it; each repeats
+# steps A and B for each value of its parameter (epsilon or v), with step A using the best
+# predator set of the base model, and step B ranking by the nine targets (the colonisation of
+# isolated patches added). A variant is supported under the same rule, with P1 including the
+# isolated colonisation within 0.02.
 
 options(comdynamite.cite = FALSE)
 source("data-raw/replication_livingston2017.R")  # liv_*(); its main block is guarded
