@@ -23,7 +23,21 @@
   `env_var`, `mutation_var`) or explicit diploid `loci` with mutation. It reproduces, seed by
   seed, the prototypes of `data-raw/ibm_*.R`. `trait_change()` no longer stops with
   simulations in which each population has its own genetic variance (`mutation_var` or
-  `loci`).
+  `loci`). For the model of Urban & De Meester (2009), `simulate_individuals()` also takes
+  one `dispersal` per species, `pool_from` (the step at which each site opens to each
+  species, as in `simulate_metacommunity()`), `capacity = Inf` (a constant birth rate) and
+  `loci` with clonal inheritance: the offspring copies the genotype of its mother, each gene
+  mutating, so that `n` diploid loci are `2 * n` haploid ones.
+- `loci` of `evolution_control()` takes an optional `frequency`: the allele frequencies of
+  the pool (standing variation), one value, one per locus or a matrix of species x loci,
+  used instead of those that give the optimum of each species. It applies to
+  `simulate_metacommunity()` and to the founders of `simulate_individuals()`. `mutation` of
+  `loci` may be one value or one per species, in both engines, so that one species can
+  evolve next to one that does not.
+- The article replicating Urban & De Meester (2009) has a section with
+  `simulate_individuals()` and their demography (`data-raw/ibm_urban_study.R`): it reproduces
+  monopolization of the new site when both species evolve and both regions of their dispersal
+  grid, but not the loss of the source at high dispersal.
 - The article "Replicating Leibold et al. (2019)" and the nesting map are corrected: their
   Nm = 10 gives about 0.5 immigrants per patch and generation, since their births depend
   on density, whereas our translation used 10. With their demography and dispersal, an
