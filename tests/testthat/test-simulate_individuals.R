@@ -653,4 +653,19 @@ test_that("snapshots carry identifiers and the realised fitness over the next st
   expect_equal(sum(f20$recruits), fec$demography["step21", "recruits"])
   expect_true(all(f20$recruits <= f20$offspring))
   expect_identical(f20$microsite_env, cs$ls$env[match(f20$site, paste0("site", 1:16))])
+  # with disturbance the identifiers follow the survivors, and an empty landscape records none
+  floods <- matrix(0, 16, 3)
+  floods[1:4, 2] <- 1
+  set.seed(4)
+  dist <- simulate_individuals(cs$ls, cs$traits, cs$initial, dispersal = 0.02, n_steps = 3,
+                               record_steps = 2:3, disturbance = floods, evolution = evo,
+                               control = lottery(snapshots = TRUE))
+  d2 <- dist$individuals$step2
+  expect_false(any(d2$site %in% paste0("site", 1:4)))
+  expect_false(anyDuplicated(d2$id) > 0)
+  set.seed(4)
+  gone <- simulate_individuals(cs$ls, cs$traits, cs$initial, dispersal = 0.02, n_steps = 3,
+                               record_steps = 1:3, disturbance = 1, evolution = evo,
+                               control = lottery(snapshots = TRUE))
+  expect_identical(nrow(gone$individuals$step3), 0L)
 })
