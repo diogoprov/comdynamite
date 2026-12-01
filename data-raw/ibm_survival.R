@@ -47,6 +47,23 @@
 # evaluable. Not a criterion, but checked: with survival independent of the phenotype (no
 # selection, omega infinite), no dispersal and no extinction, every patch stays at 400
 # individuals and the mean lifespan is close to 1 / d = 10 steps.
+#
+# Result (2026-11-30, 16.8 min on 12 cores): local dominance was not obtained. All 40 runs
+# kept both species. With mu = 1e-4 and Nm = 10, 99.0% of the occupied patches were held by
+# the pre-adapted species, 1.0% were shared and none switched, so H-S1 was supported and H-S2
+# and H-S3 were not (0% switched, against 0% with selection on fecundity). The other settings
+# gave the same species sorting: 98.4%, 98.5% and 98.3% of patches held by the pre-adapted
+# species with Nm = 1 and 100 (mu = 1e-4) and with mu = 1e-3 (Nm = 10); switched patches
+# appeared only with Nm = 1 (0.9%), and shared patches stayed below 2% even with Nm = 100. The
+# genetic variance at the end was 0.28 to 0.36 with mu = 1e-4 and 3.0 with 1e-3, against 1.99
+# and 24.3 with selection on fecundity (data-raw/ibm_loci.R). The sanity check passed (400
+# individuals in every patch, mean lifespan 10.0 steps), and the engine took 0.003 s per step
+# on one core. Selection on survival at each step seems to remove variance faster and to kill
+# maladapted immigrants before they reproduce, so it pushes the outcome towards species
+# sorting rather than towards the regional neutrality of their model (interpretation). Since
+# every engine and mechanism tried converges on that outcome, the translation of their model
+# (parameters from their Table S2 as cited in vignettes/articles/replication-leibold.Rmd, not
+# checked again here) should be revisited before testing further mechanisms.
 
 # ---- implementation ----------------------------------------------------------------------------
 #
