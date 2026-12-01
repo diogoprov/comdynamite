@@ -12,7 +12,8 @@ trophic_control(
   step_length = 1,
   deterministic = FALSE,
   threshold = 1e-06,
-  trait_attack = NULL
+  trait_attack = NULL,
+  interference = 0
 )
 }
 \arguments{
@@ -42,6 +43,11 @@ multipliers, 0 or more, of the attack rates of the species on its prey and of it
 consumers on it, and optionally \code{range}, the two limits of the trait (0 and 1 by
 default). The functions take a vector of traits and return one value for each. Needs
 \code{evolution}; see the section on rates that depend on an evolving trait.}
+
+\item{interference}{Interference among consumers of the same species (the coefficient
+\eqn{c} of a Beddington-DeAngelis functional response), 0 or more: one value or one per
+species, as \code{mortality}; the values of basal species are not used. With 0, the default,
+the response is the type II one above.}
 }
 \value{
 A list of class \code{trophic_control} with the settings.
@@ -53,7 +59,10 @@ without \code{trophic}, by Beverton-Holt competition among themselves. At each s
 \eqn{i} eats prey \eqn{j} at the type II rate
 \deqn{f_{ij} = \frac{a_{ij} N_j}{1 + \sum_l a_{il} h_{il} N_l},}{f_ij = a_ij N_j / (1 + sum_l a_il h_il N_l),}
 with attack rates \eqn{a} and handling times \eqn{h} (a linear response with \code{handling = 0}),
-from the abundances at the start of the step. The expected abundance after the step is
+from the abundances at the start of the step. With \code{interference}, consumers of the same
+species interfere with each other, and the denominator gains the term \eqn{c_i N_i}{c_i N_i}
+(Beddington 1975; DeAngelis et al. 1975), so that the intake of each consumer falls as its
+population grows. The expected abundance after the step is
 \deqn{N_i \exp\{(\sum_j e_{ij} f_{ij} - m_i - p_i)\,\Delta t\}}{N_i exp((sum_j e_ij f_ij - m_i - p_i) dt)}
 for a consumer, with conversion efficiencies \eqn{e}, mortality \eqn{m} and the per capita
 rate \eqn{p_i = \sum_c f_{ci} N_c / N_i}{p_i = sum_c f_ci N_c / N_i} at which its own consumers
@@ -164,6 +173,13 @@ out <- mc_dynamics(matrix(1, 1, 3), diag(c((exp(5 * dt) - 1) / 5, 0, 0)), disper
 out$evolution$genetic
 }
 \references{
+Beddington, J. R. (1975). Mutual interference between parasites or predators and
+its effect on searching efficiency. \emph{Journal of Animal Ecology}, 44, 331--340.
+\doi{10.2307/3866}
+
+DeAngelis, D. L., Goldstein, R. A., & O'Neill, R. V. (1975). A model for trophic
+interaction. \emph{Ecology}, 56, 881--892. \doi{10.2307/1936298}
+
 Haegeman, B., & Loreau, M. (2014). General relationships between consumer
 dispersal, resource dispersal and metacommunity diversity. \emph{Ecology Letters}, 17,
 175--184. \doi{10.1111/ele.12214}

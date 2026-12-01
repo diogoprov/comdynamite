@@ -612,6 +612,27 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    V1 barato contra o motor de populações). Próximos: item (iii) com o motor de `R/` contra
    Urban & De Meester (2009), item (v) (gradientes de Lande & Arnold com aptidão individual)
    e o artigo com a demografia de Leibold et al. (2019).
+2zi. **Bloco I, teste preditivo de Livingston et al. (2017), feito em 2026-12-01: nenhum
+   mecanismo apoiado** (`data-raw/livingston_predictive.R`; critérios P0–P5 fixados antes,
+   72918af5, com emenda declarada f038c849 e detalhes de cada etapa fixados antes de rodar).
+   Calibração só em estatísticas fora da partição, nas paisagens sem distúrbio; partição e
+   paisagens perturbadas previstas sem reajuste. Etapa 1: M1 emigração baixa do predador
+   (referência, não cega), M2 raridade (dispersão igual à das presas), M3 falha de
+   estabelecimento. Nenhum passou: P1 falhava pelo Colpidium sem semente, preso aos parâmetros
+   fixos das presas (falha do desenho). Emenda: presas calibradas em dois passos; o Colpidium
+   passou a 0,26–0,29, e P1 passou a falhar pelo predador (quem coloniza pouco também ocupa
+   pouco). M2 rejeitada (colonização de vizinhos ≥ 0,25). Etapa 2 sobre o M3: contaminação
+   (ε = 0,1 levou a colonização isolada a 0,011) e detecção dependente da densidade; etapa 4a,
+   emigração do predador que cai com a presa (inclinação de origem negativa, como nos dados);
+   etapa 4b, interferência de Beddington–DeAngelis (novo `interference` em `trophic_control()`,
+   aprovado pelo usuário). Nenhum apoiado. A falha comum a todos: a fração única do Didinium
+   não cai com o distúrbio (0,30–0,40 em todos os níveis; observado 0,29 → 0,07), o predador
+   simulado persiste menos sob distúrbio e a inclinação na mancha receptora fica positiva
+   (observado −0,17). Os métodos do artigo mostram três coisas fora do modelo: a placa nova
+   traz recurso fresco (algas ou semente), 10% do meio renovado por semana, e as contagens do
+   Didinium incluem cistos (o cisto exploratório de 2q já reproduzia a queda do efeito do
+   predador com o distúrbio). Próximo possível: teste com recurso reposto pelo distúrbio e
+   cistos na contagem, com critérios novos.
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças
@@ -918,7 +939,8 @@ Evolução de traits tróficos (vii) feita em 2026-11-29 (ver 2s): `trait_attack
 `adaptive_dynamics()` reproduzem os x* de Guariento et al. (2026). Extensão espacial (d) feita
 em 2026-11-29 (ver 2t): a dispersão mantém variação local de defesa só com taxas altas, e a
 regional depende de o predador dispersar. Teste D5 (ver 2u): a explicação do pico pelo déficit
-do fenótipo vizinho foi refutada.
+do fenótipo vizinho foi refutada. Teste preditivo (ver 2zi, 2026-12-01): nenhum dos mecanismos de dispersão,
+nem a interferência, reproduz a queda do efeito do predador com o distúrbio.
 Abertos após o D5 (2026-11-29): (a) testar, com critérios fixados antes, a interpretação da
 escala espacial da dispersão, por exemplo mantendo constante a dispersão por unidade do
 gradiente de K (d_N proporcional ao número de sítios) e verificando se o pico de 10 e 20 sítios

@@ -165,3 +165,32 @@ test_that("inputs are checked", {
                            initial = matrix(0.5, 2, 2, dimnames = list(NULL, sp)),
                            trophic = trophic_control(a, deterministic = TRUE)), "outside")
 })
+
+test_that("interference among consumers enters the functional response", {
+  sp <- c("R", "C")
+  a <- matrix(c(0, 2, 0, 0), 2, dimnames = list(sp, sp))
+  h <- matrix(c(0, 0.5, 0, 0), 2, dimnames = list(sp, sp))
+  run <- function(troph) {
+    mc_dynamics(matrix(c(2, 1), 1), matrix(c(0.1, 0, 0, 0), 2), dispersal = 0, n_steps = 1,
+                seed_steps = numeric(0),
+                initial = matrix(c(5, 2), 1, dimnames = list(NULL, sp)), species = sp,
+                trophic = troph)$abundance
+  }
+  troph <- trophic_control(a, handling = h, efficiency = 0.4, mortality = 0.3,
+                           step_length = 0.1, deterministic = TRUE,
+                           interference = c(R = 0, C = 0.7))
+  expect_identical(unname(troph$interference), c(0, 0.7))
+  out <- run(troph)
+  f <- 2 * 5 / (1 + 2 * 0.5 * 5 + 0.7 * 2)
+  expect_equal(out[1, "C"], 2 * exp((0.4 * f - 0.3) * 0.1))
+  expect_equal(out[1, "R"], 2 * 5 / (1 + 0.1 * 5) * exp(-f * 2 / 5 * 0.1))
+  # attack rates by site give the same step
+  att <- array(a, c(2, 2, 1), list(sp, sp, NULL))
+  site <- run(trophic_control(att, handling = h, efficiency = 0.4, mortality = 0.3,
+                              step_length = 0.1, deterministic = TRUE, interference = 0.7))
+  expect_equal(site, out)
+  # without interference the settings are as before
+  expect_null(trophic_control(a)$interference)
+  expect_error(trophic_control(a, interference = -1), "one rate")
+  expect_error(trophic_control(a, interference = c(x = 1, y = 2)), "names of `interference`")
+})

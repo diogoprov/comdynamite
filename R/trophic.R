@@ -7,7 +7,10 @@
 #' \eqn{i} eats prey \eqn{j} at the type II rate
 #' \deqn{f_{ij} = \frac{a_{ij} N_j}{1 + \sum_l a_{il} h_{il} N_l},}{f_ij = a_ij N_j / (1 + sum_l a_il h_il N_l),}
 #' with attack rates \eqn{a} and handling times \eqn{h} (a linear response with `handling = 0`),
-#' from the abundances at the start of the step. The expected abundance after the step is
+#' from the abundances at the start of the step. With `interference`, consumers of the same
+#' species interfere with each other, and the denominator gains the term \eqn{c_i N_i}{c_i N_i}
+#' (Beddington 1975; DeAngelis et al. 1975), so that the intake of each consumer falls as its
+#' population grows. The expected abundance after the step is
 #' \deqn{N_i \exp\{(\sum_j e_{ij} f_{ij} - m_i - p_i)\,\Delta t\}}{N_i exp((sum_j e_ij f_ij - m_i - p_i) dt)}
 #' for a consumer, with conversion efficiencies \eqn{e}, mortality \eqn{m} and the per capita
 #' rate \eqn{p_i = \sum_c f_{ci} N_c / N_i}{p_i = sum_c f_ci N_c / N_i} at which its own consumers
@@ -92,6 +95,10 @@
 #' @param efficiency Conversion efficiencies, 0 or more: one value or a matrix like `attack`.
 #' @param mortality Mortality rate of consumers, 0 or more: one value or one per species, named
 #'   or in the order of `attack`; the values of basal species are not used.
+#' @param interference Interference among consumers of the same species (the coefficient
+#'   \eqn{c} of a Beddington-DeAngelis functional response), 0 or more: one value or one per
+#'   species, as `mortality`; the values of basal species are not used. With 0, the default,
+#'   the response is the type II one above.
 #' @param step_length Length of a step in the units of the rates, a positive number.
 #' @param deterministic Whether abundances are expected values instead of random draws.
 #' @param threshold With `deterministic = TRUE`, the abundance below which a population is lost,
@@ -103,7 +110,14 @@
 #'   default). The functions take a vector of traits and return one value for each. Needs
 #'   `evolution`; see the section on rates that depend on an evolving trait.
 #' @return A list of class `trophic_control` with the settings.
-#' @references Haegeman, B., & Loreau, M. (2014). General relationships between consumer
+#' @references Beddington, J. R. (1975). Mutual interference between parasites or predators and
+#'   its effect on searching efficiency. *Journal of Animal Ecology*, 44, 331--340.
+#'   \doi{10.2307/3866}
+#'
+#'   DeAngelis, D. L., Goldstein, R. A., & O'Neill, R. V. (1975). A model for trophic
+#'   interaction. *Ecology*, 56, 881--892. \doi{10.2307/1936298}
+#'
+#'   Haegeman, B., & Loreau, M. (2014). General relationships between consumer
 #'   dispersal, resource dispersal and metacommunity diversity. *Ecology Letters*, 17,
 #'   175--184. \doi{10.1111/ele.12214}
 #'
@@ -156,7 +170,7 @@
 #' @export
 trophic_control <- function(attack, handling = 0, efficiency = 1, mortality = 0,
                             step_length = 1, deterministic = FALSE, threshold = 1e-6,
-                            trait_attack = NULL) {
+                            trait_attack = NULL, interference = 0) {
   cite_method("trophic_control")
   d <- dim(attack)
   ok <- is.numeric(attack) && length(d) %in% 2:3 && d[1] == d[2]
@@ -190,16 +204,20 @@ trophic_control <- function(attack, handling = 0, efficiency = 1, mortality = 0,
   }
   handling <- as_pair(handling, "handling")
   efficiency <- as_pair(efficiency, "efficiency")
-  bad <- !is.numeric(mortality) || anyNA(mortality) || any(!is.finite(mortality))
-  if (bad || any(mortality < 0) || !length(mortality) %in% c(1, length(species))) {
-    stop("`mortality` must be one rate, 0 or more, or one per species", call. = FALSE)
-  }
-  mortality <- if (!is.null(names(mortality)) && length(mortality) > 1) {
-    if (!setequal(names(mortality), species)) {
-      stop("the names of `mortality` must be the species of `attack`", call. = FALSE)
+  per_species <- function(x, name) {
+    bad <- !is.numeric(x) || anyNA(x) || any(!is.finite(x))
+    if (bad || any(x < 0) || !length(x) %in% c(1, length(species))) {
+      stop("`", name, "` must be one rate, 0 or more, or one per species", call. = FALSE)
     }
-    mortality[species]
-  } else stats::setNames(rep_len(as.numeric(mortality), length(species)), species)
+    if (!is.null(names(x)) && length(x) > 1) {
+      if (!setequal(names(x), species)) {
+        stop("the names of `", name, "` must be the species of `attack`", call. = FALSE)
+      }
+      x[species]
+    } else stats::setNames(rep_len(as.numeric(x), length(species)), species)
+  }
+  mortality <- per_species(mortality, "mortality")
+  interference <- per_species(interference, "interference")
   check_number(step_length, "step_length", lower = 0, open = c(TRUE, FALSE))
   check_flag(deterministic, "deterministic")
   if (!is.numeric(threshold) || length(threshold) != 1 || is.na(threshold) || threshold < 0) {
@@ -211,6 +229,7 @@ trophic_control <- function(attack, handling = 0, efficiency = 1, mortality = 0,
               threshold = threshold)
   # kept out of the settings without traits, so that they are as they were
   if (!is.null(trait_attack)) out$trait_attack <- check_trait_attack(trait_attack, species)
+  if (any(interference > 0)) out$interference <- interference
   structure(out, class = "trophic_control")
 }
 
@@ -305,6 +324,9 @@ mc_setup_trophic <- function(st) {
         if (!is.null(trophic$trait_attack)) {
           troph$trait <- trophic_trait_state(trophic$trait_attack, species)
         }
+        if (!is.null(trophic$interference)) {
+          troph$interference <- unname(trophic$interference[o])
+        }
       }
     }
   }), st)
@@ -318,6 +340,7 @@ mc_setup_trophic <- function(st) {
 trophic_lambda <- function(n, lam, troph, alive) {
   h <- troph$handling[alive, alive, drop = FALSE]
   e <- troph$efficiency[alive, alive, drop = FALSE]
+  crowd <- trophic_interference(n, troph, alive)
   cons <- troph$consumer[alive]
   dt <- troph$dt
   if (length(dim(troph$attack)) == 3) {
@@ -327,7 +350,7 @@ trophic_lambda <- function(n, lam, troph, alive) {
     for (s in seq_len(nrow(n))) {
       as <- a[, , s]
       if (!any(as > 0)) next
-      denom <- 1 + c((as * h) %*% n[s, ])
+      denom <- 1 + c((as * h) %*% n[s, ]) + crowd[s, ]
       gain[s, ] <- c((as * e) %*% n[s, ]) / denom
       eaten[s, ] <- c(crossprod(as, n[s, ] / denom))
     }
@@ -335,7 +358,7 @@ trophic_lambda <- function(n, lam, troph, alive) {
     a <- troph$attack[alive, alive, drop = FALSE]
     if (!any(a > 0)) return(lam)
     # denominators of the functional responses: sites x consumers
-    denom <- 1 + n %*% t(a * h)
+    denom <- 1 + n %*% t(a * h) + crowd
     # per capita intake rate of each consumer, sum_j e_ij a_ij N_j / denom_i
     gain <- (n %*% t(a * e)) / denom
     # per capita rate at which each prey is eaten, sum_i a_ij N_i / denom_i
@@ -346,6 +369,14 @@ trophic_lambda <- function(n, lam, troph, alive) {
   out <- lam
   out[, cons] <- n[, cons] * exp(rate[, cons] * dt)
   out * exp(-eaten * dt)
+}
+
+#' the interference term of the functional responses, c_i N_i (sites x alive species), 0
+#' without `interference`
+#' @noRd
+trophic_interference <- function(n, troph, alive) {
+  if (is.null(troph$interference)) return(0 * n)
+  n * rep(troph$interference[alive], each = nrow(n))
 }
 
 #' stops when the settings of `evolution` cannot go with those of `trophic`
@@ -451,7 +482,7 @@ trophic_lambda_trait <- function(n, lam, troph, alive, x) {
     busy <- vn %*% t(a * h)
     intake <- vn %*% t(a * e)
   }
-  denom <- 1 + mult$consumption * busy
+  denom <- 1 + mult$consumption * busy + trophic_interference(n, troph, alive)
   hunters <- mult$consumption * n / denom
   # per unit of the vulnerability multiplier: per capita rate at which each prey is eaten
   pressure <- zero
