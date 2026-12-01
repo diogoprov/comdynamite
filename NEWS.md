@@ -16,6 +16,12 @@
   fresh resources of a replaced dish and the cysts of the predator. Neither mechanism was
   supported: the unique fraction of the predator now falls with disturbance, but it starts
   too high and falls by a quarter instead of three quarters.
+- A third test (`data-raw/livingston_scale.R`) modelled the scale of the experiment:
+  individuals per dish, counts as samples of 1/120 of a dish, and dispersal fixed at the
+  value of the protocol. The fraction of the predator now falls with disturbance as observed,
+  but it is too low at every level and the fraction of space too high, so the replication of
+  Livingston et al. (2017) is closed as partial. The article "Replicating Livingston et al.
+  (2017)" gains a section on the three predictive tests.
 - New `simulate_individuals()`, an individual-based engine in pure R: each individual has a
   microsite, a species, a breeding value and a phenotype, and the output is an `mc_sim`
   object, so that `summary_stats()`, `persistence()`, `maladaptation()`, `trait_change()` and
