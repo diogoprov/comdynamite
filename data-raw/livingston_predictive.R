@@ -215,6 +215,24 @@
 # the smallest step B deviation; criteria and decision rule as in stage 2. The grid of c spans
 # interference much weaker to as strong as handling, since a h P is about 1 with the attack
 # rates and prey counts of the grid and Didinium counts are of the order of 10.
+#
+# Result of stage 4b (2026-12-01, 1.7 min; MODE=stage4 VARIANT=4b, saved in
+# data-raw/livingston_predictive_stage4b.rds). c 0.03 gave the smallest deviation (0.348,
+# against 0.37-0.57); stronger interference worsened the fit. Its best set (attack 0.2,
+# mortality 0.03, efficiency 0.1, K_e 300) was not supported. P1 failed: colonisation of
+# neighbours 0.135 (observed 0.064), Moran's I 0.183 (0.082), occupancy of Didinium 0.270. P2
+# failed on C2; P3a failed, with the unique fraction of Didinium at 0.36-0.39 in every level of
+# disturbance; P4 failed (persistence 0.81 and 0.68, occupancy 0.15 and 0.08); both observed
+# slopes of P5 fell outside the simulated 95% (source median -0.07, receiving 0.52). The total
+# deviation (1.50) was the largest of the stages run on M3. Interference, like the dispersal
+# mechanisms, left the unique fraction of Didinium unchanged by disturbance.
+#
+# Note for what follows (not part of the registered design). In the experiment (Livingston et
+# al. 2017, Methods), a disturbed patch was replaced by a new dish with sterile medium and no
+# protists, immediately before dispersal, as here; but the new dish also brought fresh
+# resources (algae in unseeded patches, a new wheat seed in seeded ones), 10% of the medium of
+# every patch was renewed each week, and the counts of Didinium included its cysts. None of
+# these is in the model.
 
 options(comdynamite.cite = FALSE)
 source("data-raw/replication_livingston2017.R")  # liv_*(); its main block is guarded
