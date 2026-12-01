@@ -165,9 +165,16 @@ source("data-raw/replication_livingston2017.R")  # liv_*(); its main block is gu
 
 # parameters of one set: the prey of set 1 of round 2, the predator from `pred` (attack,
 # mortality, efficiency) and the mechanism (`model`, with `extra` its parameter)
-lp_parameters <- function(pred, model = c("M1", "M2", "M3"), extra = NA, stage = list()) {
+lp_parameters <- function(pred, model = c("M1", "M2", "M3"), extra = NA, stage = list(),
+                          prey = NULL) {
   model <- match.arg(model)
   par <- liv_parameters(1)
+  # amendment: prey parameters (c_seed, c_noseed, a_cp)
+  if (!is.null(prey)) {
+    par$r_seed["C"] <- prey[["c_seed"]]
+    par$r_noseed["C"] <- prey[["c_noseed"]]
+    par$alpha["C", "P"] <- prey[["a_cp"]] / 150
+  }
   par$attack["P"] <- pred[["attack"]]
   par$mortality <- pred[["mortality"]]
   par$efficiency <- pred[["efficiency"]]
@@ -388,14 +395,20 @@ lp_sets <- function(model) {
   g
 }
 
-lp_calibrate <- function(sets, cores, n_rep = 20, stage = function(i) list(), iso = FALSE) {
+lp_prey_grid <- subset(expand.grid(c_seed = c(1.1, 1.3, 1.6, 2), c_noseed = c(1, 1.1, 1.2, 1.3, 1.4),
+                                   a_cp = c(0.6, 0.8, 1, 1.25, 1.5)), c_noseed <= c_seed)
+lp_prey_targets <- c("occ_P_withD", "occ_P_noD", "occ_C_seed", "occ_C_noseed")
+
+lp_calibrate <- function(sets, cores, n_rep = 20, stage = function(i) list(), iso = FALSE,
+                         rank_by = NULL, seed0 = 30000) {
   jobs <- expand.grid(set = seq_len(nrow(sets)), rep = seq_len(n_rep))
   xy <- expand.grid(x = 1:10, y = 1:10)
   sims <- parallel::mclapply(seq_len(nrow(jobs)), function(j) {
     i <- jobs$set[j]
-    set.seed(30000 + j)
+    set.seed(seed0 + j)
+    prey <- if ("c_seed" %in% names(sets)) unlist(sets[i, c("c_seed", "c_noseed", "a_cp")])
     par <- lp_parameters(unlist(sets[i, c("attack", "mortality", "efficiency")]),
-                         sets$model[i], sets$extra[i], stage(i))
+                         sets$model[i], sets$extra[i], stage(i), prey)
     s <- tryCatch(lp_simulate(0, par), error = function(e) NULL)
     if (is.null(s)) return(NULL)
     s$replicate <- jobs$rep[j]
@@ -411,6 +424,7 @@ lp_calibrate <- function(sets, cores, n_rep = 20, stage = function(i) list(), is
     data.frame(set = s$set[1], t(v))
   }))
   t1 <- if (iso) c(lp_targets, colonisation_isolated = lp_iso_target) else lp_targets
+  if (!is.null(rank_by)) t1 <- t1[rank_by]
   dev <- as.matrix(st[names(t1)]) - matrix(t1, nrow(st), length(t1), byrow = TRUE)
   st$deviation <- rowSums(abs(dev))
   st$deviation[!is.finite(st$deviation)] <- Inf
@@ -425,6 +439,36 @@ lp_predict <- function(par, cores, observed_slopes, cal_stats, mem, iso = FALSE,
   cal <- lp_stats(sim[sim$disturbance == "none", ])
   list(summary = sm, criteria = lp_criteria(sim, sm, cal, observed_slopes, iso),
        stats_none = cal, calibration_stats = cal_stats)
+}
+
+# steps A and B of the amendment for one model, from the predictor set `start` (one row with
+# attack, mortality, efficiency, extra and model); `stage` (epsilon or v) applies to every set
+lp_two_step <- function(model, start, cores, n_rep = 20, stage = list(), iso = FALSE) {
+  pa <- cbind(start[rep(1, nrow(lp_prey_grid)), c("attack", "mortality", "efficiency", "extra",
+                                                  "model")], lp_prey_grid, row.names = NULL)
+  a <- lp_calibrate(pa, cores, n_rep, function(i) stage, iso, rank_by = lp_prey_targets,
+                    seed0 = 70000)
+  g <- lp_sets(model)
+  pb <- cbind(g, a[rep(1, nrow(g)), c("c_seed", "c_noseed", "a_cp")], row.names = NULL)
+  list(step_a = a, step_b = lp_calibrate(pb, cores, n_rep, function(i) stage, iso))
+}
+
+lp_par_row <- function(b, stage = list()) {
+  lp_parameters(unlist(b[c("attack", "mortality", "efficiency")]), b$model, b$extra, stage,
+                unlist(b[c("c_seed", "c_noseed", "a_cp")]))
+}
+
+# sum of absolute deviations over the eight targets of P1, the nine values of P3a and the six
+# of P4, to choose the base model of stage 2
+lp_total_deviation <- function(pr) {
+  cr <- pr$criteria
+  f <- pr$summary[pr$summary$model == "full", ]
+  f <- f[match(lp_obs_full$disturbance, f$disturbance), ]
+  d3 <- sum(abs(f$didinium - lp_obs_full$didinium), abs(f$resource - lp_obs_full$resource),
+            abs(f$space - lp_obs_full$space))
+  d4 <- sum(abs(cr$p4_stats[, c("persistence", "colonisation_neighbour", "occ_D")] -
+                  as.matrix(lp_obs_p4[, -1])))
+  cr$deviation + d3 + d4
 }
 
 lp_print <- function(name, pr) {
@@ -455,6 +499,64 @@ if (sys.nframe() == 0) {
   cat("P0", p0_pass, "\n")
   if (mode == "p0") quit(save = "no")
   if (!p0_pass) stop("P0 failed: fix the chain before the calibration")
+  if (mode == "amended") {
+    stage1 <- readRDS("data-raw/livingston_predictive.rds")
+    t0 <- Sys.time()
+    run_pred <- function(cal, stage = list(), iso = FALSE, label = "") {
+      lapply(1:3, function(k) {
+        b <- cal$step_b[k, ]
+        pr <- lp_predict(lp_par_row(b, stage), cores, observed_slopes, b, mem, iso)
+        pr$total_deviation <- lp_total_deviation(pr)
+        lp_print(paste(label, "set", k), pr)
+        pr
+      })
+    }
+    cal <- lapply(c("M1", "M2", "M3"), function(m) lp_two_step(m, stage1$calibration[[m]][1, ],
+                                                               cores))
+    names(cal) <- c("M1", "M2", "M3")
+    for (m in names(cal)) {
+      cat("\n", m, "step A best prey\n")
+      print(head(cal[[m]]$step_a, 3), digits = 3)
+      cat("\n", m, "step B best sets\n")
+      print(head(cal[[m]]$step_b, 3), digits = 3)
+    }
+    pred <- lapply(names(cal), function(m) run_pred(cal[[m]], label = m))
+    names(pred) <- names(cal)
+    supported <- vapply(pred, function(p) p[[1]]$criteria$supported, logical(1))
+    total <- vapply(pred, function(p) p[[1]]$total_deviation, numeric(1))
+    print(supported)
+    print(round(total, 3))
+    out <- list(observed_slopes = observed_slopes, p0 = p0, amended_calibration = cal,
+                amended_prediction = pred, amended_supported = supported, total_deviation = total)
+    if (!supported[["M2"]] && !supported[["M3"]]) {
+      base <- if (total[["M2"]] <= total[["M3"]]) "M2" else "M3"
+      cat("\nstage 2 on", base, "\n")
+      start <- cal[[base]]$step_b[1, ]
+      variants <- c(lapply(c(0.01, 0.03, 0.1), function(e) list(epsilon = e)),
+                    lapply(c(0.05, 0.1, 0.2, 0.5), function(v) list(v = v)))
+      s2 <- lapply(variants, function(st) lp_two_step(base, start, cores, stage = st, iso = TRUE))
+      vname <- vapply(variants, function(st) paste0(names(st), "=", st[[1]]), character(1))
+      names(s2) <- vname
+      best <- vapply(split(seq_along(s2), substr(vname, 1, 1)), function(ix)
+        ix[which.min(vapply(s2[ix], function(x) x$step_b$deviation[1], numeric(1)))], integer(1))
+      s2_pred <- lapply(best, function(ix) run_pred(s2[[ix]], variants[[ix]], TRUE,
+                                                    paste(base, vname[ix])))
+      names(s2_pred) <- vname[best]
+      for (ix in best) {
+        cat("\n", vname[ix], "deviation of the best set of each value\n")
+        print(vapply(s2[substr(vname, 1, 1) == substr(vname[ix], 1, 1)],
+                     function(x) x$step_b$deviation[1], numeric(1)), digits = 3)
+      }
+      out$stage2 <- list(base = base, calibration = s2,
+                         prediction = s2_pred,
+                         supported = vapply(s2_pred, function(p) p[[1]]$criteria$supported,
+                                            logical(1)))
+      print(out$stage2$supported)
+    }
+    cat("time", format(Sys.time() - t0), "\n")
+    saveRDS(out, "data-raw/livingston_predictive_amended.rds", version = 2)
+    quit(save = "no")
+  }
   n_cal <- if (mode == "pilot") 2 else 20
   sets <- if (mode == "pilot") lapply(c("M1", "M2", "M3"), function(m) lp_sets(m)[1:4, ]) else
     lapply(c("M1", "M2", "M3"), lp_sets)
