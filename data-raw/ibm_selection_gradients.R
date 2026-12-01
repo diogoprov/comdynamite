@@ -54,6 +54,26 @@
 # is not rescued by changing the thresholds afterwards; any further analysis is labelled post
 # hoc.
 #
+# Results (2026-12-01, 20 replicates per mode, 3600 recorded populations per mode, about 5 s).
+# All five hypotheses were supported, each from n = 25.
+#   Survival: mean |beta_c| 0.051 (0.041 among the populations with 200 individuals or more);
+#     mean error -0.0013, -0.0006, -0.0002 and -0.0004 for n = 25, 50, 100 and 200 (G1);
+#     coverage 0.91, 0.93, 0.93 and 0.93 (G2); power 8%, 13%, 17% and 25%. Analytic beta:
+#     mean of beta_a - beta_c -0.00003, correlation 0.997 (G3).
+#   Fecundity: mean |beta_c| 0.110; mean error within 0.0022 of zero; coverage 0.95 to 0.96
+#     (G4); power 15%, 28%, 46% and 67%. Analytic beta: mean difference -0.000003, correlation
+#     0.99997 (G5).
+#   By record step, mean |beta_c| fell from 0.109 at step 10 to 0.009 at step 500 with
+#   selection on survival, and from 0.123 at generation 1 to 0.088 at generation 50 with
+#   selection on fecundity, as the populations at the edges adapted.
+# Not tested, reported as planned: the coverage of gamma was 0.91 to 0.94 on survival and 0.95
+# to 0.96 on fecundity, and gamma differed from zero in 7% to 14% and 5% to 6% of the samples.
+# Post hoc: for populations with |beta_c| > 0.1, the power at n = 200 was 53% on survival and
+# 91% on fecundity (84% in block K, item (iv)). The mean gamma_a was 12% more negative than
+# gamma_c on survival (-0.0165 against -0.0147) and 5% on fecundity, which seems to come from
+# the covariance between phenotype and microsite that survival builds among older adults,
+# since the analytic formula assumes the two independent.
+#
 # Run from the root of the package: Rscript data-raw/ibm_selection_gradients.R. REPS and CORES
 # change the run; the results go to data-raw/ibm_selection_gradients.rds only with REPS = 20.
 suppressMessages(devtools::load_all(".", quiet = TRUE))

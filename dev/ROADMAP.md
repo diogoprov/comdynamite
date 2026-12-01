@@ -18,7 +18,7 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    (PR #195), `wright()` e `kernel_sigma()` com o estudo do wright (PR #196) e a calibração das
    taxas com o PROCEED v6.2 (PR #197), ver 2w a 2za. Funções novas: `wright()` e
    `kernel_sigma()`. Bloco L em andamento: protótipo em R puro e validação (2zb a 2zf), motor de populações com a dispersão realizada (2zg) e motor em `R/` como
-   `simulate_individuals()` e `individual_control()` (2zh), com o estudo de Urban & De Meester (2009) no motor individual (2zj). Abertos do K: a variante contínua do wright, o
+   `simulate_individuals()` e `individual_control()` (2zh), com o estudo de Urban & De Meester (2009) no motor individual (2zj) e os gradientes de seleção com a aptidão realizada (2zk). Abertos do K: a variante contínua do wright, o
    porquê do H4 e um custo fixo por população no desenho de campo.
 0a. **0.13.0 em 2026-11-29** (tag `v0.13.0`; release no GitHub em 2026-11-29, DOI
    `10.5281/zenodo.24668892`): fecha o bloco I (metacomunidades multitróficas),
@@ -654,6 +654,19 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    em todas as taxas, o que parece deriva ecológica entre espécies equivalentes, não fluxo
    gênico do sítio novo. Próximos do Bloco L: item (v) (gradientes de Lande & Arnold com
    aptidão individual) e o artigo com a demografia de Leibold et al. (2019).
+2zk. **Bloco L, item (v): gradientes de Lande & Arnold com a aptidão realizada, feito em
+   2026-12-01.** Os retratos de `simulate_individuals()` ganham `id`, `microsite_env` e a
+   aptidão realizada no passo seguinte (`survived`/`offspring` na sobrevivência,
+   `offspring`/`recruits` na fecundidade), sem consumir sorteios. Critérios fixados antes de
+   rodar (819031bc) em `data-raw/ibm_selection_gradients.R`; figura em
+   `data-raw/figures_ibm_selection_gradients.R`; seção nova no artigo `selection-gradients`.
+   G1 a G5 suportadas desde n = 25: erro médio de β ≤ 0,0013 (sobrevivência, |β| médio 0,051)
+   e ≤ 0,0022 (fecundidade, 0,110); cobertura 0,91–0,93 e 0,95–0,96; β analítico do Bloco K
+   com r = 0,997 e 0,99997. Post hoc: poder para |β| > 0,1 com n = 200 de 53% na
+   sobrevivência e 91% na fecundidade; γ analítico 12% mais negativo que o condicional na
+   sobrevivência (covariância fenótipo × microsítio, não testada). Mapa de aninhamento
+   atualizado: os modelos individuais ficam sem lacunas. Próximo do Bloco L: o artigo com a
+   demografia de Leibold et al. (2019).
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças
