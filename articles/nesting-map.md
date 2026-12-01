@@ -129,7 +129,9 @@ their main setting, since their births depend on density and their N_m =
 demography and dispersal, an individual-based prototype in
 `data-raw/ibm_demography.R` reproduced their local dominance, so the
 earlier departure seems to come from our translation rather than from a
-missing mechanism.
+missing mechanism. At that dispersal the population engine reproduced it
+too, but it still lost one species faster than their model, so the
+faster regional drift does not come from dispersal.
 
 ## Cabral & Kreft (2012)
 
