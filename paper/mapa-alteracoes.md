@@ -2,7 +2,7 @@
 
 Preparado em 2026-11-30. Base: `paper/_body.qmd` em `main`, o texto submetido à JBI em
 2026-11-18 e corrigido no PR #119. Esse texto cita a v0.9.0. O pacote está hoje na 0.14.0
-(DOI 10.5281/zenodo.24691747), e o PR #204 (Bloco L, demografia de Leibold) ainda está aberto.
+(DOI 10.5281/zenodo.24691747), e o PR #204 (Bloco L, demografia de Leibold) já entrou no main, mas ainda não está numa versão lançada.
 
 Este mapa não traz texto pronto. Ele lista o que o texto atual diz, o que mudou no pacote, a
 fonte de cada número e as ressalvas. Os parágrafos são numerados P1–P73, na ordem em que
@@ -32,7 +32,7 @@ artigo.
 - P72 (L158), primeira limitação: loci de efeito grande, linkage e reprodução sexuada "seem to
   be what the individual-based replications missed".
 
-**O que mudou** (PR #204, aberto; `data-raw/ibm_demography.R` e `.rds`; artigo
+**O que mudou** (PR #204, já no main; `data-raw/ibm_demography.R` e `.rds`; artigo
 "Replicating Leibold et al. (2019)", nova seção "Realised dispersal in their model")
 
 - A causa foi um erro de tradução da dispersão. No modelo deles, os nascimentos são
@@ -74,11 +74,21 @@ artigo.
 2. O run do IBM mudou várias coisas ao mesmo tempo: nascimentos, dispersão real, número de
    microsites, variação de microsite e torus. A varredura de m aponta para a dispersão, mas o
    papel de cada fator não foi isolado. Essa ressalva está no artigo.
-3. Ainda não foi testado (o próprio artigo diz isso):
-   - se o motor populacional reproduz a local dominance com a dispersão real deles (cerca de
-     0,5 imigrantes por geração);
-   - se a deriva regional mais rápida também vem da dispersão.
-   A "faster regional drift" da Table 2 continua, portanto, sem explicação.
+3. **Testado em 2026-12-01 (`data-raw/leibold_realised_dispersal.R`, hipóteses fixadas antes
+   no commit 85df781c, 50 réplicas por ajuste).** O motor populacional do pacote, com G
+   constante e Nm = 0,5 (a dispersão real deles):
+   - reproduz a local dominance: com G de 100 a 400, 45,5–47,2% de manchas switched e 5,3–7,0%
+     compartilhadas; sem evolução, 91,5% ficam com a pré-adaptada. Imigração multinomial e
+     Nm = 0,25 dão o mesmo; com Nm = 1, 7,6–13,4% compartilhadas;
+   - reproduz a regional neutrality: R² do tipo de mancha ≤ 0,001 para composição e 0,86–0,91
+     para o ótimo médio;
+   - **não** reproduz a persistência: as duas espécies chegam à geração 10.000 em só 9 a 19 de
+     50 réplicas (18–38%), contra 9 de 10 no IBM e 50 de 50 sem evolução.
+   Consequência para o texto: a local dominance passa a ser reproduzida pelo próprio pacote, sem
+   depender do protótipo IBM, o que resolve a ressalva 1 para esse resultado. A deriva regional
+   mais rápida continua como desvio, e agora se sabe que ela não vem da dispersão. Uma hipótese
+   não testada: com G constante alto, as populações ficam menores (228–316 indivíduos por
+   mancha, contra 360 sem evolução e cerca de 370 adultos por mancha ocupada no IBM).
 4. Não verifiquei se o mesmo problema de tradução (Nm com nascimentos dependentes de
    densidade) afeta a replicação de Urban & De Meester (2009). Vale conferir antes de reescrever
    P54/P69.
@@ -87,7 +97,7 @@ artigo.
 
 | Local | Mudança de conteúdo |
 |:--|:--|
-| Table 2, L95 | Trocar a coluna Result: regional neutrality reproduzida; local dominance reproduzida pelo protótipo IBM com a demografia e a dispersão deles; deriva regional mais rápida ainda não explicada |
+| Table 2, L95 | Trocar a coluna Result: regional neutrality e local dominance reproduzidas na dispersão real deles (Nm = 0,5); a deriva regional mais rápida continua, e não vem da dispersão |
 | P55, L114 | Reestruturar: o resultado de regional neutrality fica; a dispersão traduzida 20× mais alta explica a local dominance fraca; os mecanismos testados (loci, sexual, loteria, sobrevivência) passam a registro do que *não* explica |
 | Fig. 3a e legenda (L116–121) | O painel (a) mostra G de 0 a 400 com Nm = 10 (`paper/figures.R`). Decidir se continua: ele mostra a regional neutrality, que segue válida. Talvez acrescentar as classes de manchas por m do IBM, ou as classes com Nm = 1 do motor populacional |
 | P59, L123 | A conclusão "IBMs departed in ways explained only in part" muda para Leibold; Urban continua com três desvios. A tese de que os resultados dependem do regime de variância genética deixa de valer para Leibold |
@@ -165,8 +175,8 @@ artigo.
 ### A5. Versão citada
 
 - O texto e `_data.qmd` citam a v0.9.0. A última versão lançada é a 0.14.0
-  (DOI 10.5281/zenodo.24691747). A Table 2 depende do PR #204; se o IBM entrar no texto, ele
-  precisa estar numa versão lançada. O caminho é merge do #204 e depois release 0.15.0 (ou a
+  (DOI 10.5281/zenodo.24691747). A Table 2 depende do PR #204 e do teste com Nm = 0,5; para citá-los, eles
+  precisam estar numa versão lançada. O caminho é uma release 0.15.0 (ou a
   versão em que `simulate_individuals()` entrar), e essa release precisa do seu OK.
 - Conferir também se o Fig 1, o nesting map e os scripts do manuscrito rodam iguais na versão
   nova (`paper/figures.R`).
@@ -246,11 +256,9 @@ a aplicação for reescrita. NPE e blocos espaciais ficam de fora.
 
 ## Antes de reescrever: pendências que não dependem do texto
 
-1. Merge do PR #204 (está aberto). Depois disso, `simulate_individuals()` em `R/` e uma
+1. PR #204 já no main. Falta `simulate_individuals()` em `R/` e uma
    release, se o IBM for citado como parte do pacote (a release precisa do seu OK).
-2. Rodar o motor populacional com a dispersão real de Leibold (cerca de 0,5
-   imigrantes/geração) e testar se a deriva regional mais rápida desaparece. Sem isso, a Table
-   2 continua com um desvio sem explicação.
+2. ~~Rodar o motor populacional com a dispersão real de Leibold~~: feito; ver A1, ressalva 3.
 3. Conferir se a tradução de Nm de Urban & De Meester (2009) tem o mesmo problema.
 4. Acrescentar ao `.bib` o código de Leibold/Vanoverbeke (Zenodo 2280982) após conferir os
    metadados no Zenodo ou Crossref.
