@@ -409,3 +409,27 @@ test_that("disturbance empties sites, by one probability or by site and step", {
 test_that("the citation of the method is registered", {
   expect_match(method_references("simulate_individuals"), "Leibold, M. A., Urban, M. C.")
 })
+
+test_that("the lottery with loci survives disturbance and a step without offspring", {
+  cs <- ind_case()
+  ev <- evolution_control(env_var = 4, loci = list(n = 4, effect = 10, mutation = 0.01))
+  set.seed(5)
+  sim <- simulate_individuals(cs$ls, cs$traits, cs$initial, dispersal = 0.05, n_steps = 10,
+                              record_steps = 10, disturbance = 0.3, evolution = ev,
+                              control = lottery())
+  freq <- sim$evolution$allele_frequency
+  expect_true(all(freq[!is.na(freq)] >= 0 & freq[!is.na(freq)] <= 1))
+  sterile <- cs$traits
+  sterile$r_max <- 0
+  set.seed(5)
+  gone <- simulate_individuals(cs$ls, sterile, cs$initial, n_steps = 3, record_steps = 3,
+                               evolution = ev, control = lottery())
+  expect_equal(sum(gone$abundance), 0)
+})
+
+test_that("too many microsites for the genotype matrix are refused", {
+  cs <- ind_case()
+  expect_error(simulate_individuals(cs$ls, cs$traits, cs$initial, n_steps = 1,
+                                    control = individual_control(microsites = 2e8)),
+               "too many microsites")
+})
