@@ -108,7 +108,30 @@
 #      without the approval of the user; only 4a runs without it.
 # Same criteria P1-P5 and decision rule.
 #
-# Result: not run yet.
+# Result of stage 1 (2026-11-30, 12,870 runs in 2.3 min): P0 passed (largest difference
+# 0.017); no model was supported, so the rule calls for stage 2.
+#   P1 failed for all three. The occupancy of Colpidium in unseeded patches was 0.03-0.05
+#      against 0.260 in every set, since the prey parameters were fixed at set 1 of round 2
+#      (no set of the grid gave more than 0.21); a flaw of the design, not of a mechanism.
+#      Besides it, the best set of M1 missed Moran's I (0.142) and the occupancy of Didinium
+#      (0.226), that of M3 the same two (0.165, 0.176), and that of M2 the colonisation of
+#      patches with an occupied neighbour (0.250 against 0.064) and Moran's I (0.290).
+#   P2 C1-C3 passed with the best sets of M1 and M3, not with that of M2.
+#   P3a failed for all: with M1 and M3 the unique fraction of Didinium fell too little with
+#      disturbance (0.29 to 0.19-0.22, observed 0.29 to 0.07) and space rose too much under
+#      high disturbance (0.25, observed 0.12); with M2 the fraction of Didinium was 0.12 without
+#      disturbance (observed 0.29).
+#   P4 failed for all: the simulated predator lost more patches under disturbance than the
+#      observed one (persistence 0.68-0.84 against 0.76-0.90 with M1, occupancy 0.07-0.13
+#      against 0.13-0.21).
+#   P5 every model predicted a positive slope on the Paramecium of the receiving patch (median
+#      0.13-0.75), whereas the observed slope was -0.17; it fell outside the simulated 95% with
+#      the best sets of all three. The expected positive source slope of M2 did not appear
+#      (median 0.00).
+# Rarity alone (M2) was rejected: with the dispersal of the prey, no set of the grid kept the
+# colonisation of neighbours below 0.25 at an occupancy of Didinium of 0.25 or more (M1 0.055,
+# M3 0.136). Establishment failure (M3) lowered colonisation and passed C1-C3, but predicted the
+# dependence on prey in the receiving patch that the data do not show.
 
 options(comdynamite.cite = FALSE)
 source("data-raw/replication_livingston2017.R")  # liv_*(); its main block is guarded
