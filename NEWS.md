@@ -20,7 +20,9 @@
 - `loci` of `evolution_control()` takes an optional `frequency`: the allele frequencies of
   the pool (standing variation), one value, one per locus or a matrix of species x loci,
   used instead of those that give the optimum of each species. It applies to
-  `simulate_metacommunity()` and to the founders of `simulate_individuals()`.
+  `simulate_metacommunity()` and to the founders of `simulate_individuals()`. `mutation` of
+  `loci` may be one value or one per species, in both engines, so that one species can
+  evolve next to one that does not.
 - The article "Replicating Leibold et al. (2019)" and the nesting map are corrected: their
   Nm = 10 gives about 0.5 immigrants per patch and generation, since their births depend
   on density, whereas our translation used 10. With their demography and dispersal, an

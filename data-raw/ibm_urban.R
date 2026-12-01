@@ -26,18 +26,18 @@
 #     200, through pool_from. Patches 1 and 2 are open to both species from the start.
 #
 # Genetic scenarios (`genetic`), all with mean phenotype 40 at the start:
-#   "none":     no loci and no genetic variance; every individual keeps the breeding value 40
-#               and only the noise of the phenotype varies;
-#   "mutation": loci, founders identical (8 of the 20 alleles are 1, the start that the
-#               package gives for the optimum 40), variation from mutation alone;
-#   "standing": loci, each allele of each founder is 1 with probability 0.4
-#               (loci$frequency), plus mutation, in both species;
-#   "standing_sp1": as "standing" for species 1; the founders of species 2 are identical (as
-#               in "mutation"). The mutation probability is one value for all species in
-#               evolution_control(), so species 2 still mutates: a species that does not
-#               evolve at all next to one with loci is not available in the engine.
+#   "none":          no loci and no genetic variance; every individual keeps the breeding
+#                    value 40 and only the noise of the phenotype varies;
+#   "mutation_both": loci, founders identical (8 of the 20 alleles are 1, the start that the
+#                    package gives for the optimum 40), variation from mutation alone;
+#   "standing_both": loci, each allele of each founder is 1 with probability 0.4
+#                    (loci$frequency), plus mutation, in both species;
+#   "mutation_sp1", "standing_sp1": as above for species 1; species 2 does not evolve: its
+#                    founders are identical (8 of the 20 alleles are 1) and its mutation
+#                    probability is 0 (loci$mutation, one value per species).
 
-run_urban_ibm <- function(genetic = c("standing", "mutation", "none", "standing_sp1"),
+run_urban_ibm <- function(genetic = c("none", "mutation_sp1", "mutation_both", "standing_sp1",
+                                      "standing_both"),
                           delay = 0, dispersal = 0.05, seed = NULL, n_steps = 5000,
                           record_steps = NULL) {
   genetic <- match.arg(genetic)
@@ -48,9 +48,10 @@ run_urban_ibm <- function(genetic = c("standing", "mutation", "none", "standing_
                        row.names = species)
   initial <- cbind(sp1 = c(1000L, 0L, 0L), sp2 = c(0L, 1000L, 0L))
   pool_from <- cbind(sp1 = c(1, 1, 201 - delay), sp2 = c(1, 1, 201))
-  loci <- list(n = 10, effect = 5, mutation = 1e-4)
+  sp1_only <- genetic %in% c("mutation_sp1", "standing_sp1")
+  loci <- list(n = 10, effect = 5, mutation = if (sp1_only) c(1e-4, 0) else 1e-4)
   fixed <- rep(c(1, 0), c(4, 6))
-  loci$frequency <- switch(genetic, standing = 0.4,
+  loci$frequency <- switch(genetic, standing_both = 0.4,
                            standing_sp1 = rbind(rep(0.4, 10), fixed))
   evolution <- if (genetic == "none") {
     comdynamite::evolution_control(genetic_var = 0, env_var = 2.5^2)

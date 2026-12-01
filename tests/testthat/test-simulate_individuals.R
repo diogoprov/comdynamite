@@ -433,6 +433,28 @@ test_that("`frequency` of the loci gives the standing variation of the founders"
   expect_error(run(1.2), "`loci\\$frequency` must hold numbers between 0 and 1")
 })
 
+test_that("the mutation probability of the loci can differ among species", {
+  cs <- ind_case()
+  for (ctl in list(small(inheritance = "clonal"), lottery(), lottery(inheritance = "clonal"))) {
+    set.seed(71)
+    sim <- simulate_individuals(
+      cs$ls, cs$traits, cs$initial, dispersal = 0, n_steps = 3, record_steps = 3,
+      evolution = evolution_control(loci = list(n = 10, effect = 5, mutation = c(0.5, 0))),
+      control = ctl)
+    here <- sim$abundance > 0
+    # the species without mutation keeps its fixed genotype; the other one, which starts
+    # with 0.4 of allele 1, moves towards one half
+    expect_true(all(sim$evolution$genetic[, "sp2"][here[, "sp2"]] == 60))
+    expect_true(all(sim$evolution$allele_frequency[, "sp2", ] %in% c(0, 1, NA)))
+    expect_gt(mean(sim$evolution$allele_frequency[, "sp1", ], na.rm = TRUE), 0.41)
+    expect_gt(mean(sim$evolution$genetic_variance[, "sp1"], na.rm = TRUE), 0)
+  }
+  expect_error(simulate_individuals(
+    cs$ls, cs$traits, cs$initial, n_steps = 1, control = small(),
+    evolution = evolution_control(loci = list(n = 10, effect = 5, mutation = c(0, 0, 0)))),
+    "`loci\\$mutation` needs one value or one per species \\(2\\)")
+})
+
 test_that("with `capacity = Inf` the birth rate is constant", {
   ls <- landscape_matrix(matrix(1, 2, 2), env = c(50, 50))
   traits <- data.frame(optimum = 50, sigma = 1e6, r_max = 1, row.names = "sp1")

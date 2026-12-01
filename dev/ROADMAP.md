@@ -608,7 +608,9 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    constante), `loci` com herança clonal (cópia do genótipo da mãe com mutação por gene; n
    locos diploides = 2n haploides) e `loci$frequency` (variação permanente nos fundadores,
    também aceita pelo motor de populações como frequências do pool); o caso deles está em
-   `data-raw/ibm_urban.R` (`run_urban_ibm()`), sem estudo rodado.
+   `data-raw/ibm_urban.R` (`run_urban_ibm()`), sem estudo rodado. `loci$mutation` também
+   aceita um valor por espécie, nos dois motores: com mutação 0 e fundadores fixos a espécie 2
+   não evolui (cenários `mutation_sp1` e `standing_sp1`).
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças

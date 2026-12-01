@@ -218,6 +218,8 @@ genotypes of the founders.
 
 With \code{loci} and clonal inheritance, an offspring copies the whole genotype of its mother,
 and each of its \code{2 * n} genes changes into the other allele with probability \code{mutation}.
+\code{mutation} may be one value or one per species: a species with \code{mutation} 0 and founders
+without variation does not evolve next to one that does.
 Without segregation, \code{n} diploid loci copied in this way are exactly \code{2 * n} haploid loci:
 the 20 haploid loci of the asexual species of Urban and De Meester (2009), whose phenotype
 is the mean of the alleles and whose environment runs from 0 to 1, are

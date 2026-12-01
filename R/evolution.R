@@ -161,7 +161,8 @@
 #'   for a genetic architecture of a few loci of large effect, with `n`, the number of
 #'   diploid loci with two alleles and additive effects; `effect`, the effect of one copy of
 #'   allele 1 on the optimum, greater than 0; `mutation`, the probability that an allele
-#'   changes into the other per generation, between 0 and 0.5; and, optionally, `origin`,
+#'   changes into the other per generation, between 0 and 0.5, one value or one per species
+#'   in the order of `traits`; and, optionally, `origin`,
 #'   the optimum with allele 0 at every locus (0 by default). Each population then carries
 #'   the frequency \eqn{p_l}{p_l} of allele 1 at each locus, and its genetic mean and variance
 #'   follow from them under Hardy-Weinberg proportions and linkage equilibrium:
@@ -358,6 +359,7 @@ evolution_state <- function(evolution, m, k_all, species) {
        dyn = !is.null(evolution$mutation_var) || !is.null(evolution$loci),
        loci_on = !is.null(evolution$loci), loci = evolution$loci,
        loci_pool = if (!is.null(evolution$loci)) loci_pool(traits$optimum, evolution$loci),
+       loci_mu = if (!is.null(evolution$loci)) loci_mutation(evolution$loci, k_all),
        vm = if (is.null(evolution$mutation_var)) NULL else each(evolution$mutation_var),
        vsel = !isFALSE(evolution$variance_selection %||% FALSE),
        sexual = identical(evolution$variance_selection, "sexual"))

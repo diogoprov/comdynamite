@@ -20,7 +20,11 @@ check_loci <- function(loci) {
   }
   check_count(loci$n, "loci$n")
   check_number(loci$effect, "loci$effect", lower = 0, open = c(TRUE, FALSE))
-  check_number(loci$mutation, "loci$mutation", lower = 0, upper = 0.5)
+  mu <- loci$mutation
+  if (!is.numeric(mu) || length(mu) < 1 || anyNA(mu) || any(mu < 0 | mu > 0.5)) {
+    stop("`loci$mutation` must hold numbers between 0 and 0.5: one value or one per species",
+         call. = FALSE)
+  }
   if (is.null(loci$origin)) loci$origin <- 0
   check_number(loci$origin, "loci$origin")
   f <- loci$frequency
@@ -99,6 +103,24 @@ loci_pool <- function(optimum, loci) {
     loci_frequency(loci, length(optimum))
 }
 
+#' the mutation probability of each of `k` species from `mutation` of `loci`: one value (kept
+#' as one) or one per species
+#' @noRd
+loci_mutation <- function(loci, k) {
+  mu <- as.numeric(loci$mutation)
+  if (!length(mu) %in% c(1L, k)) {
+    stop("`loci$mutation` needs one value or one per species (", k, ")", call. = FALSE)
+  }
+  mu
+}
+
+#' the mutation probability in the state `st`: one value, or a matrix of sites x alive species
+#' @noRd
+loci_step_mu <- function(st) {
+  mu <- st$ev$loci_mu
+  if (length(mu) == 1) mu else matrix(mu[st$alive], st$m, st$k, byrow = TRUE)
+}
+
 #' the genetic mean of each population (sites x species) from its allele frequencies `p`
 #' (sites x species x loci): origin + 2 * effect * sum of the frequencies; NA where absent
 #' @noRd
@@ -133,7 +155,8 @@ loci_select <- function(p, cells, d, width, per, loci) {
 }
 
 #' the allele frequencies `p` after a fraction `f` of a generation (a number, or sites x
-#' species) of mutation between the two alleles, each at the rate `mu` per generation
+#' species) of mutation between the two alleles, each at the rate `mu` per generation (a
+#' number, or sites x species)
 #' @noRd
 loci_mutate <- function(p, mu, f) {
   p + rep(f * mu, length.out = length(p)) * (1 - 2 * p)
@@ -254,7 +277,7 @@ loci_step_select <- function(st) {
   live <- st$n > 0
   la <- loci_select(st$la, live, st$e_now - st$pa, width, ev$per, ev$loci)
   if (!st$lottery) {
-    la <- loci_mutate(la, ev$loci$mutation, 1 / ev$per)
+    la <- loci_mutate(la, loci_step_mu(st), 1 / ev$per)
     if (is.finite(ev$nu)) la <- loci_drift(la, live, 2 * ev$nu * st$n * ev$per)
   }
   la[rep(!live, ev$loci$n)] <- NA_real_
@@ -294,7 +317,7 @@ loci_step_recruit <- function(st) {
   if (is.finite(ev$nu)) la <- loci_drift(la, rec > 0 & !st$no_drift, 2 * ev$nu * rec)
   has <- st$n_new > 0
   la <- loci_mix(st$l_surv, la, st$surv / pmax(st$n_new, 1), has)
-  la <- loci_mutate(la, ev$loci$mutation, rec / pmax(st$n_new, 1))
+  la <- loci_mutate(la, loci_step_mu(st), rec / pmax(st$n_new, 1))
   la[rep(!has, ev$loci$n)] <- NA_real_
   loci_update(st, la)
 }

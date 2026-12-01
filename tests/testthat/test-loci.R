@@ -455,3 +455,26 @@ test_that("`frequency` gives the allele frequencies of the pool in the populatio
   expect_named(evolution_control(loci = list(n = 4, effect = 2, mutation = 0))$loci,
                c("n", "effect", "mutation", "origin"))
 })
+
+test_that("`mutation` of the loci can be one value per species in the population engine", {
+  m <- 20
+  traits <- data.frame(optimum = c(0, 0), sigma = 1e6, r_max = 5, row.names = c("sp1", "sp2"))
+  run <- function(mutation, k = 2) {
+    ev <- evolution_control(ne_ratio = Inf, env = rep(0, m), traits = traits[seq_len(k), ],
+                            loci = list(n = 3, effect = 1, mutation = mutation))
+    initial <- matrix(80L, m, k, dimnames = list(NULL, rownames(traits)[seq_len(k)]))
+    mc_dynamics(matrix(5, m, k), matrix(0.05 / k, k, k), dispersal = 0, n_steps = 2,
+                seed_steps = numeric(0), initial = initial, evolution = ev)
+  }
+  # from p = 0, two generations of mutation without selection or drift: mu + mu (1 - 2 mu)
+  p <- run(c(0.1, 0))$evolution$allele_frequency
+  expect_equal(as.vector(p[, "sp1", ]), rep(0.1 + 0.1 * 0.8, m * 3), tolerance = 1e-6)
+  expect_equal(as.vector(p[, "sp2", ]), rep(0, m * 3))
+  expect_equal(run(c(0.1, 0.1))$evolution$allele_frequency,
+               run(0.1)$evolution$allele_frequency, tolerance = 1e-12)
+  expect_error(run(c(0.1, 0, 0)), "`loci\\$mutation` needs one value or one per species \\(2\\)")
+  for (bad in list(-0.1, 0.6, NA_real_, "a", numeric(0))) {
+    expect_error(evolution_control(loci = list(n = 3, effect = 1, mutation = bad)),
+                 "`loci\\$mutation` must hold numbers between 0 and 0.5")
+  }
+})

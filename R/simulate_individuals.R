@@ -121,6 +121,8 @@
 #'
 #' With `loci` and clonal inheritance, an offspring copies the whole genotype of its mother,
 #' and each of its `2 * n` genes changes into the other allele with probability `mutation`.
+#' `mutation` may be one value or one per species: a species with `mutation` 0 and founders
+#' without variation does not evolve next to one that does.
 #' Without segregation, `n` diploid loci copied in this way are exactly `2 * n` haploid loci:
 #' the 20 haploid loci of the asexual species of Urban and De Meester (2009), whose phenotype
 #' is the mean of the alleles and whose environment runs from 0 to 1, are
@@ -439,7 +441,10 @@ individuals_genetics <- function(evolution, control, traits) {
               sd_mut = if (!is.null(evolution$mutation_var)) {
                 sqrt(each(evolution$mutation_var, "mutation_var"))
               })
-  if (!is.null(loci)) out$start <- loci_pool(traits$optimum, loci)
+  if (!is.null(loci)) {
+    out$start <- loci_pool(traits$optimum, loci)
+    out$mu <- loci_mutation(loci, k)
+  }
   out
 }
 
@@ -482,6 +487,25 @@ individuals_founders <- function(gen, sp, optimum) {
   list(a = gen$loci$origin + gen$loci$effect * rowSums(geno), geno = geno)
 }
 
+#' the genotypes `geno` (one row per offspring) after mutation: with one probability `mu`, a
+#' binomial number of genes change into the other allele; with one per species, each gene
+#' changes with the probability of the species `sp` of its offspring
+#' @noRd
+individuals_mutate <- function(geno, mu, sp) {
+  if (length(mu) == 1) {
+    n_mut <- stats::rbinom(1, length(geno), mu)
+    if (n_mut > 0) {
+      hit <- sample.int(length(geno), n_mut)
+      geno[hit] <- 1L - geno[hit]
+    }
+  } else if (any(mu[sp] > 0)) {
+    # the probabilities of the offspring (rows) recycle over the genes (columns)
+    hit <- which(stats::runif(length(geno)) < rep.int(mu[sp], ncol(geno)))
+    geno[hit] <- 1L - geno[hit]
+  }
+  geno
+}
+
 #' the breeding values (and genotypes) of offspring from the rows `mother` and `father` (not
 #' used with clonal inheritance) of the breeding values `a` and genotypes `geno`; `sp` is the
 #' species of each offspring
@@ -496,11 +520,7 @@ individuals_offspring <- function(gen, a, geno, mother, father, sp) {
       # the whole genotype of the mother, each of its genes changing into the other allele
       # with the mutation probability
       new_geno <- geno[mother, , drop = FALSE]
-      n_mut <- stats::rbinom(1, length(new_geno), gen$loci$mutation)
-      if (n_mut > 0) {
-        hit <- sample.int(length(new_geno), n_mut)
-        new_geno[hit] <- 1L - new_geno[hit]
-      }
+      new_geno <- individuals_mutate(new_geno, gen$mu, sp)
       return(list(a = gen$loci$origin + gen$loci$effect * rowSums(new_geno), geno = new_geno))
     }
     rows <- nrow(geno)
@@ -512,11 +532,7 @@ individuals_offspring <- function(gen, a, geno, mother, father, sp) {
                     (col + n_loci * (sample.int(2L, draws, replace = TRUE) - 1L)) * rows]
     new_geno <- matrix(c(egg, sperm), n_new, 2L * n_loci)
     # mutation: a binomial number of the copies passed change into the other allele
-    n_mut <- stats::rbinom(1, 2L * draws, gen$loci$mutation)
-    if (n_mut > 0) {
-      hit <- sample.int(2L * draws, n_mut)
-      new_geno[hit] <- 1L - new_geno[hit]
-    }
+    new_geno <- individuals_mutate(new_geno, gen$mu, sp)
     return(list(a = gen$loci$origin + gen$loci$effect * rowSums(new_geno), geno = new_geno))
   }
   new_a <- if (gen$inheritance == "clonal") {
