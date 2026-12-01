@@ -259,8 +259,14 @@ without erosion by selection, were tested in turn, and none produced it.
 The outcome seems to be set by the regime of genetic variance rather
 than by recruitment: a constant variance led to the loss of one species,
 a variance maintained by mutation to shared patches, and a variance
-built from zero to species sorting (<a href="replication-leibold.html">article</a>). Microsite heterogeneity
-and recombination are the mechanisms of their model still missing.</p>
+built from zero to species sorting (<a href="replication-leibold.html">article</a>). All these runs, however,
+used about 20 times the realised dispersal of their main setting, since
+their births depend on density and their <span class="math inline">N_m =
+10</span> gives about 0.5 immigrants per patch and generation. With
+their demography and dispersal, an individual-based prototype in
+<code>data-raw/ibm_demography.R</code> reproduced their local dominance,
+so the earlier departure seems to come from our translation rather than
+from a missing mechanism.</p>
 </div>
 <div class="section level2">
 <h2 id="cabral-kreft-2012">Cabral &amp; Kreft (2012)<a class="anchor" aria-label="anchor" href="#cabral-kreft-2012"></a>
@@ -335,14 +341,15 @@ the package does not have.</p>
 <p>The distribution of species optima and the kernel strength of
 Thompson et al. (2020) are not in the main text. For Urban &amp; De
 Meester (2009), the supplementary figures were not accessible, and for
-Leibold et al. (2019) only Table S2 of the supplement was read. Cabral
-&amp; Kreft (2012) was read from the Early View version, where some
-exponents and signs were lost in text extraction, and its Appendix S1
-was not read; nor were the appendices of Cabral et al. (2019) or the
-supplementary notes of Hagen et al. (2021). The settings proposed for
-the last three models were written from the function signatures and were
-not run. For Hajian-Forooshani &amp; Chase (2026), the comparison with
-their archived simulations used the kernel <span class="math inline">\exp(-0.1\,d)</span>; their second kernel was
+Leibold et al. (2019) only Table S2 of the supplement was read at first;
+its full model description and their code were read later (see the <a href="replication-leibold.html">article</a>). Cabral &amp; Kreft (2012)
+was read from the Early View version, where some exponents and signs
+were lost in text extraction, and its Appendix S1 was not read; nor were
+the appendices of Cabral et al. (2019) or the supplementary notes of
+Hagen et al. (2021). The settings proposed for the last three models
+were written from the function signatures and were not run. For
+Hajian-Forooshani &amp; Chase (2026), the comparison with their archived
+simulations used the kernel <span class="math inline">\exp(-0.1\,d)</span>; their second kernel was
 checked only by eye in one figure, and their dispersal rate of <span class="math inline">10^{-2}</span> and niche breadths of 0.1, 0.15 and
 0.35 were not run.</p>
 </div>

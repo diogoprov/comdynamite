@@ -123,8 +123,13 @@ variance led to the loss of one species, a variance maintained by
 mutation to shared patches, and a variance built from zero to species
 sorting
 ([article](https://provetelab.org/comdynamite/articles/replication-leibold.md)).
-Microsite heterogeneity and recombination are the mechanisms of their
-model still missing.
+All these runs, however, used about 20 times the realised dispersal of
+their main setting, since their births depend on density and their N_m =
+10 gives about 0.5 immigrants per patch and generation. With their
+demography and dispersal, an individual-based prototype in
+`data-raw/ibm_demography.R` reproduced their local dominance, so the
+earlier departure seems to come from our translation rather than from a
+missing mechanism.
 
 ## Cabral & Kreft (2012)
 
@@ -193,16 +198,18 @@ the package does not have.
 The distribution of species optima and the kernel strength of Thompson
 et al. (2020) are not in the main text. For Urban & De Meester (2009),
 the supplementary figures were not accessible, and for Leibold et
-al. (2019) only Table S2 of the supplement was read. Cabral & Kreft
-(2012) was read from the Early View version, where some exponents and
-signs were lost in text extraction, and its Appendix S1 was not read;
-nor were the appendices of Cabral et al. (2019) or the supplementary
-notes of Hagen et al. (2021). The settings proposed for the last three
-models were written from the function signatures and were not run. For
-Hajian-Forooshani & Chase (2026), the comparison with their archived
-simulations used the kernel \exp(-0.1\\d); their second kernel was
-checked only by eye in one figure, and their dispersal rate of 10^{-2}
-and niche breadths of 0.1, 0.15 and 0.35 were not run.
+al. (2019) only Table S2 of the supplement was read at first; its full
+model description and their code were read later (see the
+[article](https://provetelab.org/comdynamite/articles/replication-leibold.md)).
+Cabral & Kreft (2012) was read from the Early View version, where some
+exponents and signs were lost in text extraction, and its Appendix S1
+was not read; nor were the appendices of Cabral et al. (2019) or the
+supplementary notes of Hagen et al. (2021). The settings proposed for
+the last three models were written from the function signatures and were
+not run. For Hajian-Forooshani & Chase (2026), the comparison with their
+archived simulations used the kernel \exp(-0.1\\d); their second kernel
+was checked only by eye in one figure, and their dispersal rate of
+10^{-2} and niche breadths of 0.1, 0.15 and 0.35 were not run.
 
 ## References
 
