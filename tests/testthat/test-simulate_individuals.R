@@ -151,7 +151,8 @@ test_that("the output is an mc_sim with populations, evolution and demography", 
   expect_s3_class(e$settings, "mc_evolution")
   # snapshots hold the individuals of the recorded populations
   snap <- sim$individuals$step60
-  expect_named(snap, c("site", "species", "breeding_value", "phenotype"))
+  expect_named(snap, c("id", "site", "species", "breeding_value", "phenotype",
+                       "microsite_env", "survived", "offspring"))
   expect_identical(nrow(snap), sum(sim$abundance))
   means <- tapply(snap$breeding_value, list(snap$site, snap$species), mean)
   expect_equal(unname(means[labels[[1]], "sp1"]), unname(e$genetic[, "sp1"]))
@@ -610,4 +611,46 @@ test_that("a source drawn at the rounded end of the weights is moved to a class 
   expect_identical(individuals_nonempty_source(c(1L, 3L), size, weight, c(1L, 1L)), c(1L, 2L))
   # sources that name non-empty classes are kept
   expect_identical(individuals_nonempty_source(c(1L, 2L), size, weight, c(1L, 2L)), c(1L, 2L))
+})
+
+test_that("snapshots carry identifiers and the realised fitness over the next step", {
+  cs <- ind_case()
+  evo <- evolution_control(genetic_var = 4, env_var = 4)
+  # selection on survival: the survivors of a snapshot keep their identifier in the next one,
+  # and the offspring of the mothers add up to the recruits of that step
+  set.seed(2)
+  sim <- simulate_individuals(cs$ls, cs$traits, cs$initial, dispersal = 0.02, n_steps = 41,
+                              record_steps = c(40, 41), evolution = evo,
+                              control = small(microsite_sd = 2, snapshots = TRUE))
+  s40 <- sim$individuals$step40
+  s41 <- sim$individuals$step41
+  expect_false(anyDuplicated(s40$id) > 0)
+  expect_type(s40$survived, "logical")
+  expect_identical(sort(s40$id[s40$survived]), sort(intersect(s40$id, s41$id)))
+  expect_equal(sum(s40$offspring), sim$demography["step41", "recruits"])
+  expect_true(all(s40$offspring[!s40$survived] == 0))
+  expect_true(all(is.na(s41$survived)) && all(is.na(s41$offspring)))
+  expect_true(all(s40$microsite_env != cs$ls$env[match(s40$site, paste0("site", 1:16))]))
+  # the columns change neither the populations nor the random numbers
+  set.seed(2)
+  plain <- simulate_individuals(cs$ls, cs$traits, cs$initial, dispersal = 0.02, n_steps = 41,
+                                record_steps = c(40, 41), evolution = evo,
+                                control = small(microsite_sd = 2))
+  expect_identical(plain$abundance, sim$abundance)
+  expect_identical(plain$evolution$genetic, sim$evolution$genetic)
+  # selection on fecundity: the next generation is all new, the offspring of a snapshot add
+  # up to the offspring of the step, and its recruits to the recruits
+  set.seed(3)
+  fec <- simulate_individuals(cs$ls, cs$traits, cs$initial, dispersal = 0.02, n_steps = 21,
+                              record_steps = c(20, 21), evolution = evo,
+                              control = lottery(snapshots = TRUE))
+  f20 <- fec$individuals$step20
+  f21 <- fec$individuals$step21
+  expect_named(f20, c("id", "site", "species", "breeding_value", "phenotype",
+                      "microsite_env", "offspring", "recruits"))
+  expect_length(intersect(f20$id, f21$id), 0)
+  expect_equal(sum(f20$offspring), fec$demography["step21", "offspring"])
+  expect_equal(sum(f20$recruits), fec$demography["step21", "recruits"])
+  expect_true(all(f20$recruits <= f20$offspring))
+  expect_identical(f20$microsite_env, cs$ls$env[match(f20$site, paste0("site", 1:16))])
 })

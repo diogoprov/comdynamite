@@ -187,8 +187,16 @@
 #'     and `deaths`; with selection on fecundity, also `offspring`. `NULL` without
 #'     `record_steps`;
 #'   * `individuals`: with `snapshots = TRUE`, a list with one data frame per recorded step,
-#'     one row per individual, with its `site`, `species`, `breeding_value` and `phenotype`;
-#'     otherwise `NULL`.
+#'     one row per individual, with its `id` (an integer that no other individual of the run
+#'     takes), `site`, `species`, `breeding_value`, `phenotype` and `microsite_env` (the
+#'     environment of its microsite; with selection on fecundity, that of its site), and its
+#'     realised fitness over the next time step: with selection on survival, `survived`
+#'     (`TRUE` if it is alive after the survival of that step) and `offspring` (the offspring
+#'     of which it is the mother that settle in that step); with selection on fecundity,
+#'     `offspring` (its Poisson number of offspring) and `recruits` (those of them that win a
+#'     microsite, before disturbance). The fitness is `NA` at the last step; otherwise
+#'     `NULL`. The relative fitness of these columns is the one of the selection gradients
+#'     of Lande and Arnold (1983).
 #'
 #'   [summary_stats()], [persistence()], [maladaptation()], [trait_change()] and
 #'   [sample_individuals()] take the object as they take one of [simulate_metacommunity()];
@@ -204,6 +212,9 @@
 #'
 #'   Bulmer, M. G. (1971). The effect of selection on genetic variability. *The American
 #'   Naturalist*, 105, 201--211. \doi{10.1086/282718}
+#'
+#'   Lande, R., & Arnold, S. J. (1983). The measurement of selection on correlated characters.
+#'   *Evolution*, 37, 1210--1226. \doi{10.1111/j.1558-5646.1983.tb00236.x}
 #' @family simulate metacommunities
 #' @seealso [individual_control()] for the life cycle and [evolution_control()] for the
 #'   genetic settings.
@@ -277,9 +288,10 @@ simulate_individuals <- function(landscape, traits, initial, dispersal = 0.01, n
 #'   numbers greater than 0, one value or one per species in the order of `traits`. In
 #'   Leibold et al. (2019) \eqn{\omega}{omega} = 0.2 on an environment from 0 to 1, that is 20
 #'   on the scale of 0 to 100 used in the examples.
-#' @param snapshots Should the individuals present at each recorded step be kept (their site,
-#'   species, breeding value and phenotype)? `TRUE` or `FALSE` (the default); they can take
-#'   much memory.
+#' @param snapshots Should the individuals present at each recorded step be kept (their
+#'   identifier, site, species, breeding value, phenotype and environment, and their survival
+#'   and offspring over the next step)? `TRUE` or `FALSE` (the default); they can take much
+#'   memory.
 #' @return A list of class `individual_control` with the settings, to pass as `control`.
 #' @references Leibold, M. A., Urban, M. C., De Meester, L., Klausmeier, C. A., & Vanoverbeke, J.
 #'   (2019). Regional neutrality evolves through local adaptive niche evolution.
@@ -601,7 +613,7 @@ individuals_recorder <- function(st, flow_names) {
   rec$snapshots <- if (st$control$snapshots) {
     stats::setNames(vector("list", n_rec), st$step_names)
   }
-  rec$write <- function(at, patch, sp, a, z) {
+  rec$write <- function(at, patch, sp, a, z, id = NULL, env = NULL, fitness = NULL) {
     pop <- individuals_populations(st, patch, sp, a)
     rec$history[, , at] <- pop$n
     rec$mean[, , at] <- pop$mean
@@ -609,10 +621,17 @@ individuals_recorder <- function(st, flow_names) {
     rec$flow[at, ] <- rec$acc
     rec$acc[] <- 0
     if (st$control$snapshots) {
-      rec$snapshots[[at]] <- data.frame(site = st$sites[patch], species = st$species[sp],
-                                        breeding_value = a, phenotype = z,
-                                        stringsAsFactors = FALSE)
+      snap <- data.frame(id = id, site = st$sites[patch], species = st$species[sp],
+                         breeding_value = a, phenotype = z, microsite_env = env,
+                         stringsAsFactors = FALSE)
+      # realised fitness over the next step, filled by fitness(); NA after the last step
+      for (f in names(fitness)) snap[[f]] <- rep(fitness[[f]], length(id))
+      rec$snapshots[[at]] <- snap
     }
+    invisible(NULL)
+  }
+  rec$fitness <- function(at, values) {
+    for (f in names(values)) rec$snapshots[[at]][[f]] <- values[[f]]
     invisible(NULL)
   }
   rec
@@ -699,6 +718,15 @@ individuals_survival <- function(st) {
                                     "occupied_adults", "deaths", "recruits", "immigrants",
                                     "extinctions"))
   acc <- rec$acc
+  # with snapshots: an identifier per individual, and the microsites of the last snapshot,
+  # whose survival and offspring over the next step are its realised fitness
+  snap <- ctl$snapshots
+  if (snap) {
+    id <- integer(n_slots)
+    id[f_slot] <- seq_along(f_slot)
+    next_id <- length(f_slot)
+    snap_slot <- NULL
+  }
   for (step in seq_len(st$n_steps)) {
     # 1. disturbance
     p_hit <- if (by_step) st$disturbance[, step] else st$disturbance
@@ -718,6 +746,10 @@ individuals_survival <- function(st) {
     acc[["deaths"]] <- acc[["deaths"]] + length(occ) - n_alive
     n_ad <- tabulate(slot_patch[alive], m)
     n_in <- integer(m)
+    if (snap && !is.null(snap_slot)) {
+      fit_survived <- sp[snap_slot] > 0L
+      fit_offspring <- integer(length(snap_slot))
+    }
     if (n_alive > 0L) {
       # 3. offspring assigned to each site: weight[p, j] = P(j -> p) x contribution of j,
       # the source j being a site or, with dispersal by species, a class
@@ -784,6 +816,11 @@ individuals_survival <- function(st) {
         a[slot] <- new$a
         z[slot] <- new$a + stats::rnorm(n_new, 0, gen$sd_e[new_sp])
         surv[slot] <- base * exp(-(z[slot] - slot_env[slot])^2 / two_omega2[new_sp])
+        if (snap) {
+          if (!is.null(snap_slot)) fit_offspring <- tabulate(mother, n_slots)[snap_slot]
+          id[slot] <- next_id + seq_len(n_new)
+          next_id <- next_id + n_new
+        }
         acc[["recruits"]] <- acc[["recruits"]] + n_new
         acc[["immigrants"]] <- acc[["immigrants"]] + sum(src != dest)
       }
@@ -794,12 +831,21 @@ individuals_survival <- function(st) {
     acc[["adults"]] <- acc[["adults"]] + n_alive
     acc[["occupied_adults"]] <- acc[["occupied_adults"]] + sum(n_ad > 0L)
     acc[["occupied"]] <- acc[["occupied"]] + sum(n_end > 0L)
+    if (snap && !is.null(snap_slot)) {
+      rec$fitness(snap_at, list(survived = fit_survived, offspring = fit_offspring))
+      snap_slot <- NULL
+    }
     at <- match(step, st$record_steps)
     if (!is.na(at)) {
       occ <- which(sp > 0L)
       rec$acc <- acc
-      rec$write(at, slot_patch[occ], sp[occ], a[occ], z[occ])
+      rec$write(at, slot_patch[occ], sp[occ], a[occ], z[occ], id = if (snap) id[occ],
+                env = slot_env[occ], fitness = list(survived = NA, offspring = NA_integer_))
       acc[] <- 0
+      if (snap) {
+        snap_slot <- occ
+        snap_at <- at
+      }
     }
   }
   occ <- which(sp > 0L)
@@ -845,20 +891,31 @@ individuals_fecundity <- function(st) {
                                     "recruits", "immigrants", "extinctions"))
   acc <- rec$acc
   none <- integer(0)
+  # with snapshots: an identifier per individual; the individuals of a snapshot are those at
+  # the start of the next step, whose offspring and recruits are their realised fitness
+  snap <- st$control$snapshots
+  if (snap) {
+    id <- seq_along(sp)
+    next_id <- length(sp)
+    snap_at <- NA_integer_
+  }
   for (step in seq_len(st$n_steps)) {
     n <- length(patch)
     acc[["adults"]] <- acc[["adults"]] + n
     n_off <- 0L
+    born <- integer(n)
     if (n > 0) {
       # 1. reproduction
       w <- r_max[sp] * exp(-(env[patch] - z)^2 / two_sigma2[sp])
       born <- stats::rpois(n, w)
       n_off <- sum(born)
     }
+    fit_recruits <- integer(n)
     if (n_off == 0L) {
       patch <- sp <- none
       a <- z <- numeric(0)
       if (with_loci) geno <- geno[none, , drop = FALSE]
+      if (snap) id <- none
     } else {
       acc[["offspring"]] <- acc[["offspring"]] + n_off
       parent <- rep.int(seq_len(n), born)
@@ -912,6 +969,11 @@ individuals_fecundity <- function(st) {
       new_geno <- new$geno
       new_patch <- dest[winner]
       new_z <- new_a + stats::rnorm(n_new, 0, gen$sd_e[new_sp])
+      if (snap) {
+        fit_recruits <- tabulate(mother, n)
+        new_id <- next_id + seq_len(n_new)
+        next_id <- next_id + n_new
+      }
       acc[["recruits"]] <- acc[["recruits"]] + n_new
       acc[["immigrants"]] <- acc[["immigrants"]] + sum(moved[winner])
       # 4. disturbance at the end of the generation
@@ -924,7 +986,9 @@ individuals_fecundity <- function(st) {
         new_a <- new_a[keep]
         new_z <- new_z[keep]
         if (with_loci) new_geno <- new_geno[keep, , drop = FALSE]
+        if (snap) new_id <- new_id[keep]
       }
+      if (snap) id <- new_id
       if (with_loci) geno <- new_geno
       patch <- new_patch
       sp <- new_sp
@@ -934,11 +998,17 @@ individuals_fecundity <- function(st) {
     acc[["steps"]] <- acc[["steps"]] + 1
     acc[["individuals"]] <- acc[["individuals"]] + length(patch)
     acc[["occupied"]] <- acc[["occupied"]] + sum(tabulate(patch, m) > 0L)
+    if (snap && !is.na(snap_at)) {
+      rec$fitness(snap_at, list(offspring = as.integer(born), recruits = fit_recruits))
+      snap_at <- NA_integer_
+    }
     at <- match(step, st$record_steps)
     if (!is.na(at)) {
       rec$acc <- acc
-      rec$write(at, patch, sp, a, z)
+      rec$write(at, patch, sp, a, z, id = if (snap) id, env = env[patch],
+                fitness = list(offspring = NA_integer_, recruits = NA_integer_))
       acc[] <- 0
+      if (snap) snap_at <- at
     }
   }
   list(patch = patch, sp = sp, a = a, z = z, geno = geno, rec = rec)
