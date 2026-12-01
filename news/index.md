@@ -76,6 +76,20 @@
   monopolization of the new site when both species evolve and both
   regions of their dispersal grid, but not the loss of the source at
   high dispersal.
+- The snapshots of
+  [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md)
+  record an `id` for each individual, the environment of its microsite
+  (`microsite_env`) and its realised fitness over the next time step:
+  `survived` and `offspring` with selection on survival, `offspring` and
+  `recruits` with selection on fecundity (`NA` at the last step).
+  Recording them draws no random numbers, so results for a given seed
+  are unchanged. The article “Measuring selection on simulated
+  individuals” has a section on gradients of Lande & Arnold (1983)
+  estimated from this realised fitness
+  (`data-raw/ibm_selection_gradients.R`): they recover the fitness
+  function of the engine and the analytic gradient, with criteria fixed
+  before the runs. The nesting map is updated with the results of the
+  individual-based engine.
 - The article “Replicating Leibold et al. (2019)” and the nesting map
   are corrected: their Nm = 10 gives about 0.5 immigrants per patch and
   generation, since their births depend on density, whereas our

@@ -84,8 +84,9 @@ individual_control(
 - snapshots:
 
   Should the individuals present at each recorded step be kept (their
-  site, species, breeding value and phenotype)? `TRUE` or `FALSE` (the
-  default); they can take much memory.
+  identifier, site, species, breeding value, phenotype and environment,
+  and their survival and offspring over the next step)? `TRUE` or
+  `FALSE` (the default); they can take much memory.
 
 ## Value
 

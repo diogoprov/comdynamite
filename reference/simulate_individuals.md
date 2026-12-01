@@ -134,8 +134,18 @@ a list with `abundance` (sites x species at the last step), `history`
   `offspring`. `NULL` without `record_steps`;
 
 - `individuals`: with `snapshots = TRUE`, a list with one data frame per
-  recorded step, one row per individual, with its `site`, `species`,
-  `breeding_value` and `phenotype`; otherwise `NULL`.
+  recorded step, one row per individual, with its `id` (an integer that
+  no other individual of the run takes), `site`, `species`,
+  `breeding_value`, `phenotype` and `microsite_env` (the environment of
+  its microsite; with selection on fecundity, that of its site), and its
+  realised fitness over the next time step: with selection on survival,
+  `survived` (`TRUE` if it is alive after the survival of that step) and
+  `offspring` (the offspring of which it is the mother that settle in
+  that step); with selection on fecundity, `offspring` (its Poisson
+  number of offspring) and `recruits` (those of them that win a
+  microsite, before disturbance). The fitness is `NA` at the last step;
+  otherwise `NULL`. The relative fitness of these columns is the one of
+  the selection gradients of Lande and Arnold (1983).
 
 [`summary_stats()`](https://provetelab.org/comdynamite/reference/summary_stats.md),
 [`persistence()`](https://provetelab.org/comdynamite/reference/persistence.md),
@@ -336,6 +346,10 @@ adaptation enhances priority effects in an evolving metacommunity.
 Bulmer, M. G. (1971). The effect of selection on genetic variability.
 *The American Naturalist*, 105, 201–211.
 [doi:10.1086/282718](https://doi.org/10.1086/282718)
+
+Lande, R., & Arnold, S. J. (1983). The measurement of selection on
+correlated characters. *Evolution*, 37, 1210–1226.
+[doi:10.1111/j.1558-5646.1983.tb00236.x](https://doi.org/10.1111/j.1558-5646.1983.tb00236.x)
 
 ## See also
 

@@ -252,6 +252,80 @@ translate into the evolution it predicts seems more likely than such low
 heritabilities, but this comparison cannot tell why.</p>
 </div>
 <div class="section level2">
+<h2 id="realised-fitness-in-the-individual-based-engine">Realised fitness in the individual-based engine<a class="anchor" aria-label="anchor" href="#realised-fitness-in-the-individual-based-engine"></a>
+</h2>
+<p>In the analyses above we drew the offspring of each measured
+individual ourselves, from the niche of the model, so their recovery of
+<span class="math inline">\beta</span> tested the regression rather than
+the simulation. In the individual-based engine,
+<code><a href="../reference/simulate_individuals.html">simulate_individuals()</a></code>, each individual survives or dies
+and leaves offspring within the simulation itself, and its snapshots
+record, for every individual, an identifier, the environment of its
+microsite and its realised fitness over the next time step: survival and
+offspring with selection on survival, offspring and recruits with
+selection on fecundity. We therefore asked whether the gradient
+estimated from this realised fitness recovers the gradient of the
+fitness function of the engine, and whether the analytic gradient above,
+which uses only the mean and variance of the phenotypes, holds for
+populations of individuals (script
+<code>data-raw/ibm_selection_gradients.R</code>).</p>
+<p>One species was simulated on a grid of 36 sites whose environment
+rises from 20 to 80 across the columns, with founders at its optimum of
+50, <span class="math inline">\sigma = 20</span>, <span class="math inline">G = 4</span> and <span class="math inline">V_E =
+4</span>, so that the populations at the edges start 30 units from their
+environment and then adapt. With selection on survival, under the
+demography of Leibold et al. (2019) with an environmental standard
+deviation of 2 among microsites, fitness was survival over the next
+step, recorded at steps 10 to 500; with selection on fecundity, under a
+lottery for the microsites, it was the number of offspring, recorded at
+generations 1 to 50. From each recorded population we drew 25, 50, 100
+or 200 individuals, in 20 replicate simulations per mode. The target was
+the same regression fitted to the expected fitness of every individual
+in the population, given its phenotype and, with selection on survival,
+its microsite; the analytic gradient added the variance among microsites
+to <span class="math inline">\sigma^2 + P</span>. Five criteria,
+analogous to L1 to L3, were fixed before the runs: recovery and coverage
+of <span class="math inline">\beta</span> with at least 100 individuals
+in each mode, and a mean difference between the analytic and the
+conditional gradient within 10% of the mean absolute gradient.</p>
+<p>All five criteria were met, each from 25 individuals. With selection
+on survival the mean error of <span class="math inline">\beta</span> was
+at most 0.0013, against a mean absolute gradient of 0.051, and the
+intervals covered the target in 91% to 93% of the populations; with
+selection on fecundity the error was at most 0.0022, against 0.110, with
+a coverage of 95% to 96%. The analytic gradient matched the conditional
+one closely (correlations of 0.997 and 0.99997, mean differences below
+0.0001), so the formulas of the preceding sections describe these
+populations of individuals as well. Survival over a single step,
+however, carried much less information than a count of offspring. The
+power to detect <span class="math inline">\beta</span> with 200
+individuals was 25% with selection on survival and 67% with selection on
+fecundity, and, in a comparison made after the results, 53% against 91%
+for populations with <span class="math inline">|\beta| &gt; 0.1</span>
+(84% in the analysis above). The coverage slightly below 95% with
+survival seems to come from fitting ordinary least squares to a binary
+response. Selection weakened as the populations adapted: the mean <span class="math inline">|\beta|</span> fell from 0.109 at step 10 to 0.009
+at step 500 with selection on survival, and from 0.123 to 0.088 over 50
+generations with selection on fecundity.</p>
+<div class="float">
+<img src="ibm_selection_recovery.png" alt="Gradients estimated from the realised fitness of 25 or 200 individuals against the gradient of the fitness function of the engine, for 3600 populations per mode. Notice that the cloud narrows around the 1:1 line much more with selection on fecundity, in which each individual contributes a count of offspring rather than a single survival."><div class="figcaption">Gradients estimated from the realised fitness of
+25 or 200 individuals against the gradient of the fitness function of
+the engine, for 3600 populations per mode. Notice that the cloud narrows
+around the 1:1 line much more with selection on fecundity, in which each
+individual contributes a count of offspring rather than a single
+survival.</div>
+</div>
+<p>The quadratic gradient was not tested. Its intervals covered the
+target in 91% to 94% of the samples with selection on survival and 95%
+to 96% with selection on fecundity, and it differed from zero in at most
+14%. Post hoc, the analytic <span class="math inline">\gamma</span> was
+12% more negative than the conditional one with selection on survival,
+against 5% with selection on fecundity. This seems to come from the
+covariance between phenotype and microsite that survival builds among
+older adults, since the analytic formula assumes that the optimum varies
+independently of the phenotype; we did not test this explanation.</p>
+</div>
+<div class="section level2">
 <h2 id="summary">Summary<a class="anchor" aria-label="anchor" href="#summary"></a>
 </h2>
 <p>Selection gradients estimated from individuals sampled from
@@ -267,7 +341,12 @@ variance and normal phenotypes with fitness that depends only on the
 trait; a narrower niche would give a larger <span class="math inline">\gamma</span>, and real data add measurement error
 and fitness components that the regression does not see. With rates of
 environmental change like the median of PROCEED, selection along a
-gradient was too weak to be detected with 2000 individuals.</p>
+gradient was too weak to be detected with 2000 individuals. In the
+individual-based engine, gradients estimated from the fitness that
+individuals realise within the simulation recovered the fitness function
+of the engine and matched the analytic gradient, although a single
+episode of survival detected selection about half as often as a count of
+offspring.</p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
@@ -281,6 +360,10 @@ Evolutionary and Ecological Database (version 6.2) [Data set]. Borealis.
 <a href="https://doi.org/10.5683/SP3/NXSL3Q" class="external-link uri">https://doi.org/10.5683/SP3/NXSL3Q</a></p>
 <p>Lande, R., &amp; Arnold, S. J. (1983). The measurement of selection
 on correlated characters. <em>Evolution</em>, 37, 1210–1226. <a href="https://doi.org/10.1111/j.1558-5646.1983.tb00236.x" class="external-link uri">https://doi.org/10.1111/j.1558-5646.1983.tb00236.x</a></p>
+<p>Leibold, M. A., Urban, M. C., De Meester, L., Klausmeier, C. A.,
+&amp; Vanoverbeke, J. (2019). Regional neutrality evolves through local
+adaptive niche evolution. <em>Proceedings of the National Academy of
+Sciences</em>, 116, 2612–2617. <a href="https://doi.org/10.1073/pnas.1808615116" class="external-link uri">https://doi.org/10.1073/pnas.1808615116</a></p>
 <p>Morrissey, M. B. (2016). Meta-analysis of magnitudes, differences and
 variation in evolutionary parameters. <em>Journal of Evolutionary
 Biology</em>, 29, 1882–1904. <a href="https://doi.org/10.1111/jeb.12950" class="external-link uri">https://doi.org/10.1111/jeb.12950</a></p>

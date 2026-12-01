@@ -194,8 +194,16 @@ disturbed); with selection on survival, also <code>occupied_adults</code> (sites
 and <code>deaths</code>; with selection on fecundity, also <code>offspring</code>. <code>NULL</code> without
 <code>record_steps</code>;</p></li>
 <li><p><code>individuals</code>: with <code>snapshots = TRUE</code>, a list with one data frame per recorded step,
-one row per individual, with its <code>site</code>, <code>species</code>, <code>breeding_value</code> and <code>phenotype</code>;
-otherwise <code>NULL</code>.</p></li>
+one row per individual, with its <code>id</code> (an integer that no other individual of the run
+takes), <code>site</code>, <code>species</code>, <code>breeding_value</code>, <code>phenotype</code> and <code>microsite_env</code> (the
+environment of its microsite; with selection on fecundity, that of its site), and its
+realised fitness over the next time step: with selection on survival, <code>survived</code>
+(<code>TRUE</code> if it is alive after the survival of that step) and <code>offspring</code> (the offspring
+of which it is the mother that settle in that step); with selection on fecundity,
+<code>offspring</code> (its Poisson number of offspring) and <code>recruits</code> (those of them that win a
+microsite, before disturbance). The fitness is <code>NA</code> at the last step; otherwise
+<code>NULL</code>. The relative fitness of these columns is the one of the selection gradients
+of Lande and Arnold (1983).</p></li>
 </ul><p><code><a href="summary_stats.html">summary_stats()</a></code>, <code><a href="persistence.html">persistence()</a></code>, <code><a href="maladaptation.html">maladaptation()</a></code>, <code><a href="trait_change.html">trait_change()</a></code> and
 <code><a href="sample_individuals.html">sample_individuals()</a></code> take the object as they take one of <code><a href="simulate_metacommunity.html">simulate_metacommunity()</a></code>;
 they read the means and variances of the populations, not the snapshots.</p>
@@ -337,6 +345,8 @@ priority effects in an evolving metacommunity. <em>Proceedings of the Royal Soci
 4129–4138. <a href="https://doi.org/10.1098/rspb.2009.1382" class="external-link">doi:10.1098/rspb.2009.1382</a></p>
 <p>Bulmer, M. G. (1971). The effect of selection on genetic variability. <em>The American
 Naturalist</em>, 105, 201–211. <a href="https://doi.org/10.1086/282718" class="external-link">doi:10.1086/282718</a></p>
+<p>Lande, R., &amp; Arnold, S. J. (1983). The measurement of selection on correlated characters.
+<em>Evolution</em>, 37, 1210–1226. <a href="https://doi.org/10.1111/j.1558-5646.1983.tb00236.x" class="external-link">doi:10.1111/j.1558-5646.1983.tb00236.x</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

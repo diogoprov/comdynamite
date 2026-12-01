@@ -148,12 +148,14 @@ archived simulations (<a href="replication-disturbance.html">article</a>)</td>
 <tr class="odd">
 <td>Urban &amp; De Meester (2009)</td>
 <td>Individuals with loci, ecological time</td>
-<td>Replicated in part (<a href="replication-urban.html">article</a>)</td>
+<td>Replicated in part; five of seven results reproduced by the
+individual-based engine (<a href="replication-urban.html">article</a>)</td>
 </tr>
 <tr class="even">
 <td>Leibold et al. (2019)</td>
 <td>Individuals with loci, ecological time</td>
-<td>Replicated in part (<a href="replication-leibold.html">article</a>)</td>
+<td>Replicated in part; local dominance reproduced by the
+individual-based engine (<a href="replication-leibold.html">article</a>)</td>
 </tr>
 <tr class="odd">
 <td>Cabral &amp; Kreft (2012)</td>
@@ -173,12 +175,12 @@ archived simulations (<a href="replication-disturbance.html">article</a>)</td>
 </tbody>
 </table>
 <div class="float">
-<img src="nesting_map.png" alt="Mechanisms of the seven models and their status in comdynamite. Blank cells are mechanisms that the model does not have. Notice that the options added for the two replications fill most of the gaps of the individual-based models, whereas the stage structure, metabolic constraints and changing landscapes of the deep-time models remain missing."><div class="figcaption">Mechanisms of the seven models and their status
+<img src="nesting_map.png" alt="Mechanisms of the seven models and their status in comdynamite. Blank cells are mechanisms that the model does not have. Notice that the options added for the two replications, including the individual-based engine, fill all the gaps of the individual-based models, whereas the stage structure, metabolic constraints and changing landscapes of the deep-time models remain missing."><div class="figcaption">Mechanisms of the seven models and their status
 in comdynamite. Blank cells are mechanisms that the model does not have.
-Notice that the options added for the two replications fill most of the
-gaps of the individual-based models, whereas the stage structure,
-metabolic constraints and changing landscapes of the deep-time models
-remain missing.</div>
+Notice that the options added for the two replications, including the
+individual-based engine, fill all the gaps of the individual-based
+models, whereas the stage structure, metabolic constraints and changing
+landscapes of the deep-time models remain missing.</div>
 </div>
 </div>
 <div class="section level2">
@@ -240,7 +242,14 @@ selection restored the priority effect of standing variation, and
 overlapping generations restored the advantage of the better disperser
 when both species evolve; lottery recruitment alone changed nothing. The
 weak priority effect with mutation and the loss of the source population
-at low rather than high dispersal remain unexplained (<a href="replication-urban.html">article</a>).</p>
+at low rather than high dispersal remained unexplained. The
+individual-based engine, <code><a href="../reference/simulate_individuals.html">simulate_individuals()</a></code>, then ran
+their model with their demography, loci and clonal inheritance, and
+reproduced five of seven results fixed before the runs: an evolving
+species wins whatever the order of arrival, a lead of 20 time steps or
+more turns into monopolization when both species evolve, and the
+dispersal grid has both of their regions. The loss of the source at high
+dispersal was still not reproduced (<a href="replication-urban.html">article</a>).</p>
 </div>
 <div class="section level2">
 <h2 id="leibold-et-al--2019">Leibold et al. (2019)<a class="anchor" aria-label="anchor" href="#leibold-et-al--2019"></a>
@@ -268,7 +277,10 @@ their demography and dispersal, an individual-based prototype in
 so the earlier departure seems to come from our translation rather than
 from a missing mechanism. At that dispersal the population engine
 reproduced it too, but it still lost one species faster than their
-model, so the faster regional drift does not come from dispersal.</p>
+model, so the faster regional drift does not come from dispersal. The
+prototype is now in the package as <code><a href="../reference/simulate_individuals.html">simulate_individuals()</a></code>,
+with sexual reproduction and environmental variation among microsites,
+and reproduces it seed by seed.</p>
 </div>
 <div class="section level2">
 <h2 id="cabral-kreft-2012">Cabral &amp; Kreft (2012)<a class="anchor" aria-label="anchor" href="#cabral-kreft-2012"></a>
@@ -328,14 +340,17 @@ ones that could be replicated. The two population models built on the
 equations of Thompson et al. (2020) are special cases of the engine, and
 their results were reproduced without new mechanisms. The two
 individual-based models departed from the original results in ways that
-the added mechanisms explained only in part. This seems to be the
-general lesson of the map: matching structure is necessary but not
-sufficient, because results of individual-based models depend on how
-genetic variance is generated and lost, which a quantitative-genetic
-engine represents only through its assumptions about the variance. The
-deep-time models are out of scope by design, and the stage-structured
-models of Cabral and colleagues would require a demographic module that
-the package does not have.</p>
+the added mechanisms explained only in part, until the individual-based
+engine ran them with their own demography and reproduced most of their
+results. This seems to be the general lesson of the map: matching
+structure is necessary but not sufficient, because results of
+individual-based models depend on their demography and on how genetic
+variance is generated and lost, which a quantitative-genetic engine
+represents only through its assumptions about the variance. For Leibold
+et al. (2019), part of the departure came instead from our translation
+of their dispersal rate. The deep-time models are out of scope by
+design, and the stage-structured models of Cabral and colleagues would
+require a demographic module that the package does not have.</p>
 </div>
 <div class="section level2">
 <h2 id="what-could-not-be-verified">What could not be verified<a class="anchor" aria-label="anchor" href="#what-could-not-be-verified"></a>
