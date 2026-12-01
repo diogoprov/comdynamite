@@ -183,6 +183,14 @@
 # variant was supported, and both kept the constant unique fraction of Didinium across
 # disturbance (0.30-0.36) and the positive receiving slope (0.52-0.55). By the rule, stage 4
 # is next; it has not been run.
+#
+# Stage 4a, details fixed before running (2026-12-01). The best model of stage 2 is the variant
+# with the smaller total deviation (as defined above, best set): M3 with contamination epsilon
+# 0.1 (1.368, against 1.388 for detection v 0.5). Epsilon stays at 0.1, and for each K_d (10,
+# 30, 100, 300) steps A and B are repeated as in stage 2, with step A starting from the best
+# set of that variant and step B ranking by the nine targets. The arrival rule of M3 still acts
+# on the predators that the prey-dependent emigration moves. The value of K_d is the one of the
+# smallest step B deviation; criteria and decision rule as in stage 2. 4b is not run.
 
 options(comdynamite.cite = FALSE)
 source("data-raw/replication_livingston2017.R")  # liv_*(); its main block is guarded
@@ -525,6 +533,43 @@ if (sys.nframe() == 0) {
   cat("P0", p0_pass, "\n")
   if (mode == "p0") quit(save = "no")
   if (!p0_pass) stop("P0 failed: fix the chain before the calibration")
+  if (mode == "stage4") {
+    amended <- readRDS("data-raw/livingston_predictive_amended.rds")
+    s2 <- amended$stage2
+    tot <- vapply(s2$prediction, function(p) p[[1]]$total_deviation, numeric(1))
+    vbase <- names(tot)[which.min(tot)]
+    base_stage <- list(as.numeric(sub(".*=", "", vbase)))
+    names(base_stage) <- sub("=.*", "", vbase)
+    cat("stage 4a on", s2$base, vbase, "\n")
+    start <- s2$calibration[[vbase]]$step_b[1, ]
+    t0 <- Sys.time()
+    kd <- c(10, 30, 100, 300)
+    s4 <- lapply(kd, function(k) lp_two_step(s2$base, start, cores,
+                                             stage = c(base_stage, list(K_d = k)), iso = TRUE))
+    names(s4) <- paste0("K_d=", kd)
+    dev4 <- vapply(s4, function(x) x$step_b$deviation[1], numeric(1))
+    print(round(dev4, 3))
+    for (k in names(s4)) {
+      cat("\n", k, "step B best sets\n")
+      print(head(s4[[k]]$step_b, 3), digits = 3)
+    }
+    ix <- which.min(dev4)
+    st <- c(base_stage, list(K_d = kd[ix]))
+    pred4 <- lapply(1:3, function(k) {
+      b <- s4[[ix]]$step_b[k, ]
+      pr <- lp_predict(lp_par_row(b, st), cores, observed_slopes, b, mem, TRUE)
+      pr$total_deviation <- lp_total_deviation(pr)
+      lp_print(paste(s2$base, vbase, names(s4)[ix], "set", k), pr)
+      pr
+    })
+    cat("supported", pred4[[1]]$criteria$supported, " total deviation",
+        round(pred4[[1]]$total_deviation, 3), "\n")
+    cat("time", format(Sys.time() - t0), "\n")
+    saveRDS(list(base = s2$base, stage2_variant = vbase, calibration = s4, prediction = pred4,
+                 supported = pred4[[1]]$criteria$supported),
+            "data-raw/livingston_predictive_stage4.rds", version = 2)
+    quit(save = "no")
+  }
   if (mode == "amended") {
     stage1 <- readRDS("data-raw/livingston_predictive.rds")
     t0 <- Sys.time()
