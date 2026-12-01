@@ -17,7 +17,7 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    gradiente de urbanização (PR #192), os gradientes de seleção (PR #194), o desenho de campo
    (PR #195), `wright()` e `kernel_sigma()` com o estudo do wright (PR #196) e a calibração das
    taxas com o PROCEED v6.2 (PR #197), ver 2w a 2za. Funções novas: `wright()` e
-   `kernel_sigma()`. Bloco L em andamento: protótipo em R puro e validação, ver 2zb a 2zd. Abertos do K: a variante contínua do wright, o
+   `kernel_sigma()`. Bloco L em andamento: protótipo em R puro e validação, ver 2zb a 2ze. Abertos do K: a variante contínua do wright, o
    porquê do H4 e um custo fixo por população no desenho de campo.
 0a. **0.13.0 em 2026-11-29** (tag `v0.13.0`; release no GitHub em 2026-11-29, DOI
    `10.5281/zenodo.24668892`): fecha o bloco I (metacomunidades multitróficas),
@@ -540,6 +540,19 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    (interpretação). Restam sem teste: seleção na sobrevivência (viabilidade) em vez da
    fecundidade, gerações sobrepostas e variação ambiental entre microsítios. Custo com locos:
    0,024 s por geração.
+2ze. **Bloco L: seleção na sobrevivência com gerações sobrepostas, feita em 2026-11-30: sem
+   dominância local.** Hipóteses fixadas antes (bbc811b9), `data-raw/ibm_survival.R`, motor
+   `simulate_individuals_survival()` (sobrevivência (1 − d) f a cada passo, d = 0,1, ω = 20,
+   fecundidade Poisson(1) sem relação com o traço, loteria só nas vagas, locos de Leibold et al.
+   2019). Com μ = 1e-4 e Nm = 10, 99,0% de manchas pré-adaptadas, 1,0% compartilhadas e nenhuma
+   trocada: H-S1 passa, H-S2 e H-S3 não. Seleção por espécie em todos os cenários (98,3% a
+   99,0%, compartilhadas abaixo de 2% mesmo com Nm = 100), com G de 0,28 a 0,36 no fim (contra
+   1,99 com seleção na fecundidade). Motor por contagens conferido contra a versão indivíduo a
+   indivíduo num sistema reduzido (não commitado). Leitura: a seleção na sobrevivência remove
+   variância e imigrantes mal adaptados mais depressa e leva à seleção por espécie, não à
+   neutralidade regional (interpretação). Como todos os motores e mecanismos convergem, o
+   próximo passo é reler o SI de Leibold et al. (2019) e conferir a tradução (parâmetros da
+   Tabela S2 como citados no artigo de replicação) antes de testar outro mecanismo.
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças
