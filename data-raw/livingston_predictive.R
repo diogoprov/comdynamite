@@ -109,3 +109,331 @@
 # Same criteria P1-P5 and decision rule.
 #
 # Result: not run yet.
+
+options(comdynamite.cite = FALSE)
+source("data-raw/replication_livingston2017.R")  # liv_*(); its main block is guarded
+
+# ---- models -------------------------------------------------------------------------------
+
+# parameters of one set: the prey of set 1 of round 2, the predator from `pred` (attack,
+# mortality, efficiency) and the mechanism (`model`, with `extra` its parameter)
+lp_parameters <- function(pred, model = c("M1", "M2", "M3"), extra = NA, stage = list()) {
+  model <- match.arg(model)
+  par <- liv_parameters(1)
+  par$attack["P"] <- pred[["attack"]]
+  par$mortality <- pred[["mortality"]]
+  par$efficiency <- pred[["efficiency"]]
+  par$disp_pred <- if (model == "M1") extra else par$disp_prey
+  par$K_e <- if (model == "M3") extra else NA
+  par$model <- model
+  par$immigration <- "multinomial"
+  # stage 2 and 4: epsilon (contamination), v (detection), K_d (emigration on prey)
+  par[names(stage)] <- stage
+  par
+}
+
+lp_kernel <- function(eps = 0, side = 10) {
+  k <- liv_rook(side)
+  if (eps > 0) {
+    n <- side^2
+    u <- (1 - diag(n)) / (n - 1)
+    k <- (1 - eps) * k + eps * u
+  }
+  k
+}
+
+# one landscape, chained week by week from the introduction of the predator; returns the
+# recorded counts and presences at weeks 2-6 in the format of liv_simulate()
+lp_simulate <- function(n_dist, par, side = 10) {
+  n <- side^2
+  sp <- c("P", "C", "D")
+  seeded <- sample(rep(c(TRUE, FALSE), length.out = n))
+  r <- t(sapply(seeded, function(s) if (s) par$r_seed else par$r_noseed))
+  colnames(r) <- sp
+  a <- matrix(0, 3, 3, dimnames = list(sp, sp))
+  a["D", "P"] <- par$attack["P"]
+  a["D", "C"] <- par$attack["C"]
+  troph <- comdynamite::trophic_control(a, handling = par$handling, efficiency = par$efficiency,
+                                        mortality = par$mortality)
+  disp <- lp_kernel(if (is.null(par$epsilon)) 0 else par$epsilon, side)
+  imm <- if (is.null(par$immigration)) "poisson" else par$immigration
+  run <- function(initial, steps, dist = 0, disp_days = integer(0), site = NULL) {
+    dt <- matrix(0, steps, 3)
+    dt[disp_days, ] <- rep(c(par$disp_prey, par$disp_prey, par$disp_pred),
+                           each = length(disp_days))
+    comdynamite::mc_dynamics(r, par$alpha, dispersal = c(1, 1, 1), n_steps = steps,
+                             seed_steps = numeric(0), disp_matrix = disp,
+                             record_steps = steps, initial = initial, species = sp,
+                             disturbance = dist, dispersal_time = dt, trophic = troph,
+                             immigration = imm, dispersal_site = site)$abundance
+  }
+  start <- matrix(0, n, 3, dimnames = list(NULL, sp))
+  who <- sample(rep(1:3, length.out = n))
+  start[who == 1, "P"] <- par$start
+  start[who == 2, "C"] <- par$start
+  rec <- list(run(start, 14, 0, 8))
+  state <- rec[[1]]
+  state[sample(n, round(n / 3)), "D"] <- 1
+  for (week in 1:4) {
+    hit <- matrix(0, n, 1)
+    hit[sample(n, n_dist), 1] <- 1
+    s1 <- run(state, 1, hit)
+    if (is.null(par$K_d)) {
+      s2 <- run(s1, 1, 0, 1)
+    } else {
+      # 4a: the multipliers of `dispersal_site` act on all species, so the day of dispersal is
+      # split: growth and dispersal of the prey in the engine, then the predator emigrates
+      # with probability disp_pred K_d / (K_d + P), P the Paramecium of its patch
+      dt_prey <- matrix(c(par$disp_prey, par$disp_prey, 0), 1, 3)
+      s2 <- comdynamite::mc_dynamics(r, par$alpha, dispersal = c(1, 1, 1), n_steps = 1,
+                                     seed_steps = numeric(0), disp_matrix = disp,
+                                     record_steps = 1, initial = s1, species = sp,
+                                     disturbance = 0, dispersal_time = dt_prey, trophic = troph,
+                                     immigration = imm)$abundance
+      p_em <- pmin(par$disp_pred * par$K_d / (par$K_d + s2[, "P"]), 1)
+      em <- stats::rbinom(n, s2[, "D"], p_em)
+      arrive <- numeric(n)
+      for (i in which(em > 0)) arrive <- arrive + stats::rmultinom(1, em[i], disp[i, ])[, 1]
+      s2[, "D"] <- s2[, "D"] - em + arrive
+    }
+    if (!is.null(par$K_e) && !is.na(par$K_e)) {
+      new <- s1[, "D"] == 0 & s2[, "D"] > 0
+      s2[new, "D"] <- stats::rbinom(sum(new), s2[new, "D"],
+                                    s2[new, "P"] / (s2[new, "P"] + par$K_e))
+    }
+    state <- run(s2, 5)
+    rec[[week + 1]] <- state
+  }
+  do.call(rbind, lapply(seq_along(rec), function(i) {
+    h <- rec[[i]]
+    seen <- h[, "D"] > 0
+    if (!is.null(par$v)) seen <- stats::runif(n) < 1 - (1 - par$v)^h[, "D"]
+    data.frame(patch = seq_len(n), week = i + 1, seeded = seeded,
+               didinium = if (i == 1) NA else seen, paramecium = h[, "P"],
+               colpidium = h[, "C"])
+  }))
+}
+
+lp_landscapes <- function(n_rep, levels, par, cores, seed0 = 0, chain = TRUE) {
+  grid <- expand.grid(replicate = seq_len(n_rep), disturbance = names(levels),
+                      stringsAsFactors = FALSE)
+  xy <- expand.grid(x = 1:10, y = 1:10)
+  out <- parallel::mclapply(seq_len(nrow(grid)), function(i) {
+    set.seed(seed0 + i)
+    s <- if (chain) lp_simulate(levels[[grid$disturbance[i]]], par) else
+      liv_simulate(levels[[grid$disturbance[i]]], par)
+    s$replicate <- grid$replicate[i]
+    s$disturbance <- grid$disturbance[i]
+    s$x <- xy$x[s$patch]
+    s$y <- xy$y[s$patch]
+    s
+  }, mc.cores = cores)
+  out <- do.call(rbind, out)
+  out$disturbance <- factor(out$disturbance, names(levels))
+  out
+}
+
+# ---- statistics ---------------------------------------------------------------------------
+
+lp_targets <- c(persistence = 0.994, colonisation_neighbour = 0.064, moran = 0.082,
+                occ_D = 0.307, occ_P_withD = 0.391, occ_P_noD = 0.992, occ_C_seed = 0.511,
+                occ_C_noseed = 0.260)
+lp_iso_target <- 0.028
+
+lp_stats <- function(x) {
+  m <- liv_mechanism(x)
+  l <- x[x$week >= 4, ]
+  c(m[c("persistence", "colonisation_neighbour", "moran", "colonisation_isolated")],
+    occ_D = mean(l$didinium), occ_P_withD = mean(l$paramecium[l$didinium] > 0),
+    occ_P_noD = mean(l$paramecium[!l$didinium] > 0),
+    occ_C_seed = mean(l$colpidium[l$seeded] > 0),
+    occ_C_noseed = mean(l$colpidium[!l$seeded] > 0))
+}
+
+# candidate patch-weeks for P5: unoccupied, with an occupied neighbour
+lp_candidates <- function(x) {
+  w <- (liv_rook() > 0) * 1
+  x <- x[!is.na(x$didinium), ]
+  x <- x[order(x$replicate, x$disturbance, x$week, x$y, x$x), ]
+  out <- lapply(split(x, paste(x$replicate, x$disturbance)), function(d) {
+    wk <- sort(unique(d$week))
+    do.call(rbind, lapply(which(diff(wk) == 1), function(k) {
+      a <- d$didinium[d$week == wk[k]]
+      pn <- d$paramecium[d$week == wk[k]]
+      data.frame(dist = as.character(d$disturbance[1]), a = a,
+                 b = d$didinium[d$week == wk[k + 1]], nb = c(w %*% a) > 0,
+                 src = c(w %*% (a * log1p(pn))) / pmax(c(w %*% a), 1), recv = log1p(pn))
+    }))
+  })
+  out <- do.call(rbind, out)
+  out[!out$a & out$nb, ]
+}
+
+lp_slopes <- function(cand) {
+  cand$dist <- factor(cand$dist, c("none", "intermediate", "high"))
+  if (sum(cand$b) < 3) return(c(src = NA, recv = NA))
+  co <- suppressWarnings(stats::coef(stats::glm(b ~ src + recv + dist, stats::binomial, cand)))
+  co[c("src", "recv")]
+}
+
+lp_p5 <- function(sim, observed, n_obs = c(none = 267, intermediate = 226, high = 191),
+                  n_boot = 200) {
+  cand <- lp_candidates(sim)
+  sl <- t(replicate(n_boot, {
+    s <- do.call(rbind, lapply(names(n_obs), function(l) {
+      d <- cand[cand$dist == l, ]
+      d[sample(nrow(d), n_obs[[l]], replace = nrow(d) < n_obs[[l]]), ]
+    }))
+    lp_slopes(s)
+  }))
+  q <- apply(sl, 2, stats::quantile, c(0.025, 0.5, 0.975), na.rm = TRUE)
+  inside <- observed >= q[1, ] & observed <= q[3, ]
+  list(quantiles = q, consistent = inside)
+}
+
+# observed values for P3 and P4 (fixed in the header)
+lp_obs_full <- data.frame(
+  disturbance = c("none", "intermediate", "high"),
+  didinium = c(0.289, 0.135, 0.074), didinium_se = c(0.027, 0.023, 0.019),
+  resource = c(0.044, 0.088, 0.056), resource_se = c(0.024, 0.023, 0.022),
+  space = c(0.099, 0.064, 0.120), space_se = c(0.022, 0.029, 0.034),
+  explained = c(0.47, 0.41, 0.30), explained_se = c(0.025, 0.062, 0.045),
+  explained_partial = c(0.19, 0.28, 0.23), explained_partial_se = c(0.046, 0.062, 0.033))
+lp_obs_p4 <- data.frame(disturbance = c("intermediate", "high"),
+                        persistence = c(0.904, 0.759), colonisation_neighbour = c(0.097, 0.026),
+                        occ_D = c(0.211, 0.130))
+
+lp_criteria <- function(sim, sm, cal_stats, observed_slopes, iso = FALSE) {
+  t1 <- lp_targets
+  dev1 <- abs(cal_stats[names(t1)] - t1)
+  p1 <- all(dev1 <= 0.05)
+  if (iso) p1 <- p1 && abs(cal_stats[["colonisation_isolated"]] - lp_iso_target) <= 0.02
+  f <- sm[sm$model == "full", ]
+  pt <- sm[sm$model == "partial", ]
+  f <- f[match(lp_obs_full$disturbance, f$disturbance), ]
+  pt <- pt[match(lp_obs_full$disturbance, pt$disturbance), ]
+  band <- function(sim_v, obs, se) abs(sim_v - obs) <= 2 * se
+  p3a <- all(band(f$didinium, lp_obs_full$didinium, lp_obs_full$didinium_se),
+             band(f$resource, lp_obs_full$resource, lp_obs_full$resource_se),
+             band(f$space, lp_obs_full$space, lp_obs_full$space_se))
+  p3b <- all(band(f$explained, lp_obs_full$explained, lp_obs_full$explained_se),
+             band(pt$explained, lp_obs_full$explained_partial, lp_obs_full$explained_partial_se))
+  p4s <- do.call(rbind, lapply(lp_obs_p4$disturbance, function(l)
+    lp_stats(sim[sim$disturbance == l, ])))
+  p4 <- all(abs(p4s[, c("persistence", "colonisation_neighbour", "occ_D")] -
+                  as.matrix(lp_obs_p4[, -1])) <= 0.05)
+  p5 <- lp_p5(sim, observed_slopes)
+  list(P1 = p1, P2 = liv_criteria(sm), P3a = p3a, P3b = p3b, P4 = p4,
+       P5 = p5$consistent, p5_quantiles = p5$quantiles, p4_stats = p4s,
+       deviation = sum(dev1), supported = p1 && all(liv_criteria(sm)) && p3a && p4)
+}
+
+# ---- calibration and prediction ----------------------------------------------------------
+
+lp_pred_grid <- expand.grid(attack = c(0.05, 0.1, 0.2, 0.5), mortality = c(0.01, 0.03, 0.05, 0.1),
+                            efficiency = c(0.02, 0.05, 0.1, 0.2))
+
+lp_sets <- function(model) {
+  extra <- switch(model, M1 = c(0.005, 0.01, 0.02, 0.05), M2 = NA, M3 = c(10, 30, 100, 300))
+  g <- merge(lp_pred_grid, data.frame(extra = extra))
+  g$model <- model
+  g
+}
+
+lp_calibrate <- function(sets, cores, n_rep = 20, stage = function(i) list(), iso = FALSE) {
+  jobs <- expand.grid(set = seq_len(nrow(sets)), rep = seq_len(n_rep))
+  xy <- expand.grid(x = 1:10, y = 1:10)
+  sims <- parallel::mclapply(seq_len(nrow(jobs)), function(j) {
+    i <- jobs$set[j]
+    set.seed(30000 + j)
+    par <- lp_parameters(unlist(sets[i, c("attack", "mortality", "efficiency")]),
+                         sets$model[i], sets$extra[i], stage(i))
+    s <- tryCatch(lp_simulate(0, par), error = function(e) NULL)
+    if (is.null(s)) return(NULL)
+    s$replicate <- jobs$rep[j]
+    s$disturbance <- factor("none", c("none", "intermediate", "high"))
+    s$x <- xy$x[s$patch]
+    s$y <- xy$y[s$patch]
+    s$set <- i
+    s
+  }, mc.cores = cores)
+  sims <- do.call(rbind, sims)
+  st <- do.call(rbind, lapply(split(sims, sims$set), function(s) {
+    v <- suppressWarnings(lp_stats(s))
+    data.frame(set = s$set[1], t(v))
+  }))
+  t1 <- if (iso) c(lp_targets, colonisation_isolated = lp_iso_target) else lp_targets
+  dev <- as.matrix(st[names(t1)]) - matrix(t1, nrow(st), length(t1), byrow = TRUE)
+  st$deviation <- rowSums(abs(dev))
+  st$deviation[!is.finite(st$deviation)] <- Inf
+  cbind(sets[st$set, ], st)[order(st$deviation), ]
+}
+
+lp_predict <- function(par, cores, observed_slopes, cal_stats, mem, iso = FALSE, seed0 = 50000) {
+  sim <- lp_landscapes(50, c(none = 0, intermediate = 15, high = 30), par, cores, seed0)
+  simp <- do.call(rbind, parallel::mclapply(split(sim, sim$replicate), liv_landscapes, mem = mem,
+                                            mc.cores = cores))
+  sm <- liv_summary(simp)
+  cal <- lp_stats(sim[sim$disturbance == "none", ])
+  list(summary = sm, criteria = lp_criteria(sim, sm, cal, observed_slopes, iso),
+       stats_none = cal, calibration_stats = cal_stats)
+}
+
+lp_print <- function(name, pr) {
+  cr <- pr$criteria
+  cat("\n==", name, "\n")
+  print(pr$summary, digits = 3)
+  print(round(pr$stats_none, 3))
+  print(round(cr$p4_stats, 3))
+  print(round(cr$p5_quantiles, 2))
+  cat("P1", cr$P1, " P2", cr$P2, " P3a", cr$P3a, " P3b", cr$P3b, " P4", cr$P4,
+      " P5", cr$P5, " supported", cr$supported, "\n")
+}
+
+if (sys.nframe() == 0) {
+  started <- Sys.time()
+  cores <- max(1, parallel::detectCores() - 2)
+  mode <- Sys.getenv("MODE", "full")
+  mem <- liv_mem()
+  load("data/livingston2017.rda")
+  observed_slopes <- lp_slopes(lp_candidates(livingston2017))
+  print(round(observed_slopes, 2))
+  # P0: the chain against the single run, Poisson immigration, set 1 of round 2
+  p0_par <- liv_parameters(1)
+  p0 <- rbind(single = lp_stats(lp_landscapes(50, c(none = 0), p0_par, cores, chain = FALSE)),
+              chain = lp_stats(lp_landscapes(50, c(none = 0), p0_par, cores, 1000)))
+  print(round(p0, 3))
+  p0_pass <- all(abs(p0[1, ] - p0[2, ]) <= 0.02, na.rm = TRUE)
+  cat("P0", p0_pass, "\n")
+  if (mode == "p0") quit(save = "no")
+  if (!p0_pass) stop("P0 failed: fix the chain before the calibration")
+  n_cal <- if (mode == "pilot") 2 else 20
+  sets <- if (mode == "pilot") lapply(c("M1", "M2", "M3"), function(m) lp_sets(m)[1:4, ]) else
+    lapply(c("M1", "M2", "M3"), lp_sets)
+  t0 <- Sys.time()
+  cal <- lapply(sets, lp_calibrate, cores = cores, n_rep = n_cal)
+  names(cal) <- c("M1", "M2", "M3")
+  cat("calibration time", format(Sys.time() - t0), "\n")
+  if (mode == "pilot") {
+    print(lapply(cal, head, 2))
+    quit(save = "no")
+  }
+  for (m in names(cal)) {
+    cat("\n", m, "best sets\n")
+    print(head(cal[[m]], 3), digits = 3)
+  }
+  pred <- lapply(names(cal), function(m) lapply(1:3, function(k) {
+    b <- cal[[m]][k, ]
+    par <- lp_parameters(unlist(b[c("attack", "mortality", "efficiency")]), m, b$extra)
+    pr <- lp_predict(par, cores, observed_slopes, b, mem)
+    lp_print(paste(m, "set", k), pr)
+    pr
+  }))
+  names(pred) <- names(cal)
+  supported <- vapply(pred, function(p) p[[1]]$criteria$supported, logical(1))
+  print(supported)
+  out <- list(observed_slopes = observed_slopes, p0 = p0, calibration = cal, prediction = pred,
+              supported = supported)
+  saveRDS(out, "data-raw/livingston_predictive.rds", version = 2)
+  cat("elapsed", format(Sys.time() - started), "\n")
+}
