@@ -581,7 +581,8 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    infinitesimal (`genetic_var`, `env_var`, `mutation_var`, novo aqui) ou `loci` diploides com
    mutação; `ne_ratio`, `plasticity`, `steps_per_generation`, `founder`, `immigrant_selection`
    e `variance_selection` fora do padrão dão erro. A largura da seleção é o `sigma` de
-   `traits` nos dois modos (o ω de Leibold et al.), e o ruído do fenótipo é o `env_var`. A
+   `traits` nos dois modos (o ω de Leibold et al.), ou o `omega` de `individual_control()`, pedido
+   pelo usuário, que então substitui o `sigma` nos `traits` da saída; o ruído do fenótipo é o `env_var`. A
    dispersão em toro deles se escreve com `landscape_grid(torus = TRUE)` e `dispersal = m`
    (núcleo simétrico, então a normalização por origem do pacote e a por destino deles
    coincidem; diferença máxima de 2e-19 na matriz), sem mexer em `R/landscape.R`. Saída

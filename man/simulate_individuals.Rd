@@ -98,8 +98,10 @@ microsite (\code{env_var} of \code{evolution}). The fitness of a phenotype in th
 \eqn{E}{E} is the Gaussian response of \code{\link[=growth_rates]{growth_rates()}},
 \deqn{f(z, E) = \exp\left(-\frac{(z - E)^2}{2 \sigma^2}\right),}{f(z, E) = exp(-(z - E)^2 /
 (2 sigma^2)),}
-with the niche breadth \eqn{\sigma}{sigma} of the species in \code{traits}. Two life cycles are
-available, chosen by \code{selection} in \code{\link[=individual_control]{individual_control()}}.
+with the niche breadth \eqn{\sigma}{sigma} of the species in \code{traits}, or the width
+\eqn{\omega}{omega} given as \code{omega} in \code{\link[=individual_control]{individual_control()}}, which then replaces \code{sigma}
+in the \code{traits} of the output so that \code{\link[=maladaptation]{maladaptation()}} and \code{\link[=trait_change]{trait_change()}} read the same
+width. Two life cycles are available, chosen by \code{selection} in \code{\link[=individual_control]{individual_control()}}.
 }
 \section{Selection on survival (the default)}{
 

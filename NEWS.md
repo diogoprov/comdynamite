@@ -6,7 +6,8 @@
   `sample_individuals()` apply. `individual_control()` sets the life cycle: selection on
   survival with the demography of Leibold et al. (2019), the default (overlapping
   generations, births that fall as a site fills, environmental variation among microsites),
-  or selection on fecundity with a lottery for the microsites; sexual or clonal inheritance.
+  or selection on fecundity with a lottery for the microsites; sexual or clonal inheritance;
+  and an optional width `omega` of the fitness function, which otherwise is `sigma` of `traits`.
   The genetic settings come from `evolution_control()`: the infinitesimal model (`genetic_var`,
   `env_var`, `mutation_var`) or explicit diploid `loci` with mutation. It reproduces, seed by
   seed, the prototypes of `data-raw/ibm_*.R`. `trait_change()` no longer stops with

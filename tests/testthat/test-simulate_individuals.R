@@ -37,6 +37,39 @@ test_that("individual_control() checks its settings", {
   expect_error(individual_control(mortality = NA_real_), "`mortality`")
   expect_error(individual_control(microsite_sd = -1), "`microsite_sd`")
   expect_error(individual_control(snapshots = "yes"), "`snapshots` must be TRUE or FALSE")
+  expect_null(ctl$omega)
+  expect_identical(individual_control(omega = c(a = 5, b = 10))$omega, c(5, 10))
+  expect_output(print(individual_control(omega = 20)), "omega = 20")
+  for (bad in list(0, -1, NA_real_, Inf, "20", numeric(0))) {
+    expect_error(individual_control(omega = bad), "`omega` must be `NULL` or finite numbers")
+  }
+})
+
+test_that("omega replaces the niche breadth of the traits, in both life cycles", {
+  cs <- ind_case()
+  ev <- evolution_control(genetic_var = 4, env_var = 4)
+  narrow <- cs$traits
+  narrow$sigma <- 5
+  for (mode in c("survival", "fecundity")) {
+    base <- if (mode == "survival") small else lottery
+    run <- function(traits, ...) {
+      set.seed(11)
+      simulate_individuals(cs$ls, traits, cs$initial, dispersal = 0.05, n_steps = 20,
+                           record_steps = 20, evolution = ev, control = base(...))
+    }
+    with_omega <- run(cs$traits, omega = 5)
+    same <- run(narrow)
+    expect_identical(with_omega$control$omega, 5)
+    with_omega$control <- same$control
+    expect_identical(with_omega, same)
+    expect_equal(unname(with_omega$traits$sigma), c(5, 5))
+    expect_false(identical(with_omega$history, run(cs$traits)$history))
+    per_species <- run(cs$traits, omega = c(5, 30))
+    expect_equal(unname(per_species$traits$sigma), c(5, 30))
+  }
+  expect_error(simulate_individuals(cs$ls, cs$traits, cs$initial, n_steps = 2,
+                                    control = small(omega = c(1, 2, 3))),
+               "`omega` of `control` needs one value or one per species \\(2\\)")
 })
 
 test_that("simulate_individuals() checks its inputs", {

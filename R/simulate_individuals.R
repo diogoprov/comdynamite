@@ -16,8 +16,10 @@
 #' \eqn{E}{E} is the Gaussian response of [growth_rates()],
 #' \deqn{f(z, E) = \exp\left(-\frac{(z - E)^2}{2 \sigma^2}\right),}{f(z, E) = exp(-(z - E)^2 /
 #' (2 sigma^2)),}
-#' with the niche breadth \eqn{\sigma}{sigma} of the species in `traits`. Two life cycles are
-#' available, chosen by `selection` in [individual_control()].
+#' with the niche breadth \eqn{\sigma}{sigma} of the species in `traits`, or the width
+#' \eqn{\omega}{omega} given as `omega` in [individual_control()], which then replaces `sigma`
+#' in the `traits` of the output so that [maladaptation()] and [trait_change()] read the same
+#' width. Two life cycles are available, chosen by `selection` in [individual_control()].
 #'
 #' @section Selection on survival (the default):
 #' The demography of the model of Leibold et al. (2019), with overlapping generations. At each
@@ -234,6 +236,11 @@ simulate_individuals <- function(landscape, traits, initial, dispersal = 0.01, n
 #' @param microsite_sd With `selection = "survival"`, the standard deviation of the
 #'   environment among the microsites of a site, in the units of the environment: one finite
 #'   number, 0 (the default, for none) or more.
+#' @param omega Optional width \eqn{\omega}{omega} of the Gaussian fitness function, in the
+#'   units of the environment: `NULL` (the default) to use `sigma` of `traits`, or finite
+#'   numbers greater than 0, one value or one per species in the order of `traits`. In
+#'   Leibold et al. (2019) \eqn{\omega}{omega} = 0.2 on an environment from 0 to 1, that is 20
+#'   on the scale of 0 to 100 used in the examples.
 #' @param snapshots Should the individuals present at each recorded step be kept (their site,
 #'   species, breeding value and phenotype)? `TRUE` or `FALSE` (the default); they can take
 #'   much memory.
@@ -250,7 +257,7 @@ simulate_individuals <- function(landscape, traits, initial, dispersal = 0.01, n
 individual_control <- function(selection = c("survival", "fecundity"),
                                inheritance = c("sexual", "clonal"), microsites = 600,
                                capacity = 400, birth = 2, mortality = 0.1, microsite_sd = 0,
-                               snapshots = FALSE) {
+                               omega = NULL, snapshots = FALSE) {
   selection <- match.arg(selection)
   inheritance <- match.arg(inheritance)
   check_count(microsites, "microsites", max = .Machine$integer.max)
@@ -258,10 +265,16 @@ individual_control <- function(selection = c("survival", "fecundity"),
   check_number(birth, "birth", lower = 0, open = c(TRUE, FALSE))
   check_number(mortality, "mortality", lower = 0, upper = 1, open = c(FALSE, TRUE))
   check_number(microsite_sd, "microsite_sd", lower = 0)
+  if (!is.null(omega) && (!is.numeric(omega) || length(omega) < 1 || anyNA(omega) ||
+                          !all(is.finite(omega)) || any(omega <= 0))) {
+    stop("`omega` must be `NULL` or finite numbers greater than 0, one value or one per species",
+         call. = FALSE)
+  }
   check_flag(snapshots, "snapshots")
   structure(list(selection = selection, inheritance = inheritance,
                  microsites = as.integer(microsites), capacity = capacity, birth = birth,
-                 mortality = mortality, microsite_sd = microsite_sd, snapshots = snapshots),
+                 mortality = mortality, microsite_sd = microsite_sd, omega = if (!is.null(omega)) unname(omega),
+                 snapshots = snapshots),
             class = "individual_control")
 }
 
@@ -273,6 +286,7 @@ print.individual_control <- function(x, ...) {
     cat("capacity =", format(x$capacity), "| birth =", format(x$birth), "| mortality =",
         format(x$mortality), "| SD among microsites =", format(x$microsite_sd), "\n")
   }
+  if (!is.null(x$omega)) cat("omega =", format(x$omega), "\n")
   invisible(x)
 }
 
@@ -294,6 +308,13 @@ individuals_inputs <- function(landscape, traits, initial, dispersal, n_steps, r
   }
   tree <- attr(traits, "tree")
   traits <- individuals_traits(traits)
+  if (!is.null(control$omega)) {
+    if (!length(control$omega) %in% c(1L, nrow(traits))) {
+      stop("`omega` of `control` needs one value or one per species (", nrow(traits), ")",
+           call. = FALSE)
+    }
+    traits$sigma <- rep_len(control$omega, nrow(traits))
+  }
   check_count(n_steps, "n_steps")
   check_number(dispersal, "dispersal", lower = 0, upper = 1)
   mc_check_steps(numeric(0), record_steps)

@@ -12,6 +12,7 @@ individual_control(
   birth = 2,
   mortality = 0.1,
   microsite_sd = 0,
+  omega = NULL,
   snapshots = FALSE
 )
 }
@@ -43,6 +44,12 @@ generation lasts about \code{1 / mortality} steps.}
 \item{microsite_sd}{With \code{selection = "survival"}, the standard deviation of the
 environment among the microsites of a site, in the units of the environment: one finite
 number, 0 (the default, for none) or more.}
+
+\item{omega}{Optional width \eqn{\omega}{omega} of the Gaussian fitness function, in the
+units of the environment: \code{NULL} (the default) to use \code{sigma} of \code{traits}, or finite
+numbers greater than 0, one value or one per species in the order of \code{traits}. In
+Leibold et al. (2019) \eqn{\omega}{omega} = 0.2 on an environment from 0 to 1, that is 20
+on the scale of 0 to 100 used in the examples.}
 
 \item{snapshots}{Should the individuals present at each recorded step be kept (their site,
 species, breeding value and phenotype)? \code{TRUE} or \code{FALSE} (the default); they can take
