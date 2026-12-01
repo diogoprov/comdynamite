@@ -51,6 +51,31 @@
 # Not tested here: the model of Urban & De Meester (2009), which needs overlapping
 # generations and explicit loci, and the loci with mutation from zero variance of Leibold et
 # al. (2019); the sexual mode is infinitesimal, with a constant segregation variance G / 2.
+#
+# Result (2026-11-30, 8.6 min on 12 cores): V1 and V2 passed; H-L1 was supported only for
+# G = 20, and H-L2 was not supported.
+# V1: at generation 1000 the two engines gave a proportion of species 1 of 0.497 and 0.500,
+#    6.6% and 5.9% of shared patches, and 395.4 and 393.0 individuals per occupied patch
+#    (differences of 1.1, 0.85 and 1.8 standard errors, Kolmogorov-Smirnov p from 0.34 to
+#    0.57), so without evolution the individual engine reproduces the population engine.
+# V2: with a realised genetic variance of 19.2, the mean breeding value of the individual
+#    engine and the mean optimum of the population engine differed at most by 0.37% of the
+#    total change (17.96), so with many microsites the individual engine responds to
+#    selection as Lande's equation predicts.
+# V3: with Nm = 10 and G = 20, 9.4% of the occupied patches were shared in the individual
+#    engine and 9.0% in the population engine (10 runs each with both species), so H-L1 was
+#    supported by a narrow margin and H-L2 was not supported. With G = 200, 52.5% were shared
+#    in the individual engine (6 runs with both species), so H-L1 was not supported, and the
+#    population engine lost one species in all 10 runs, so H-L2 was not evaluable (and H-L1
+#    too under the strict reading of "either engine", which is also saved). Shared patches in
+#    the individual engine were 21.8%, 9.4% and 97.2% with Nm = 1, 10 and 100 for G = 20, and
+#    27.4%, 52.5% and 43.8% for G = 200. Removing maladapted immigrants one by one therefore
+#    seems not to produce the local dominance of Leibold et al. (2019) with the infinitesimal
+#    model; with G = 200, however, the individual engine kept both species in 6 of 10 runs
+#    where the population engine kept them in none, consistent with drift of the population
+#    means as the cause of the fast loss of species in the population engine
+#    (vignettes/articles/replication-leibold.Rmd; interpretation). The V3 population runs used
+#    ne_ratio = 1, not the 0.5 of data-raw/replication_leibold2019.R.
 
 # ---- implementation ----------------------------------------------------------------------------
 #
