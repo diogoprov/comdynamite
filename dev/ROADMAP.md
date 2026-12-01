@@ -18,7 +18,7 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    (PR #195), `wright()` e `kernel_sigma()` com o estudo do wright (PR #196) e a calibração das
    taxas com o PROCEED v6.2 (PR #197), ver 2w a 2za. Funções novas: `wright()` e
    `kernel_sigma()`. Bloco L em andamento: protótipo em R puro e validação (2zb a 2zf), motor de populações com a dispersão realizada (2zg) e motor em `R/` como
-   `simulate_individuals()` e `individual_control()` (2zh), com o estudo de Urban & De Meester (2009) no motor individual (2zi). Abertos do K: a variante contínua do wright, o
+   `simulate_individuals()` e `individual_control()` (2zh), com o estudo de Urban & De Meester (2009) no motor individual (2zj). Abertos do K: a variante contínua do wright, o
    porquê do H4 e um custo fixo por população no desenho de campo.
 0a. **0.13.0 em 2026-11-29** (tag `v0.13.0`; release no GitHub em 2026-11-29, DOI
    `10.5281/zenodo.24668892`): fecha o bloco I (metacomunidades multitróficas),
@@ -620,7 +620,28 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    `data-raw/ibm_urban.R` (`run_urban_ibm()`), sem estudo rodado. `loci$mutation` também
    aceita um valor por espécie, nos dois motores: com mutação 0 e fundadores fixos a espécie 2
    não evolui (cenários `mutation_sp1` e `standing_sp1`).
-2zi. **Bloco L, item (iii): Urban & De Meester (2009) no motor individual, feito em
+2zi. **Bloco I, teste preditivo de Livingston et al. (2017), feito em 2026-12-01: nenhum
+   mecanismo apoiado** (`data-raw/livingston_predictive.R`; critérios P0–P5 fixados antes,
+   72918af5, com emenda declarada f038c849 e detalhes de cada etapa fixados antes de rodar).
+   Calibração só em estatísticas fora da partição, nas paisagens sem distúrbio; partição e
+   paisagens perturbadas previstas sem reajuste. Etapa 1: M1 emigração baixa do predador
+   (referência, não cega), M2 raridade (dispersão igual à das presas), M3 falha de
+   estabelecimento. Nenhum passou: P1 falhava pelo Colpidium sem semente, preso aos parâmetros
+   fixos das presas (falha do desenho). Emenda: presas calibradas em dois passos; o Colpidium
+   passou a 0,26–0,29, e P1 passou a falhar pelo predador (quem coloniza pouco também ocupa
+   pouco). M2 rejeitada (colonização de vizinhos ≥ 0,25). Etapa 2 sobre o M3: contaminação
+   (ε = 0,1 levou a colonização isolada a 0,011) e detecção dependente da densidade; etapa 4a,
+   emigração do predador que cai com a presa (inclinação de origem negativa, como nos dados);
+   etapa 4b, interferência de Beddington–DeAngelis (novo `interference` em `trophic_control()`,
+   aprovado pelo usuário). Nenhum apoiado. A falha comum a todos: a fração única do Didinium
+   não cai com o distúrbio (0,30–0,40 em todos os níveis; observado 0,29 → 0,07), o predador
+   simulado persiste menos sob distúrbio e a inclinação na mancha receptora fica positiva
+   (observado −0,17). Os métodos do artigo mostram três coisas fora do modelo: a placa nova
+   traz recurso fresco (algas ou semente), 10% do meio renovado por semana, e as contagens do
+   Didinium incluem cistos (o cisto exploratório de 2q já reproduzia a queda do efeito do
+   predador com o distúrbio). Próximo possível: teste com recurso reposto pelo distúrbio e
+   cistos na contagem, com critérios novos.
+2zj. **Bloco L, item (iii): Urban & De Meester (2009) no motor individual, feito em
    2026-12-01.** Critérios fixados antes de rodar (971a203d) em `data-raw/ibm_urban_study.R`;
    figuras em `data-raw/figures_ibm_urban.R`; seção nova no artigo `replication-urban`. A
    imigração realizada bate com a deles (26,0 por fonte e geração contra 25,6; 232 no sítio
@@ -939,7 +960,8 @@ Evolução de traits tróficos (vii) feita em 2026-11-29 (ver 2s): `trait_attack
 `adaptive_dynamics()` reproduzem os x* de Guariento et al. (2026). Extensão espacial (d) feita
 em 2026-11-29 (ver 2t): a dispersão mantém variação local de defesa só com taxas altas, e a
 regional depende de o predador dispersar. Teste D5 (ver 2u): a explicação do pico pelo déficit
-do fenótipo vizinho foi refutada.
+do fenótipo vizinho foi refutada. Teste preditivo (ver 2zi, 2026-12-01): nenhum dos mecanismos de dispersão,
+nem a interferência, reproduz a queda do efeito do predador com o distúrbio.
 Abertos após o D5 (2026-11-29): (a) testar, com critérios fixados antes, a interpretação da
 escala espacial da dispersão, por exemplo mantendo constante a dispersão por unidade do
 gradiente de K (d_N proporcional ao número de sítios) e verificando se o pico de 10 e 20 sítios
