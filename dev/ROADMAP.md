@@ -654,6 +654,19 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    em todas as taxas, o que parece deriva ecológica entre espécies equivalentes, não fluxo
    gênico do sítio novo. Próximos do Bloco L: item (v) (gradientes de Lande & Arnold com
    aptidão individual) e o artigo com a demografia de Leibold et al. (2019).
+2zk. **Bloco I, teste de Livingston et al. (2017) com recurso reposto e cistos, feito em
+   2026-12-01: nenhum mecanismo apoiado** (`data-raw/livingston_disturbance.R`; critérios
+   D1–D3 fixados antes, 1c1233f6). Todos os modelos incluem a renovação semanal de 10% do meio;
+   o distúrbio remove indivíduos ativos e cistos. Modelos: B (só a renovação), R (crescimento
+   das presas maior em placas novas), K (cistos do Didinium, presença contada com cistos) e RK.
+   Calibração em dois passos nas paisagens sem distúrbio. Nenhum modelo passa D1, D2 ou D3.
+   Com a renovação, a fração única do Didinium agora cai com o distúrbio em todos os modelos,
+   inclusive B (B 0,48, 0,43, 0,34; K 0,47, 0,44, 0,32; observado 0,289, 0,135, 0,074), mas
+   começa alta demais e cai 25–30% contra 75%. O predador persiste menos sob distúrbio (0,82 e
+   0,66 contra 0,904 e 0,759), e a fração do recurso fica em 0,005–0,02 (observado
+   0,044–0,088). Os cistos reduzem à metade a colonização de vizinhos e não elevam a
+   persistência. Leitura: a falha parece estar na força do predador nas paisagens sem
+   distúrbio, não na resposta ao distúrbio.
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças
@@ -961,7 +974,8 @@ Evolução de traits tróficos (vii) feita em 2026-11-29 (ver 2s): `trait_attack
 em 2026-11-29 (ver 2t): a dispersão mantém variação local de defesa só com taxas altas, e a
 regional depende de o predador dispersar. Teste D5 (ver 2u): a explicação do pico pelo déficit
 do fenótipo vizinho foi refutada. Teste preditivo (ver 2zi, 2026-12-01): nenhum dos mecanismos de dispersão,
-nem a interferência, reproduz a queda do efeito do predador com o distúrbio.
+nem a interferência, reproduz a queda do efeito do predador com o distúrbio. Recurso reposto e cistos
+(ver 2zk) também não: a fração única do Didinium cai pouco e começa alta demais.
 Abertos após o D5 (2026-11-29): (a) testar, com critérios fixados antes, a interpretação da
 escala espacial da dispersão, por exemplo mantendo constante a dispersão por unidade do
 gradiente de K (d_N proporcional ao número de sítios) e verificando se o pico de 10 e 20 sítios
