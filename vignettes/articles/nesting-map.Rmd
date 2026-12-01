@@ -89,8 +89,12 @@ mutations, with or without erosion by selection, were tested in turn, and none p
 The outcome seems to be set by the regime of genetic variance rather than by recruitment:
 a constant variance led to the loss of one species, a variance maintained by mutation to
 shared patches, and a variance built from zero to species sorting
-([article](replication-leibold.html)). Microsite heterogeneity and recombination are the
-mechanisms of their model still missing.
+([article](replication-leibold.html)). All these runs, however, used about 20 times the
+realised dispersal of their main setting, since their births depend on density and their
+\(N_m = 10\) gives about 0.5 immigrants per patch and generation. With their demography and
+dispersal, an individual-based prototype in `data-raw/ibm_demography.R` reproduced their local
+dominance, so the earlier departure seems to come from our translation rather than from a
+missing mechanism.
 
 ## Cabral & Kreft (2012)
 
@@ -146,7 +150,8 @@ module that the package does not have.
 
 The distribution of species optima and the kernel strength of Thompson et al. (2020) are not
 in the main text. For Urban & De Meester (2009), the supplementary figures were not
-accessible, and for Leibold et al. (2019) only Table S2 of the supplement was read. Cabral &
+accessible, and for Leibold et al. (2019) only Table S2 of the supplement was read at first; its full model
+description and their code were read later (see the [article](replication-leibold.html)). Cabral &
 Kreft (2012) was read from the Early View version, where some exponents and signs were lost in
 text extraction, and its Appendix S1 was not read; nor were the appendices of Cabral et al.
 (2019) or the supplementary notes of Hagen et al. (2021). The settings proposed for the last
