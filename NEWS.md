@@ -20,6 +20,12 @@
   which the article had reported as unexplained. Prototypes of an individual-based engine,
   with its validation against the population engine, explicit loci and selection on
   survival, are in `data-raw/ibm_*.R`.
+- The population engine, with a constant G, reproduces the local dominance of Leibold et al.
+  (2019) at their realised dispersal (Nm = 0.5): 45.5% to 47.2% switched and 5.3% to 7.0%
+  shared patches with G of 100 to 400 (`data-raw/leibold_realised_dispersal.R`, 50 replicates,
+  criteria fixed before running). The faster regional drift did not depend on dispersal: both
+  species persisted to generation 10,000 in 18% to 38% of runs, against 9 of 10 in the
+  individual-based prototype. The article "Replicating Leibold et al. (2019)" reports both.
 
 # comdynamite 0.14.0
 

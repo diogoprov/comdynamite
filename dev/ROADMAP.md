@@ -17,8 +17,8 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    gradiente de urbanização (PR #192), os gradientes de seleção (PR #194), o desenho de campo
    (PR #195), `wright()` e `kernel_sigma()` com o estudo do wright (PR #196) e a calibração das
    taxas com o PROCEED v6.2 (PR #197), ver 2w a 2za. Funções novas: `wright()` e
-   `kernel_sigma()`. Bloco L em andamento: protótipo em R puro e validação (2zb a 2zf) e motor em `R/` como
-   `simulate_individuals()` e `individual_control()` (2zg). Abertos do K: a variante contínua do wright, o
+   `kernel_sigma()`. Bloco L em andamento: protótipo em R puro e validação (2zb a 2zf), motor de populações com a dispersão realizada (2zg) e motor em `R/` como
+   `simulate_individuals()` e `individual_control()` (2zh). Abertos do K: a variante contínua do wright, o
    porquê do H4 e um custo fixo por população no desenho de campo.
 0a. **0.13.0 em 2026-11-29** (tag `v0.13.0`; release no GitHub em 2026-11-29, DOI
    `10.5281/zenodo.24668892`): fecha o bloco I (metacomunidades multitróficas),
@@ -569,7 +569,16 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    artigo `replication-leibold` ("remains unexplained") e as do Bloco H precisam ser revistas.
    Próximos: isolar o papel da dispersão (motor de populações com cerca de 0,5 imigrante por
    geração), depois revisar o artigo de replicação.
-2zg. **Bloco L, itens (i), (ii) e (iv): o motor individual foi para `R/` como
+2zg. **Leibold: o motor de populações com a dispersão realizada (2026-12-01).** Hipóteses
+   fixadas antes (85df781c), `data-raw/leibold_realised_dispersal.R`: G constante, Nm 0,25, 0,5
+   e 1, imigração Poisson e multinomial, 50 réplicas de 10.000 gerações. Com Nm = 0,5 e G de 100
+   a 400: 45,5–47,2% de manchas trocadas e 5,3–7,0% compartilhadas (H-P1 passa), R² de tipo de
+   mancha ≤ 0,001 para composição e 0,86–0,91 para o ótimo médio (H-P3 passa). As duas espécies
+   persistiram até a geração 10.000 em só 9 a 19 de 50 réplicas (H-P2 falha; o protótipo IBM
+   manteve 9 de 10). Leitura: a dominância local vinha da tradução da dispersão; a deriva
+   regional mais rápida não vem dela, e parece vir de como o motor representa G e a deriva
+   (populações menores com G constante alto, 228–316 contra 360 sem evolução; não testado).
+2zh. **Bloco L, itens (i), (ii) e (iv): o motor individual foi para `R/` como
    `simulate_individuals()`, feito em 2026-11-30.** Um motor com opções
    (`R/simulate_individuals.R`), em R puro e vetorizado: `individual_control()` escolhe a
    seleção (`"survival"`, o padrão, com a demografia de Leibold et al. 2019: sobrevivência

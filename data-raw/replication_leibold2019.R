@@ -52,7 +52,7 @@ run_leibold <- function(G, landscape_type = c("two", "one"), seed, n_steps = 100
                         ne_ratio = 0.5, founder = TRUE, mutation_var = NULL,
                         recruitment = "beverton_holt", mortality = 1,
                         variance_selection = FALSE, p_ext = 0.01, loci = NULL,
-                        sigma = 20) {
+                        sigma = 20, immigration = "poisson") {
   landscape_type <- match.arg(landscape_type)
   set.seed(seed)
   env <- if (landscape_type == "two") sample(rep(c(40, 60), side^2 / 2)) else rep(50, side^2)
@@ -84,7 +84,8 @@ run_leibold <- function(G, landscape_type = c("two", "one"), seed, n_steps = 100
                                 record_steps = round(steps * per),
                                 disturbance = 1 - (1 - p_ext)^(1 / per),
                                 recruitment = recruitment, microsites = 400,
-                                mortality = mortality, evolution = evolution)
+                                mortality = mortality, evolution = evolution,
+                                immigration = immigration)
   list(env = env, preadapted = ifelse(initial[, 1] > 0, 1L, 2L), steps = steps,
        abundance = sim$history, genetic = sim$evolution$history, G = G,
        final = sim$abundance, variance = sim$evolution$genetic_variance,
