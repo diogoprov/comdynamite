@@ -17,7 +17,7 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    gradiente de urbanização (PR #192), os gradientes de seleção (PR #194), o desenho de campo
    (PR #195), `wright()` e `kernel_sigma()` com o estudo do wright (PR #196) e a calibração das
    taxas com o PROCEED v6.2 (PR #197), ver 2w a 2za. Funções novas: `wright()` e
-   `kernel_sigma()`. Bloco L em andamento: protótipo em R puro e validação, ver 2zb e 2zc. Abertos do K: a variante contínua do wright, o
+   `kernel_sigma()`. Bloco L em andamento: protótipo em R puro e validação, ver 2zb a 2zd. Abertos do K: a variante contínua do wright, o
    porquê do H4 e um custo fixo por população no desenho de campo.
 0a. **0.13.0 em 2026-11-29** (tag `v0.13.0`; release no GitHub em 2026-11-29, DOI
    `10.5281/zenodo.24668892`): fecha o bloco I (metacomunidades multitróficas),
@@ -527,6 +527,19 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    mutação a partir de variância zero no motor individual, o candidato que resta para a
    dominância local; gerações sobrepostas para Urban & De Meester (2009); depois
    `simulate_individuals()` em `R/`.
+2zd. **Bloco L: locos com mutação no motor individual, feito em 2026-11-30: sem dominância
+   local.** Hipóteses fixadas antes (7e13ad91), `data-raw/ibm_loci.R`; `loci` novo em
+   `simulate_individuals_proto()` (10 locos diploides, efeito 5, recombinação livre, sem variância
+   inicial), sem mudar os casos sem locos (`identical()`). Com Nm = 10 e μ de 1e-4, 1e-3 e 1e-2
+   (10 réplicas, 5000 gerações), o motor individual e o de populações com locos deram quase as
+   mesmas classes: 94,0% e 94,7% de manchas pré-adaptadas com 1e-4 (G ≈ 2 no fim), 86,7% e
+   89,7% com 1e-3, quase tudo compartilhado com 1e-2. H-M1 só com 1e-4 (6,0% compartilhadas),
+   H-M2 e H-M3 não se sustentam (manchas trocadas de 0% a 0,3%). Leitura: as explicações
+   individuais do roadmap (imigrantes removidos um a um, menos variância em populações
+   pequenas, locos em indivíduos) não trazem a dominância local de Leibold et al. (2019)
+   (interpretação). Restam sem teste: seleção na sobrevivência (viabilidade) em vez da
+   fecundidade, gerações sobrepostas e variação ambiental entre microsítios. Custo com locos:
+   0,024 s por geração.
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças

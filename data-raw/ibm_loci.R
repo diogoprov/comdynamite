@@ -38,6 +38,22 @@
 # than three runs keeping both species in the engine it concerns is reported as not
 # evaluable. Not a criterion, but checked: with mu = 0 and no dispersal, every individual
 # keeps the breeding value of its species (40 or 60) for 50 generations.
+#
+# Result (2026-11-30, 8.6 min on 12 cores): local dominance was not obtained at any mu. All
+# runs of both engines kept both species, so every hypothesis was evaluable. H-M1 was
+# supported only with mu = 1e-4 (6.0% of shared patches; 13.3% with 1e-3 and 99.6% with
+# 1e-2), H-M2 was not supported at any mu (switched patches 0%, 0% and 0.2%), and H-M3 was not
+# supported (0% against 0%, 0% against 0.1%, 0.2% against 0.3%). The two engines gave nearly
+# the same classes: with mu = 1e-4, 94.0% and 94.7% of the patches were held by the
+# pre-adapted species, with a genetic variance of 2.0 at the end in both; with 1e-3, 86.7% and
+# 89.7% (variance 24.3 and 19.8); with 1e-2 nearly all patches were shared (variance 105 and
+# 117). The sanity check passed, and the settings without loci gave identical results before
+# and after the change to the engine. With loci the individual engine took 0.024 s per
+# generation on one core. Carrying the loci of Leibold et al. (2019) in individuals therefore
+# seems not to explain their local dominance: at their mutation rate, stabilising selection
+# removed almost all the variance in both engines and each species stayed in its own patch
+# type (interpretation). The population runs used ne_ratio = 1, not the 0.5 of
+# data-raw/loci_leibold2019.R.
 
 # ---- implementation ----------------------------------------------------------------------------
 #
