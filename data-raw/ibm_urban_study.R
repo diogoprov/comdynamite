@@ -70,6 +70,27 @@
 #   than half at m = 0.01.
 # Interpretation rule: each hypothesis is reported as supported or not; a failure is not
 # rescued by changing the thresholds afterwards, and any further analysis is labelled post hoc.
+#
+# Results (run on 2026-12-01 with the registered settings, 16 cores, 12 min; numbers from
+# data-raw/ibm_urban_study.rds, figures from data-raw/figures_ibm_urban.R):
+# * Checks: 26.0 immigrant recruits per source and generation (25.6 expected); 232 into the new
+#   site in its first 10 steps (about 250 expected from two sources).
+# * H-U1 supported: species 1 held 0.972 of the new site in mutation_sp1 at delay -50 (0.97 at
+#   every delay, also in standing_sp1).
+# * H-U2 not supported: first-arrival share at +-10 was 0.747 in mutation_both, 0.141 above
+#   none (0.606); both thresholds missed narrowly.
+# * H-U3 supported: 0.778 in standing_both, 0.172 above none.
+# * H-U4 supported: standing_both minus mutation_both = 0.031.
+# * H-U5 supported: mean dominance of the better disperser 0.39 with both rates <= 0.05.
+# * H-U6 supported: -0.33 with the better disperser >= 0.2 and the poorer <= 0.05.
+# * H-U7 not supported: the winner held less than half of its own source in 0.60, 0.45 and
+#   0.475 of the runs at m = 0.01, 0.05 and 0.10.
+# Descriptive: with a lead of 20 steps or more the first arrival held 0.87-0.98 of the new site
+# in mutation_both and standing_both, against 0.51-0.61 in none.
+# Post hoc reading (not tested): both sources were mixed close to half and half by step 2000 at
+# every rate, which seems to be ecological drift between equivalent species in the sources
+# rather than gene flow from the new site; the none share at +-10 (0.606) is above that at
+# +-20 (0.51), within the noise of 50 nearly all-or-nothing runs.
 
 source("data-raw/ibm_urban.R")
 

@@ -235,7 +235,71 @@ up, that is, when the maladaptation of both species in the new site is moderate.
 Monopolization with mutation in both species (one species above 90% of the site) increased with
 the contrast, from 6 to 18% at 10 units to 27 to 54% at 25 and 30 units (\(V_m \leq 0.1\)).
 
+## The individual-based engine
+
+The engine above approximates their model with populations, and its realised immigration
+into a full site matches theirs (about 25 immigrant recruits per destination and generation
+at a dispersal of 0.05), but not into the vacant site, where their offspring pool fills the
+empty microsites up to its size. We therefore ran their model with the individual-based
+engine, `simulate_individuals()`, which follows their demography directly
+(`data-raw/ibm_urban.R` and `data-raw/ibm_urban_study.R`): three sites of 1000 microsites,
+survival \((1 - 0.1)\exp(-((z - e)/50)^2)\) each time step on the scale of the package,
+0.5 offspring per adult and time step, empty microsites filled up to the size of the pool,
+20 haploid loci copied clonally with a mutation rate of \(10^{-4}\) per allele, and standing
+variation drawn with an allele frequency of 0.4. Time is in their time steps here, not in
+generations of 10 steps. The design, seven hypotheses and their thresholds were committed
+before the runs: 50 runs per cell for the colonisation delay (5000 steps after the opening),
+20 per cell of the \(11 \times 11\) dispersal grid, and 40 runs of 20,000 steps for the gene
+flow into the sources. The realised immigration agreed with their model: 26.0 immigrant
+recruits per source and generation (25.6 expected) and 232 into the vacant site in its first
+10 steps (about 250 expected from two sources).
+
+![Mean share of the new site held by species 1 against the delay between the introductions, over 50 runs, with the individual-based engine. Notice that when both species evolve the first arrival keeps the site once its lead reaches 20 time steps, while without evolution the order of arrival matters little.](ibm_urban_delay.png)
+
+Five of the seven hypotheses were supported. A species that evolved, by mutation or from
+standing variation, against one that did not held 97% of the new site whatever the order of
+arrival, even arriving 50 steps late (H-U1). When both species evolved, the first arrival
+held most of the site, and more so with standing variation than with mutation (H-U4). With
+standing variation it held 77.8% of the site at a lead of 10 steps, 17.2 percentage points
+above the runs without evolution (H-U3), and with mutation it held 74.7%, which falls short
+of the threshold of 75% and of the difference of 15 points (14.1) fixed for H-U2. With a lead
+of 20 steps or more, the first arrival held 87 to 98% of the site in both genetic settings,
+against 51 to 61% without evolution. This is the strong order-of-arrival effect of their
+Fig. 2 that the quantitative-genetic engine did not reproduce.
+
+![Relative dominance of species 1 in the new site after 5000 time steps over the grid of dispersal rates, mean of 20 runs, when both species evolve by mutation. Notice the region where the better disperser wins at low rates and the loss of the species that disperses at 0.5.](ibm_urban_dispersal.png)
+
+The dispersal grid reproduced both regions of their Fig. 4. Over the cells off the diagonal
+in which both rates were 0.05 or lower, the better disperser held on average 0.39 more of the
+site than the poorer one (H-U5, the monopolization region), and over the cells in which the
+better disperser had 0.2 or more and the poorer 0.05 or less, it held 0.33 less (H-U6, the
+region of gene-flow-induced maladaptation). A species dispersing at 0.5 lost the new site
+against almost any competitor.
+
+![Mean share of its own source held by the winner of the new site, over 40 runs of 20,000 time steps, for three dispersal rates. Notice that the sources become mixed at every rate.](ibm_urban_source.png)
+
+The loss of the source at high dispersal (their Fig. 3) was not reproduced (H-U7). At step
+20,200 the winner of the new site held less than half of its own source in 60% of the runs at
+a dispersal of 0.01, 45% at 0.05 and 48% at 0.10, so the loss was, if anything, more frequent
+at low dispersal. The following reading was made after the results and is post hoc. By step
+2000 the two sources were mixed close to half and half at every rate. Both sources have the
+same environment, in which the two species are equivalent, so their composition seems to be
+set by ecological drift over about 2000 generations of 1000 individuals rather than by gene
+flow from the new site. The shortfall of H-U2 may also owe part of its size to the runs
+without evolution, in which the first arrival held 61% of the site at a lead of 10 steps but
+51% at a lead of 20; with 50 runs whose outcome is nearly all or nothing, differences of this
+size are within the expected noise. Neither reading changes the verdicts above.
+
 ## Summary
+
+With the individual-based engine and their demography, comdynamite reproduces the main results
+of Urban & De Meester (2009): an evolving species beats a non-evolving one whatever the order
+of arrival, evolution in both species turns a lead of 20 time steps or more into
+monopolization of the new site, more so with standing variation, and the dispersal grid has
+both a region where the better disperser wins and one where gene flow makes it lose. The
+loss of the source at high dispersal was not reproduced. The differences from the
+quantitative-genetic engine summarised below seem to come from how that engine represents
+their demography and genetics, not from its translation of dispersal into full sites.
 
 The quantitative-genetic engine reproduces two results of Urban & De Meester (2009): a
 species that evolves by mutation wins a new site against one that does not, whatever the

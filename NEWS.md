@@ -23,6 +23,10 @@
   `simulate_metacommunity()` and to the founders of `simulate_individuals()`. `mutation` of
   `loci` may be one value or one per species, in both engines, so that one species can
   evolve next to one that does not.
+- The article replicating Urban & De Meester (2009) has a section with
+  `simulate_individuals()` and their demography (`data-raw/ibm_urban_study.R`): it reproduces
+  monopolization of the new site when both species evolve and both regions of their dispersal
+  grid, but not the loss of the source at high dispersal.
 - The article "Replicating Leibold et al. (2019)" and the nesting map are corrected: their
   Nm = 10 gives about 0.5 immigrants per patch and generation, since their births depend
   on density, whereas our translation used 10. With their demography and dispersal, an
