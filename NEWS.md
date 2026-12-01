@@ -3,6 +3,14 @@
 - `trophic_control()` gains `interference`, the coefficient of mutual interference among
   consumers of the same species (a Beddington-DeAngelis functional response; Beddington
   1975; DeAngelis et al. 1975). With the default of 0, results are as before.
+- A predictive test of the replication of Livingston et al. (2017), with criteria fixed before
+  running (`data-raw/livingston_predictive.R`): the parameters were calibrated on the
+  dynamics without disturbance and the variation partitioning and the disturbed landscapes
+  predicted without refitting. No mechanism was supported: low emigration, rarity and
+  failed establishment of the predator, contamination, detection that depends on density,
+  emigration that falls with prey and interference among predators all left the unique
+  fraction of the predator unchanged by disturbance, whereas in the experiment it fell from
+  0.29 to 0.07.
 - New `simulate_individuals()`, an individual-based engine in pure R: each individual has a
   microsite, a species, a breeding value and a phenotype, and the output is an `mc_sim`
   object, so that `summary_stats()`, `persistence()`, `maladaptation()`, `trait_change()` and
