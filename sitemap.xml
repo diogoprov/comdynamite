@@ -89,6 +89,7 @@
 <url><loc>https://provetelab.org/comdynamite/reference/growth_rates.html</loc></url>
 <url><loc>https://provetelab.org/comdynamite/reference/history_rates.html</loc></url>
 <url><loc>https://provetelab.org/comdynamite/reference/index.html</loc></url>
+<url><loc>https://provetelab.org/comdynamite/reference/individual_control.html</loc></url>
 <url><loc>https://provetelab.org/comdynamite/reference/kernel_sigma.html</loc></url>
 <url><loc>https://provetelab.org/comdynamite/reference/landscape_grid.html</loc></url>
 <url><loc>https://provetelab.org/comdynamite/reference/landscape_implicit.html</loc></url>
@@ -160,6 +161,7 @@
 <url><loc>https://provetelab.org/comdynamite/reference/sample_individuals.html</loc></url>
 <url><loc>https://provetelab.org/comdynamite/reference/simulate_damocles.html</loc></url>
 <url><loc>https://provetelab.org/comdynamite/reference/simulate_evolving_metacommunity.html</loc></url>
+<url><loc>https://provetelab.org/comdynamite/reference/simulate_individuals.html</loc></url>
 <url><loc>https://provetelab.org/comdynamite/reference/simulate_logistic.html</loc></url>
 <url><loc>https://provetelab.org/comdynamite/reference/simulate_metacommunity.html</loc></url>
 <url><loc>https://provetelab.org/comdynamite/reference/simulate_static.html</loc></url>

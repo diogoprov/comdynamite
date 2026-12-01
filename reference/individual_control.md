@@ -1,0 +1,134 @@
+# Life cycle of an individual-based simulation
+
+Settings of the individuals of
+[`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md):
+how selection acts, how breeding values are inherited, and the
+demography of a site. The defaults of `selection`, `microsites`,
+`capacity`, `birth` and `mortality` are those of the model of Leibold et
+al. (2019); the genetic settings are those of
+[`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md).
+
+## Usage
+
+``` r
+individual_control(
+  selection = c("survival", "fecundity"),
+  inheritance = c("sexual", "clonal"),
+  microsites = 600,
+  capacity = 400,
+  birth = 2,
+  mortality = 0.1,
+  microsite_sd = 0,
+  omega = NULL,
+  snapshots = FALSE
+)
+```
+
+## Arguments
+
+- selection:
+
+  `"survival"` (the default) for the demography of Leibold et al.
+  (2019), with overlapping generations, survival that depends on the
+  phenotype and births that fall as a site fills, or `"fecundity"` for
+  generations that do not overlap, fecundity that depends on the
+  phenotype and a lottery for the microsites. See the sections of
+  [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md).
+
+- inheritance:
+
+  `"sexual"` (the default): an offspring has two parents of the same
+  species and site; or `"clonal"`: it has the breeding value of its
+  mother. Explicit `loci` need `"sexual"`.
+
+- microsites:
+
+  Number of microsites of each site, the most individuals it can hold:
+  one whole number, 1 or more.
+
+- capacity:
+
+  With `selection = "survival"`, the number of individuals \\K\\ at
+  which the births of a site stop: one finite number greater than 0.
+  With fewer `microsites` than `capacity`, births never stop and the
+  microsites limit the site.
+
+- birth:
+
+  With `selection = "survival"`, the birth rate \\b\\ per individual and
+  step in an empty site: one finite number greater than 0.
+
+- mortality:
+
+  With `selection = "survival"`, the probability \\d\\ that an
+  individual dies in a step whatever its phenotype: one number from 0
+  and less than 1. A generation lasts about `1 / mortality` steps.
+
+- microsite_sd:
+
+  With `selection = "survival"`, the standard deviation of the
+  environment among the microsites of a site, in the units of the
+  environment: one finite number, 0 (the default, for none) or more.
+
+- omega:
+
+  Optional width \\\omega\\ of the Gaussian fitness function, in the
+  units of the environment: `NULL` (the default) to use `sigma` of
+  `traits`, or finite numbers greater than 0, one value or one per
+  species in the order of `traits`. In Leibold et al. (2019) \\\omega\\
+  = 0.2 on an environment from 0 to 1, that is 20 on the scale of 0 to
+  100 used in the examples.
+
+- snapshots:
+
+  Should the individuals present at each recorded step be kept (their
+  site, species, breeding value and phenotype)? `TRUE` or `FALSE` (the
+  default); they can take much memory.
+
+## Value
+
+A list of class `individual_control` with the settings, to pass as
+`control`.
+
+## References
+
+Leibold, M. A., Urban, M. C., De Meester, L., Klausmeier, C. A., &
+Vanoverbeke, J. (2019). Regional neutrality evolves through local
+adaptive niche evolution. *Proceedings of the National Academy of
+Sciences*, 116, 2612–2617.
+[doi:10.1073/pnas.1808615116](https://doi.org/10.1073/pnas.1808615116)
+
+## See also
+
+Other simulate metacommunities:
+[`adaptive_dynamics()`](https://provetelab.org/comdynamite/reference/adaptive_dynamics.md),
+[`as_metacommunity()`](https://provetelab.org/comdynamite/reference/as_metacommunity.md),
+[`colonisation_history()`](https://provetelab.org/comdynamite/reference/colonisation_history.md),
+[`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md),
+[`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md),
+[`genetic_matrices()`](https://provetelab.org/comdynamite/reference/genetic_matrices.md),
+[`growth_rates()`](https://provetelab.org/comdynamite/reference/growth_rates.md),
+[`logistic_gradients()`](https://provetelab.org/comdynamite/reference/logistic_gradients.md),
+[`maladaptation()`](https://provetelab.org/comdynamite/reference/maladaptation.md),
+[`mc_dynamics()`](https://provetelab.org/comdynamite/reference/mc_dynamics.md),
+[`persistence()`](https://provetelab.org/comdynamite/reference/persistence.md),
+[`range_history()`](https://provetelab.org/comdynamite/reference/range_history.md),
+[`simulate_evolving_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_evolving_metacommunity.md),
+[`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md),
+[`simulate_logistic()`](https://provetelab.org/comdynamite/reference/simulate_logistic.md),
+[`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md),
+[`simulate_static()`](https://provetelab.org/comdynamite/reference/simulate_static.md),
+[`speciation_control()`](https://provetelab.org/comdynamite/reference/speciation_control.md),
+[`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md),
+[`trophic_levels()`](https://provetelab.org/comdynamite/reference/trophic_levels.md),
+[`trophic_stats()`](https://provetelab.org/comdynamite/reference/trophic_stats.md)
+
+## Examples
+
+``` r
+individual_control()
+#> <individual_control> selection on survival | sexual inheritance | 600 microsites per site
+#> capacity = 400 | birth = 2 | mortality = 0.1 | SD among microsites = 0 
+individual_control(selection = "fecundity", inheritance = "clonal", microsites = 100)
+#> <individual_control> selection on fecundity | clonal inheritance | 100 microsites per site
+```

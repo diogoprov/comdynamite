@@ -514,3 +514,18 @@ https://doi.org/10.1016/j.tree.2014.01.002
       pages = {165--176},
       doi = {10.1016/j.tree.2014.01.002},
     }
+
+Leibold, M. A., Urban, M. C., De Meester, L., Klausmeier, C. A., &
+Vanoverbeke, J. (2019). Regional neutrality evolves through local
+adaptive niche evolution. Proceedings of the National Academy of
+Sciences, 116, 2612-2617. https://doi.org/10.1073/pnas.1808615116
+
+    @Article{,
+      author = {M. A. Leibold and M. C. Urban and L. {De Meester} and C. A. Klausmeier and J. Vanoverbeke},
+      year = {2019},
+      title = {Regional neutrality evolves through local adaptive niche evolution},
+      journal = {Proceedings of the National Academy of Sciences},
+      volume = {116},
+      pages = {2612--2617},
+      doi = {10.1073/pnas.1808615116},
+    }

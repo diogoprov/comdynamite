@@ -18,6 +18,10 @@ The process-based model, from landscape and traits to abundances.
 
 - [`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md)
   : Simulate a metacommunity
+- [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md)
+  : Individual-based metacommunity with evolution
+- [`individual_control()`](https://provetelab.org/comdynamite/reference/individual_control.md)
+  : Life cycle of an individual-based simulation
 - [`simulate_static()`](https://provetelab.org/comdynamite/reference/simulate_static.md)
   : Simulate a static metacommunity
 - [`simulate_logistic()`](https://provetelab.org/comdynamite/reference/simulate_logistic.md)

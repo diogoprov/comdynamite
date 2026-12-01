@@ -2,6 +2,33 @@
 
 ## comdynamite (development version)
 
+- New
+  [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md),
+  an individual-based engine in pure R: each individual has a microsite,
+  a species, a breeding value and a phenotype, and the output is an
+  `mc_sim` object, so that
+  [`summary_stats()`](https://provetelab.org/comdynamite/reference/summary_stats.md),
+  [`persistence()`](https://provetelab.org/comdynamite/reference/persistence.md),
+  [`maladaptation()`](https://provetelab.org/comdynamite/reference/maladaptation.md),
+  [`trait_change()`](https://provetelab.org/comdynamite/reference/trait_change.md)
+  and
+  [`sample_individuals()`](https://provetelab.org/comdynamite/reference/sample_individuals.md)
+  apply.
+  [`individual_control()`](https://provetelab.org/comdynamite/reference/individual_control.md)
+  sets the life cycle: selection on survival with the demography of
+  Leibold et al. (2019), the default (overlapping generations, births
+  that fall as a site fills, environmental variation among microsites),
+  or selection on fecundity with a lottery for the microsites; sexual or
+  clonal inheritance; and an optional width `omega` of the fitness
+  function, which otherwise is `sigma` of `traits`. The genetic settings
+  come from
+  [`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md):
+  the infinitesimal model (`genetic_var`, `env_var`, `mutation_var`) or
+  explicit diploid `loci` with mutation. It reproduces, seed by seed,
+  the prototypes of `data-raw/ibm_*.R`.
+  [`trait_change()`](https://provetelab.org/comdynamite/reference/trait_change.md)
+  no longer stops with simulations in which each population has its own
+  genetic variance (`mutation_var` or `loci`).
 - The article “Replicating Leibold et al. (2019)” and the nesting map
   are corrected: their Nm = 10 gives about 0.5 immigrants per patch and
   generation, since their births depend on density, whereas our

@@ -1,0 +1,396 @@
+# Individual-based metacommunity with evolution
+
+Simulates a metacommunity in which every individual is followed: it
+lives in a microsite of a site, belongs to a species and carries a
+breeding value for the niche optimum and the phenotype that selection
+sees. Competition is for the microsites of a site, shared by all
+species. It is the individual-based counterpart of
+[`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md),
+which follows the abundance and the mean of each population: here drift,
+founder effects, the loss of genetic variance and the removal of
+maladapted immigrants one by one arise from the fate of the individuals
+rather than from equations for the mean. The output has the class
+`mc_sim`, so that the functions for simulations of
+[`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md)
+apply.
+
+## Usage
+
+``` r
+simulate_individuals(
+  landscape,
+  traits,
+  initial,
+  dispersal = 0.01,
+  n_steps = 1000,
+  record_steps = NULL,
+  disturbance = 0,
+  evolution = NULL,
+  control = individual_control()
+)
+```
+
+## Arguments
+
+- landscape:
+
+  An `mc_landscape` object, from
+  [`landscape_implicit()`](https://provetelab.org/comdynamite/reference/landscape_implicit.md),
+  [`landscape_grid()`](https://provetelab.org/comdynamite/reference/landscape_grid.md),
+  [`landscape_points()`](https://provetelab.org/comdynamite/reference/landscape_points.md)
+  or
+  [`landscape_matrix()`](https://provetelab.org/comdynamite/reference/landscape_matrix.md).
+  Its `env` is the environment of each site, constant through time, and
+  its `dispersal` the kernel among sites.
+
+- traits:
+
+  Data frame of species traits from
+  [`species_traits()`](https://provetelab.org/comdynamite/reference/species_traits.md),
+  with the columns `optimum`, `sigma` and `r_max` and one row per
+  species. `r_max` is used with `selection = "fecundity"` only.
+
+- initial:
+
+  Matrix (sites x species) with the whole number of individuals of each
+  species in each site at the start, with species names in its columns;
+  no site may hold more individuals than `microsites`. There are no
+  seeds from outside: species absent from `initial` never appear.
+
+- dispersal:
+
+  Probability that an offspring is born or settles in a site other than
+  that of its mother (\\m\\ above), one number between 0 and 1.
+
+- n_steps:
+
+  Number of time steps, one whole number, 1 or more.
+
+- record_steps:
+
+  Optional steps at which the populations are recorded, a numeric vector
+  without `NA`; steps outside 1 to `n_steps` are dropped.
+
+- disturbance:
+
+  Probability that a site loses all its individuals at each time step:
+  one value between 0 and 1 (0, the default, for none), or a matrix of
+  sites x steps, as in
+  [`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md).
+
+- evolution:
+
+  Genetic settings from
+  [`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md):
+  `genetic_var`, `env_var`, `mutation_var` and `loci` are used (see the
+  section Inheritance). `NULL` (the default) is
+  `evolution_control(genetic_var = 0)`: no genetic or environmental
+  variance.
+
+- control:
+
+  Settings of the individuals and of their life cycle, from
+  [`individual_control()`](https://provetelab.org/comdynamite/reference/individual_control.md).
+
+## Value
+
+An `mc_sim` object, as from
+[`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md):
+a list with `abundance` (sites x species at the last step), `history`
+(sites x species x recorded steps, or `NULL` without `record_steps`),
+`record_steps`, `n_steps`, the `landscape`, `traits`, `dispersal`,
+`disturbance` and `control` used, `tree` when the traits carry one, and
+
+- `evolution`: a list with the mean breeding value of each population at
+  the last step (`genetic`) and at `record_steps` (`history`), the
+  variance of the breeding values among its individuals (\\n - 1\\ in
+  the denominator; `genetic_variance` and `variance_history`; `NA` for
+  fewer than two individuals), the mean phenotype (`phenotype`),
+  `plastic` (zero: there is no plasticity), the environment
+  (`environment`, `environment_history`, `reference`, `since_change`)
+  and the `settings`; with `loci`, also `allele_frequency`, an array of
+  sites x species x loci with the frequency of allele 1 in each
+  population at the last step. `NA` where a population is absent;
+
+- `demography`: a matrix with one row per recorded step and the sums,
+  over the steps since the previous record, of the number of `steps`,
+  the `individuals` and the `occupied` sites at the end of each step,
+  the `adults` that could reproduce, the `recruits`, the `immigrants`
+  (recruits whose mother was in another site) and the `extinctions`
+  (sites disturbed); with selection on survival, also `occupied_adults`
+  (sites with survivors) and `deaths`; with selection on fecundity, also
+  `offspring`. `NULL` without `record_steps`;
+
+- `individuals`: with `snapshots = TRUE`, a list with one data frame per
+  recorded step, one row per individual, with its `site`, `species`,
+  `breeding_value` and `phenotype`; otherwise `NULL`.
+
+[`summary_stats()`](https://provetelab.org/comdynamite/reference/summary_stats.md),
+[`persistence()`](https://provetelab.org/comdynamite/reference/persistence.md),
+[`maladaptation()`](https://provetelab.org/comdynamite/reference/maladaptation.md),
+[`trait_change()`](https://provetelab.org/comdynamite/reference/trait_change.md)
+and
+[`sample_individuals()`](https://provetelab.org/comdynamite/reference/sample_individuals.md)
+take the object as they take one of
+[`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md);
+they read the means and variances of the populations, not the snapshots.
+
+## Details
+
+The breeding value \\a\\ of an individual is inherited (see the section
+Inheritance) and its phenotype is \\z = a + \epsilon\\, with \\\epsilon
+\sim N(0, V_E)\\ drawn once, when the individual takes its microsite
+(`env_var` of `evolution`). The fitness of a phenotype in the
+environment \\E\\ is the Gaussian response of
+[`growth_rates()`](https://provetelab.org/comdynamite/reference/growth_rates.md),
+\$\$f(z, E) = \exp\left(-\frac{(z - E)^2}{2 \sigma^2}\right),\$\$ with
+the niche breadth \\\sigma\\ of the species in `traits`, or the width
+\\\omega\\ given as `omega` in
+[`individual_control()`](https://provetelab.org/comdynamite/reference/individual_control.md),
+which then replaces `sigma` in the `traits` of the output so that
+[`maladaptation()`](https://provetelab.org/comdynamite/reference/maladaptation.md)
+and
+[`trait_change()`](https://provetelab.org/comdynamite/reference/trait_change.md)
+read the same width. Two life cycles are available, chosen by
+`selection` in
+[`individual_control()`](https://provetelab.org/comdynamite/reference/individual_control.md).
+
+## Selection on survival (the default)
+
+The demography of the model of Leibold et al. (2019), with overlapping
+generations. At each time step, in this order:
+
+1.  **Disturbance.** Each site loses all its individuals with
+    probability `disturbance`.
+
+2.  **Survival.** Each individual survives with probability \\(1 - d)
+    f(z, e)\\, where \\d\\ is `mortality` and \\e\\ the environment of
+    its own microsite: that of the site plus a deviation drawn once, at
+    the start, from \\N(0, s^2)\\ with \\s\\ the `microsite_sd`. The
+    phenotype and the microsite of an individual do not change, so
+    neither does its survival probability.
+
+3.  **Births.** With \\N_j\\ survivors of all species in site \\j\\,
+    each of them contributes \\1 - N_j / K\\ (0 when \\N_j \ge K\\),
+    where \\K\\ is `capacity`. The offspring assigned to site \\p\\
+    number \$\$x_p = b \sum_j N_j \left(1 - \frac{N_j}{K}\right) P(j \to
+    p),\$\$ with \\b\\ the `birth` rate, \\P(p \to p) = 1 - m\\ and
+    \\P(j \to p) = m k\_{jp}\\ for the other sites, where \\m\\ is
+    `dispersal` and \\k\_{jp}\\ the kernel of the landscape
+    (`landscape$dispersal`: the probability that an emigrant from \\j\\
+    reaches \\p\\; uniform on spatially implicit landscapes). \\x_p\\ is
+    rounded to the nearest whole number, and a value below 1 becomes 1
+    with that probability.
+
+4.  **Settlement.** The offspring of a site take empty microsites drawn
+    at random, up to the number of empty microsites (`microsites` minus
+    the survivors), and the others are lost. The mother of each
+    offspring is drawn in two steps: the site \\j\\ with probability
+    proportional to \\N_j (1 - N_j / K) P(j \to p)\\, then one of its
+    survivors, of any species, with equal probabilities. The offspring
+    has the species of its mother. With sexual inheritance, the father
+    is drawn with equal probabilities among the survivors of the species
+    of the mother in her site, the mother included. Recruits do not
+    reproduce in the step in which they are born.
+
+Fecundity does not depend on the phenotype: selection acts through
+survival alone, at every step of the life of an individual. A generation
+lasts about \\1 / d\\ steps. Because births fall as a site fills, a site
+near its equilibrium exports few offspring: the immigrants that recruit
+per generation are far fewer than \\b K m / d\\, the value for sites far
+below `capacity`. On a torus
+([`landscape_grid()`](https://provetelab.org/comdynamite/reference/landscape_grid.md)
+with `torus = TRUE`), where the kernel is symmetric, every site draws
+the share \\m\\ of its parental weights from the other sites, as in the
+model of Leibold et al. (2019); elsewhere the kernel is normalised by
+source, as in the rest of the package, and sites at the edge receive
+less.
+
+## Selection on fecundity
+
+With `selection = "fecundity"`, generations do not overlap and
+recruitment is a lottery, as in `recruitment = "lottery"` of
+[`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md)
+with `mortality = 1`. At each time step, which is one generation:
+
+1.  **Reproduction.** Each individual leaves a Poisson number of
+    offspring with mean \\r\_{max} f(z, E)\\, with \\r\_{max}\\ of its
+    species in `traits` and \\E\\ the environment of its site.
+
+2.  **Dispersal.** Each offspring leaves its site with probability
+    `dispersal` and reaches another one drawn from the kernel of the
+    landscape.
+
+3.  **Lottery.** In each site, the `microsites` are filled by a draw
+    without replacement among the offspring present, local and
+    immigrant; if they are fewer than the microsites, all recruit. All
+    adults die.
+
+4.  **Disturbance.** Each site loses all its recruits with probability
+    `disturbance`.
+
+The mother of an offspring is the individual that produced it. With
+sexual inheritance, the father is drawn among the adults of the species
+of the mother in her site, before dispersal, with probability
+proportional to the fitness of their phenotypes, so that selection acts
+equally through both parents; the mother can be drawn. `capacity`,
+`birth`, `mortality` and `microsite_sd` of
+[`individual_control()`](https://provetelab.org/comdynamite/reference/individual_control.md)
+are not used. Without genetic or environmental variance, this is the
+lottery of the population engine, with which it agrees in distribution
+(a test of the package).
+
+## Inheritance
+
+The genetic settings come from
+[`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md).
+Without `loci`, the model is infinitesimal: founders have the optimum of
+their species plus a deviation from \\N(0, G)\\, with \\G\\ the
+`genetic_var`. With `inheritance = "sexual"` in
+[`individual_control()`](https://provetelab.org/comdynamite/reference/individual_control.md),
+an offspring has the mean of the breeding values of its parents plus a
+segregation deviation from \\N(0, G / 2)\\, of constant variance (Bulmer
+1971); with `"clonal"`, it has the breeding value of its mother. With
+`mutation_var`, a deviation from \\N(0, V_m)\\ is added to every
+offspring. With \\G = 0\\ and no mutation, every individual keeps the
+optimum of its species and there is no evolution.
+
+With `loci`, each individual carries `n` diploid loci with two alleles
+and its breeding value is `origin` plus `effect` times its number of
+copies of allele 1. Founders have genotypes drawn from the allele
+frequencies that give the optimum of their species (the first loci fixed
+for allele 1, as in
+[`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md)),
+so that they have no variance when the optimum is a whole number of
+alleles. Each parent passes one of its two copies of each locus,
+independently among loci (free recombination), and each copy passed
+changes into the other allele with probability `mutation`. `loci` need
+sexual inheritance.
+
+The other settings of
+[`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md)
+describe the dynamics of population means and have no place here:
+`ne_ratio`, `plasticity`, `steps_per_generation`, `founder`,
+`immigrant_selection` and `variance_selection` must keep their defaults,
+and several traits (covariance matrices) are not available; the function
+stops otherwise. Drift, founder effects, the loss of variance to
+selection and the selection of immigrants follow from the individuals.
+
+## References
+
+Leibold, M. A., Urban, M. C., De Meester, L., Klausmeier, C. A., &
+Vanoverbeke, J. (2019). Regional neutrality evolves through local
+adaptive niche evolution. *Proceedings of the National Academy of
+Sciences*, 116, 2612–2617.
+[doi:10.1073/pnas.1808615116](https://doi.org/10.1073/pnas.1808615116)
+
+Urban, M. C., & De Meester, L. (2009). Community monopolization: local
+adaptation enhances priority effects in an evolving metacommunity.
+*Proceedings of the Royal Society B*, 276, 4129–4138.
+[doi:10.1098/rspb.2009.1382](https://doi.org/10.1098/rspb.2009.1382)
+
+Bulmer, M. G. (1971). The effect of selection on genetic variability.
+*The American Naturalist*, 105, 201–211.
+[doi:10.1086/282718](https://doi.org/10.1086/282718)
+
+## See also
+
+[`individual_control()`](https://provetelab.org/comdynamite/reference/individual_control.md)
+for the life cycle and
+[`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md)
+for the genetic settings.
+
+Other simulate metacommunities:
+[`adaptive_dynamics()`](https://provetelab.org/comdynamite/reference/adaptive_dynamics.md),
+[`as_metacommunity()`](https://provetelab.org/comdynamite/reference/as_metacommunity.md),
+[`colonisation_history()`](https://provetelab.org/comdynamite/reference/colonisation_history.md),
+[`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md),
+[`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md),
+[`genetic_matrices()`](https://provetelab.org/comdynamite/reference/genetic_matrices.md),
+[`growth_rates()`](https://provetelab.org/comdynamite/reference/growth_rates.md),
+[`individual_control()`](https://provetelab.org/comdynamite/reference/individual_control.md),
+[`logistic_gradients()`](https://provetelab.org/comdynamite/reference/logistic_gradients.md),
+[`maladaptation()`](https://provetelab.org/comdynamite/reference/maladaptation.md),
+[`mc_dynamics()`](https://provetelab.org/comdynamite/reference/mc_dynamics.md),
+[`persistence()`](https://provetelab.org/comdynamite/reference/persistence.md),
+[`range_history()`](https://provetelab.org/comdynamite/reference/range_history.md),
+[`simulate_evolving_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_evolving_metacommunity.md),
+[`simulate_logistic()`](https://provetelab.org/comdynamite/reference/simulate_logistic.md),
+[`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md),
+[`simulate_static()`](https://provetelab.org/comdynamite/reference/simulate_static.md),
+[`speciation_control()`](https://provetelab.org/comdynamite/reference/speciation_control.md),
+[`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md),
+[`trophic_levels()`](https://provetelab.org/comdynamite/reference/trophic_levels.md),
+[`trophic_stats()`](https://provetelab.org/comdynamite/reference/trophic_stats.md)
+
+## Examples
+
+``` r
+set.seed(1)
+# two kinds of sites on a 4 x 4 torus, each filled by the species adapted to it
+ls <- landscape_grid(side = 4, disp_scale = 0.5)
+ls$env <- rep(c(40, 60), 8)
+traits <- data.frame(optimum = c(40, 60), sigma = 20, r_max = 5,
+                     row.names = c("sp1", "sp2"))
+initial <- cbind(sp1 = (ls$env == 40) * 40, sp2 = (ls$env == 60) * 40)
+# ten loci of effect 5, as in Leibold et al. (2019), with selection on survival
+sim <- simulate_individuals(
+  ls, traits, initial, dispersal = 0.01, n_steps = 200, record_steps = c(100, 200),
+  evolution = evolution_control(env_var = 4,
+                                loci = list(n = 10, effect = 5, mutation = 1e-3)),
+  control = individual_control(microsites = 60, capacity = 40, microsite_sd = 2))
+#> simulate_individuals() implements the method of:
+#>   Leibold, M. A., Urban, M. C., De Meester, L., Klausmeier, C. A., & Vanoverbeke, J. (2019). Regional neutrality evolves through local adaptive niche evolution. Proceedings of the National Academy of Sciences, 116, 2612-2617. https://doi.org/10.1073/pnas.1808615116
+#> Please cite these papers together with comdynamite (citation("comdynamite")).
+#> This message is shown once per session; options(comdynamite.cite = FALSE) turns it off.
+sim
+#> <mc_sim> 16 sites x 2 species
+#> species persisting: 2 of 2 
+#> mean local richness: 1.06 
+#> recorded steps: 2 
+sim$demography
+#>         steps individuals occupied adults occupied_adults deaths recruits
+#> step100   100       67637     1600  60083            1600   7508     7554
+#> step200   100       67648     1600  60076            1600   7584     7572
+#>         immigrants extinctions
+#> step100         84           0
+#> step200         91           0
+head(maladaptation(sim))
+#>    site species abundance env phenotype  deviation since_change    distance
+#> 1 site1     sp1        43  40  39.88372  0.1162791          200 0.005772455
+#> 2 site2     sp2        41  60  59.51220  0.4878049          200 0.024201718
+#> 3 site3     sp1        44  40  39.88636  0.1136364          200 0.005641547
+#> 4 site4     sp2        40  60  60.12500 -0.1250000          200 0.006214178
+#> 5 site5     sp1        45  40  40.11111 -0.1111111          200 0.005516445
+#> 6 site6     sp2        43  60  57.55814  2.4418605          200 0.120536792
+#>           load
+#> 1 1.666048e-05
+#> 2 2.928187e-04
+#> 3 1.591340e-05
+#> 4 1.930781e-05
+#> 5 1.521547e-05
+#> 6 7.238236e-03
+# selection on fecundity with a lottery, infinitesimal model
+sim2 <- simulate_individuals(
+  ls, traits, initial, dispersal = 0.05, n_steps = 50, record_steps = 50,
+  evolution = evolution_control(genetic_var = 4, env_var = 4),
+  control = individual_control(selection = "fecundity", microsites = 40))
+round(sim2$evolution$genetic_variance, 1)
+#>        sp1 sp2
+#> site1  4.6  NA
+#> site2  2.0 3.6
+#> site3  3.3  NA
+#> site4  0.1 3.0
+#> site5  3.6  NA
+#> site6  1.2 2.3
+#> site7  3.1 0.6
+#> site8  8.7 5.9
+#> site9  4.7 3.7
+#> site10  NA 3.1
+#> site11 3.1  NA
+#> site12  NA 5.6
+#> site13 5.4 2.3
+#> site14 0.6 6.7
+#> site15 2.9 4.3
+#> site16 4.1 1.7
+```
