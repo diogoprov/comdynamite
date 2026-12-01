@@ -76,6 +76,16 @@ method_papers <- list(
     title = "Rapid evolution and the convergence of ecological and evolutionary time",
     journal = "Ecology Letters", volume = "8", pages = "1114--1127",
     doi = "10.1111/j.1461-0248.2005.00812.x"),
+  beddington1975 = list(
+    authors = "Beddington, J. R.", year = 1975,
+    title = paste("Mutual interference between parasites or predators and its effect on",
+                  "searching efficiency"),
+    journal = "Journal of Animal Ecology", volume = "44", pages = "331--340",
+    doi = "10.2307/3866"),
+  deangelis1975 = list(
+    authors = c("DeAngelis, D. L.", "Goldstein, R. A.", "O'Neill, R. V."), year = 1975,
+    title = "A model for trophic interaction", journal = "Ecology", volume = "56",
+    pages = "881--892", doi = "10.2307/1936298"),
   haegeman2014 = list(
     authors = c("Haegeman, B.", "Loreau, M."), year = 2014,
     title = paste("General relationships between consumer dispersal, resource dispersal and",
@@ -208,7 +218,7 @@ method_functions <- list(
   community_index = "taudiere2016",
   trait_flex = "leps2011",
   trait_change = c("ellner2011", "hairston2005", "price1970", "leps2011"),
-  trophic_control = "haegeman2014",
+  trophic_control = c("haegeman2014", "beddington1975", "deangelis1975"),
   dormancy_control = c("wisnoski2022", "wisnoski2019"),
   adaptive_dynamics = c("geritz1998", "guariento2026"),
   wright = "richardson2014",

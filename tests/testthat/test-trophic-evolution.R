@@ -195,3 +195,22 @@ test_that("the inputs of trait_attack and of evolution with trophic are checked"
   expect_error(te_run(trophic_control(a), te_evolution(0.5, 0.05), recruitment = "lottery",
                       microsites = 10), "lottery")
 })
+
+test_that("interference enters the response with an evolving trait", {
+  # constant multipliers: the step is the one without evolution
+  flat <- list(N = list(consumption = function(x) 0 * x + 1,
+                        vulnerability = function(x) 0 * x + 1))
+  settings <- function(trait) {
+    trophic_control(te_attack(), handling = 0.1, efficiency = 0.2,
+                    mortality = c(R = 0, N = 0.3, P = 0.2), step_length = 0.1,
+                    deterministic = TRUE, trait_attack = trait,
+                    interference = c(R = 0, N = 0.5, P = 2))
+  }
+  with_trait <- te_run(settings(flat), te_evolution(0.6, 0.05), n_steps = 3)
+  without <- te_run(settings(NULL), NULL, n_steps = 3)
+  expect_equal(with_trait$abundance, without$abundance)
+  plain <- te_run(trophic_control(te_attack(), handling = 0.1, efficiency = 0.2,
+                                  mortality = c(R = 0, N = 0.3, P = 0.2), step_length = 0.1,
+                                  deterministic = TRUE), NULL, n_steps = 3)
+  expect_gt(plain$abundance[1, "P"], without$abundance[1, "P"])
+})

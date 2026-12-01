@@ -1,5 +1,8 @@
 # comdynamite (development version)
 
+- `trophic_control()` gains `interference`, the coefficient of mutual interference among
+  consumers of the same species (a Beddington-DeAngelis functional response; Beddington
+  1975; DeAngelis et al. 1975). With the default of 0, results are as before.
 - New `simulate_individuals()`, an individual-based engine in pure R: each individual has a
   microsite, a species, a breeding value and a phenotype, and the output is an `mc_sim`
   object, so that `summary_stats()`, `persistence()`, `maladaptation()`, `trait_change()` and
