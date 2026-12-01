@@ -44,6 +44,22 @@
 # the mean number of individuals per occupied patch over the last 1000 generations (expected
 # near 380) and the mean number of immigrant recruits per patch and generation with m =
 # 1.25e-3 (expected near 0.5).
+#
+# Result (2026-11-30, 30.7 min on 12 cores): H-D1 and H-D2 were supported, so the engine gave
+# the local dominance of their model. With m = 1.25e-3, at generation 5000, 9 of 10 runs kept
+# both species, and of their 875 occupied patches 50.5% were held by the pre-adapted species,
+# 43.2% were switched and 6.3% were shared (switched patches 30 to 61 per run, shared 3 to 10);
+# at generation 10,000 the shares were 47.8%, 45.2% and 6.9%. A patch received 0.58 immigrant
+# recruits per generation, near the expected 0.5, and held 371 individuals after the survival
+# draws (418 after settlement). Sweep: with m = 1.25e-4 (0.045 immigrants per generation)
+# 51.3% of the patches were switched and 0.5% shared, but species were lost (6 of 10 runs kept
+# both at generation 5000 and 1 at 10,000); with m = 1.25e-2 (5.8 immigrants per generation)
+# 97.9% of the patches were held by the pre-adapted species, as in our earlier translations.
+# The local dominance that none of our engines reproduced therefore seems to come from our
+# translation of their dispersal (10 recruited immigrants per generation, against about 0.5 in
+# their model) rather than from a missing mechanism (interpretation). This run changed several
+# things at once (births, realised dispersal, 600 microsites, microsite variation and torus
+# distances), so the role of each is not isolated, although the sweep points to dispersal.
 
 # ---- implementation ----------------------------------------------------------------------------
 #
