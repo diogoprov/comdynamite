@@ -11,6 +11,11 @@
   emigration that falls with prey and interference among predators all left the unique
   fraction of the predator unchanged by disturbance, whereas in the experiment it fell from
   0.29 to 0.07.
+- A second test of the replication of Livingston et al. (2017), with criteria fixed before
+  running (`data-raw/livingston_disturbance.R`), added the weekly renewal of the medium, the
+  fresh resources of a replaced dish and the cysts of the predator. Neither mechanism was
+  supported: the unique fraction of the predator now falls with disturbance, but it starts
+  too high and falls by a quarter instead of three quarters.
 - New `simulate_individuals()`, an individual-based engine in pure R: each individual has a
   microsite, a species, a breeding value and a phenotype, and the output is an `mc_sim`
   object, so that `summary_stats()`, `persistence()`, `maladaptation()`, `trait_change()` and
