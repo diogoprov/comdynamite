@@ -1,0 +1,830 @@
+#' Individual-based metacommunity with evolution
+#'
+#' Simulates a metacommunity in which every individual is followed: it lives in a microsite of
+#' a site, belongs to a species and carries a breeding value for the niche optimum and the
+#' phenotype that selection sees. Competition is for the microsites of a site, shared by all
+#' species. It is the individual-based counterpart of [simulate_metacommunity()], which
+#' follows the abundance and the mean of each population: here drift, founder effects, the
+#' loss of genetic variance and the removal of maladapted immigrants one by one arise from the
+#' fate of the individuals rather than from equations for the mean. The output has the class
+#' `mc_sim`, so that the functions for simulations of [simulate_metacommunity()] apply.
+#'
+#' The breeding value \eqn{a}{a} of an individual is inherited (see the section Inheritance)
+#' and its phenotype is \eqn{z = a + \epsilon}{z = a + e}, with
+#' \eqn{\epsilon \sim N(0, V_E)}{e ~ N(0, VE)} drawn once, when the individual takes its
+#' microsite (`env_var` of `evolution`). The fitness of a phenotype in the environment
+#' \eqn{E}{E} is the Gaussian response of [growth_rates()],
+#' \deqn{f(z, E) = \exp\left(-\frac{(z - E)^2}{2 \sigma^2}\right),}{f(z, E) = exp(-(z - E)^2 /
+#' (2 sigma^2)),}
+#' with the niche breadth \eqn{\sigma}{sigma} of the species in `traits`. Two life cycles are
+#' available, chosen by `selection` in [individual_control()].
+#'
+#' @section Selection on survival (the default):
+#' The demography of the model of Leibold et al. (2019), with overlapping generations. At each
+#' time step, in this order:
+#'
+#' 1. **Disturbance.** Each site loses all its individuals with probability `disturbance`.
+#' 2. **Survival.** Each individual survives with probability \eqn{(1 - d) f(z, e)}{(1 - d)
+#'    f(z, e)}, where \eqn{d}{d} is `mortality` and \eqn{e}{e} the environment of its own
+#'    microsite: that of the site plus a deviation drawn once, at the start, from
+#'    \eqn{N(0, s^2)}{N(0, s^2)} with \eqn{s}{s} the `microsite_sd`. The phenotype and the
+#'    microsite of an individual do not change, so neither does its survival probability.
+#' 3. **Births.** With \eqn{N_j}{N_j} survivors of all species in site \eqn{j}{j}, each of them
+#'    contributes \eqn{1 - N_j / K}{1 - N_j / K} (0 when \eqn{N_j \ge K}{N_j >= K}), where
+#'    \eqn{K}{K} is `capacity`. The offspring assigned to site \eqn{p}{p} number
+#'    \deqn{x_p = b \sum_j N_j \left(1 - \frac{N_j}{K}\right) P(j \to p),}{x_p = b sum_j N_j
+#'    (1 - N_j / K) P(j -> p),}
+#'    with \eqn{b}{b} the `birth` rate, \eqn{P(p \to p) = 1 - m}{P(p -> p) = 1 - m} and
+#'    \eqn{P(j \to p) = m k_{jp}}{P(j -> p) = m k_jp} for the other sites, where \eqn{m}{m} is
+#'    `dispersal` and \eqn{k_{jp}}{k_jp} the kernel of the landscape (`landscape$dispersal`:
+#'    the probability that an emigrant from \eqn{j}{j} reaches \eqn{p}{p}; uniform on spatially
+#'    implicit landscapes). \eqn{x_p}{x_p} is rounded to the nearest whole number, and a value
+#'    below 1 becomes 1 with that probability.
+#' 4. **Settlement.** The offspring of a site take empty microsites drawn at random, up to the
+#'    number of empty microsites (`microsites` minus the survivors), and the others are lost.
+#'    The mother of each offspring is drawn in two steps: the site \eqn{j}{j} with probability
+#'    proportional to \eqn{N_j (1 - N_j / K) P(j \to p)}{N_j (1 - N_j / K) P(j -> p)}, then one
+#'    of its survivors, of any species, with equal probabilities. The offspring has the species
+#'    of its mother. With sexual inheritance, the father is drawn with equal probabilities
+#'    among the survivors of the species of the mother in her site, the mother included.
+#'    Recruits do not reproduce in the step in which they are born.
+#'
+#' Fecundity does not depend on the phenotype: selection acts through survival alone, at every
+#' step of the life of an individual. A generation lasts about \eqn{1 / d}{1 / d} steps.
+#' Because births fall as a site fills, a site near its equilibrium exports few offspring: the
+#' immigrants that recruit per generation are far fewer than \eqn{b K m / d}{b K m / d}, the
+#' value for sites far below `capacity`. On a torus ([landscape_grid()] with `torus = TRUE`),
+#' where the kernel is symmetric, every site draws the share \eqn{m}{m} of its parental weights
+#' from the other sites, as in the model of Leibold et al. (2019); elsewhere the kernel is
+#' normalised by source, as in the rest of the package, and sites at the edge receive less.
+#'
+#' @section Selection on fecundity:
+#' With `selection = "fecundity"`, generations do not overlap and recruitment is a lottery, as
+#' in `recruitment = "lottery"` of [simulate_metacommunity()] with `mortality = 1`. At each
+#' time step, which is one generation:
+#'
+#' 1. **Reproduction.** Each individual leaves a Poisson number of offspring with mean
+#'    \eqn{r_{max} f(z, E)}{r_max f(z, E)}, with \eqn{r_{max}}{r_max} of its species in `traits`
+#'    and \eqn{E}{E} the environment of its site.
+#' 2. **Dispersal.** Each offspring leaves its site with probability `dispersal` and reaches
+#'    another one drawn from the kernel of the landscape.
+#' 3. **Lottery.** In each site, the `microsites` are filled by a draw without replacement
+#'    among the offspring present, local and immigrant; if they are fewer than the microsites,
+#'    all recruit. All adults die.
+#' 4. **Disturbance.** Each site loses all its recruits with probability `disturbance`.
+#'
+#' The mother of an offspring is the individual that produced it. With sexual inheritance, the
+#' father is drawn among the adults of the species of the mother in her site, before
+#' dispersal, with probability proportional to the fitness of their phenotypes, so that
+#' selection acts equally through both parents; the mother can be drawn. `capacity`, `birth`,
+#' `mortality` and `microsite_sd` of [individual_control()] are not used. Without genetic or
+#' environmental variance, this is the lottery of the population engine, with which it agrees
+#' in distribution (a test of the package).
+#'
+#' @section Inheritance:
+#' The genetic settings come from [evolution_control()]. Without `loci`, the model is
+#' infinitesimal: founders have the optimum of their species plus a deviation from
+#' \eqn{N(0, G)}{N(0, G)}, with \eqn{G}{G} the `genetic_var`. With `inheritance = "sexual"` in
+#' [individual_control()], an offspring has the mean of the breeding values of its parents
+#' plus a segregation deviation from \eqn{N(0, G / 2)}{N(0, G / 2)}, of constant variance
+#' (Bulmer 1971); with `"clonal"`, it has the breeding value of its mother. With
+#' `mutation_var`, a deviation from \eqn{N(0, V_m)}{N(0, Vm)} is added to every offspring. With
+#' \eqn{G = 0}{G = 0} and no mutation, every individual keeps the optimum of its species and
+#' there is no evolution.
+#'
+#' With `loci`, each individual carries `n` diploid loci with two alleles and its breeding
+#' value is `origin` plus `effect` times its number of copies of allele 1. Founders have
+#' genotypes drawn from the allele frequencies that give the optimum of their species (the
+#' first loci fixed for allele 1, as in [evolution_control()]), so that they have no variance
+#' when the optimum is a whole number of alleles. Each parent passes one of its two copies of
+#' each locus, independently among loci (free recombination), and each copy passed changes
+#' into the other allele with probability `mutation`. `loci` need sexual inheritance.
+#'
+#' The other settings of [evolution_control()] describe the dynamics of population means and
+#' have no place here: `ne_ratio`, `plasticity`, `steps_per_generation`, `founder`,
+#' `immigrant_selection` and `variance_selection` must keep their defaults, and several traits
+#' (covariance matrices) are not available; the function stops otherwise. Drift, founder
+#' effects, the loss of variance to selection and the selection of immigrants follow from the
+#' individuals.
+#'
+#' @param landscape An `mc_landscape` object, from [landscape_implicit()], [landscape_grid()],
+#'   [landscape_points()] or [landscape_matrix()]. Its `env` is the environment of each site,
+#'   constant through time, and its `dispersal` the kernel among sites.
+#' @param traits Data frame of species traits from [species_traits()], with the columns
+#'   `optimum`, `sigma` and `r_max` and one row per species. `r_max` is used with
+#'   `selection = "fecundity"` only.
+#' @param initial Matrix (sites x species) with the whole number of individuals of each species
+#'   in each site at the start, with species names in its columns; no site may hold more
+#'   individuals than `microsites`. There are no seeds from outside: species absent from
+#'   `initial` never appear.
+#' @param dispersal Probability that an offspring is born or settles in a site other than
+#'   that of its mother (\eqn{m}{m} above), one number between 0 and 1.
+#' @param n_steps Number of time steps, one whole number, 1 or more.
+#' @param record_steps Optional steps at which the populations are recorded, a numeric vector
+#'   without `NA`; steps outside 1 to `n_steps` are dropped.
+#' @param disturbance Probability that a site loses all its individuals at each time step: one
+#'   value between 0 and 1 (0, the default, for none), or a matrix of sites x steps, as in
+#'   [simulate_metacommunity()].
+#' @param evolution Genetic settings from [evolution_control()]: `genetic_var`, `env_var`,
+#'   `mutation_var` and `loci` are used (see the section Inheritance). `NULL` (the default)
+#'   is `evolution_control(genetic_var = 0)`: no genetic or environmental variance.
+#' @param control Settings of the individuals and of their life cycle, from
+#'   [individual_control()].
+#' @return An `mc_sim` object, as from [simulate_metacommunity()]: a list with `abundance`
+#'   (sites x species at the last step), `history` (sites x species x recorded steps, or `NULL`
+#'   without `record_steps`), `record_steps`, `n_steps`, the `landscape`, `traits`, `dispersal`,
+#'   `disturbance` and `control` used, `tree` when the traits carry one, and
+#'   * `evolution`: a list with the mean breeding value of each population at the last step
+#'     (`genetic`) and at `record_steps` (`history`), the variance of the breeding values among
+#'     its individuals (\eqn{n - 1}{n - 1} in the denominator; `genetic_variance` and
+#'     `variance_history`; `NA` for fewer than two individuals), the mean phenotype
+#'     (`phenotype`), `plastic` (zero: there is no plasticity), the environment
+#'     (`environment`, `environment_history`, `reference`, `since_change`) and the `settings`;
+#'     with `loci`, also `allele_frequency`, an array of sites x species x loci with the
+#'     frequency of allele 1 in each population at the last step. `NA` where a population is
+#'     absent;
+#'   * `demography`: a matrix with one row per recorded step and the sums, over the steps since
+#'     the previous record, of the number of `steps`, the `individuals` and the `occupied`
+#'     sites at the end of each step, the `adults` that could reproduce, the `recruits`, the
+#'     `immigrants` (recruits whose mother was in another site) and the `extinctions` (sites
+#'     disturbed); with selection on survival, also `occupied_adults` (sites with survivors)
+#'     and `deaths`; with selection on fecundity, also `offspring`. `NULL` without
+#'     `record_steps`;
+#'   * `individuals`: with `snapshots = TRUE`, a list with one data frame per recorded step,
+#'     one row per individual, with its `site`, `species`, `breeding_value` and `phenotype`;
+#'     otherwise `NULL`.
+#'
+#'   [summary_stats()], [persistence()], [maladaptation()], [trait_change()] and
+#'   [sample_individuals()] take the object as they take one of [simulate_metacommunity()];
+#'   they read the means and variances of the populations, not the snapshots.
+#' @references Leibold, M. A., Urban, M. C., De Meester, L., Klausmeier, C. A., & Vanoverbeke, J.
+#'   (2019). Regional neutrality evolves through local adaptive niche evolution.
+#'   *Proceedings of the National Academy of Sciences*, 116, 2612--2617.
+#'   \doi{10.1073/pnas.1808615116}
+#'
+#'   Urban, M. C., & De Meester, L. (2009). Community monopolization: local adaptation enhances
+#'   priority effects in an evolving metacommunity. *Proceedings of the Royal Society B*, 276,
+#'   4129--4138. \doi{10.1098/rspb.2009.1382}
+#'
+#'   Bulmer, M. G. (1971). The effect of selection on genetic variability. *The American
+#'   Naturalist*, 105, 201--211. \doi{10.1086/282718}
+#' @family simulate metacommunities
+#' @seealso [individual_control()] for the life cycle and [evolution_control()] for the
+#'   genetic settings.
+#' @examples
+#' set.seed(1)
+#' # two kinds of sites on a 4 x 4 torus, each filled by the species adapted to it
+#' ls <- landscape_grid(side = 4, disp_scale = 0.5)
+#' ls$env <- rep(c(40, 60), 8)
+#' traits <- data.frame(optimum = c(40, 60), sigma = 20, r_max = 5,
+#'                      row.names = c("sp1", "sp2"))
+#' initial <- cbind(sp1 = (ls$env == 40) * 40, sp2 = (ls$env == 60) * 40)
+#' # ten loci of effect 5, as in Leibold et al. (2019), with selection on survival
+#' sim <- simulate_individuals(
+#'   ls, traits, initial, dispersal = 0.01, n_steps = 200, record_steps = c(100, 200),
+#'   evolution = evolution_control(env_var = 4,
+#'                                 loci = list(n = 10, effect = 5, mutation = 1e-3)),
+#'   control = individual_control(microsites = 60, capacity = 40, microsite_sd = 2))
+#' sim
+#' sim$demography
+#' head(maladaptation(sim))
+#' # selection on fecundity with a lottery, infinitesimal model
+#' sim2 <- simulate_individuals(
+#'   ls, traits, initial, dispersal = 0.05, n_steps = 50, record_steps = 50,
+#'   evolution = evolution_control(genetic_var = 4, env_var = 4),
+#'   control = individual_control(selection = "fecundity", microsites = 40))
+#' round(sim2$evolution$genetic_variance, 1)
+#' @export
+simulate_individuals <- function(landscape, traits, initial, dispersal = 0.01, n_steps = 1000,
+                                 record_steps = NULL, disturbance = 0, evolution = NULL,
+                                 control = individual_control()) {
+  cite_method("simulate_individuals")
+  st <- individuals_inputs(landscape, traits, initial, dispersal, n_steps, record_steps,
+                           disturbance, evolution, control)
+  run <- if (control$selection == "survival") individuals_survival(st) else
+    individuals_fecundity(st)
+  individuals_output(st, run)
+}
+
+#' Life cycle of an individual-based simulation
+#'
+#' Settings of the individuals of [simulate_individuals()]: how selection acts, how breeding
+#' values are inherited, and the demography of a site. The defaults of `selection`,
+#' `microsites`, `capacity`, `birth` and `mortality` are those of the model of Leibold et al.
+#' (2019); the genetic settings are those of [evolution_control()].
+#'
+#' @param selection `"survival"` (the default) for the demography of Leibold et al. (2019),
+#'   with overlapping generations, survival that depends on the phenotype and births that fall
+#'   as a site fills, or `"fecundity"` for generations that do not overlap, fecundity that
+#'   depends on the phenotype and a lottery for the microsites. See the sections of
+#'   [simulate_individuals()].
+#' @param inheritance `"sexual"` (the default): an offspring has two parents of the same
+#'   species and site; or `"clonal"`: it has the breeding value of its mother. Explicit `loci`
+#'   need `"sexual"`.
+#' @param microsites Number of microsites of each site, the most individuals it can hold: one
+#'   whole number, 1 or more.
+#' @param capacity With `selection = "survival"`, the number of individuals \eqn{K}{K} at
+#'   which the births of a site stop: one finite number greater than 0. With fewer `microsites`
+#'   than `capacity`, births never stop and the microsites limit the site.
+#' @param birth With `selection = "survival"`, the birth rate \eqn{b}{b} per individual and
+#'   step in an empty site: one finite number greater than 0.
+#' @param mortality With `selection = "survival"`, the probability \eqn{d}{d} that an
+#'   individual dies in a step whatever its phenotype: one number from 0 and less than 1. A
+#'   generation lasts about `1 / mortality` steps.
+#' @param microsite_sd With `selection = "survival"`, the standard deviation of the
+#'   environment among the microsites of a site, in the units of the environment: one finite
+#'   number, 0 (the default, for none) or more.
+#' @param snapshots Should the individuals present at each recorded step be kept (their site,
+#'   species, breeding value and phenotype)? `TRUE` or `FALSE` (the default); they can take
+#'   much memory.
+#' @return A list of class `individual_control` with the settings, to pass as `control`.
+#' @references Leibold, M. A., Urban, M. C., De Meester, L., Klausmeier, C. A., & Vanoverbeke, J.
+#'   (2019). Regional neutrality evolves through local adaptive niche evolution.
+#'   *Proceedings of the National Academy of Sciences*, 116, 2612--2617.
+#'   \doi{10.1073/pnas.1808615116}
+#' @family simulate metacommunities
+#' @examples
+#' individual_control()
+#' individual_control(selection = "fecundity", inheritance = "clonal", microsites = 100)
+#' @export
+individual_control <- function(selection = c("survival", "fecundity"),
+                               inheritance = c("sexual", "clonal"), microsites = 600,
+                               capacity = 400, birth = 2, mortality = 0.1, microsite_sd = 0,
+                               snapshots = FALSE) {
+  selection <- match.arg(selection)
+  inheritance <- match.arg(inheritance)
+  check_count(microsites, "microsites", max = .Machine$integer.max)
+  check_number(capacity, "capacity", lower = 0, open = c(TRUE, FALSE))
+  check_number(birth, "birth", lower = 0, open = c(TRUE, FALSE))
+  check_number(mortality, "mortality", lower = 0, upper = 1, open = c(FALSE, TRUE))
+  check_number(microsite_sd, "microsite_sd", lower = 0)
+  check_flag(snapshots, "snapshots")
+  structure(list(selection = selection, inheritance = inheritance,
+                 microsites = as.integer(microsites), capacity = capacity, birth = birth,
+                 mortality = mortality, microsite_sd = microsite_sd, snapshots = snapshots),
+            class = "individual_control")
+}
+
+#' @export
+print.individual_control <- function(x, ...) {
+  cat("<individual_control> selection on", x$selection, "|", x$inheritance, "inheritance |",
+      x$microsites, "microsites per site\n")
+  if (x$selection == "survival") {
+    cat("capacity =", format(x$capacity), "| birth =", format(x$birth), "| mortality =",
+        format(x$mortality), "| SD among microsites =", format(x$microsite_sd), "\n")
+  }
+  invisible(x)
+}
+
+#' the checked inputs of simulate_individuals() and what its two life cycles share, as a list:
+#' the environment, the names, the kernel, the genetic settings (`gen`) and the recorded steps
+#' @noRd
+individuals_inputs <- function(landscape, traits, initial, dispersal, n_steps, record_steps,
+                               disturbance, evolution, control) {
+  if (!inherits(landscape, "mc_landscape")) {
+    stop("`landscape` must be an `mc_landscape` object, such as one from ",
+         "`landscape_implicit()` or `landscape_grid()`", call. = FALSE)
+  }
+  if (!inherits(control, "individual_control")) {
+    stop("`control` must come from `individual_control()`", call. = FALSE)
+  }
+  if (!is.data.frame(traits)) {
+    stop("`traits` must be a data frame from `species_traits()`: simulate_individuals() ",
+         "takes a niche of one axis", call. = FALSE)
+  }
+  tree <- attr(traits, "tree")
+  traits <- individuals_traits(traits)
+  check_count(n_steps, "n_steps")
+  check_number(dispersal, "dispersal", lower = 0, upper = 1)
+  mc_check_steps(numeric(0), record_steps)
+  env <- landscape$env
+  m <- length(env)
+  k <- nrow(traits)
+  mc_check_disturbance(disturbance, m, n_steps)
+  sites <- paste0("site", seq_len(m))
+  species <- rownames(traits)
+  if (missing(initial) || is.null(initial)) {
+    stop("`initial` is needed: a matrix of sites x species with the individuals at the start",
+         call. = FALSE)
+  }
+  initial <- mc_initial(initial, NULL, sites, species)
+  dimnames(initial) <- list(sites, species)
+  if (any(rowSums(initial) > control$microsites)) {
+    stop("`initial` has more individuals in a site than its `microsites` (",
+         control$microsites, ")", call. = FALSE)
+  }
+  if (sum(initial) == 0) stop("`initial` has no individuals", call. = FALSE)
+  gen <- individuals_genetics(evolution, control, traits)
+  if (control$microsites * as.numeric(m) * 2 * max(gen$n_loci, 1L) > .Machine$integer.max) {
+    stop("too many microsites: sites x `microsites` x 2 x loci must be below ",
+         .Machine$integer.max, call. = FALSE)
+  }
+  kernel <- landscape$dispersal
+  if (is.null(kernel)) {
+    kernel <- matrix(1 / max(m - 1, 1), m, m)
+    diag(kernel) <- 0
+  }
+  record_steps <- sort(unique(record_steps[record_steps >= 1 & record_steps <= n_steps]))
+  list(landscape = landscape, traits = traits, tree = tree, env = env, m = m, k = k,
+       sites = sites, species = species, labels = list(sites, species), initial = initial,
+       dispersal = dispersal, kernel = kernel, n_steps = n_steps, record_steps = record_steps,
+       step_names = if (length(record_steps)) step_label(record_steps) else character(0),
+       disturbance = disturbance, gen = gen,
+       control = control)
+}
+
+#' the traits of simulate_individuals() as a data frame, checked: finite optima, niche
+#' breadths greater than 0 and maximum growth rates of 0 or more
+#' @noRd
+individuals_traits <- function(traits) {
+  traits <- as_traits(traits)
+  niche <- traits[c("optimum", "sigma", "r_max")]
+  ok <- nrow(traits) >= 1 && all(vapply(niche, is.numeric, logical(1))) && !anyNA(niche)
+  if (!ok || !all(is.finite(c(traits$optimum, traits$r_max)), traits$sigma > 0,
+                  traits$r_max >= 0)) {
+    stop("`traits` needs finite `optimum`, `sigma` greater than 0 and finite `r_max` of 0 or ",
+         "more, without NA", call. = FALSE)
+  }
+  traits
+}
+
+#' the genetic settings of simulate_individuals() from `evolution` (NULL for none) and
+#' `control`: standard deviations per species and, with loci, the frequencies of the founders
+#' (species x loci). Stops at the settings of evolution_control() that describe population
+#' means
+#' @noRd
+individuals_genetics <- function(evolution, control, traits) {
+  if (is.null(evolution)) evolution <- evolution_control(genetic_var = 0)
+  if (!inherits(evolution, "mc_evolution")) {
+    stop("`evolution` must be `NULL` or come from `evolution_control()`", call. = FALSE)
+  }
+  individuals_check_evolution(evolution)
+  k <- nrow(traits)
+  each <- function(v, name) {
+    if (!length(v) %in% c(1, k)) {
+      stop("`", name, "` of `evolution` must be one value or one per species (", k, ")",
+           call. = FALSE)
+    }
+    rep_len(as.numeric(v), k)
+  }
+  loci <- evolution$loci
+  if (!is.null(loci) && control$inheritance != "sexual") {
+    stop("`loci` need `inheritance = \"sexual\"` in `individual_control()`", call. = FALSE)
+  }
+  g <- each(evolution$genetic_var, "genetic_var")
+  out <- list(settings = evolution, inheritance = control$inheritance, loci = loci,
+              n_loci = if (is.null(loci)) 0L else as.integer(loci$n),
+              sd_g = sqrt(g), sd_seg = sqrt(g / 2),
+              sd_e = sqrt(each(evolution$env_var, "env_var")),
+              sd_mut = if (!is.null(evolution$mutation_var)) {
+                sqrt(each(evolution$mutation_var, "mutation_var"))
+              })
+  if (!is.null(loci)) out$start <- loci_initial(traits$optimum, loci)
+  out
+}
+
+#' stops when `evolution` has a setting that simulate_individuals() does not use
+#' @noRd
+individuals_check_evolution <- function(evolution) {
+  if (is_covariance(evolution$genetic_var) || is_covariance(evolution$env_var)) {
+    stop("simulate_individuals() takes one trait: `genetic_var` and `env_var` of `evolution` ",
+         "cannot be covariance matrices", call. = FALSE)
+  }
+  changed <- c(
+    ne_ratio = !identical(as.numeric(evolution$ne_ratio), 1),
+    plasticity = any(evolution$plasticity != 0),
+    steps_per_generation = evolution$steps_per_generation != 1,
+    founder = !isTRUE(evolution$founder),
+    immigrant_selection = !isFALSE(evolution$immigrant_selection),
+    variance_selection = !isFALSE(evolution$variance_selection)
+  )
+  if (any(changed)) {
+    stop("simulate_individuals() does not use these settings of `evolution_control()`, which ",
+         "must keep their defaults: ", toString(paste0("`", names(changed)[changed], "`")),
+         " (drift, founder effects and the selection of immigrants and of the variance ",
+         "follow from the individuals)", call. = FALSE)
+  }
+  invisible(evolution)
+}
+
+#' the breeding values (and, with loci, the genotypes: one row per individual, the copy from
+#' the mother in the first `n_loci` columns) of the founders of the species `sp`
+#' @noRd
+individuals_founders <- function(gen, sp, optimum) {
+  if (gen$n_loci == 0L) {
+    return(list(a = optimum[sp] + stats::rnorm(length(sp), 0, gen$sd_g[sp]), geno = NULL))
+  }
+  both <- c(seq_len(gen$n_loci), seq_len(gen$n_loci))
+  p <- gen$start[sp, both, drop = FALSE]
+  # frequencies of 0 and 1 need no random numbers
+  geno <- if (all(gen$start %in% c(0, 1))) p else stats::runif(length(p)) < p
+  geno <- matrix(as.integer(geno), length(sp), 2L * gen$n_loci)
+  list(a = gen$loci$origin + gen$loci$effect * rowSums(geno), geno = geno)
+}
+
+#' the breeding values (and genotypes) of offspring from the rows `mother` and `father` (not
+#' used with clonal inheritance) of the breeding values `a` and genotypes `geno`; `sp` is the
+#' species of each offspring
+#' @noRd
+individuals_offspring <- function(gen, a, geno, mother, father, sp) {
+  n_new <- length(mother)
+  if (gen$n_loci > 0L) {
+    # gametes: for each locus, one of the two copies of the parent (column offset 0 or
+    # n_loci), read from the genotype matrix by linear index for all offspring at once
+    n_loci <- gen$n_loci
+    rows <- nrow(geno)
+    col <- rep(seq_len(n_loci) - 1L, each = n_new)
+    draws <- n_new * n_loci
+    egg <- geno[rep.int(mother, n_loci) +
+                  (col + n_loci * (sample.int(2L, draws, replace = TRUE) - 1L)) * rows]
+    sperm <- geno[rep.int(father, n_loci) +
+                    (col + n_loci * (sample.int(2L, draws, replace = TRUE) - 1L)) * rows]
+    new_geno <- matrix(c(egg, sperm), n_new, 2L * n_loci)
+    # mutation: a binomial number of the copies passed change into the other allele
+    n_mut <- stats::rbinom(1, 2L * draws, gen$loci$mutation)
+    if (n_mut > 0) {
+      hit <- sample.int(2L * draws, n_mut)
+      new_geno[hit] <- 1L - new_geno[hit]
+    }
+    return(list(a = gen$loci$origin + gen$loci$effect * rowSums(new_geno), geno = new_geno))
+  }
+  new_a <- if (gen$inheritance == "clonal") {
+    a[mother]
+  } else {
+    (a[mother] + a[father]) / 2 + stats::rnorm(n_new, 0, gen$sd_seg[sp])
+  }
+  if (!is.null(gen$sd_mut)) new_a <- new_a + stats::rnorm(n_new, 0, gen$sd_mut[sp])
+  list(a = new_a, geno = NULL)
+}
+
+#' counts, means and variances (n - 1) of the breeding values `a`, and mean phenotypes `z`, of
+#' each population, from the site (`patch`) and species (`sp`) of each individual
+#' @noRd
+individuals_populations <- function(st, patch, sp, a, z = NULL) {
+  mk <- st$m * st$k
+  g <- (sp - 1L) * st$m + patch
+  n <- tabulate(g, mk)
+  s1 <- s2 <- sz <- numeric(mk)
+  if (length(g)) {
+    r1 <- rowsum(a, g)
+    at <- as.integer(rownames(r1))
+    s1[at] <- r1
+    s2[at] <- rowsum(a^2, g)
+    if (!is.null(z)) sz[at] <- rowsum(z, g)
+  }
+  mean <- ifelse(n > 0, s1 / n, NA_real_)
+  var <- ifelse(n > 1, pmax(s2 - n * mean^2, 0) / (n - 1), NA_real_)
+  shape <- function(v) matrix(v, st$m, st$k, dimnames = st$labels)
+  list(n = shape(n), mean = shape(mean), var = shape(var),
+       phenotype = if (!is.null(z)) shape(ifelse(n > 0, sz / n, NA_real_)))
+}
+
+#' frequency of allele 1 at each locus in each population (sites x species x loci; NA where
+#' absent) from the genotypes `geno` of the individuals of `patch` and `sp`
+#' @noRd
+individuals_frequencies <- function(st, patch, sp, geno) {
+  n_loci <- st$gen$n_loci
+  mk <- st$m * st$k
+  freq <- array(NA_real_, c(st$m, st$k, n_loci),
+                dimnames = c(st$labels, list(paste0("locus", seq_len(n_loci)))))
+  if (length(patch)) {
+    g <- (sp - 1L) * st$m + patch
+    ones <- rowsum(geno[, seq_len(n_loci), drop = FALSE] +
+                     geno[, n_loci + seq_len(n_loci), drop = FALSE], g)
+    at <- as.integer(rownames(ones))
+    freq[rep(at, n_loci) + rep((seq_len(n_loci) - 1L) * mk, each = length(at))] <-
+      ones / (2 * tabulate(g, mk)[at])
+  }
+  freq
+}
+
+#' the records of a run of simulate_individuals(): the arrays of abundances, mean breeding
+#' values and variances, the sums of the demography between records and the snapshots, with
+#' `add()` to count and `write()` to record a step
+#' @noRd
+individuals_recorder <- function(st, flow_names) {
+  n_rec <- length(st$record_steps)
+  dims <- c(st$m, st$k, n_rec)
+  names3 <- c(st$labels, list(st$step_names))
+  rec <- new.env(parent = emptyenv())
+  rec$history <- array(0L, dims, dimnames = names3)
+  rec$mean <- rec$var <- array(NA_real_, dims, dimnames = names3)
+  rec$flow <- matrix(0, n_rec, length(flow_names), dimnames = list(st$step_names, flow_names))
+  rec$acc <- stats::setNames(numeric(length(flow_names)), flow_names)
+  rec$snapshots <- if (st$control$snapshots) {
+    stats::setNames(vector("list", n_rec), st$step_names)
+  }
+  rec$write <- function(at, patch, sp, a, z) {
+    pop <- individuals_populations(st, patch, sp, a)
+    rec$history[, , at] <- pop$n
+    rec$mean[, , at] <- pop$mean
+    rec$var[, , at] <- pop$var
+    rec$flow[at, ] <- rec$acc
+    rec$acc[] <- 0
+    if (st$control$snapshots) {
+      rec$snapshots[[at]] <- data.frame(site = st$sites[patch], species = st$species[sp],
+                                        breeding_value = a, phenotype = z,
+                                        stringsAsFactors = FALSE)
+    }
+    invisible(NULL)
+  }
+  rec
+}
+
+#' the life cycle with selection on survival (the demography of Leibold et al. 2019): one row
+#' per microsite, ordered by site, species 0 for an empty one. Returns the individuals at the
+#' end and the records
+#' @noRd
+individuals_survival <- function(st) {
+  m <- st$m
+  k <- st$k
+  mk <- m * k
+  ctl <- st$control
+  gen <- st$gen
+  cap <- ctl$microsites
+  n_slots <- m * cap
+  capacity <- ctl$capacity
+  birth <- ctl$birth
+  base <- 1 - ctl$mortality
+  two_omega2 <- 2 * st$traits$sigma^2
+  with_loci <- gen$n_loci > 0L
+  sexual <- gen$inheritance == "sexual"
+  patches <- seq_len(m)
+  patch_first_class <- (patches - 1L) * k + 1L
+  by_step <- is.matrix(st$disturbance)
+  # arrival[p, j] = P(j -> p): the kernel by source, 1 - dispersal on the diagonal
+  arrival <- st$dispersal * t(st$kernel)
+  diag(arrival) <- 1 - st$dispersal
+
+  # the environment of each microsite is drawn once
+  slot_patch <- rep(patches, each = cap)
+  slot_env <- st$env[slot_patch] + stats::rnorm(n_slots, 0, ctl$microsite_sd)
+  sp <- integer(n_slots)
+  # founders: the first rowSums(initial) microsites of each site in a random order
+  n0 <- as.integer(rowSums(st$initial))
+  shuffled <- order(slot_patch + stats::runif(n_slots))
+  f_slot <- shuffled[sequence(rep.int(cap, m)) <= rep.int(n0, rep.int(cap, m))]
+  sp[f_slot] <- rep.int(rep(seq_len(k), m), as.vector(t(st$initial)))
+  founders <- individuals_founders(gen, sp[f_slot], st$traits$optimum)
+  geno <- if (with_loci) matrix(0L, n_slots, 2L * gen$n_loci)
+  if (with_loci) geno[f_slot, ] <- founders$geno
+  a <- z <- surv <- numeric(n_slots)
+  a[f_slot] <- founders$a
+  z[f_slot] <- a[f_slot] + stats::rnorm(length(f_slot), 0, gen$sd_e[sp[f_slot]])
+  surv[f_slot] <- base * exp(-(z[f_slot] - slot_env[f_slot])^2 / two_omega2[sp[f_slot]])
+
+  rec <- individuals_recorder(st, c("steps", "individuals", "occupied", "adults",
+                                    "occupied_adults", "deaths", "recruits", "immigrants",
+                                    "extinctions"))
+  acc <- rec$acc
+  for (step in seq_len(st$n_steps)) {
+    # 1. disturbance
+    p_hit <- if (by_step) st$disturbance[, step] else st$disturbance
+    if (any(p_hit > 0)) {
+      hit <- stats::runif(m) < p_hit
+      if (any(hit)) {
+        sp[hit[slot_patch]] <- 0L
+        acc[["extinctions"]] <- acc[["extinctions"]] + sum(hit)
+      }
+    }
+    # 2. survival
+    occ <- which(sp > 0L)
+    keep <- stats::runif(length(occ)) < surv[occ]
+    sp[occ[!keep]] <- 0L
+    alive <- occ[keep]
+    n_alive <- length(alive)
+    acc[["deaths"]] <- acc[["deaths"]] + length(occ) - n_alive
+    n_ad <- tabulate(slot_patch[alive], m)
+    n_in <- integer(m)
+    if (n_alive > 0L) {
+      # 3. offspring assigned to each site: weight[p, j] = P(j -> p) x contribution of j
+      contribution <- n_ad * pmax(1 - n_ad / capacity, 0)
+      weight <- arrival * rep(contribution, each = m)
+      expected <- birth * rowSums(weight)
+      births <- floor(expected + 0.5)
+      low <- expected < 1
+      births[low] <- as.numeric(stats::runif(sum(low)) < expected[low])
+      n_in <- as.integer(pmin(births, cap - n_ad))
+      n_new <- sum(n_in)
+      if (n_new > 0L) {
+        dest <- rep.int(patches, n_in)
+        # source site of each offspring: cumulative weights of the sources of each
+        # destination laid end to end, so that one findInterval() serves all offspring
+        cum <- cumsum(t(weight))
+        end <- cum[patches * m]
+        start <- c(0, end[-m])
+        u <- start[dest] + stats::runif(n_new) * (end[dest] - start[dest])
+        src <- findInterval(u, cum) + 1L - (dest - 1L) * m
+        src <- pmin.int(pmax.int(src, 1L), m)
+        # survivors by class (site and species): `og` lists their microsites class by
+        # class, class c at positions first[c] + 1 ... first[c] + size[c]; the survivors of
+        # a site are contiguous in it
+        g <- (slot_patch[alive] - 1L) * k + sp[alive]
+        size <- tabulate(g, mk)
+        og <- alive[order(g)]
+        first <- cumsum(size) - size
+        mother <- og[first[patch_first_class[src]] +
+                       as.integer(stats::runif(n_new) * n_ad[src]) + 1L]
+        new_sp <- sp[mother]
+        father <- if (sexual) {
+          cls <- (src - 1L) * k + new_sp
+          og[first[cls] + as.integer(stats::runif(n_new) * size[cls]) + 1L]
+        }
+        new <- individuals_offspring(gen, a, geno, mother, father, new_sp)
+        # 4. settlement: the empty microsites of each site in a random order, the first
+        # n_in[site] of them taken (dest is ordered by site, and so are the microsites)
+        vacant <- which(sp == 0L)
+        n_vacant <- cap - n_ad
+        vacant <- vacant[order(slot_patch[vacant] + stats::runif(length(vacant)))]
+        slot <- vacant[sequence(n_vacant) <= rep.int(n_in, n_vacant)]
+        sp[slot] <- new_sp
+        if (with_loci) geno[slot, ] <- new$geno
+        a[slot] <- new$a
+        z[slot] <- new$a + stats::rnorm(n_new, 0, gen$sd_e[new_sp])
+        surv[slot] <- base * exp(-(z[slot] - slot_env[slot])^2 / two_omega2[new_sp])
+        acc[["recruits"]] <- acc[["recruits"]] + n_new
+        acc[["immigrants"]] <- acc[["immigrants"]] + sum(src != dest)
+      }
+    }
+    n_end <- n_ad + n_in
+    acc[["steps"]] <- acc[["steps"]] + 1
+    acc[["individuals"]] <- acc[["individuals"]] + sum(n_end)
+    acc[["adults"]] <- acc[["adults"]] + n_alive
+    acc[["occupied_adults"]] <- acc[["occupied_adults"]] + sum(n_ad > 0L)
+    acc[["occupied"]] <- acc[["occupied"]] + sum(n_end > 0L)
+    at <- match(step, st$record_steps)
+    if (!is.na(at)) {
+      occ <- which(sp > 0L)
+      rec$acc <- acc
+      rec$write(at, slot_patch[occ], sp[occ], a[occ], z[occ])
+      acc[] <- 0
+    }
+  }
+  occ <- which(sp > 0L)
+  list(patch = slot_patch[occ], sp = sp[occ], a = a[occ], z = z[occ],
+       geno = if (with_loci) geno[occ, , drop = FALSE], rec = rec,
+       microsite_env = slot_env)
+}
+
+#' the life cycle with selection on fecundity: generations that do not overlap and a lottery
+#' for the microsites, one row per individual. Returns the individuals at the end and the
+#' records
+#' @noRd
+individuals_fecundity <- function(st) {
+  m <- st$m
+  k <- st$k
+  env <- st$env
+  gen <- st$gen
+  r_max <- st$traits$r_max
+  two_sigma2 <- 2 * st$traits$sigma^2
+  cap <- rep_len(st$control$microsites, m)
+  with_loci <- gen$n_loci > 0L
+  sexual <- gen$inheritance == "sexual"
+  dispersal <- st$dispersal
+  by_step <- is.matrix(st$disturbance)
+  # cumulative dispersal probabilities of each source site, laid end to end with source i
+  # shifted by i - 1, so that one findInterval() draws the destinations of all dispersers
+  cum <- t(apply(st$kernel, 1, cumsum))
+  cum[, m] <- 1
+  cum_flat <- as.vector(t(cum)) + rep(seq_len(m) - 1, each = m)
+
+  # founders: one row per individual, ordered by site
+  count0 <- as.vector(t(st$initial))
+  patch <- rep.int(rep(seq_len(m), each = k), count0)
+  sp <- rep.int(rep(seq_len(k), m), count0)
+  founders <- individuals_founders(gen, sp, st$traits$optimum)
+  a <- founders$a
+  geno <- founders$geno
+  z <- a + stats::rnorm(length(sp), 0, gen$sd_e[sp])
+
+  rec <- individuals_recorder(st, c("steps", "individuals", "occupied", "adults", "offspring",
+                                    "recruits", "immigrants", "extinctions"))
+  acc <- rec$acc
+  none <- integer(0)
+  for (step in seq_len(st$n_steps)) {
+    n <- length(patch)
+    acc[["adults"]] <- acc[["adults"]] + n
+    n_off <- 0L
+    if (n > 0) {
+      # 1. reproduction
+      w <- r_max[sp] * exp(-(env[patch] - z)^2 / two_sigma2[sp])
+      born <- stats::rpois(n, w)
+      n_off <- sum(born)
+    }
+    if (n_off == 0L) {
+      patch <- sp <- none
+      a <- z <- numeric(0)
+      if (with_loci) geno <- geno[none, , drop = FALSE]
+    } else {
+      acc[["offspring"]] <- acc[["offspring"]] + n_off
+      parent <- rep.int(seq_len(n), born)
+      dest <- patch[parent]
+      moved <- logical(n_off)
+      # 2. dispersal: each offspring leaves with probability `dispersal`
+      n_move <- stats::rbinom(1, n_off, dispersal)
+      if (n_move > 0) {
+        mover <- sample.int(n_off, n_move)
+        from <- dest[mover]
+        to <- findInterval(stats::runif(n_move) + (from - 1L), cum_flat) - (from - 1L) * m + 1L
+        dest[mover] <- pmin.int(pmax.int(to, 1L), m)
+        moved[mover] <- TRUE
+      }
+      # 3. lottery: the offspring of each site in random order, the first `cap` recruit
+      ord <- order(dest + stats::runif(n_off))
+      present <- tabulate(dest, m)
+      rank <- seq_len(n_off) - rep.int(cumsum(present) - present, present)
+      winner <- ord[rank <= rep.int(cap, present)]
+      mother <- parent[winner]
+      n_new <- length(winner)
+      new_sp <- sp[mother]
+      father <- if (sexual) {
+        # fathers: weighted draw within the population (site and species) of the mother
+        g <- (patch - 1L) * k + sp
+        og <- order(g)
+        cw <- cumsum(w[og])
+        size <- tabulate(g, m * k)
+        last <- cumsum(size)
+        first <- last - size + 1L
+        gm <- g[mother]
+        before <- c(0, cw)[first[gm]]
+        pos <- findInterval(before + stats::runif(n_new) * (cw[last[gm]] - before), cw) + 1L
+        og[pmin.int(pmax.int(pos, first[gm]), last[gm])]
+      }
+      new <- individuals_offspring(gen, a, geno, mother, father, new_sp)
+      new_a <- new$a
+      new_geno <- new$geno
+      new_patch <- dest[winner]
+      new_z <- new_a + stats::rnorm(n_new, 0, gen$sd_e[new_sp])
+      acc[["recruits"]] <- acc[["recruits"]] + n_new
+      acc[["immigrants"]] <- acc[["immigrants"]] + sum(moved[winner])
+      # 4. disturbance at the end of the generation
+      hit <- stats::runif(m) < (if (by_step) st$disturbance[, step] else st$disturbance)
+      if (any(hit)) {
+        acc[["extinctions"]] <- acc[["extinctions"]] + sum(hit)
+        keep <- !hit[new_patch]
+        new_patch <- new_patch[keep]
+        new_sp <- new_sp[keep]
+        new_a <- new_a[keep]
+        new_z <- new_z[keep]
+        if (with_loci) new_geno <- new_geno[keep, , drop = FALSE]
+      }
+      if (with_loci) geno <- new_geno
+      patch <- new_patch
+      sp <- new_sp
+      a <- new_a
+      z <- new_z
+    }
+    acc[["steps"]] <- acc[["steps"]] + 1
+    acc[["individuals"]] <- acc[["individuals"]] + length(patch)
+    acc[["occupied"]] <- acc[["occupied"]] + sum(tabulate(patch, m) > 0L)
+    at <- match(step, st$record_steps)
+    if (!is.na(at)) {
+      rec$acc <- acc
+      rec$write(at, patch, sp, a, z)
+      acc[] <- 0
+    }
+  }
+  list(patch = patch, sp = sp, a = a, z = z, geno = geno, rec = rec)
+}
+
+#' the `mc_sim` object of simulate_individuals() from its inputs `st` and the individuals at
+#' the end and the records of a life cycle (`run`)
+#' @noRd
+individuals_output <- function(st, run) {
+  rec <- run$rec
+  recorded <- length(st$record_steps) > 0
+  pop <- individuals_populations(st, run$patch, run$sp, run$a, run$z)
+  storage.mode(pop$n) <- "integer"
+  env <- st$env
+  evolution <- list(
+    genetic = pop$mean,
+    plastic = pop$mean * 0,  # no plasticity: 0 where present, NA where absent
+    phenotype = pop$phenotype,
+    history = if (recorded) rec$mean,
+    environment = env,
+    environment_history = if (recorded) {
+      matrix(env, st$m, length(st$record_steps), dimnames = list(st$sites, st$step_names))
+    },
+    since_change = since_change(function(step) env, st$n_steps, st$record_steps, st$sites),
+    reference = env,
+    genetic_variance = pop$var,
+    variance_history = if (recorded) rec$var,
+    settings = structure(unclass(st$gen$settings)[setdiff(names(st$gen$settings),
+                                                          c("env", "traits"))],
+                         class = "mc_evolution")
+  )
+  if (st$gen$n_loci > 0L) {
+    evolution$allele_frequency <- individuals_frequencies(st, run$patch, run$sp, run$geno)
+  }
+  ctl <- st$control
+  survival <- ctl$selection == "survival"
+  structure(list(abundance = pop$n, history = if (recorded) rec$history,
+                 record_steps = st$record_steps, n_steps = st$n_steps, evolution = evolution,
+                 individuals = rec$snapshots, demography = if (recorded) rec$flow,
+                 landscape = st$landscape, env = NULL, traits = st$traits, alpha = NULL,
+                 dispersal = st$dispersal, extirpation = 0, disturbance = st$disturbance,
+                 pool = NULL, tree = st$tree, recruitment = "lottery",
+                 microsites = ctl$microsites, mortality = if (survival) ctl$mortality else 1,
+                 control = ctl),
+            class = "mc_sim")
+}

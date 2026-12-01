@@ -1,5 +1,17 @@
 # comdynamite (development version)
 
+- New `simulate_individuals()`, an individual-based engine in pure R: each individual has a
+  microsite, a species, a breeding value and a phenotype, and the output is an `mc_sim`
+  object, so that `summary_stats()`, `persistence()`, `maladaptation()`, `trait_change()` and
+  `sample_individuals()` apply. `individual_control()` sets the life cycle: selection on
+  survival with the demography of Leibold et al. (2019), the default (overlapping
+  generations, births that fall as a site fills, environmental variation among microsites),
+  or selection on fecundity with a lottery for the microsites; sexual or clonal inheritance.
+  The genetic settings come from `evolution_control()`: the infinitesimal model (`genetic_var`,
+  `env_var`, `mutation_var`) or explicit diploid `loci` with mutation. It reproduces, seed by
+  seed, the prototypes of `data-raw/ibm_*.R`. `trait_change()` no longer stops with
+  simulations in which each population has its own genetic variance (`mutation_var` or
+  `loci`).
 - The article "Replicating Leibold et al. (2019)" and the nesting map are corrected: their
   Nm = 10 gives about 0.5 immigrants per patch and generation, since their births depend
   on density, whereas our translation used 10. With their demography and dispersal, an

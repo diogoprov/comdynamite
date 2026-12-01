@@ -1,0 +1,378 @@
+# rOpenSci statistical standards tested in this file (see the srr tags in R/)
+#' @srrstats {G5.4a, G5.5} Tested in this file, as described in R/srr-stats-general.R.
+NULL
+
+# simulate_individuals(): the individual-based engine, with selection on survival (the
+# demography of Leibold et al. 2019) or on fecundity (a lottery), against cases with known
+# answers and against the population engine
+
+# two species on a small torus with two kinds of sites, each filled by its adapted species
+ind_case <- function(side = 4, n = 40) {
+  ls <- landscape_grid(side = side, disp_scale = 0.5)
+  ls$env <- rep(c(40, 60), length.out = side^2)
+  sp <- c("sp1", "sp2")
+  list(ls = ls, env = ls$env,
+       traits = data.frame(optimum = c(40, 60), sigma = 20, r_max = 5, row.names = sp),
+       initial = cbind(sp1 = (ls$env == 40) * n, sp2 = (ls$env == 60) * n))
+}
+ind_loci <- list(n = 10, effect = 5, mutation = 1e-3)
+small <- function(...) individual_control(microsites = 60, capacity = 40, ...)
+lottery <- function(...) individual_control(selection = "fecundity", microsites = 40, ...)
+
+test_that("individual_control() checks its settings", {
+  ctl <- individual_control()
+  expect_s3_class(ctl, "individual_control")
+  expect_identical(ctl$selection, "survival")
+  expect_identical(ctl$inheritance, "sexual")
+  expect_identical(ctl$microsites, 600L)
+  expect_output(print(ctl), "selection on survival")
+  expect_output(print(individual_control(selection = "fecundity")), "selection on fecundity")
+  expect_error(individual_control(selection = "growth"), "should be one of")
+  expect_error(individual_control(inheritance = "asexual"), "should be one of")
+  expect_error(individual_control(microsites = 0), "`microsites` must be one whole number")
+  expect_error(individual_control(microsites = 2.5), "`microsites` must be one whole number")
+  expect_error(individual_control(capacity = 0), "`capacity` must be one finite number")
+  expect_error(individual_control(birth = -1), "`birth` must be one finite number")
+  expect_error(individual_control(mortality = 1), "`mortality` must be one finite number")
+  expect_error(individual_control(mortality = NA_real_), "`mortality`")
+  expect_error(individual_control(microsite_sd = -1), "`microsite_sd`")
+  expect_error(individual_control(snapshots = "yes"), "`snapshots` must be TRUE or FALSE")
+})
+
+test_that("simulate_individuals() checks its inputs", {
+  cs <- ind_case()
+  run <- function(landscape = cs$ls, traits = cs$traits, initial = cs$initial, ...) {
+    simulate_individuals(landscape, traits, initial, n_steps = 2, control = small(), ...)
+  }
+  expect_error(run(landscape = cs$env), "`landscape` must be an `mc_landscape` object")
+  expect_error(run(traits = list(cs$traits, cs$traits)), "niche of one axis")
+  expect_error(run(traits = cs$traits[c("optimum", "sigma")]), "missing: r_max")
+  bad <- cs$traits
+  bad$sigma <- 0
+  expect_error(run(traits = bad), "`sigma` greater than 0")
+  expect_error(simulate_individuals(cs$ls, cs$traits, n_steps = 2), "`initial` is needed")
+  expect_error(run(initial = cs$initial[-1, ]), "rows")
+  expect_error(run(initial = unname(cs$initial)), "species names")
+  expect_error(run(initial = cs$initial + 0.5), "whole numbers")
+  expect_error(run(initial = cs$initial * 2), "more individuals in a site")
+  expect_error(run(initial = cs$initial * 0), "no individuals")
+  expect_error(run(dispersal = 1.5), "`dispersal` must be")
+  expect_error(run(disturbance = 2), "`disturbance` must be")
+  expect_error(run(record_steps = NA_real_), "`record_steps`")
+  expect_error(simulate_individuals(cs$ls, cs$traits, cs$initial, n_steps = 0),
+               "`n_steps` must be one whole number")
+  expect_error(simulate_individuals(cs$ls, cs$traits, cs$initial, n_steps = 2,
+                                    control = list(microsites = 60)),
+               "`control` must come from `individual_control\\(\\)`")
+  expect_error(run(evolution = list(genetic_var = 1)), "`evolution` must be `NULL` or come")
+})
+
+test_that("settings of evolution_control() for population means are refused", {
+  cs <- ind_case()
+  run <- function(evolution, control = small()) {
+    simulate_individuals(cs$ls, cs$traits, cs$initial, n_steps = 2, evolution = evolution,
+                         control = control)
+  }
+  expect_error(run(evolution_control(genetic_var = 1, ne_ratio = 0.5)), "`ne_ratio`")
+  expect_error(run(evolution_control(genetic_var = 1, plasticity = 0.5)), "`plasticity`")
+  expect_error(run(evolution_control(genetic_var = 1, steps_per_generation = 2)),
+               "`steps_per_generation`")
+  expect_error(run(evolution_control(genetic_var = 1, founder = FALSE)), "`founder`")
+  expect_error(run(evolution_control(genetic_var = 1, mutation_var = 0.1,
+                                     variance_selection = TRUE)), "`variance_selection`")
+  expect_error(run(evolution_control(genetic_var = diag(2))), "one trait")
+  expect_error(run(evolution_control(genetic_var = c(1, 2, 3))), "one value or one per species")
+  expect_error(run(evolution_control(loci = ind_loci), small(inheritance = "clonal")),
+               "`loci` need `inheritance = \"sexual\"`")
+  expect_error(run(evolution_control(loci = list(n = 2, effect = 5, mutation = 0))),
+               "optimum of every species")
+})
+
+test_that("the output is an mc_sim with populations, evolution and demography", {
+  cs <- ind_case()
+  set.seed(1)
+  sim <- simulate_individuals(cs$ls, cs$traits, cs$initial, dispersal = 0.02, n_steps = 60,
+                              record_steps = c(30, 60, 90),
+                              evolution = evolution_control(genetic_var = 4, env_var = 4),
+                              control = small(microsite_sd = 2, snapshots = TRUE))
+  expect_s3_class(sim, "mc_sim")
+  labels <- list(paste0("site", 1:16), c("sp1", "sp2"))
+  expect_identical(dimnames(sim$abundance), labels)
+  expect_type(sim$abundance, "integer")
+  expect_identical(sim$record_steps, c(30, 60))
+  expect_identical(dimnames(sim$history), c(labels, list(c("step30", "step60"))))
+  expect_identical(sim$history[, , "step60"], sim$abundance)
+  expect_true(all(rowSums(sim$abundance) <= 60))
+  e <- sim$evolution
+  expect_identical(e$history[, , "step60"], e$genetic)
+  expect_identical(e$variance_history[, , "step60"], e$genetic_variance)
+  expect_identical(is.na(e$genetic), sim$abundance == 0)
+  expect_identical(is.na(e$phenotype), sim$abundance == 0)
+  expect_true(all(e$plastic == 0, na.rm = TRUE))
+  expect_identical(dim(e$environment_history), c(16L, 2L))
+  expect_s3_class(e$settings, "mc_evolution")
+  # snapshots hold the individuals of the recorded populations
+  snap <- sim$individuals$step60
+  expect_named(snap, c("site", "species", "breeding_value", "phenotype"))
+  expect_identical(nrow(snap), sum(sim$abundance))
+  means <- tapply(snap$breeding_value, list(snap$site, snap$species), mean)
+  expect_equal(unname(means[labels[[1]], "sp1"]), unname(e$genetic[, "sp1"]))
+  # the demography adds up: individuals at the end of a step are survivors plus recruits
+  d <- sim$demography
+  expect_identical(rownames(d), c("step30", "step60"))
+  expect_true(all(d[, "steps"] == 30))
+  expect_equal(d[, "individuals"], d[, "adults"] + d[, "recruits"])
+  expect_true(all(d[, "immigrants"] <= d[, "recruits"]))
+  expect_output(print(sim), "<mc_sim> 16 sites x 2 species")
+  expect_identical(nrow(maladaptation(sim, step = 30)), sum(sim$history[, , "step30"] > 0))
+  expect_gt(nrow(sample_individuals(sim, 3, step = 30)), 0)
+})
+
+test_that("functions for mc_sim objects take the output unchanged", {
+  cs <- ind_case()
+  set.seed(2)
+  sim <- simulate_individuals(cs$ls, cs$traits, cs$initial, dispersal = 0.05, n_steps = 60,
+                              record_steps = c(20, 40, 60),
+                              evolution = evolution_control(env_var = 4, loci = ind_loci),
+                              control = small())
+  expect_true(all(c("alpha", "gamma", "beta") %in% names(summary_stats(sim))))
+  expect_s3_class(persistence(sim), "data.frame")
+  load <- maladaptation(sim)
+  expect_identical(nrow(load), sum(sim$abundance > 0))
+  expect_true(all(load$load >= 0 & load$load <= 1))
+  # with loci, the population functions keep the variances of the last step only
+  expect_error(maladaptation(sim, step = 20), "last step only")
+  expect_s3_class(trait_change(sim), "trait_change")
+  ind <- sample_individuals(sim, 5)
+  expect_true(all(c("site", "species", "trait") %in% names(ind)))
+  expect_s3_class(as_mc_data(sim), "mc_data")
+})
+
+test_that("a seed reproduces a run, in both life cycles", {
+  cs <- ind_case()
+  ev <- evolution_control(genetic_var = 4, env_var = 4)
+  for (control in list(small(microsite_sd = 1), lottery())) {
+    run <- function(seed) {
+      set.seed(seed)
+      simulate_individuals(cs$ls, cs$traits, cs$initial, dispersal = 0.05, n_steps = 30,
+                           record_steps = c(15, 30), disturbance = 0.02, evolution = ev,
+                           control = control)
+    }
+    expect_identical(run(3), run(3))
+    expect_false(identical(run(3)$evolution$genetic, run(4)$evolution$genetic))
+  }
+})
+
+test_that("without variance there is no evolution, and without records no history", {
+  cs <- ind_case()
+  for (control in list(small(), lottery(), lottery(inheritance = "clonal"))) {
+    set.seed(5)
+    sim <- simulate_individuals(cs$ls, cs$traits, cs$initial, dispersal = 0.05, n_steps = 25,
+                                control = control)
+    optimum <- matrix(c(40, 60), 16, 2, byrow = TRUE)
+    present <- sim$abundance > 0
+    expect_identical(unname(sim$evolution$genetic[present]), optimum[present])
+    expect_identical(unname(sim$evolution$phenotype[present]), optimum[present])
+    expect_null(sim$history)
+    expect_null(sim$evolution$history)
+    expect_null(sim$demography)
+    expect_null(sim$individuals)
+    expect_s3_class(maladaptation(sim), "data.frame")
+  }
+})
+
+test_that("survival without selection keeps sites near the logistic equilibrium", {
+  # one species, a very wide niche, no dispersal: births b N (1 - N / K) balance deaths d N
+  # at N* = K (1 - d / b) after the survival draws, that is, K (1 - d / b) / (1 - d) at the
+  # end of a step
+  ls <- landscape_implicit(6)
+  traits <- data.frame(optimum = 50, sigma = 1e6, r_max = 1, row.names = "sp1")
+  initial <- matrix(100, 6, 1, dimnames = list(NULL, "sp1"))
+  set.seed(6)
+  sim <- simulate_individuals(ls, traits, initial, dispersal = 0, n_steps = 400,
+                              record_steps = c(200, 400),
+                              control = individual_control(microsites = 600, capacity = 400,
+                                                           birth = 2, mortality = 0.1))
+  d <- sim$demography["step400", ]
+  expect_equal(d[["adults"]] / (6 * 200), 400 * (1 - 0.1 / 2), tolerance = 0.02)
+  expect_equal(d[["deaths"]] / (d[["deaths"]] + d[["adults"]]), 0.1, tolerance = 0.02)
+  expect_identical(d[["immigrants"]], 0)
+  expect_true(all(sim$abundance > 0))
+})
+
+test_that("with dispersal 0 species stay in their sites, and immigrants need dispersal", {
+  cs <- ind_case()
+  for (control in list(small(), lottery())) {
+    set.seed(7)
+    closed <- simulate_individuals(cs$ls, cs$traits, cs$initial, dispersal = 0, n_steps = 30,
+                                   record_steps = 30, control = control)
+    expect_identical(unname(closed$abundance > 0), unname(cs$initial > 0))
+    expect_identical(closed$demography[["step30", "immigrants"]], 0)
+    open <- simulate_individuals(cs$ls, cs$traits, cs$initial, dispersal = 0.2, n_steps = 30,
+                                 record_steps = 30, control = control)
+    expect_gt(open$demography[["step30", "immigrants"]], 0)
+  }
+})
+
+test_that("the lottery without evolution agrees with the population engine", {
+  # the cheap version of the validation V1 of data-raw/ibm_validation.R: the same model in
+  # both engines, so the share of individuals outside the sites of their species agrees
+  xy <- expand.grid(x = 0:3, y = 0:3)
+  env <- rep(c(40, 60), 8)
+  ls <- landscape_points(xy, env, disp_scale = 0.5)
+  sp <- c("sp1", "sp2")
+  traits <- data.frame(optimum = c(40, 60), sigma = 20, r_max = 5, row.names = sp)
+  initial <- cbind(sp1 = (env == 40) * 100L, sp2 = (env == 60) * 100L)
+  alpha <- matrix(0.01, 2, 2, dimnames = list(sp, sp))
+  away <- function(sim) {
+    n <- sim$history[, , "step40"]
+    c(away = sum(n[initial == 0]) / sum(n), total = sum(n))
+  }
+  set.seed(8)
+  ind <- vapply(1:12, function(i) {
+    away(simulate_individuals(ls, traits, initial, dispersal = 0.1, n_steps = 40,
+                              record_steps = 40,
+                              control = individual_control(selection = "fecundity",
+                                                           inheritance = "clonal",
+                                                           microsites = 100)))
+  }, numeric(2))
+  pop <- vapply(1:12, function(i) {
+    away(simulate_metacommunity(ls, traits, alpha, dispersal = 0.1, n_steps = 40,
+                                seed_steps = integer(0), initial = initial,
+                                record_steps = 40, recruitment = "lottery",
+                                microsites = 100, mortality = 1))
+  }, numeric(2))
+  expect_identical(unname(ind["total", ]), rep(1600, 12))
+  expect_identical(unname(pop["total", ]), rep(1600, 12))
+  se <- sqrt(stats::var(ind["away", ]) / 12 + stats::var(pop["away", ]) / 12)
+  expect_gt(mean(ind["away", ]), 0.02)
+  expect_lt(abs(mean(ind["away", ]) - mean(pop["away", ])), 3 * se)
+})
+
+test_that("the response to selection follows the breeder's equation in the lottery", {
+  # one site far from the optimum of the species, a large population: the mean breeding
+  # value moves by G / (sigma^2 + P) x (E - mean) per generation (Lande 1976), with the
+  # variances realised in the run
+  ls <- landscape_points(cbind(c(0, 1), c(0, 0)), c(60, 60), disp_scale = 0.5)
+  traits <- data.frame(optimum = 40, sigma = 20, r_max = 5, row.names = "sp1")
+  initial <- matrix(c(3000, 0), 2, 1, dimnames = list(NULL, "sp1"))
+  set.seed(9)
+  sim <- simulate_individuals(ls, traits, initial, dispersal = 0, n_steps = 10,
+                              record_steps = 1:10,
+                              evolution = evolution_control(genetic_var = 16, env_var = 4),
+                              control = individual_control(selection = "fecundity",
+                                                           microsites = 3000))
+  z <- sim$evolution$history["site1", "sp1", ]
+  g <- mean(sim$evolution$variance_history["site1", "sp1", ])
+  expected <- 40
+  for (t in 1:10) expected <- expected + g / (400 + g + 4) * (60 - expected)
+  expect_gt(z[[10]], 44)
+  expect_equal(z[[10]], expected, tolerance = 0.02)
+})
+
+test_that("clonal and sexual inheritance differ as expected", {
+  cs <- ind_case()
+  ev <- evolution_control(genetic_var = 9)
+  run <- function(inheritance, evolution = ev) {
+    set.seed(10)
+    simulate_individuals(cs$ls, cs$traits, cs$initial, dispersal = 0, n_steps = 40,
+                         record_steps = 40, evolution = evolution,
+                         control = lottery(inheritance = inheritance))
+  }
+  sexual <- run("sexual")
+  clonal <- run("clonal")
+  # segregation restores the variance each generation; clones only lose it
+  expect_gt(mean(sexual$evolution$genetic_variance, na.rm = TRUE),
+            2 * mean(clonal$evolution$genetic_variance, na.rm = TRUE))
+  # mutation feeds the variance of clones
+  mutated <- run("clonal", evolution_control(genetic_var = 9, mutation_var = 1))
+  expect_gt(mean(mutated$evolution$genetic_variance, na.rm = TRUE),
+            mean(clonal$evolution$genetic_variance, na.rm = TRUE))
+})
+
+test_that("loci give allele frequencies between 0 and 1 and no variance without mutation", {
+  cs <- ind_case()
+  for (control in list(small(), lottery())) {
+    set.seed(11)
+    sim <- simulate_individuals(cs$ls, cs$traits, cs$initial, dispersal = 0.05, n_steps = 40,
+                                record_steps = 40,
+                                evolution = evolution_control(env_var = 4, loci = ind_loci),
+                                control = control)
+    p <- sim$evolution$allele_frequency
+    absent <- sim$abundance == 0
+    expect_identical(dim(p), c(16L, 2L, 10L))
+    expect_true(all(is.na(p[rep(absent, 10)])))
+    expect_false(anyNA(p[rep(!absent, 10)]))
+    expect_true(all(p >= 0 & p <= 1, na.rm = TRUE))
+    # the mean breeding value follows from the frequencies
+    expect_equal(sim$evolution$genetic, 2 * 5 * apply(p, 1:2, sum))
+    expect_identical(sim$evolution$settings$loci$n, 10)
+  }
+  # without mutation or dispersal, founders are homozygous and nothing changes
+  fixed <- evolution_control(loci = list(n = 10, effect = 5, mutation = 0, origin = 0))
+  set.seed(12)
+  sim <- simulate_individuals(cs$ls, cs$traits, cs$initial, dispersal = 0, n_steps = 20,
+                              record_steps = 20, evolution = fixed, control = small())
+  present <- sim$abundance > 0
+  expect_true(all(sim$evolution$allele_frequency %in% c(0, 1, NA)))
+  expect_identical(unname(sim$evolution$genetic[present]),
+                   matrix(c(40, 60), 16, 2, byrow = TRUE)[present])
+  # an optimum between two genotypes starts with one polymorphic locus
+  odd <- cs$traits
+  odd$optimum <- c(45, 60)
+  set.seed(13)
+  sim <- simulate_individuals(cs$ls, odd, cs$initial, dispersal = 0, n_steps = 1,
+                              record_steps = 1, evolution = fixed,
+                              control = lottery())
+  expect_equal(mean(sim$evolution$genetic[, "sp1"], na.rm = TRUE), 45, tolerance = 0.03)
+  expect_gt(mean(sim$evolution$genetic_variance[, "sp1"], na.rm = TRUE), 0)
+})
+
+test_that("selection on survival and on fecundity both adapt a displaced population", {
+  ls <- landscape_points(cbind(c(0, 1), c(0, 0)), c(60, 60), disp_scale = 0.5)
+  traits <- data.frame(optimum = 40, sigma = 20, r_max = 5, row.names = "sp1")
+  initial <- matrix(c(300, 0), 2, 1, dimnames = list(NULL, "sp1"))
+  ev <- evolution_control(genetic_var = 16, env_var = 4)
+  set.seed(14)
+  fec <- simulate_individuals(ls, traits, initial, dispersal = 0, n_steps = 30,
+                              record_steps = 30, evolution = ev,
+                              control = individual_control(selection = "fecundity",
+                                                           microsites = 300))
+  sur <- simulate_individuals(ls, traits, initial, dispersal = 0, n_steps = 300,
+                              record_steps = 300, evolution = ev,
+                              control = individual_control(microsites = 450, capacity = 300))
+  expect_gt(fec$evolution$genetic["site1", "sp1"], 45)
+  expect_gt(sur$evolution$genetic["site1", "sp1"], 45)
+  expect_identical(fec$mortality, 1)
+  expect_identical(sur$mortality, 0.1)
+  expect_true("deaths" %in% colnames(sur$demography))
+  expect_true("offspring" %in% colnames(fec$demography))
+  expect_identical(unname(fec$abundance[2, 1]), 0L)
+})
+
+test_that("disturbance empties sites, by one probability or by site and step", {
+  cs <- ind_case()
+  for (control in list(small(), lottery())) {
+    set.seed(15)
+    gone <- simulate_individuals(cs$ls, cs$traits, cs$initial, dispersal = 0.05, n_steps = 3,
+                                 record_steps = 3, disturbance = 1, control = control)
+    expect_identical(sum(gone$abundance), 0L)
+    expect_true(all(is.na(gone$evolution$genetic)))
+    # only the first four sites are disturbed, at the last step
+    floods <- matrix(0, 16, 3)
+    floods[1:4, 3] <- 1
+    some <- simulate_individuals(cs$ls, cs$traits, cs$initial, dispersal = 0, n_steps = 3,
+                                 record_steps = 3, disturbance = floods, control = control)
+    expect_identical(some$demography[["step3", "extinctions"]], 4)
+    expect_true(all(rowSums(some$abundance)[5:16] > 0))
+  }
+  # with the lottery the disturbance comes last, so the disturbed sites are recorded empty
+  expect_identical(sum(some$abundance[1:4, ]), 0L)
+  expect_error(simulate_individuals(cs$ls, cs$traits, cs$initial, n_steps = 3,
+                                    disturbance = matrix(0, 3, 3), control = small()),
+               "`disturbance` must be")
+})
+
+test_that("the citation of the method is registered", {
+  expect_match(method_references("simulate_individuals"), "Leibold, M. A., Urban, M. C.")
+})

@@ -167,6 +167,12 @@ method_papers <- list(
     title = paste("A process-based metacommunity framework linking local and regional scale",
                   "community ecology"),
     journal = "Ecology Letters", volume = "23", pages = "1314--1329", doi = "10.1111/ele.13568"),
+  leibold2019 = list(
+    authors = c("Leibold, M. A.", "Urban, M. C.", "De Meester, L.", "Klausmeier, C. A.",
+                "Vanoverbeke, J."), year = 2019,
+    title = "Regional neutrality evolves through local adaptive niche evolution",
+    journal = "Proceedings of the National Academy of Sciences", volume = "116",
+    pages = "2612--2617", doi = "10.1073/pnas.1808615116"),
   mcpeek2017 = list(
     authors = "McPeek, M. A.", year = 2017, title = "Evolutionary Community Ecology",
     publisher = "Princeton University Press",
@@ -221,6 +227,7 @@ method_functions <- list(
   abc_choose = "pudlo2016",
   abc_sequential = c("dinh2025", "beaumont2009", "raynal2019"),
   simulate_metacommunity = "thompson2020",
+  simulate_individuals = "leibold2019",
   food_web_dynamics = c("mcpeek2017", "mcpeek2017an"),
   population_shifts = c("goldberg2006", "adams2007")
 )
