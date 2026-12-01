@@ -424,6 +424,33 @@ dispersal, with selection on fecundity or on survival and with or without their 
 species sorting or shared patches (`data-raw/ibm_validation.R`, `data-raw/ibm_loci.R` and
 `data-raw/ibm_survival.R`), as the population engine did above.
 
+### The population engine at their realised dispersal
+
+We then ran the population engine, with the translation above and a constant \(G\), at
+\(N_m = 0.5\), the realised dispersal of their main setting, and at 0.25 and 1, with 50
+replicates of 10,000 generations for each \(G\), and with immigrants drawn by the default
+Poisson draw or by the multinomial draw (`data-raw/leibold_realised_dispersal.R`). Three
+criteria were fixed before running, for \(G \geq 100\) at \(N_m = 0.5\) with the Poisson draw:
+local dominance as in the prototype (under 10% of shared and at least 25% of switched patches
+at generation 5000), persistence of both species to generation 10,000 in at least 80% of runs,
+as in the prototype (9 of 10), and regional neutrality (adjusted \(R^2\) of patch type under 0.2
+for composition and above 0.8 for the community mean optimum over generations 4000 to 5000).
+
+Local dominance and regional neutrality were reproduced. With \(G\) of 100 to 400, 45.5% to
+47.2% of the occupied patches were switched and 5.3% to 7.0% shared, patch type explained
+0.1% or less of composition and 86% to 91% of the mean optimum. Without evolution, 91.5% of
+the patches kept their pre-adapted species. The multinomial draw and \(N_m = 0.25\) gave the
+same classes (2.2% to 6.9% shared), and \(N_m = 1\) gave more shared patches (7.6% to 13.4%).
+
+Regional drift was not. With \(G\) of 100 to 400, both species persisted to generation 10,000
+in only 9 to 19 of 50 runs (18% to 38%), against 50 of 50 without evolution, and the
+multinomial draw and the other dispersal rates gave a similar range (8 to 23 of 50). The
+faster regional drift of the population engine therefore does not come from our translation
+of dispersal. One difference that may contribute, which we did not test, is the size of
+populations: with a constant \(G\) of 100 to 400 the phenotypic variance lowers growth, and an
+patch held 228 to 316 individuals on average at the end (empty patches included), against 360 without
+evolution and about 370 adults per occupied patch in the prototype, where the genetic variance at the end was 1.2 to 5.1.
+
 ## Summary
 
 The quantitative-genetic engine reproduces the qualitative result of Leibold et al. (2019):
@@ -445,12 +472,13 @@ their survival-based fitness. These conclusions held with 500 replicates per set
 patch extinction rates from 0 to 0.05.
 
 All these runs, however, used about 20 times the realised dispersal of their main setting.
-With their demography and dispersal, an individual-based prototype reproduced their local
-dominance, and our population engine at \(N_m = 1\), the closest of our settings, already
-gave many switched patches and few shared ones. The weak local dominance was thus a product of our translation rather than a
-missing mechanism. Whether the faster regional drift of the population engine also depends on
-dispersal, and whether the population engine reproduces their outcome at their realised
-dispersal of about 0.5 immigrants per generation, remains to be tested.
+At their realised dispersal of about 0.5 immigrants per generation, both an individual-based
+prototype with their demography and the population engine with a constant \(G\) reproduced
+their local dominance, so the weak local dominance was a product of our translation rather
+than a missing mechanism. The faster regional drift, by contrast, remained at their realised
+dispersal: with \(G \geq 100\), the population engine lost one species by generation 10,000
+in 62% to 82% of the runs, whereas the prototype kept both in 9 of 10. This departure seems to
+come from how the population engine represents genetic variance and drift, not from dispersal.
 
 ## References
 

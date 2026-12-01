@@ -568,6 +568,15 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    artigo `replication-leibold` ("remains unexplained") e as do Bloco H precisam ser revistas.
    Próximos: isolar o papel da dispersão (motor de populações com cerca de 0,5 imigrante por
    geração), depois revisar o artigo de replicação.
+2zg. **Leibold: o motor de populações com a dispersão realizada (2026-12-01).** Hipóteses
+   fixadas antes (85df781c), `data-raw/leibold_realised_dispersal.R`: G constante, Nm 0,25, 0,5
+   e 1, imigração Poisson e multinomial, 50 réplicas de 10.000 gerações. Com Nm = 0,5 e G de 100
+   a 400: 45,5–47,2% de manchas trocadas e 5,3–7,0% compartilhadas (H-P1 passa), R² de tipo de
+   mancha ≤ 0,001 para composição e 0,86–0,91 para o ótimo médio (H-P3 passa). As duas espécies
+   persistiram até a geração 10.000 em só 9 a 19 de 50 réplicas (H-P2 falha; o protótipo IBM
+   manteve 9 de 10). Leitura: a dominância local vinha da tradução da dispersão; a deriva
+   regional mais rápida não vem dela, e parece vir de como o motor representa G e a deriva
+   (populações menores com G constante alto, 228–316 contra 360 sem evolução; não testado).
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças
