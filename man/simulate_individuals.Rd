@@ -80,8 +80,16 @@ disturbed); with selection on survival, also \code{occupied_adults} (sites with 
 and \code{deaths}; with selection on fecundity, also \code{offspring}. \code{NULL} without
 \code{record_steps};
 \item \code{individuals}: with \code{snapshots = TRUE}, a list with one data frame per recorded step,
-one row per individual, with its \code{site}, \code{species}, \code{breeding_value} and \code{phenotype};
-otherwise \code{NULL}.
+one row per individual, with its \code{id} (an integer that no other individual of the run
+takes), \code{site}, \code{species}, \code{breeding_value}, \code{phenotype} and \code{microsite_env} (the
+environment of its microsite; with selection on fecundity, that of its site), and its
+realised fitness over the next time step: with selection on survival, \code{survived}
+(\code{TRUE} if it is alive after the survival of that step) and \code{offspring} (the offspring
+of which it is the mother that settle in that step); with selection on fecundity,
+\code{offspring} (its Poisson number of offspring) and \code{recruits} (those of them that win a
+microsite, before disturbance). The fitness is \code{NA} at the last step; otherwise
+\code{NULL}. The relative fitness of these columns is the one of the selection gradients
+of Lande and Arnold (1983).
 }
 
 \code{\link[=summary_stats]{summary_stats()}}, \code{\link[=persistence]{persistence()}}, \code{\link[=maladaptation]{maladaptation()}}, \code{\link[=trait_change]{trait_change()}} and
@@ -271,6 +279,9 @@ priority effects in an evolving metacommunity. \emph{Proceedings of the Royal So
 
 Bulmer, M. G. (1971). The effect of selection on genetic variability. \emph{The American
 Naturalist}, 105, 201--211. \doi{10.1086/282718}
+
+Lande, R., & Arnold, S. J. (1983). The measurement of selection on correlated characters.
+\emph{Evolution}, 37, 1210--1226. \doi{10.1111/j.1558-5646.1983.tb00236.x}
 }
 \seealso{
 \code{\link[=individual_control]{individual_control()}} for the life cycle and \code{\link[=evolution_control]{evolution_control()}} for the

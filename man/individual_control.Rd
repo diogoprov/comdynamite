@@ -53,9 +53,10 @@ numbers greater than 0, one value or one per species in the order of \code{trait
 Leibold et al. (2019) \eqn{\omega}{omega} = 0.2 on an environment from 0 to 1, that is 20
 on the scale of 0 to 100 used in the examples.}
 
-\item{snapshots}{Should the individuals present at each recorded step be kept (their site,
-species, breeding value and phenotype)? \code{TRUE} or \code{FALSE} (the default); they can take
-much memory.}
+\item{snapshots}{Should the individuals present at each recorded step be kept (their
+identifier, site, species, breeding value, phenotype and environment, and their survival
+and offspring over the next step)? \code{TRUE} or \code{FALSE} (the default); they can take much
+memory.}
 }
 \value{
 A list of class \code{individual_control} with the settings, to pass as \code{control}.

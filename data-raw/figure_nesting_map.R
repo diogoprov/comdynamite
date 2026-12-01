@@ -8,7 +8,8 @@ models <- c("Thompson et al. 2020", "Hajian-Forooshani & Chase 2026",
             "Urban & De Meester 2009", "Leibold et al. 2019",
             "Cabral & Kreft 2012", "Cabral et al. 2019 (BioGEEM)", "Hagen et al. 2021 (gen3sis)")
 # one row per mechanism; one letter per model, in the order above:
-# s = in comdynamite, o = option added for a replication, a = approximated,
+# s = in comdynamite, o = option added for a replication (including the individual-based
+# engine, simulate_individuals()), a = approximated,
 # m = missing from comdynamite, . = not in that model
 map <- c(
   "Gaussian niche on an environmental axis"          = "ssssaaa",
@@ -22,10 +23,10 @@ map <- c(
   "Environment varying in space and time"            = "ss...ss",
   "Habitable sites changing through time"            = ".....mm",
   "Loss of populations or of whole sites"            = "s..o...",
-  "Trait evolution within populations"               = "..aa..a",
+  "Trait evolution within populations"               = "..oo..a",
   "Variance built by mutation, eroded by selection"  = "..oo...",
-  "Microsite heterogeneity within sites"             = "..mm...",
-  "Sexual reproduction and recombination"            = "...m...",
+  "Microsite heterogeneity within sites"             = "..oo...",
+  "Sexual reproduction and recombination"            = "...o...",
   "Speciation"                                       = ".....ss",
   "Deep-time steps (years to 170 kyr, Myr runs)"     = ".....mm"
 )
