@@ -199,6 +199,34 @@ https://doi.org/10.1111/j.1461-0248.2005.00812.x
       doi = {10.1111/j.1461-0248.2005.00812.x},
     }
 
+Beddington, J. R. (1975). Mutual interference between parasites or
+predators and its effect on searching efficiency. Journal of Animal
+Ecology, 44, 331-340. https://doi.org/10.2307/3866
+
+    @Article{,
+      author = {J. R. Beddington},
+      year = {1975},
+      title = {Mutual interference between parasites or predators and its effect on searching efficiency},
+      journal = {Journal of Animal Ecology},
+      volume = {44},
+      pages = {331--340},
+      doi = {10.2307/3866},
+    }
+
+DeAngelis, D. L., Goldstein, R. A., & O'Neill, R. V. (1975). A model for
+trophic interaction. Ecology, 56, 881-892.
+https://doi.org/10.2307/1936298
+
+    @Article{,
+      author = {D. L. DeAngelis and R. A. Goldstein and R. V. O'Neill},
+      year = {1975},
+      title = {A model for trophic interaction},
+      journal = {Ecology},
+      volume = {56},
+      pages = {881--892},
+      doi = {10.2307/1936298},
+    }
+
 Haegeman, B., & Loreau, M. (2014). General relationships between
 consumer dispersal, resource dispersal and metacommunity diversity.
 Ecology Letters, 17, 175-184. https://doi.org/10.1111/ele.12214

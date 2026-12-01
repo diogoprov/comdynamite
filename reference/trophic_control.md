@@ -10,20 +10,24 @@ competition among themselves. At each step, consumer \\i\\ eats prey
 \\j\\ at the type II rate \$\$f\_{ij} = \frac{a\_{ij} N_j}{1 + \sum_l
 a\_{il} h\_{il} N_l},\$\$ with attack rates \\a\\ and handling times
 \\h\\ (a linear response with `handling = 0`), from the abundances at
-the start of the step. The expected abundance after the step is \$\$N_i
-\exp\\(\sum_j e\_{ij} f\_{ij} - m_i - p_i)\\\Delta t\\\$\$ for a
-consumer, with conversion efficiencies \\e\\, mortality \\m\\ and the
-per capita rate \\p_i = \sum_c f\_{ci} N_c / N_i\\ at which its own
-consumers eat it, and \$\$\frac{r N_j}{1 + \sum_l \alpha\_{jl} N_l}
-\exp(-p_j \Delta t)\$\$ for a basal species, where the sum runs over
-basal species only. Abundances are then drawn from a Poisson
-distribution with that mean, as for basal species without consumers.
-Growth rates and competition coefficients of consumers are not used.
-Each trophic level, or each species, disperses with its own probability
-through `dispersal` and is lost from a site with its own probability
-through `extirpation`, which both take one value per species, and can
-follow its own routes of dispersal through `kernels` and `kernel_group`
-(for example, predators that move farther than their prey).
+the start of the step. With `interference`, consumers of the same
+species interfere with each other, and the denominator gains the term
+\\c_i N_i\\ (Beddington 1975; DeAngelis et al. 1975), so that the intake
+of each consumer falls as its population grows. The expected abundance
+after the step is \$\$N_i \exp\\(\sum_j e\_{ij} f\_{ij} - m_i -
+p_i)\\\Delta t\\\$\$ for a consumer, with conversion efficiencies \\e\\,
+mortality \\m\\ and the per capita rate \\p_i = \sum_c f\_{ci} N_c /
+N_i\\ at which its own consumers eat it, and \$\$\frac{r N_j}{1 + \sum_l
+\alpha\_{jl} N_l} \exp(-p_j \Delta t)\$\$ for a basal species, where the
+sum runs over basal species only. Abundances are then drawn from a
+Poisson distribution with that mean, as for basal species without
+consumers. Growth rates and competition coefficients of consumers are
+not used. Each trophic level, or each species, disperses with its own
+probability through `dispersal` and is lost from a site with its own
+probability through `extirpation`, which both take one value per
+species, and can follow its own routes of dispersal through `kernels`
+and `kernel_group` (for example, predators that move farther than their
+prey).
 [`trophic_levels()`](https://provetelab.org/comdynamite/reference/trophic_levels.md)
 assigns species to levels and
 [`trophic_stats()`](https://provetelab.org/comdynamite/reference/trophic_stats.md)
@@ -65,7 +69,8 @@ trophic_control(
   step_length = 1,
   deterministic = FALSE,
   threshold = 1e-06,
-  trait_attack = NULL
+  trait_attack = NULL,
+  interference = 0
 )
 ```
 
@@ -118,6 +123,14 @@ trophic_control(
   two limits of the trait (0 and 1 by default). The functions take a
   vector of traits and return one value for each. Needs `evolution`; see
   the section on rates that depend on an evolving trait.
+
+- interference:
+
+  Interference among consumers of the same species (the coefficient
+  \\c\\ of a Beddington-DeAngelis functional response), 0 or more: one
+  value or one per species, as `mortality`; the values of basal species
+  are not used. With 0, the default, the response is the type II one
+  above.
 
 ## Value
 
@@ -173,6 +186,14 @@ x\\ and is eaten by the predator at the rate \\f x^\alpha\\, i.e.
 `trait_attack = list(prey = list(consumption = function(x) x, vulnerability = function(x) x^alpha))`.
 
 ## References
+
+Beddington, J. R. (1975). Mutual interference between parasites or
+predators and its effect on searching efficiency. *Journal of Animal
+Ecology*, 44, 331–340. [doi:10.2307/3866](https://doi.org/10.2307/3866)
+
+DeAngelis, D. L., Goldstein, R. A., & O'Neill, R. V. (1975). A model for
+trophic interaction. *Ecology*, 56, 881–892.
+[doi:10.2307/1936298](https://doi.org/10.2307/1936298)
 
 Haegeman, B., & Loreau, M. (2014). General relationships between
 consumer dispersal, resource dispersal and metacommunity diversity.
@@ -232,6 +253,8 @@ dt <- 0.05
 troph <- trophic_control(a, mortality = 1, step_length = dt, deterministic = TRUE)
 #> trophic_control() implements the method of:
 #>   Haegeman, B., & Loreau, M. (2014). General relationships between consumer dispersal, resource dispersal and metacommunity diversity. Ecology Letters, 17, 175-184. https://doi.org/10.1111/ele.12214
+#>   Beddington, J. R. (1975). Mutual interference between parasites or predators and its effect on searching efficiency. Journal of Animal Ecology, 44, 331-340. https://doi.org/10.2307/3866
+#>   DeAngelis, D. L., Goldstein, R. A., & O'Neill, R. V. (1975). A model for trophic interaction. Ecology, 56, 881-892. https://doi.org/10.2307/1936298
 #> Please cite these papers together with comdynamite (citation("comdynamite")).
 #> This message is shown once per session; options(comdynamite.cite = FALSE) turns it off.
 start <- matrix(c(1, 1, 0.1, 0.1), 2, dimnames = list(NULL, c("R", "C")))

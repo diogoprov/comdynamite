@@ -5,7 +5,10 @@ without trophic, by Beverton-Holt competition among themselves. At each step, co
 \(i\) eats prey \(j\) at the type II rate
 $$f_{ij} = \frac{a_{ij} N_j}{1 + \sum_l a_{il} h_{il} N_l},$$
 with attack rates \(a\) and handling times \(h\) (a linear response with handling = 0),
-from the abundances at the start of the step. The expected abundance after the step is
+from the abundances at the start of the step. With interference, consumers of the same
+species interfere with each other, and the denominator gains the term \(c_i N_i\)
+(Beddington 1975; DeAngelis et al. 1975), so that the intake of each consumer falls as its
+population grows. The expected abundance after the step is
 $$N_i \exp\{(\sum_j e_{ij} f_{ij} - m_i - p_i)\,\Delta t\}$$
 for a consumer, with conversion efficiencies \(e\), mortality \(m\) and the per capita
 rate \(p_i = \sum_c f_{ci} N_c / N_i\) at which its own consumers
@@ -39,7 +42,10 @@ without trophic, by Beverton-Holt competition among themselves. At each step, co
 \(i\) eats prey \(j\) at the type II rate
 $$f_{ij} = \frac{a_{ij} N_j}{1 + \sum_l a_{il} h_{il} N_l},$$
 with attack rates \(a\) and handling times \(h\) (a linear response with handling = 0),
-from the abundances at the start of the step. The expected abundance after the step is
+from the abundances at the start of the step. With interference, consumers of the same
+species interfere with each other, and the denominator gains the term \(c_i N_i\)
+(Beddington 1975; DeAngelis et al. 1975), so that the intake of each consumer falls as its
+population grows. The expected abundance after the step is
 $$N_i \exp\{(\sum_j e_{ij} f_{ij} - m_i - p_i)\,\Delta t\}$$
 for a consumer, with conversion efficiencies \(e\), mortality \(m\) and the per capita
 rate \(p_i = \sum_c f_{ci} N_c / N_i\) at which its own consumers
@@ -143,7 +149,10 @@ without <code>trophic</code>, by Beverton-Holt competition among themselves. At 
 \(i\) eats prey \(j\) at the type II rate
 $$f_{ij} = \frac{a_{ij} N_j}{1 + \sum_l a_{il} h_{il} N_l},$$
 with attack rates \(a\) and handling times \(h\) (a linear response with <code>handling = 0</code>),
-from the abundances at the start of the step. The expected abundance after the step is
+from the abundances at the start of the step. With <code>interference</code>, consumers of the same
+species interfere with each other, and the denominator gains the term \(c_i N_i\)
+(Beddington 1975; DeAngelis et al. 1975), so that the intake of each consumer falls as its
+population grows. The expected abundance after the step is
 $$N_i \exp\{(\sum_j e_{ij} f_{ij} - m_i - p_i)\,\Delta t\}$$
 for a consumer, with conversion efficiencies \(e\), mortality \(m\) and the per capita
 rate \(p_i = \sum_c f_{ci} N_c / N_i\) at which its own consumers
@@ -184,7 +193,8 @@ description of food webs (block A of the roadmap).</p>
 <span>  step_length <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  deterministic <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  threshold <span class="op">=</span> <span class="fl">1e-06</span>,</span>
-<span>  trait_attack <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  trait_attack <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  interference <span class="op">=</span> <span class="fl">0</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -234,6 +244,13 @@ consumers on it, and optionally <code>range</code>, the two limits of the trait 
 default). The functions take a vector of traits and return one value for each. Needs
 <code>evolution</code>; see the section on rates that depend on an evolving trait.</p></dd>
 
+
+<dt id="arg-interference">interference<a class="anchor" aria-label="anchor" href="#arg-interference"></a></dt>
+<dd><p>Interference among consumers of the same species (the coefficient
+\(c\) of a Beddington-DeAngelis functional response), 0 or more: one value or one per
+species, as <code>mortality</code>; the values of basal species are not used. With 0, the default,
+the response is the type II one above.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -281,7 +298,12 @@ and <code>trait_attack = list(prey = list(consumption = function(x) x, vulnerabi
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Haegeman, B., &amp; Loreau, M. (2014). General relationships between consumer
+    <p>Beddington, J. R. (1975). Mutual interference between parasites or predators and
+its effect on searching efficiency. <em>Journal of Animal Ecology</em>, 44, 331–340.
+<a href="https://doi.org/10.2307/3866" class="external-link">doi:10.2307/3866</a></p>
+<p>DeAngelis, D. L., Goldstein, R. A., &amp; O'Neill, R. V. (1975). A model for trophic
+interaction. <em>Ecology</em>, 56, 881–892. <a href="https://doi.org/10.2307/1936298" class="external-link">doi:10.2307/1936298</a></p>
+<p>Haegeman, B., &amp; Loreau, M. (2014). General relationships between consumer
 dispersal, resource dispersal and metacommunity diversity. <em>Ecology Letters</em>, 17,
 175–184. <a href="https://doi.org/10.1111/ele.12214" class="external-link">doi:10.1111/ele.12214</a></p>
 <p>Guariento, R. D., Meirelles-Pereira, F., da Rocha Gripp, A., Santangelo, J. M., Carneiro,
@@ -329,6 +351,8 @@ II. The "handicap" principle. <em>Evolution</em>, 45, 1431–1442.
 <span class="r-in"><span><span class="va">troph</span> <span class="op">&lt;-</span> <span class="fu">trophic_control</span><span class="op">(</span><span class="va">a</span>, mortality <span class="op">=</span> <span class="fl">1</span>, step_length <span class="op">=</span> <span class="va">dt</span>, deterministic <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> trophic_control() implements the method of:</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   Haegeman, B., &amp; Loreau, M. (2014). General relationships between consumer dispersal, resource dispersal and metacommunity diversity. Ecology Letters, 17, 175-184. https://doi.org/10.1111/ele.12214</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   Beddington, J. R. (1975). Mutual interference between parasites or predators and its effect on searching efficiency. Journal of Animal Ecology, 44, 331-340. https://doi.org/10.2307/3866</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   DeAngelis, D. L., Goldstein, R. A., &amp; O'Neill, R. V. (1975). A model for trophic interaction. Ecology, 56, 881-892. https://doi.org/10.2307/1936298</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Please cite these papers together with comdynamite (citation("comdynamite")).</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> This message is shown once per session; options(comdynamite.cite = FALSE) turns it off.</span>
 <span class="r-in"><span><span class="va">start</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">0.1</span>, <span class="fl">0.1</span><span class="op">)</span>, <span class="fl">2</span>, dimnames <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="cn">NULL</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R"</span>, <span class="st">"C"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
