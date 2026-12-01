@@ -128,7 +128,10 @@ optimum in \code{traits}, with the first loci fixed for allele 1, at most one lo
 intermediate frequency and the others fixed for allele 0, so that it starts without
 variance when the optimum is a whole number of alleles; the optima must lie between
 \code{origin} and \code{origin + 2 * effect * n}. Populations at the start and seeds carry these
-frequencies. The frequencies at the last step are returned as \code{allele_frequency} and the
+frequencies. An optional \code{frequency} gives the frequencies of allele 1 in the pool
+instead (standing variation): one number between 0 and 1, one per locus, or a matrix of
+species x loci; the optima in \code{traits} are then not used for the pool, whose mean is
+\code{origin} plus \code{2 * effect} times the sum of the frequencies. The frequencies at the last step are returned as \code{allele_frequency} and the
 variance that follows from them as \code{genetic_variance}. Not available with
 \code{mutation_var}, \code{variance_selection}, \code{immigrant_selection}, several traits or
 \code{\link[=simulate_evolving_metacommunity]{simulate_evolving_metacommunity()}}.}

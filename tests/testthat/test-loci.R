@@ -418,3 +418,40 @@ test_that("individuals are sampled with the genetic variance of the loci of each
   expect_gt(g[big[1], big[2]], 20)
   expect_equal(var(mine$trait), g[big[1], big[2]] + 4, tolerance = 0.5)
 })
+
+test_that("`frequency` gives the allele frequencies of the pool in the population engine", {
+  m <- 20
+  loci <- list(n = 4, effect = 2, mutation = 0, origin = -3, frequency = c(0.5, 0.2, 1, 0))
+  run <- function(loci, k = 1) {
+    traits <- data.frame(optimum = rep(100, k), sigma = 1e6, r_max = 5,
+                         row.names = paste0("sp", seq_len(k)))
+    ev <- evolution_control(ne_ratio = Inf, env = rep(0, m), traits = traits, loci = loci)
+    initial <- matrix(80L, m, k, dimnames = list(NULL, rownames(traits)))
+    mc_dynamics(matrix(5, m, k), matrix(0.05 / k, k, k), dispersal = 0, n_steps = 3,
+                seed_steps = numeric(0), initial = initial, evolution = ev)
+  }
+  # without selection, drift or mutation the populations keep the frequencies of the pool,
+  # and the optimum (outside the range of the loci here) is not used for them
+  out <- run(loci)
+  p <- out$evolution$allele_frequency
+  expect_equal(unname(p[, 1, ]), matrix(loci$frequency, m, 4, byrow = TRUE), tolerance = 1e-9)
+  expect_equal(unname(out$evolution$genetic[, 1]), rep(-3 + 2 * 2 * 1.7, m), tolerance = 1e-9)
+  expect_loci_state(out, loci)
+  # one value for all loci, and a matrix of species x loci
+  loci$frequency <- 0.25
+  expect_equal(as.vector(run(loci)$evolution$allele_frequency), rep(0.25, m * 4),
+               tolerance = 1e-9)
+  loci$frequency <- rbind(rep(0.5, 4), rep(1, 4))
+  two <- run(loci, k = 2)$evolution$allele_frequency
+  expect_equal(as.vector(two[, 1, ]), rep(0.5, m * 4), tolerance = 1e-9)
+  expect_equal(as.vector(two[, 2, ]), rep(1, m * 4), tolerance = 1e-9)
+  expect_error(run(loci), "`loci\\$frequency` has 2 rows and there are 1 species")
+  for (bad in list(-0.1, 1.5, NA_real_, c(0.1, 0.2), "a", matrix(0.5, 2, 3))) {
+    expect_error(evolution_control(loci = list(n = 4, effect = 2, mutation = 0,
+                                               frequency = bad)),
+                 "`loci\\$frequency` must hold numbers between 0 and 1")
+  }
+  # without `frequency` the settings are as before
+  expect_named(evolution_control(loci = list(n = 4, effect = 2, mutation = 0))$loci,
+               c("n", "effect", "mutation", "origin"))
+})

@@ -7,23 +7,31 @@
 # to stabilising selection at loci with two alleles is that of Barton (1986); both are in the
 # references of evolution_control().
 
-#' stops unless `loci` is a list with `n`, `effect`, `mutation` and, optionally, `origin`;
-#' returns it with `origin` filled in
+#' stops unless `loci` is a list with `n`, `effect`, `mutation` and, optionally, `origin` and
+#' `frequency`; returns it with `origin` filled in
 #' @noRd
 check_loci <- function(loci) {
-  known <- c("n", "effect", "mutation", "origin")
+  known <- c("n", "effect", "mutation", "origin", "frequency")
   ok <- is.list(loci) && !is.null(names(loci)) && all(names(loci) %in% known) &&
     all(known[1:3] %in% names(loci)) && !anyDuplicated(names(loci))
   if (!ok) {
     stop("`loci` must be `NULL` or a list with `n`, `effect` and `mutation` (and, optionally, ",
-         "`origin`)", call. = FALSE)
+         "`origin` and `frequency`)", call. = FALSE)
   }
   check_count(loci$n, "loci$n")
   check_number(loci$effect, "loci$effect", lower = 0, open = c(TRUE, FALSE))
   check_number(loci$mutation, "loci$mutation", lower = 0, upper = 0.5)
   if (is.null(loci$origin)) loci$origin <- 0
   check_number(loci$origin, "loci$origin")
-  loci[known]
+  f <- loci$frequency
+  if (!is.null(f)) {
+    shape <- if (is.matrix(f)) ncol(f) == loci$n else length(f) %in% c(1, loci$n)
+    if (!is.numeric(f) || !shape || anyNA(f) || any(f < 0 | f > 1)) {
+      stop("`loci$frequency` must hold numbers between 0 and 1: one value, one per locus (",
+           loci$n, ") or a matrix of species x loci", call. = FALSE)
+    }
+  }
+  loci[intersect(known, names(loci))]
 }
 
 #' stops when `loci` meets a setting of evolution_control() that it cannot go with, and warns
@@ -66,6 +74,29 @@ loci_initial <- function(optimum, loci) {
   full[abs(full - round(full)) < 1e-8] <- round(full[abs(full - round(full)) < 1e-8])
   p <- outer(full, seq_len(loci$n) - 1, "-")
   matrix(pmin(pmax(p, 0), 1), length(optimum), loci$n)
+}
+
+#' the allele frequencies of the regional pool of each of `k` species (species x loci) from
+#' `frequency` of `loci`: one value, one per locus or a matrix of species x loci
+#' @noRd
+loci_frequency <- function(loci, k) {
+  f <- loci$frequency
+  if (is.matrix(f)) {
+    if (nrow(f) != k) {
+      stop("`loci$frequency` has ", nrow(f), " rows and there are ", k, " species",
+           call. = FALSE)
+    }
+    return(unname(f))
+  }
+  matrix(as.numeric(f), k, loci$n, byrow = TRUE)
+}
+
+#' the allele frequencies of the regional pool of each species (species x loci): `frequency`
+#' of `loci` when given, otherwise those that give its `optimum`
+#' @noRd
+loci_pool <- function(optimum, loci) {
+  if (is.null(loci$frequency)) loci_initial(optimum, loci) else
+    loci_frequency(loci, length(optimum))
 }
 
 #' the genetic mean of each population (sites x species) from its allele frequencies `p`

@@ -31,7 +31,8 @@ test_that("individual_control() checks its settings", {
   expect_error(individual_control(inheritance = "asexual"), "should be one of")
   expect_error(individual_control(microsites = 0), "`microsites` must be one whole number")
   expect_error(individual_control(microsites = 2.5), "`microsites` must be one whole number")
-  expect_error(individual_control(capacity = 0), "`capacity` must be one finite number")
+  expect_error(individual_control(capacity = 0), "`capacity` must be one number")
+  expect_identical(individual_control(capacity = Inf)$capacity, Inf)
   expect_error(individual_control(birth = -1), "`birth` must be one finite number")
   expect_error(individual_control(mortality = 1), "`mortality` must be one finite number")
   expect_error(individual_control(mortality = NA_real_), "`mortality`")
@@ -90,6 +91,12 @@ test_that("simulate_individuals() checks its inputs", {
   expect_error(run(initial = cs$initial * 2), "more individuals in a site")
   expect_error(run(initial = cs$initial * 0), "no individuals")
   expect_error(run(dispersal = 1.5), "`dispersal` must be")
+  expect_error(run(dispersal = c(0.1, 0.1, 0.1)), "one value or one per species \\(2\\)")
+  expect_error(run(dispersal = NA_real_), "`dispersal` must be")
+  closed <- cs$initial * 0 + 1
+  closed[1, "sp1"] <- 5
+  expect_error(run(pool_from = closed), "`initial` has individuals where `pool_from` opens")
+  expect_error(run(pool_from = unname(closed)), "`pool_from` needs species names")
   expect_error(run(disturbance = 2), "`disturbance` must be")
   expect_error(run(record_steps = NA_real_), "`record_steps`")
   expect_error(simulate_individuals(cs$ls, cs$traits, cs$initial, n_steps = 0),
@@ -115,8 +122,6 @@ test_that("settings of evolution_control() for population means are refused", {
                                      variance_selection = TRUE)), "`variance_selection`")
   expect_error(run(evolution_control(genetic_var = diag(2))), "one trait")
   expect_error(run(evolution_control(genetic_var = c(1, 2, 3))), "one value or one per species")
-  expect_error(run(evolution_control(loci = ind_loci), small(inheritance = "clonal")),
-               "`loci` need `inheritance = \"sexual\"`")
   expect_error(run(evolution_control(loci = list(n = 2, effect = 5, mutation = 0))),
                "optimum of every species")
 })
@@ -359,6 +364,148 @@ test_that("loci give allele frequencies between 0 and 1 and no variance without 
                               control = lottery())
   expect_equal(mean(sim$evolution$genetic[, "sp1"], na.rm = TRUE), 45, tolerance = 0.03)
   expect_gt(mean(sim$evolution$genetic_variance[, "sp1"], na.rm = TRUE), 0)
+})
+
+test_that("clones with loci copy the genotype of the mother, with mutation of each gene", {
+  cs <- ind_case()
+  run <- function(loci, control, steps = c(1, 15)) {
+    simulate_individuals(cs$ls, cs$traits, cs$initial, dispersal = 0, n_steps = max(steps),
+                         record_steps = steps, evolution = evolution_control(loci = loci),
+                         control = control)
+  }
+  for (base in list(small, lottery)) {
+    ctl <- base(inheritance = "clonal", snapshots = TRUE)
+    # without mutation no genotype is new: no segregation of the standing variation
+    set.seed(31)
+    sim <- run(list(n = 10, effect = 5, mutation = 0, frequency = 0.5), ctl)
+    first <- sim$individuals[[1]]
+    last <- sim$individuals[[2]]
+    expect_gt(length(unique(first$breeding_value)), 5)
+    expect_true(all(paste(last$site, last$breeding_value) %in%
+                      paste(first$site, first$breeding_value)))
+    expect_true(all(sim$evolution$allele_frequency >= 0 & sim$evolution$allele_frequency <= 1,
+                    na.rm = TRUE))
+    # founders fixed at their optimum stay there
+    set.seed(32)
+    fixed <- run(list(n = 10, effect = 5, mutation = 0), ctl, steps = 5)
+    present <- fixed$abundance > 0
+    expect_identical(unname(fixed$evolution$genetic[present]),
+                     matrix(c(40, 60), 16, 2, byrow = TRUE)[present])
+  }
+  # a mutation probability of one half per gene randomises the genotypes in one generation
+  set.seed(33)
+  mixed <- run(list(n = 10, effect = 5, mutation = 0.5), lottery(inheritance = "clonal"),
+               steps = 1)
+  expect_equal(mean(mixed$evolution$allele_frequency, na.rm = TRUE), 0.5, tolerance = 0.03)
+  expect_equal(mean(mixed$evolution$genetic, na.rm = TRUE), 50, tolerance = 0.03)
+})
+
+test_that("`frequency` of the loci gives the standing variation of the founders", {
+  cs <- ind_case()
+  flat <- cs$traits
+  flat$sigma <- 1e6
+  run <- function(frequency, traits = flat) {
+    loci <- list(n = 10, effect = 5, mutation = 0, frequency = frequency)
+    simulate_individuals(cs$ls, traits, cs$initial, dispersal = 0, n_steps = 1,
+                         record_steps = 1, evolution = evolution_control(loci = loci),
+                         control = small(mortality = 0, snapshots = TRUE))
+  }
+  # one value: each gene is allele 1 with that probability, whatever the optimum of the species
+  set.seed(41)
+  sim <- run(0.4)
+  a <- sim$individuals[[1]]$breeding_value
+  expect_equal(mean(a), 40, tolerance = 0.02)
+  expect_equal(var(a), 20 * 25 * 0.4 * 0.6, tolerance = 0.15)
+  expect_equal(mean(sim$evolution$genetic[, "sp2"], na.rm = TRUE), 40, tolerance = 0.03)
+  expect_identical(sim$evolution$settings$loci$frequency, 0.4)
+  # one value per locus, and a matrix of species x loci
+  per_locus <- run(c(1, rep(0, 9)))
+  expect_true(all(per_locus$individuals[[1]]$breeding_value == 10))
+  by_species <- run(rbind(rep(1, 10), rep(0, 10)))
+  expect_identical(unname(by_species$evolution$genetic[1:2, ]),
+                   matrix(c(100, NA, NA, 0), 2, 2))
+  # the optima are not used: they may lie outside the range of the loci
+  far <- flat
+  far$optimum <- c(-50, 500)
+  expect_equal(unname(run(1, far)$evolution$genetic[1, 1]), 100)
+  expect_error(run(matrix(0.5, 3, 10)), "`loci\\$frequency` has 3 rows and there are 2 species")
+  expect_error(run(c(0.2, 0.4)), "`loci\\$frequency` must hold numbers between 0 and 1")
+  expect_error(run(1.2), "`loci\\$frequency` must hold numbers between 0 and 1")
+})
+
+test_that("with `capacity = Inf` the birth rate is constant", {
+  ls <- landscape_matrix(matrix(1, 2, 2), env = c(50, 50))
+  traits <- data.frame(optimum = 50, sigma = 1e6, r_max = 1, row.names = "sp1")
+  initial <- cbind(sp1 = c(100L, 0L))
+  sim <- simulate_individuals(ls, traits, initial, dispersal = 0, n_steps = 3,
+                              record_steps = 1:3,
+                              control = individual_control(microsites = 1000, capacity = Inf,
+                                                           birth = 0.5, mortality = 0))
+  # 100 -> 150 -> 225 -> 338 (337.5 rounded), and no logistic term
+  expect_identical(unname(sim$history[1, 1, ]), c(150L, 225L, 338L))
+  expect_identical(unname(sim$history[2, 1, ]), c(0L, 0L, 0L))
+  expect_output(print(sim$control), "capacity = Inf")
+})
+
+test_that("dispersal can differ among species, in both life cycles", {
+  cs <- ind_case()
+  for (base in list(small, lottery)) {
+    run <- function(dispersal, seed = 51) {
+      set.seed(seed)
+      simulate_individuals(cs$ls, cs$traits, cs$initial, dispersal = dispersal, n_steps = 15,
+                           record_steps = 15, control = base(inheritance = "clonal"))
+    }
+    sim <- run(c(0, 0.3))
+    expect_identical(sim$dispersal, c(0, 0.3))
+    # the species without dispersal stays where it started; the other one spreads
+    expect_true(all(sim$abundance[cs$env == 60, "sp1"] == 0))
+    expect_gt(sum(sim$abundance[cs$env == 40, "sp2"]), 0)
+    expect_gt(sim$demography[1, "immigrants"], 0)
+    expect_identical(names(summary_stats(sim)), names(summary_stats(run(0.1))))
+    # equal values are one value: the same run
+    same <- run(c(0.1, 0.1))
+    one <- run(0.1)
+    same$dispersal <- one$dispersal
+    expect_identical(same, one)
+  }
+})
+
+test_that("`pool_from` opens a site to each species at its step, in both life cycles", {
+  ls <- landscape_matrix(matrix(1, 3, 3), env = c(40, 40, 60))
+  expect_equal(ls$dispersal, (1 - diag(3)) / 2)
+  sp <- c("sp1", "sp2")
+  traits <- data.frame(optimum = c(40, 40), sigma = 50, r_max = 3, row.names = sp)
+  initial <- cbind(sp1 = c(50L, 0L, 0L), sp2 = c(0L, 50L, 0L))
+  # each species stays out of the site of the other, and the third site opens at 6 and at 12
+  never <- 1000
+  pool_from <- cbind(sp1 = c(1, never, 6), sp2 = c(never, 1, 12))
+  for (ctl in list(individual_control(microsites = 50, capacity = Inf, birth = 0.5,
+                                      inheritance = "clonal"),
+                   individual_control(selection = "fecundity", microsites = 50,
+                                      inheritance = "clonal"))) {
+    set.seed(61)
+    sim <- simulate_individuals(ls, traits, initial, dispersal = 0.3, n_steps = 30,
+                                record_steps = c(5, 11, 30), control = ctl,
+                                pool_from = pool_from)
+    h <- sim$history
+    expect_true(all(h[3, , 1] == 0))
+    expect_gt(h[3, "sp1", 2], 0)
+    expect_identical(h[3, "sp2", 2], 0L)
+    expect_gt(h[3, "sp2", 3], 0)
+    expect_true(all(h[2, "sp1", ] == 0) && all(h[1, "sp2", ] == 0))
+    # the offspring that would go to a closed site stay: no immigrants before it opens
+    expect_identical(unname(sim$demography[1, "immigrants"]), 0)
+    expect_gt(sim$demography[3, "immigrants"], 0)
+  }
+  # sites open from the start change how the mother is drawn but not the number of births
+  cs <- ind_case()
+  open <- cs$initial * 0 + 1
+  one_step <- function(pool_from) {
+    set.seed(62)
+    simulate_individuals(cs$ls, cs$traits, cs$initial, dispersal = 0.2, n_steps = 1,
+                         control = small(), pool_from = pool_from)
+  }
+  expect_identical(rowSums(one_step(open)$abundance), rowSums(one_step(NULL)$abundance))
 })
 
 test_that("selection on survival and on fecundity both adapt a displaced population", {

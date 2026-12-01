@@ -602,7 +602,13 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    `tests/testthat/test-simulate_individuals.R` (equilíbrio logístico, equação do criador,
    V1 barato contra o motor de populações). Próximos: item (iii) com o motor de `R/` contra
    Urban & De Meester (2009), item (v) (gradientes de Lande & Arnold com aptidão individual)
-   e o artigo com a demografia de Leibold et al. (2019).
+   e o artigo com a demografia de Leibold et al. (2019). Opções novas para o modelo individual de
+   Urban & De Meester (2009), em 2026-11-30: `dispersal` por espécie, `pool_from` (o sítio
+   fechado não é destino e a prole fica na mancha da mãe), `capacity = Inf` (natalidade
+   constante), `loci` com herança clonal (cópia do genótipo da mãe com mutação por gene; n
+   locos diploides = 2n haploides) e `loci$frequency` (variação permanente nos fundadores,
+   também aceita pelo motor de populações como frequências do pool); o caso deles está em
+   `data-raw/ibm_urban.R` (`run_urban_ibm()`), sem estudo rodado.
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças
