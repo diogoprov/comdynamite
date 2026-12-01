@@ -13,6 +13,13 @@ reproduces these results, and where it departs from them. This article is part o
 map](nesting-map.html) of the package, which lists the settings that approximate each published model and the
 mechanisms that are missing.
 
+Most of this article was written with a translation of their dispersal that we later found to
+be wrong: their \(N_m = 10\) gives about 0.5 immigrants per patch and generation, not 10. The
+section [Realised dispersal in their model](#realised-dispersal-in-their-model) describes the
+error and shows that, with their demography and dispersal, our individual-based prototype
+reproduces their local dominance. The sections in between test mechanisms at our higher
+dispersal, and are kept as a record of what does not explain the departure.
+
 ## Translation of the model
 
 The script `data-raw/replication_leibold2019.R` follows the parameters of the main results in
@@ -34,6 +41,12 @@ Table S2 of their SI Appendix, with the environment and the traits multiplied by
   evolution;
 * 10 replicates of 10,000 generations for each combination of \(G\) and \(N_m\), and a control
   with a single patch type (50) and two identical species (their Fig. S2).
+
+The translation of \(N_m\) took their definition at face value, as the number of offspring
+that disperse per patch and generation. In their model, however, births depend on density, so
+that near equilibrium a patch receives about 20 times fewer immigrants than \(N_m\) (see
+[Realised dispersal in their model](#realised-dispersal-in-their-model)). Our \(N_m = 1\) is
+therefore closer to their main setting than our \(N_m = 10\).
 
 Their model has 10 diploid loci with mutation and no genetic variance at the start, sexual
 reproduction, overlapping generations and microsite variation within patches. None of these is
@@ -85,7 +98,9 @@ low dispersal even \(G = 20\), which left the species distinct at \(N_m = 10\), 
 switched patches. With \(N_m = 10\), shared patches made up 29 to 38% with \(G\) of 200 and
 400 (only 4 and 2 runs still had both species), and with \(N_m = 100\) nearly all patches
 were shared, with and without evolution, so mass effects replaced local dominance. Local dominance was thus weaker than in their model, in which
-local co-occurrence was rare at \(N_m = 10\). We test three explanations below.
+local co-occurrence was rare at \(N_m = 10\). We test several explanations below. As we found
+later, our \(N_m = 10\) is about 20 times the realised dispersal of their \(N_m = 10\), and the
+pattern of our \(N_m = 1\), with many switched and few shared patches, is the one they reported.
 
 ![Classes of occupied patches at generation 5000, in the runs that still had both species (n of 10 above each bar).](leibold_classes.png)
 
@@ -193,9 +208,10 @@ variance of \(G / N_e\) per generation, which creates fitness differences betwee
 species in a patch that selection then amplifies until one excludes the other; repeated over
 the landscape, the same fitness noise drives one species extinct. When the variance is held by
 the populations and shrinks in small ones, this noise is smaller, and two species adapted to
-the same patch type coexist locally as neutral competitors, refreshed by immigration. Local
-dominance in the model of Leibold et al. (2019) must therefore come from mechanisms that our
-model does not have. Lottery recruitment into vacated microsites, overlapping generations and
+the same patch type coexist locally as neutral competitors, refreshed by immigration. At the
+dispersal we used, local dominance in the model of Leibold et al. (2019) therefore seemed to
+come from mechanisms that our model does not have; the last section shows that it comes
+instead from their lower realised dispersal. Lottery recruitment into vacated microsites, overlapping generations and
 the build-up of variance from new mutations are candidates, tested in the next section.
 
 ## Three missing mechanisms
@@ -367,28 +383,74 @@ patches were shared with \(N_m = 1\), and 80 to 100% with \(N_m \geq 3\). A vari
 faster by mutation therefore gives the same outcome as the size-dependent variance above,
 regional neutrality without local dominance.
 
+## Realised dispersal in their model
+
+All the tests above kept our translation of \(N_m\). Their SI Appendix and the Java code of
+their model (Vanoverbeke 2018) show that it overstates their dispersal. Each adult of a patch
+\(j\) with \(N_j\) individuals contributes \(1 - N_j / K\) to reproduction (nothing when
+\(N_j \geq K\)), and a patch \(p\) receives \(b \sum_j N_j (1 - N_j / K) P(j \to p)\) offspring
+per time step, with \(b = 2\), \(K = 400\), \(P(p \to p) = 1 - m\) and the arrivals from all
+other patches summing to \(m\); offspring settle in the empty microsites of the patch, 600 in
+all, and selection acts only on survival, \((1 - d) f\) with \(d = 0.1\). Their \(N_m\) is
+\(b K m / d\), so \(m = 1.25 \times 10^{-3}\) for \(N_m = 10\), but this assumes that every
+adult contributes 1, which holds only in an empty patch. Near the equilibrium of about 380
+individuals each adult contributes about 0.05, and a patch receives about 0.5 immigrants per
+generation (our calculation), whereas our translation gave 10. The printed formula for the
+offspring of a patch in their SI Appendix omits \(N_j\); the code includes it.
+
+We tested this with an individual-based prototype that follows their demography: survival
+\((1 - d) f\) at each step, logistic births as above with the number of offspring of a patch
+rounded to an integer, 600 microsites with a microsite environment of standard deviation 2,
+their 10 diploid loci with mutation \(10^{-4}\) and no standing variation, sexual reproduction
+with free recombination, patch extinction 0.01 per generation, distances on a torus as in their
+code, and 10 replicates of 10,000 generations (`data-raw/ibm_demography.R`, written from their
+description and not from their code). With criteria fixed before running, local dominance
+required fewer than 10% of shared patches and at least 25% of switched patches at generation
+5000 with \(m = 1.25 \times 10^{-3}\). Both were met: in the 9 runs that kept both species,
+50.5% of the occupied patches were held by the pre-adapted species, 43.2% were switched and
+6.3% were shared, with similar shares at generation 10,000, and a patch received 0.58
+immigrant recruits per generation. With \(m = 1.25 \times 10^{-2}\) (5.8 immigrants per
+generation), 97.9% of the patches were held by the pre-adapted species, as in our earlier
+runs at high dispersal, and with \(m = 1.25 \times 10^{-4}\) half the patches were switched,
+but one species was lost in 9 of 10 runs by generation 10,000.
+
+The local dominance of their model therefore seems to come from its low realised dispersal,
+under which an empty patch is recolonised by one founder at a time whose offspring fill it
+before another species arrives, rather than from a mechanism that our engines lacked. This run
+changed several features at once (births, realised dispersal, the number of microsites,
+microsite variation and the torus), so the role of each is not isolated, although the sweep of
+\(m\) points to dispersal. The same prototype with lottery recruitment and our higher
+dispersal, with selection on fecundity or on survival and with or without their loci, gave
+species sorting or shared patches (`data-raw/ibm_validation.R`, `data-raw/ibm_loci.R` and
+`data-raw/ibm_survival.R`), as the population engine did above.
+
 ## Summary
 
 The quantitative-genetic engine reproduces the qualitative result of Leibold et al. (2019):
 when local adaptation is fast relative to competitive displacement, both species adapt to both
 patch types, fitness differences vanish within patch types, and patch type stops predicting
-composition while it still predicts traits. It departs from their model in two ways: local
-dominance is weaker at intermediate and high dispersal, and regional drift removes one species
-faster, more so with higher dispersal and with evolution. Filtering maladapted immigrants
-before they join a population changed neither. Drift and founder sampling of the population
-means explained most of the faster loss of species. With a genetic variance that depends on
-population size, regional neutrality emerged without any loss of species, but local dominance
-disappeared at intermediate and high dispersal, so the local dominance of our runs with a
-constant \(G\) seems to be a product of drift of the means, and the local dominance of their
-model remains unexplained by our engine.
-Lottery recruitment into vacated microsites, overlapping generations and a variance built
-from new mutations, at low or high mutation rates and with or without erosion by selection,
-did not produce it either, nor did erosion with the transient Bulmer reduction of sexual
+composition while it still predicts traits. At first it seemed to depart from their model in
+two ways: local dominance was weaker at intermediate and high dispersal, and regional drift
+removed one species faster, more so with higher dispersal and with evolution. Filtering
+maladapted immigrants before they join a population changed neither. Drift and founder
+sampling of the population means explained most of the faster loss of species. With a genetic
+variance that depends on population size, regional neutrality emerged without any loss of
+species, but local dominance disappeared at intermediate and high dispersal. Lottery
+recruitment into vacated microsites, overlapping generations and a variance built from new
+mutations, at low or high mutation rates and with or without erosion by selection, did not
+produce local dominance either, nor did erosion with the transient Bulmer reduction of sexual
 reproduction or a few loci of large effect, which at their mutation rate gave species sorting
 rather than regional neutrality, also with the stronger selection per generation implied by
 their survival-based fitness. These conclusions held with 500 replicates per setting and across
-patch extinction rates from 0 to 0.05, although the speed of adaptation was set through \(G\)
-rather than matched to their model.
+patch extinction rates from 0 to 0.05.
+
+All these runs, however, used about 20 times the realised dispersal of their main setting.
+With their demography and dispersal, an individual-based prototype reproduced their local
+dominance, and our population engine at \(N_m = 1\), the closest of our settings, already
+gave many switched patches and few shared ones. The weak local dominance was thus a product of our translation rather than a
+missing mechanism. Whether the faster regional drift of the population engine also depends on
+dispersal, and whether the population engine reproduces their outcome at their realised
+dispersal of about 0.5 immigrants per generation, remains to be tested.
 
 ## References
 
@@ -405,6 +467,9 @@ Lynch, M., & Hill, W. G. (1986). Phenotypic evolution by neutral mutation. *Evol
 Leibold, M. A., Urban, M. C., De Meester, L., Klausmeier, C. A., & Vanoverbeke, J. (2019).
 Regional neutrality evolves through local adaptive niche evolution. *Proceedings of the
 National Academy of Sciences*, 116, 2612--2617. https://doi.org/10.1073/pnas.1808615116
+
+Vanoverbeke, J. (2018). evolving-metacommunity (Version 1.0.0) [Computer software]. Zenodo.
+https://doi.org/10.5281/zenodo.2280982
 
 Wright, S. (1937). The distribution of gene frequencies in populations. *Proceedings of the
 National Academy of Sciences*, 23, 307--320. https://doi.org/10.1073/pnas.23.6.307

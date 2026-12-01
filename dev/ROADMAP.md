@@ -17,7 +17,7 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    gradiente de urbanização (PR #192), os gradientes de seleção (PR #194), o desenho de campo
    (PR #195), `wright()` e `kernel_sigma()` com o estudo do wright (PR #196) e a calibração das
    taxas com o PROCEED v6.2 (PR #197), ver 2w a 2za. Funções novas: `wright()` e
-   `kernel_sigma()`. Bloco L em andamento: protótipo em R puro e validação, ver 2zb a 2ze. Abertos do K: a variante contínua do wright, o
+   `kernel_sigma()`. Bloco L em andamento: protótipo em R puro e validação, ver 2zb a 2zf. Abertos do K: a variante contínua do wright, o
    porquê do H4 e um custo fixo por população no desenho de campo.
 0a. **0.13.0 em 2026-11-29** (tag `v0.13.0`; release no GitHub em 2026-11-29, DOI
    `10.5281/zenodo.24668892`): fecha o bloco I (metacomunidades multitróficas),
@@ -553,6 +553,21 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    neutralidade regional (interpretação). Como todos os motores e mecanismos convergem, o
    próximo passo é reler o SI de Leibold et al. (2019) e conferir a tradução (parâmetros da
    Tabela S2 como citados no artigo de replicação) antes de testar outro mecanismo.
+2zf. **Bloco L: a tradução da dispersão de Leibold et al. (2019) estava errada; com a demografia
+   deles, o motor individual dá a dominância local (2026-11-30).** O SI e o código Java do modelo
+   (Zenodo doi:10.5281/zenodo.2280982, GPL-3, só lido) mostram natalidade logística por indivíduo,
+   b·Nⱼ(1 − Nⱼ/K) com b = 2, 600 microsítios, K = 400, σe = 0,02 e distâncias em toro. O "Nm =
+   10" deles é b·K·m/d e supõe contribuição 1 por adulto; perto do equilíbrio, cada mancha recebe
+   cerca de 0,5 imigrante por geração, e nós usávamos 10. Hipóteses fixadas antes (55a7b667),
+   `data-raw/ibm_demography.R`: com m = 1,25e-3, na geração 5000, 50,5% de manchas pré-adaptadas,
+   43,2% trocadas e 6,3% compartilhadas (9 de 10 réplicas com as duas espécies), H-D1 e H-D2
+   passam; 0,58 imigrante por mancha por geração. Com m = 1,25e-2 (5,8 imigrantes) volta a
+   seleção por espécie (97,9%); com 1,25e-4, metade das manchas trocadas, mas com perda de
+   espécies. Leitura: a dominância local vem da dispersão realizada baixa, não de um mecanismo
+   ausente (interpretação; a rodada mudou várias coisas juntas). Consequências: a conclusão do
+   artigo `replication-leibold` ("remains unexplained") e as do Bloco H precisam ser revistas.
+   Próximos: isolar o papel da dispersão (motor de populações com cerca de 0,5 imigrante por
+   geração), depois revisar o artigo de replicação.
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças

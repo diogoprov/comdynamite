@@ -1,5 +1,13 @@
 # comdynamite (development version)
 
+- The article "Replicating Leibold et al. (2019)" and the nesting map are corrected: their
+  Nm = 10 gives about 0.5 immigrants per patch and generation, since their births depend
+  on density, whereas our translation used 10. With their demography and dispersal, an
+  individual-based prototype (`data-raw/ibm_demography.R`) reproduced their local dominance,
+  which the article had reported as unexplained. Prototypes of an individual-based engine,
+  with its validation against the population engine, explicit loci and selection on
+  survival, are in `data-raw/ibm_*.R`.
+
 # comdynamite 0.14.0
 
 - New `wright()` and `kernel_sigma()`. `wright()` computes the wright of Richardson et al.
