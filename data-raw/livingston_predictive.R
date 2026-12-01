@@ -191,6 +191,20 @@
 # set of that variant and step B ranking by the nine targets. The arrival rule of M3 still acts
 # on the predators that the prey-dependent emigration moves. The value of K_d is the one of the
 # smallest step B deviation; criteria and decision rule as in stage 2. 4b is not run.
+#
+# Result of stage 4a (2026-12-01, 1.7 min; MODE=stage4, saved in
+# data-raw/livingston_predictive_stage4.rds). K_d 10, the strongest dependence on prey of the
+# grid, gave the smallest deviation (0.262, against 0.30-0.33). Its best set (attack 0.05,
+# mortality 0.05, efficiency 0.2, K_e 300) was not supported. It matched the occupancy of
+# Didinium (0.304) and its persistence (0.995), but colonised neighbours at 0.129 (observed
+# 0.064) and isolated patches at 0.012 (0.028). P2 failed on C2; P3a failed, with the unique
+# fraction of Didinium at 0.40 in every level of disturbance; P4 failed (persistence 0.85 and
+# 0.69, occupancy 0.17 and 0.10). The source slope became negative (median -0.15, observed
+# -0.22), as emigration that falls with prey predicts, but the receiving slope stayed positive
+# (0.56), and the total deviation (1.43) was larger than that of the base model (1.37). The
+# predictive test thus ends without a supported mechanism: none of the dispersal mechanisms
+# reproduced the fall of the unique fraction of Didinium with disturbance, which was the
+# failure common to every model and stage.
 
 options(comdynamite.cite = FALSE)
 source("data-raw/replication_livingston2017.R")  # liv_*(); its main block is guarded
