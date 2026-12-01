@@ -13,6 +13,8 @@ reference:
   desc: The process-based model, from landscape and traits to abundances.
   contents:
   - simulate_metacommunity
+  - simulate_individuals
+  - individual_control
   - simulate_static
   - simulate_logistic
   - logistic_gradients

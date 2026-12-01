@@ -17,7 +17,8 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    gradiente de urbanização (PR #192), os gradientes de seleção (PR #194), o desenho de campo
    (PR #195), `wright()` e `kernel_sigma()` com o estudo do wright (PR #196) e a calibração das
    taxas com o PROCEED v6.2 (PR #197), ver 2w a 2za. Funções novas: `wright()` e
-   `kernel_sigma()`. Bloco L em andamento: protótipo em R puro e validação, ver 2zb a 2zf. Abertos do K: a variante contínua do wright, o
+   `kernel_sigma()`. Bloco L em andamento: protótipo em R puro e validação (2zb a 2zf), motor de populações com a dispersão realizada (2zg) e motor em `R/` como
+   `simulate_individuals()` e `individual_control()` (2zh). Abertos do K: a variante contínua do wright, o
    porquê do H4 e um custo fixo por população no desenho de campo.
 0a. **0.13.0 em 2026-11-29** (tag `v0.13.0`; release no GitHub em 2026-11-29, DOI
    `10.5281/zenodo.24668892`): fecha o bloco I (metacomunidades multitróficas),
@@ -568,6 +569,49 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    artigo `replication-leibold` ("remains unexplained") e as do Bloco H precisam ser revistas.
    Próximos: isolar o papel da dispersão (motor de populações com cerca de 0,5 imigrante por
    geração), depois revisar o artigo de replicação.
+2zg. **Leibold: o motor de populações com a dispersão realizada (2026-12-01).** Hipóteses
+   fixadas antes (85df781c), `data-raw/leibold_realised_dispersal.R`: G constante, Nm 0,25, 0,5
+   e 1, imigração Poisson e multinomial, 50 réplicas de 10.000 gerações. Com Nm = 0,5 e G de 100
+   a 400: 45,5–47,2% de manchas trocadas e 5,3–7,0% compartilhadas (H-P1 passa), R² de tipo de
+   mancha ≤ 0,001 para composição e 0,86–0,91 para o ótimo médio (H-P3 passa). As duas espécies
+   persistiram até a geração 10.000 em só 9 a 19 de 50 réplicas (H-P2 falha; o protótipo IBM
+   manteve 9 de 10). Leitura: a dominância local vinha da tradução da dispersão; a deriva
+   regional mais rápida não vem dela, e parece vir de como o motor representa G e a deriva
+   (populações menores com G constante alto, 228–316 contra 360 sem evolução; não testado).
+2zh. **Bloco L, itens (i), (ii) e (iv): o motor individual foi para `R/` como
+   `simulate_individuals()`, feito em 2026-11-30.** Um motor com opções
+   (`R/simulate_individuals.R`), em R puro e vetorizado: `individual_control()` escolhe a
+   seleção (`"survival"`, o padrão, com a demografia de Leibold et al. 2019: sobrevivência
+   (1 − d)·f a cada passo, natalidade logística b·Nⱼ(1 − Nⱼ/K) distribuída pela matriz de
+   dispersão, microsítios com variação ambiental, mãe uniforme na mancha de origem e pai
+   uniforme na espécie dela; ou `"fecundity"`, a loteria com gerações discretas do primeiro
+   protótipo), a herança (sexual ou clonal) e a demografia (`microsites`, `capacity`, `birth`,
+   `mortality`, `microsite_sd`, `snapshots`). A genética vem de `evolution_control()`: modelo
+   infinitesimal (`genetic_var`, `env_var`, `mutation_var`, novo aqui) ou `loci` diploides com
+   mutação; `ne_ratio`, `plasticity`, `steps_per_generation`, `founder`, `immigrant_selection`
+   e `variance_selection` fora do padrão dão erro. A largura da seleção é o `sigma` de
+   `traits` nos dois modos (o ω de Leibold et al.), ou o `omega` de `individual_control()`, pedido
+   pelo usuário, que então substitui o `sigma` nos `traits` da saída; o ruído do fenótipo é o `env_var`. A
+   dispersão em toro deles se escreve com `landscape_grid(torus = TRUE)` e `dispersal = m`
+   (núcleo simétrico, então a normalização por origem do pacote e a por destino deles
+   coincidem; diferença máxima de 2e-19 na matriz), sem mexer em `R/landscape.R`. Saída
+   `mc_sim` com `evolution` (médias, variâncias e frequências alélicas), `demography` (somas
+   entre registros: adultos, recrutas, imigrantes, extinções) e retratos opcionais;
+   `summary_stats()`, `persistence()`, `maladaptation()`, `trait_change()` e
+   `sample_individuals()` rodam sem mudança (o `trait_change()` parava com variância por
+   população, `mutation_var` ou `loci`, também no motor de populações: corrigido). Equivalência
+   com os protótipos, mesma semente: saída idêntica (`identical()`) ao
+   `simulate_individuals_leibold()` em 3000 passos (abundâncias, médias, variâncias, fluxos e
+   frequências alélicas) e ao `simulate_individuals_proto()` em 500 gerações nos modos clonal,
+   sexual e com locos (com os retratos). Custo com 100 manchas: 0,0041 s por passo no modo de
+   sobrevivência (600 microsítios; 0,041 s por geração de 10 passos, igual ao protótipo) e
+   0,0089, 0,0120 e 0,0254 s por geração na loteria clonal, sexual e com locos (400
+   microsítios). Não portado: o motor intermediário de `data-raw/ibm_survival.R`
+   (sobrevivência com loteria de Poisson), que não deu dominância local. Testes em
+   `tests/testthat/test-simulate_individuals.R` (equilíbrio logístico, equação do criador,
+   V1 barato contra o motor de populações). Próximos: item (iii) com o motor de `R/` contra
+   Urban & De Meester (2009), item (v) (gradientes de Lande & Arnold com aptidão individual)
+   e o artigo com a demografia de Leibold et al. (2019).
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças

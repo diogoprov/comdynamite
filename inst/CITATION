@@ -386,3 +386,14 @@ bibentry(
   doi = "10.1016/j.tree.2014.01.002",
   textVersion = "Richardson, J. L., Urban, M. C., Bolnick, D. I., & Skelly, D. K. (2014). Microgeographic adaptation and the spatial scale of evolution. Trends in Ecology & Evolution, 29, 165-176. https://doi.org/10.1016/j.tree.2014.01.002"
 )
+bibentry(
+  bibtype = "Article",
+  author = c(person("M. A.", "Leibold"), person("M. C.", "Urban"), person("L.", "De Meester"), person("C. A.", "Klausmeier"), person("J.", "Vanoverbeke")),
+  year = "2019",
+  title = "Regional neutrality evolves through local adaptive niche evolution",
+  journal = "Proceedings of the National Academy of Sciences",
+  volume = "116",
+  pages = "2612--2617",
+  doi = "10.1073/pnas.1808615116",
+  textVersion = "Leibold, M. A., Urban, M. C., De Meester, L., Klausmeier, C. A., & Vanoverbeke, J. (2019). Regional neutrality evolves through local adaptive niche evolution. Proceedings of the National Academy of Sciences, 116, 2612-2617. https://doi.org/10.1073/pnas.1808615116"
+)

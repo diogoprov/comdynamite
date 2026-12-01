@@ -1,5 +1,18 @@
 # comdynamite (development version)
 
+- New `simulate_individuals()`, an individual-based engine in pure R: each individual has a
+  microsite, a species, a breeding value and a phenotype, and the output is an `mc_sim`
+  object, so that `summary_stats()`, `persistence()`, `maladaptation()`, `trait_change()` and
+  `sample_individuals()` apply. `individual_control()` sets the life cycle: selection on
+  survival with the demography of Leibold et al. (2019), the default (overlapping
+  generations, births that fall as a site fills, environmental variation among microsites),
+  or selection on fecundity with a lottery for the microsites; sexual or clonal inheritance;
+  and an optional width `omega` of the fitness function, which otherwise is `sigma` of `traits`.
+  The genetic settings come from `evolution_control()`: the infinitesimal model (`genetic_var`,
+  `env_var`, `mutation_var`) or explicit diploid `loci` with mutation. It reproduces, seed by
+  seed, the prototypes of `data-raw/ibm_*.R`. `trait_change()` no longer stops with
+  simulations in which each population has its own genetic variance (`mutation_var` or
+  `loci`).
 - The article "Replicating Leibold et al. (2019)" and the nesting map are corrected: their
   Nm = 10 gives about 0.5 immigrants per patch and generation, since their births depend
   on density, whereas our translation used 10. With their demography and dispersal, an
@@ -7,6 +20,12 @@
   which the article had reported as unexplained. Prototypes of an individual-based engine,
   with its validation against the population engine, explicit loci and selection on
   survival, are in `data-raw/ibm_*.R`.
+- The population engine, with a constant G, reproduces the local dominance of Leibold et al.
+  (2019) at their realised dispersal (Nm = 0.5): 45.5% to 47.2% switched and 5.3% to 7.0%
+  shared patches with G of 100 to 400 (`data-raw/leibold_realised_dispersal.R`, 50 replicates,
+  criteria fixed before running). The faster regional drift did not depend on dispersal: both
+  species persisted to generation 10,000 in 18% to 38% of runs, against 9 of 10 in the
+  individual-based prototype. The article "Replicating Leibold et al. (2019)" reports both.
 
 # comdynamite 0.14.0
 
