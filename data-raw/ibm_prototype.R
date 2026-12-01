@@ -73,12 +73,33 @@
 #   so a dispersing offspring always leaves its patch and none leaves the grid;
 # * breeding values and phenotypes are assigned only to the offspring that win a microsite.
 #   Offspring are exchangeable until the lottery, so this is the same model at less cost.
+#
+# Explicit loci (argument `loci`, added for data-raw/ibm_loci.R after the runs above; with
+# `loci = NULL`, the default, the engine draws the same random numbers as before and gives
+# the same output for the same seed):
+# * `loci = list(n, effect, mutation, initial)`: `n` diploid loci with alleles 0 and 1, the
+#   breeding value being `effect` times the number of 1 alleles among the 2 n copies (no
+#   origin); `initial` is a matrix of species x loci with the allele (0 or 1) for which the
+#   founders of each species are homozygous. Left out, the first optimum / (2 effect) loci
+#   of each species are homozygous for allele 1, as loci_initial() of R/loci.R with origin 0;
+# * only with inheritance = "sexual" (an error otherwise); `genetic_var` is not used: the
+#   founders have no deviation and there is no segregation deviation, the variance coming
+#   from the genotypes alone;
+# * genotypes are an integer matrix of individuals x 2 n, the copy received from the mother
+#   in the first n columns and that from the father in the last n. Mother and father are
+#   chosen as in the sexual mode; each passes, for each locus independently, one of its two
+#   copies with probability 1 / 2 (free recombination). The number of mutations of a
+#   generation is binomial on all the copies passed to the winners of the lottery, with
+#   probability `mutation`, at positions drawn without replacement; a mutation flips the
+#   allele (0 to 1 or 1 to 0);
+# * the frequency of allele 1 of each population at the end goes to
+#   `evolution$allele_frequency` (sites x species x loci, NA where absent).
 
 simulate_individuals_proto <- function(landscape, traits, initial, n_steps = 1000,
                                        record_steps = NULL, dispersal = 0.025,
                                        disturbance = 0.01, microsites = 400, env_var = 4,
                                        genetic_var = 4,
-                                       inheritance = c("clonal", "sexual")) {
+                                       inheritance = c("clonal", "sexual"), loci = NULL) {
   inheritance <- match.arg(inheritance)
   stopifnot(inherits(landscape, "mc_landscape"), is.matrix(initial),
             all(c("optimum", "sigma", "r_max") %in% names(traits)),
@@ -98,6 +119,25 @@ simulate_individuals_proto <- function(landscape, traits, initial, n_steps = 100
   record_steps <- sort(unique(record_steps[record_steps >= 1 & record_steps <= n_steps]))
   n_rec <- length(record_steps)
   step_names <- paste0("step", format(record_steps, scientific = FALSE, trim = TRUE))
+  with_loci <- !is.null(loci)
+  if (with_loci) {
+    if (inheritance != "sexual") {
+      stop("`loci` need `inheritance = \"sexual\"`", call. = FALSE)
+    }
+    stopifnot(is.list(loci), all(c("n", "effect", "mutation") %in% names(loci)),
+              loci$n >= 1, loci$effect > 0, loci$mutation >= 0, loci$mutation <= 0.5)
+    n_loci <- as.integer(loci$n)
+    if (is.null(loci$initial)) {
+      full <- traits$optimum / (2 * loci$effect)
+      stopifnot(abs(full - round(full)) < 1e-8, full >= 0, full <= n_loci)
+      loci$initial <- outer(round(full), seq_len(n_loci), ">=") * 1L
+    }
+    stopifnot(is.matrix(loci$initial), identical(dim(loci$initial), c(k, n_loci)),
+              all(loci$initial %in% 0:1))
+    storage.mode(loci$initial) <- "integer"
+    dimnames(loci$initial) <- list(species, paste0("locus", seq_len(n_loci)))
+    locus_col <- seq_len(n_loci) - 1L
+  }
 
   # cumulative dispersal probabilities of each source patch, laid end to end with source
   # i shifted by i - 1, so that one findInterval() draws the destinations of all dispersers
@@ -114,7 +154,13 @@ simulate_individuals_proto <- function(landscape, traits, initial, n_steps = 100
   count0 <- as.vector(t(initial))
   patch <- rep.int(rep(seq_len(m), each = k), count0)
   sp <- rep.int(rep(seq_len(k), m), count0)
-  a <- traits$optimum[sp] + stats::rnorm(length(sp), 0, sqrt(genetic_var))
+  if (with_loci) {
+    geno <- loci$initial[sp, c(seq_len(n_loci), seq_len(n_loci)), drop = FALSE]
+    dimnames(geno) <- NULL
+    a <- loci$effect * rowSums(geno)
+  } else {
+    a <- traits$optimum[sp] + stats::rnorm(length(sp), 0, sqrt(genetic_var))
+  }
   z <- a + stats::rnorm(length(sp), 0, sd_e)
 
   history <- array(0L, c(m, k, n_rec), dimnames = c(labels, list(step_names)))
@@ -152,6 +198,7 @@ simulate_individuals_proto <- function(landscape, traits, initial, n_steps = 100
     if (n_off == 0L) {
       patch <- sp <- none
       a <- z <- numeric(0)
+      if (with_loci) geno <- geno[none, , drop = FALSE]
     } else {
       offspring <- offspring + n_off
       parent <- rep.int(seq_len(n), born)
@@ -183,7 +230,25 @@ simulate_individuals_proto <- function(landscape, traits, initial, n_steps = 100
         before <- c(0, cw)[first[gm]]
         pos <- findInterval(before + stats::runif(n_new) * (cw[last[gm]] - before), cw) + 1L
         father <- og[pmin.int(pmax.int(pos, first[gm]), last[gm])]
-        (a[mother] + a[father]) / 2 + stats::rnorm(n_new, 0, sd_seg)
+        if (with_loci) {
+          # gametes: for each locus, one of the two copies of the parent (column offset 0
+          # or n_loci), read from the genotype matrix by linear index for all winners at once
+          col <- rep(locus_col, each = n_new)
+          draws <- n_new * n_loci
+          egg <- geno[rep.int(mother, n_loci) +
+                        (col + n_loci * (sample.int(2L, draws, replace = TRUE) - 1L)) * n]
+          sperm <- geno[rep.int(father, n_loci) +
+                          (col + n_loci * (sample.int(2L, draws, replace = TRUE) - 1L)) * n]
+          new_geno <- matrix(c(egg, sperm), n_new, 2L * n_loci)
+          n_mut <- stats::rbinom(1, 2L * draws, loci$mutation)
+          if (n_mut > 0) {
+            hit_copy <- sample.int(2L * draws, n_mut)
+            new_geno[hit_copy] <- 1L - new_geno[hit_copy]
+          }
+          loci$effect * rowSums(new_geno)
+        } else {
+          (a[mother] + a[father]) / 2 + stats::rnorm(n_new, 0, sd_seg)
+        }
       }
       new_sp <- sp[mother]
       new_patch <- dest[winner]
@@ -196,7 +261,9 @@ simulate_individuals_proto <- function(landscape, traits, initial, n_steps = 100
         new_sp <- new_sp[keep]
         new_a <- new_a[keep]
         new_z <- new_z[keep]
+        if (with_loci) new_geno <- new_geno[keep, , drop = FALSE]
       }
+      if (with_loci) geno <- new_geno
       patch <- new_patch
       sp <- new_sp
       a <- new_a
@@ -226,6 +293,21 @@ simulate_individuals_proto <- function(landscape, traits, initial, n_steps = 100
                     reference = env, genetic_variance = pop$var,
                     variance_history = v_history,
                     settings = structure(settings, class = "mc_evolution"))
+  if (with_loci) {
+    # frequency of allele 1 at each locus in each population (sites x species x loci)
+    freq <- array(NA_real_, c(m, k, n_loci),
+                  dimnames = c(labels, list(colnames(loci$initial))))
+    if (length(patch)) {
+      g <- (sp - 1L) * m + patch
+      ones <- rowsum(geno[, seq_len(n_loci), drop = FALSE] +
+                       geno[, n_loci + seq_len(n_loci), drop = FALSE], g)
+      at <- as.integer(rownames(ones))
+      freq[rep(at, n_loci) + rep(locus_col * (m * k), each = length(at))] <-
+        ones / (2 * as.vector(pop$n)[at])
+    }
+    evolution$allele_frequency <- freq
+    evolution$settings$loci <- loci
+  }
   storage.mode(pop$n) <- "integer"
   structure(list(abundance = pop$n, history = history, record_steps = record_steps,
                  n_steps = n_steps, evolution = evolution, individuals = snapshots,
