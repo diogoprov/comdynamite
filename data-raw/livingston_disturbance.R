@@ -107,6 +107,40 @@
 # R lowers the unique fraction of Didinium by making young dishes differ in prey composition
 # by their age, and raises the resource fraction toward the observed one if the boom differs
 # between seeded and unseeded patches; B fails D1, as all models of the predictive test did.
+#
+# Results (2026-12-01; T0 passed; calibration and predictions 1.9 h; data-raw/
+# livingston_disturbance.rds). No model passes D1, D2 or D3, with the best set or with the
+# second and third, so neither fresh resources nor cysts explain the response to disturbance.
+# Best sets (step B): B attack 0.1, mortality 0.1, efficiency 0.2, dispersal 0.01 (deviation
+# 0.33); R the same predator as the second set of B with A 1, tau 2 (0.24); K attack 0.5,
+# mortality 0.05, efficiency 0.1, dispersal 0.03, K 10, s 0.99 (0.33); RK the same predator
+# with A 0.5, tau 5, K 10, s 0.99 (0.23). P1 fails in every model.
+#   D1: with the renewal of the medium, the unique fraction of Didinium now falls with
+#      disturbance in every model, including B, but it starts too high and falls too little
+#      (none, intermediate, high; observed 0.289, 0.135, 0.074): B 0.48, 0.43, 0.34; R 0.43,
+#      0.43, 0.32; K 0.47, 0.44, 0.32; RK 0.51, 0.50, 0.41. The simulated fall is 25-30% of the
+#      value without disturbance; the observed fall is 75%. Without disturbance the fraction is
+#      already above the observed interval in every model, and the second and third sets give
+#      the same picture (0.39-0.59 without disturbance).
+#   D2: the simulated Didinium persists less under disturbance than the observed one (B 0.82
+#      and 0.66; K 0.82 and 0.66; observed 0.904 and 0.759) and occupies fewer patches (0.13-
+#      0.17 and 0.08-0.09; observed 0.211 and 0.130). Cysts did not raise its persistence, as
+#      expected.
+#   D3: the resource fraction stays at 0.005-0.02 in every model (observed 0.044-0.088); fresh
+#      resources did not raise it. The space fraction is within the interval without
+#      disturbance and above it under high disturbance in most sets.
+#   Reported: C1-C3 pass in most sets. The cysts halve the colonisation of patches with an
+#   occupied neighbour (0.03 against 0.08 in B; observed 0.064) and lower Moran's I. The slope
+#   of colonisation on the Paramecium of the source patch is near zero in B and R and positive
+#   with cysts (0.5-0.7); the slope on the receiving patch is positive in every model (observed
+#   -0.22 and -0.17).
+# Expectations: B fails D1, as expected; K does not pass D1, against the expectation, since the
+# exploratory run of roadmap 2q was calibrated on all targets, and calibrated without
+# disturbance the effect of the predator is too strong at the start; R lowers the unique
+# fraction only without disturbance (0.43 against 0.48) and does not raise the resource
+# fraction. The gap seems to lie less in the response to disturbance than in the strength of
+# the predator in undisturbed landscapes: every model that matches the occupancies of the prey
+# and of Didinium without disturbance gives Didinium a unique fraction of 0.4-0.5.
 
 options(comdynamite.cite = FALSE)
 source("data-raw/livingston_predictive.R")  # lp_*() and liv_*(); main blocks are guarded
