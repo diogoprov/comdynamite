@@ -350,7 +350,8 @@ change_niche <- function(x, state) {
     if (!is.null(names(value))) return(unname(value[species]))
     evolution_each(value, length(species))
   }
-  g <- per(ev$genetic_var %||% ev$settings$genetic_var)
+  # `[[`: `$genetic_var` would also match `genetic_variance`, the variance of each population
+  g <- per(ev[["genetic_var"]] %||% ev$settings$genetic_var)
   ve <- per(ev$env_var %||% ev$settings$env_var %||% 0)
   list(sigma = stats::setNames(x$traits[species, "sigma"], species),
        r_max = stats::setNames(x$traits[species, "r_max"], species),

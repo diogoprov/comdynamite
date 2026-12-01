@@ -29,7 +29,7 @@
 #'   them with examples. README.md states where conventions differ from those of the original
 #'   papers (`sigma` and `alpha` in the model of Thompson et al. 2020). There is no separate
 #'   glossary.
-#' @srrstats {G1.4} All 131 exported functions and the S3 methods are documented with roxygen2
+#' @srrstats {G1.4} All 144 exported functions and the S3 methods are documented with roxygen2
 #'   (markdown enabled in DESCRIPTION), and each export has an alias in man/.
 #' @srrstats {G1.4a} Internal functions are documented by roxygen2 blocks ending in the noRd
 #'   tag, placed above their definition in every file of R/.
@@ -215,7 +215,9 @@
 #'   equilibria, competitive exclusion, source and sink, flow through the dispersal kernel
 #'   (tests/testthat/test-analytic.R), and derivatives of the selection gradients
 #'   (tests/testthat/test-food-web.R); further analytic results are in
-#'   tests/testthat/test-extended-sims.R.
+#'   tests/testthat/test-extended-sims.R. The individual-based engine is tested against the
+#'   logistic equilibrium of its births and deaths, the response to selection of Lande (1976)
+#'   and the population engine with the same lottery (tests/testthat/test-simulate_individuals.R).
 #' @srrstats {G5.4b} Tests call previous implementations when installed: picante
 #'   (tests/testthat/test-summary-stats.R, test-phylo-beta.R), vegan (test-phylo-beta.R), cati
 #'   (test-individuals.R, test-trait_variation.R) and nlme (test-trait-gradient.R). Stored
