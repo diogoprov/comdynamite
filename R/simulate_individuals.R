@@ -618,6 +618,18 @@ individuals_recorder <- function(st, flow_names) {
   rec
 }
 
+#' sources `src` of offspring bound for `dest` that name an empty class (`size` 0), which a draw
+#' at the rounded end of the cumulative weights can do, replaced by the last class with weight
+#' toward their destination
+#' @noRd
+individuals_nonempty_source <- function(src, size, weight, dest) {
+  off <- which(size[src] == 0L)
+  if (length(off)) {
+    src[off] <- max.col((weight[dest[off], , drop = FALSE] > 0) + 0, ties.method = "last")
+  }
+  src
+}
+
 #' the life cycle with selection on survival (the demography of Leibold et al. 2019): one row
 #' per microsite, ordered by site, species 0 for an empty one. Returns the individuals at the
 #' end and the records
@@ -748,11 +760,7 @@ individuals_survival <- function(st) {
         if (by_species) {
           # the mother is one of the survivors of the class drawn (a draw at the rounded
           # end of the weights could name an empty class: the last one with weight then)
-          off <- which(size[src] == 0L)
-          if (length(off)) {
-            src[off] <- max.col((weight[dest[off], , drop = FALSE] > 0) + 0,
-                                ties.method = "last")
-          }
+          src <- individuals_nonempty_source(src, size, weight, dest)
           mother <- og[first[src] + as.integer(stats::runif(n_new) * size[src]) + 1L]
           src <- (src - 1L) %/% k + 1L
         } else {

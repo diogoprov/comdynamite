@@ -602,3 +602,12 @@ test_that("too many microsites for the genotype matrix are refused", {
                                     control = individual_control(microsites = 2e8)),
                "too many microsites")
 })
+
+test_that("a source drawn at the rounded end of the weights is moved to a class with weight", {
+  weight <- rbind(c(0.5, 0.5, 0), c(0, 0.2, 0.8))
+  size <- c(3L, 2L, 0L)
+  # the third class is empty: offspring bound for site 1 go to class 2, the last with weight
+  expect_identical(individuals_nonempty_source(c(1L, 3L), size, weight, c(1L, 1L)), c(1L, 2L))
+  # sources that name non-empty classes are kept
+  expect_identical(individuals_nonempty_source(c(1L, 2L), size, weight, c(1L, 2L)), c(1L, 2L))
+})
