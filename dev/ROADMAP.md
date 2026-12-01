@@ -17,7 +17,7 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    gradiente de urbanização (PR #192), os gradientes de seleção (PR #194), o desenho de campo
    (PR #195), `wright()` e `kernel_sigma()` com o estudo do wright (PR #196) e a calibração das
    taxas com o PROCEED v6.2 (PR #197), ver 2w a 2za. Funções novas: `wright()` e
-   `kernel_sigma()`. Bloco L em andamento: item (i), protótipo em R puro, ver 2zb. Abertos do K: a variante contínua do wright, o
+   `kernel_sigma()`. Bloco L em andamento: protótipo em R puro e validação, ver 2zb e 2zc. Abertos do K: a variante contínua do wright, o
    porquê do H4 e um custo fixo por população no desenho de campo.
 0a. **0.13.0 em 2026-11-29** (tag `v0.13.0`; release no GitHub em 2026-11-29, DOI
    `10.5281/zenodo.24668892`): fecha o bloco I (metacomunidades multitróficas),
@@ -513,6 +513,20 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    e validar com critérios fixados antes (item iii), no limite de muitos microsítios contra o
    motor de populações com loteria e depois contra Urban & De Meester (2009) e Leibold et al.
    (2019). O SLiM (GPL-3) pode servir de referência externa em `data-raw`, nunca no pacote.
+2zc. **Bloco L, item (iii): validação do protótipo, feita em 2026-11-30: V1 e V2 passam, H-L1
+   só com G = 20, H-L2 não se sustenta.** Critérios fixados antes (1e4dab7a),
+   `data-raw/ibm_validation.R`. V1: sem evolução, o motor individual reproduz o de populações
+   com loteria (proporção da sp1, manchas compartilhadas e abundância por mancha dentro de 2
+   erros-padrão, KS p de 0,34 a 0,57). V2: com 4000 microsítios, a resposta à seleção segue
+   Lande com a variância realizada (diferença máxima de 0,37% da mudança total). V3 (Leibold et
+   al. 2019, Nm = 10): com G = 20, 9,4% de manchas compartilhadas no motor individual e 9,0% no
+   de populações; com G = 200, 52,5% no individual, e o de populações perdeu uma espécie nas 10
+   réplicas (o individual manteve as duas em 6). Leitura: remover imigrantes mal adaptados um a
+   um não traz a dominância local deles no modelo infinitesimal, mas o motor individual evita a
+   perda rápida de espécies atribuída à deriva das médias (interpretação). Próximo: locos com
+   mutação a partir de variância zero no motor individual, o candidato que resta para a
+   dominância local; gerações sobrepostas para Urban & De Meester (2009); depois
+   `simulate_individuals()` em `R/`.
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças
