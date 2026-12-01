@@ -74,6 +74,10 @@
 #   T0 with volume 1, k 150, sigma 0, the dispersal of 2zk (prey 0.1, Didinium 0.03), I_D 1 and
 #      presence in the dish, model S reproduces the statistics of ld_simulate() (model B of 2zk)
 #      with the same parameters within 0.02 (50 landscapes each).
+#      Correction before the calibration: the first run of T0 used different seeds for the two
+#      models and failed by Monte Carlo noise (Moran's I 0.181 against 0.160, the other
+#      statistics within 0.014). At this setting the two models make the same random draws in
+#      the same order, so T0 now uses the same seeds and should agree exactly.
 #
 # Criteria, fixed before running (50 landscapes per level, weeks 4-6, best set frozen), the same
 # as in 2zk for comparison:
@@ -324,7 +328,7 @@ if (sys.nframe() == 0) {
                    c_seed = 1.6, c_noseed = 1.4, a_cp = 0.8, k = 150, sigma = 0, intro = 1)
   t0_s <- ls_parameters(b0, "dish", volume = 1, dispersal = c(prey = 0.1, pred = 0.03))
   t0 <- rbind(ld = lp_stats(ld_landscapes(50, c(none = 0), ld_parameters(b0), cores)),
-              ls = lp_stats(ld_landscapes(50, c(none = 0), t0_s, cores, 1000,
+              ls = lp_stats(ld_landscapes(50, c(none = 0), t0_s, cores,
                                           fun = ls_simulate)))
   print(round(t0, 3))
   t0_pass <- all(abs(t0[1, ] - t0[2, ]) <= 0.02, na.rm = TRUE)
