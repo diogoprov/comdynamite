@@ -112,6 +112,43 @@
 # and the colonisation of neighbours may overshoot, which puts P1s and D3 at risk; sigma is
 # expected near 0.8-1.2 to reach the observed quartiles, and S_sample to have a lower occupancy of
 # Didinium than S_dish for the same parameters.
+#
+# Results (2026-12-01; T0 passed after the declared correction; calibration and predictions
+# 8.7 min; data-raw/livingston_scale.rds). No variant passes P1s, D1, D2 or D3, with the best
+# set or with the second and third, so by the registered rule the scale hypothesis is rejected
+# and the replication of Livingston et al. (2017) is closed as partial.
+# Best prey in both variants: c_seed 2, c_noseed 1.4, k 60, sigma 0.4 (a_cp 1.5 in S_sample, 1
+# in S_dish). Best predator: S_sample attack 0.2, mortality 0.01, efficiency 0.1, I_D 20
+# (deviation 0.84); S_dish attack 0.5, mortality 0.1, efficiency 0.1, I_D 20 (0.90).
+#   P1s: the quartiles of Paramecium now match (21-24, 43-45, 63-66; observed 22, 40, 72) and
+#      so do the occupancies of Colpidium with and without Didinium (S_sample 0.39 and 0.45), but
+#      Paramecium without Didinium occupies 0.80-0.84 of the patches (observed 0.992) and in
+#      S_sample the colonisation of neighbours is 0.10-0.12 (observed 0.064).
+#   D1: the unique fraction of Didinium now falls by 75-80% with disturbance, as observed, but it
+#      is too low at every level (none, intermediate, high; observed 0.289, 0.135, 0.074):
+#      S_sample 0.124, 0.067, 0.029; S_dish 0.099, 0.046, 0.022. The second and third sets give
+#      0.06-0.13 without disturbance.
+#   D2: Didinium persists less under disturbance than observed (0.77-0.79 and 0.63-0.66;
+#      observed 0.904 and 0.759).
+#   D3: the resource fraction is now of the observed order (S_sample 0.060, 0.031, 0.020;
+#      observed 0.044, 0.088, 0.056), within the band without and under high disturbance and
+#      below it under intermediate disturbance; the space fraction is 0.22-0.31 at every level
+#      (observed 0.064-0.120), and the total explained is 0.36, 0.30, 0.29 (observed 0.47,
+#      0.41, 0.30).
+#   D4: Didinium-free patches stay empty far more often under disturbance (0.15 and 0.33;
+#      observed 0.034 and 0.082), and Paramecium occupies 0.68-0.70 and 0.53-0.55 of them
+#      (observed 0.953 and 0.883).
+#   Reported: in S_sample, detection by the sample makes isolated colonisation 0.05-0.06
+#   (observed 0.028), which no model without sampling produced. C1 fails (space exceeds the
+#   Didinium fraction).
+# Expectations: the decrease in D1 came, as expected, and the space fraction overshot, as feared;
+# P1s failed on the occupancy of Paramecium rather than on colonisation. Interpretation (not a
+# criterion): the scale of the counts accounts for the relative fall of the Didinium fraction and
+# for the resource fraction, but dispersal fixed at 0.001 per week leaves emptied and never
+# colonised dishes empty for weeks, which builds spatial structure in the prey that the experiment
+# did not have; the recolonisation in the experiment seems faster than 3 uL transfers and the
+# growth rates of the model allow. With one dispersal for both, the model cannot make the prey
+# fill the landscape and keep the predator's effect at the observed level.
 
 options(comdynamite.cite = FALSE)
 source("data-raw/livingston_disturbance.R")  # ld_*(), lp_*() and liv_*(); main blocks guarded
