@@ -1,3 +1,29 @@
+# comdynamite (development version)
+
+- Habitat selection and the evolution of dispersal propensity, after McPeek et al. (2024).
+  `simulate_metacommunity()` and `mc_dynamics()` gain `dispersal_rule`: with
+  `"habitat_selection"`, the emigrants that go from one site to another settle there only if
+  the per capita growth rate of their species is strictly greater than in their site, and
+  otherwise return. It works on expected flows (`trophic_control(deterministic = TRUE)`) and
+  stops in runs with random draws. `disperser_survival` is the probability that an emigrant
+  survives dispersal, also paid by those that return. With the defaults, results are as
+  before.
+- `dispersal_lineages()` splits each species into clonal lineages that differ in dispersal
+  propensity and expands the inputs of the engine into blocks, so that the lineages of a
+  species share its fitness; `summary()` gives the frequencies and the mean of the
+  propensities by species and group of sites.
+- `trophic_control()` gains `basal = "ricker"`, for basal species that grow by the
+  exponential of minus the competition they experience, and accepts in `mortality` a matrix
+  of sites x species for consumer mortality that differs among sites.
+- A replication of McPeek et al. (2024), with criteria fixed before running
+  (`data-raw/validation_mcpeek2024.R`; article `replication-mcpeek`): the engine reproduces a
+  transcription of the authors' model to a relative difference of 6e-14 in 30 cases, with
+  passive dispersal and habitat selection. Of the claims of their abstract, passive dispersal
+  distorted abundances strongly, but habitat selection distorted them less, not more, and the
+  propensity to disperse evolved to low values under both strategies, in an environment
+  constant in time. These criteria came from the abstract alone; the article varies one
+  parameter in time among patches of the same mean, so they do not test its results.
+
 # comdynamite 0.15.0
 
 - `trophic_control()` gains `interference`, the coefficient of mutual interference among

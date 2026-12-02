@@ -32,7 +32,9 @@ simulate_metacommunity(
   dispersal_site = NULL,
   disturbance_sensitivity = 1,
   trophic = NULL,
-  dormancy = NULL
+  dormancy = NULL,
+  dispersal_rule = c("passive", "habitat_selection"),
+  disperser_survival = 1
 )
 }
 \arguments{
@@ -177,6 +179,29 @@ trait (\code{trait_attack}). Not yet available with a lottery.}
 \item{dormancy}{Optional settings from \code{\link[=dormancy_control]{dormancy_control()}} for a local bank of dormant
 individuals in each population (experimental). Not yet available with \code{evolution} or a
 lottery.}
+
+\item{dispersal_rule}{How the emigrants of a species settle: \code{"passive"} (the default),
+in the sites they reach, or \code{"habitat_selection"}, after McPeek et al. (2024): the
+emigrants that go from site \eqn{i} to site \eqn{j} (through the dispersal matrix, or to
+every other site equally in an implicit landscape) settle in \eqn{j} only if the per
+capita growth rate of their species there is strictly greater than in \eqn{i}, and
+otherwise return to \eqn{i}. The rate compared is the expected per capita change of the
+species at the next step (growth, competition and, with \code{trophic}, consumption), from the
+abundances of all species after reproduction and before dispersal, so that species with
+the same parameters have the same rate (see \code{\link[=dispersal_lineages]{dispersal_lineages()}}). The engine
+reproduces and then disperses, whereas McPeek et al. (2024) disperse and then regulate
+the populations: the sequence of events is the same and only the census differs, since
+the abundances returned here are those after dispersal and theirs those after
+regulation. Habitat selection works on expected flows, so it needs \code{trophic} with
+\code{deterministic = TRUE} (an \code{attack} matrix of zeros for species without consumers) and
+stops otherwise; it is not yet available with \code{evolution}, \code{dormancy}, \code{pool_from} or a
+lottery.}
+
+\item{disperser_survival}{Probability that an emigrant survives dispersal, between 0 and 1:
+one value or one per species. With habitat selection, the emigrants that return to their
+site pay it too, as the cost of testing another site. In runs with random draws, the
+immigrants that survive are a binomial draw; with 1 (the default) nothing is drawn and
+results are as before.}
 }
 \value{
 An \code{mc_sim} object: a list with \code{abundance} (sites x species matrix
@@ -186,8 +211,9 @@ used, \code{env} when given, and \code{tree} when the traits came from \code{\li
 tree, the colonisation history (\code{arrival}, \code{propagule}, \code{immigrants}, \code{migrant_load};
 see the section Colonisation history), \code{n_steps}, and the settings \code{dispersal_time},
 \code{kernels} (rescaled), \code{kernel_step}, \code{kernel_group}, \code{dispersal_site},
-\code{disturbance_sensitivity} (one per species), \code{disturbance}, \code{recruitment}, \code{microsites} and
-\code{mortality}. With \code{dormancy}, also the dormant individuals at the last step (\code{bank}, sites
+\code{disturbance_sensitivity} (one per species), \code{disturbance}, \code{recruitment}, \code{microsites},
+\code{mortality}, \code{dispersal_rule} and \code{disperser_survival}. With \code{dormancy}, also the dormant
+individuals at the last step (\code{bank}, sites
 x species) and at \code{record_steps} (\code{bank_history}); \code{abundance} and \code{history} then hold the
 active individuals. With \code{evolution}, also \code{evolution}, a
 list with the genetic mean of the optimum in each population (\code{genetic}), the plastic part
@@ -339,12 +365,18 @@ Leibold, M. A., Urban, M. C., De Meester, L., Klausmeier, C. A., & Vanoverbeke, 
 (2019). Regional neutrality evolves through local adaptive niche evolution.
 \emph{Proceedings of the National Academy of Sciences}, 116, 2612--2617.
 \doi{10.1073/pnas.1808615116}
+
+McPeek, M. A., Resetarits, W. J., Jr, & Holt, R. D. (2024). The evolution of passive
+dispersal versus habitat selection have differing emergent consequences in
+metacommunities. \emph{Philosophical Transactions of the Royal Society B}, 379, 20230126.
+\doi{10.1098/rstb.2023.0126}
 }
 \seealso{
 Other simulate metacommunities:
 \code{\link[=adaptive_dynamics]{adaptive_dynamics()}},
 \code{\link[=as_metacommunity]{as_metacommunity()}},
 \code{\link[=colonisation_history]{colonisation_history()}},
+\code{\link[=dispersal_lineages]{dispersal_lineages()}},
 \code{\link[=dormancy_control]{dormancy_control()}},
 \code{\link[=evolution_control]{evolution_control()}},
 \code{\link[=genetic_matrices]{genetic_matrices()}},

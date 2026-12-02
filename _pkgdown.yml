@@ -22,6 +22,8 @@ reference:
   - evolution_control
   - trophic_control
   - dormancy_control
+  - dispersal_lineages
+  - summary.dispersal_lineages
   - adaptive_dynamics
   - trophic_levels
   - trophic_stats
@@ -252,4 +254,5 @@ articles:
   - articles/replication-urban
   - articles/replication-disturbance
   - articles/replication-livingston
+  - articles/replication-mcpeek
   - articles/herodotools

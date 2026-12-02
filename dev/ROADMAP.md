@@ -732,6 +732,24 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    predador dispersa (0,0143, 0,0110, 0,0089), e com d_P = 0 o pico é um platô largo. Leitura
    não testada: a variância regional segue a escala difusiva, e a local depende também da
    diferença de fenótipo entre vizinhos. Parágrafo novo no artigo `defence-gradient`.
+2zp. **Bloco I, item (b), seleção de habitat e evolução da propensão a dispersar, feito em
+   2026-12-02** (McPeek, Resetarits & Holt 2024; `data-raw/validation_mcpeek2024.R`; critérios
+   V1 e V2 fixados antes, V2 commitado antes de rodar). Motor: `trophic_control(basal =
+   "ricker")`, `mortality` por sítio, `dispersal_rule = "habitat_selection"` e
+   `disperser_survival` em `simulate_metacommunity()`/`mc_dynamics()` (só modo determinístico),
+   e `dispersal_lineages()`. O modelo saiu do código Java dos autores (figshare, CC BY 4.0; o
+   texto completo não foi acessível). V1 passa nos 30 casos (diferença relativa máxima 6e-14;
+   medida trocada para absoluta nas células nulas antes da rodada completa). Com partida igual
+   em todas as manchas, a seleção de habitat directed depende do arredondamento (V1b,
+   informativo). V2a passa (max |D| passivo 1,28 a 1,57); V2b falha no sentido oposto (|D| médio
+   menor com seleção de habitat nos 4 cenários: 0,02 contra 0,87 com sobrevivência 1; 0,42
+   contra 0,79 com 0,9); V2c falha (propensão cai a ~0 com passiva; 0,04 e 0,05 nos consumidores
+   com seleção de habitat). O PDF, lido depois da rodada, mostra que o desenho deles é outro: 16
+   manchas de mesma média, directed sem custo, um parâmetro (c, f ou x) com ruído no espaço e no
+   tempo (DP 0,5, 0,1, 0,025), 50000 gerações, 100 réplicas; distorção = abundância com
+   variação / sem variação (Tabela 2). Logo V2 não testa o artigo. Aberto: réplica do desenho
+   deles (Tabelas 1 e 2, Figs. 2 a 4), critérios fixados antes; exige mortalidade variando por
+   sítio e passo. Artigo `replication-mcpeek`.
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças
@@ -1041,11 +1059,12 @@ regional depende de o predador dispersar. Teste D5 (ver 2u): a explicação do p
 do fenótipo vizinho foi refutada. Teste preditivo (ver 2zi, 2026-12-01): nenhum dos mecanismos de dispersão,
 nem a interferência, reproduz a queda do efeito do predador com o distúrbio. Recurso reposto e cistos
 (ver 2zk) também não: a fração única do Didinium cai pouco e começa alta demais. A escala
-do protocolo (ver 2zm) também não; réplica fechada como parcial. Escala espacial da dispersão após o D5 (ver 2zo): rejeitada.
+do protocolo (ver 2zm) também não; réplica fechada como parcial. Escala espacial da dispersão após o D5 (ver 2zo): rejeitada. Seleção de habitat e evolução da
+propensão (ver 2zp): motor validado; V2b e V2c falham.
 Abertos após o D5 (2026-11-29): (a) testar, com critérios fixados antes, a interpretação da
 escala espacial da dispersão, por exemplo mantendo constante a dispersão por unidade do
 gradiente de K (d_N proporcional ao número de sítios) e verificando se o pico de 10 e 20 sítios
-coincide; feito em 2026-12-01 (ver 2zo): rejeitada, a variância regional segue a escala difusiva e o pico local não segue nenhuma; (b) estratégias de dispersão além da passiva com taxa fixa: seleção de
+coincide; feito em 2026-12-01 (ver 2zo): rejeitada, a variância regional segue a escala difusiva e o pico local não segue nenhuma; (b) feito em 2026-12-02 (ver 2zp): motor validado, V2b e V2c falham; estratégias de dispersão além da passiva com taxa fixa: seleção de
 habitat demográfica e evolução da propensão a dispersar de presa e predador, como em McPeek,
 Resetarits & Holt (2024, Phil. Trans. R. Soc. B 379, 20230126, doi:10.1098/rstb.2023.0126,
 conferido no Crossref), que mostram que a seleção de habitat distorce mais as abundâncias que a
