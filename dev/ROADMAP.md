@@ -680,6 +680,22 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    sobrevivência (covariância fenótipo × microsítio, não testada). Mapa de aninhamento
    atualizado: os modelos individuais ficam sem lacunas. Próximo do Bloco L: o artigo com a
    demografia de Leibold et al. (2019).
+2zm. **Bloco I, teste de escala das contagens e da dispersão de Livingston et al. (2017), feito
+   em 2026-12-01: hipótese rejeitada, réplica fechada como parcial**
+   (`data-raw/livingston_scale.R`; critérios P1s e D1–D3 fixados antes, cc7711b9; T0 com as
+   mesmas sementes nos dois modelos, correção declarada antes da calibração, 1bb44ccf). Uma
+   auditoria (Fable) confirmou a partição (6e-15 contra o arquivo dos autores) e achou a
+   diferença de escala: a contagem é uma amostra de 100 µL de uma placa de 12 mL, e a
+   dispersão do protocolo é cerca de 0,001 por semana. Modelo S: indivíduos por placa,
+   amostra Binomial(N, 1/120), qualidade lognormal das placas, dispersão fixa em 0,001,
+   presença do Didinium na amostra ou na placa. Nenhuma variante passa P1s, D1, D2 ou D3. A
+   fração única do Didinium agora cai 75–80% com o distúrbio, como observado, e a do recurso
+   chega à ordem observada (0,060 sem distúrbio), mas a do Didinium fica baixa demais (0,124,
+   0,067, 0,029) e a do espaço alta demais (0,22–0,31 contra 0,06–0,12); a Paramecium sem
+   Didinium ocupa 0,80–0,84 (observado 0,992), e placas esvaziadas ficam vazias por semanas.
+   Pela regra registrada, a réplica fecha como parcial; seção nova "Predictive tests" no
+   artigo `replication-livingston`. Leitura não testada: as presas recolonizam mais rápido do
+   que 3 µL permitem, enquanto o predador se move pouco.
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças
@@ -988,7 +1004,8 @@ em 2026-11-29 (ver 2t): a dispersão mantém variação local de defesa só com 
 regional depende de o predador dispersar. Teste D5 (ver 2u): a explicação do pico pelo déficit
 do fenótipo vizinho foi refutada. Teste preditivo (ver 2zi, 2026-12-01): nenhum dos mecanismos de dispersão,
 nem a interferência, reproduz a queda do efeito do predador com o distúrbio. Recurso reposto e cistos
-(ver 2zk) também não: a fração única do Didinium cai pouco e começa alta demais.
+(ver 2zk) também não: a fração única do Didinium cai pouco e começa alta demais. A escala
+do protocolo (ver 2zm) também não; réplica fechada como parcial.
 Abertos após o D5 (2026-11-29): (a) testar, com critérios fixados antes, a interpretação da
 escala espacial da dispersão, por exemplo mantendo constante a dispersão por unidade do
 gradiente de K (d_N proporcional ao número de sítios) e verificando se o pico de 10 e 20 sítios

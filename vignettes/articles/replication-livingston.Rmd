@@ -95,6 +95,50 @@ A plausible reading of the result, which we did not test, is that *Didinium* was
 each patch, so that a transfer seldom carried a live individual, and its effective dispersal
 was much lower than that of its prey.
 
+## Predictive tests
+
+The post hoc analysis above fitted the predator on every target, including its spatial
+pattern, and therefore it could not test why the replication failed. We then ran three tests
+with criteria fixed before running, in which the parameters were calibrated only on the
+dynamics of the landscapes without disturbance (occupancies, weekly transitions and Moran's I
+of *Didinium*), and the variation partitioning and the disturbed landscapes were predicted
+without refitting. The scripts, with their designs, criteria and results, are
+`data-raw/livingston_predictive.R`, `data-raw/livingston_disturbance.R` and
+`data-raw/livingston_scale.R`. The main criterion was that the unique fraction of *Didinium*
+fell within two standard errors of the observed one at each level of disturbance (28.9%, 13.5%
+and 7.4%).
+
+In the first test, none of the mechanisms that could lower the effective dispersal of the
+predator was supported: low emigration, rarity, failed establishment of migrants,
+contamination of the transfers, a detection that depends on density, emigration that falls
+with the density of prey, or interference among predators (the `interference` argument of
+[trophic_control()](../reference/trophic_control.html)). In every model the unique fraction
+of *Didinium* stayed at 30–40% at every level of disturbance. The second test added three
+features of the experiment described in its Methods: the weekly renewal of 10% of the medium,
+the fresh resources of a dish replaced after a disturbance, and the cysts of *Didinium*, which
+were counted as presences. With the renewal the fraction of the predator began to fall with
+disturbance, but it started too high (43–51% without disturbance) and fell by a quarter
+instead of three quarters, and neither fresh resources nor cysts passed the criteria.
+
+A review of the pipeline then confirmed that the partition itself is faithful, and found
+instead a difference of scale: a count in the experiment is the number of individuals in a
+100 µL sample of a 12 mL dish, and dispersal moved 3 µL to each neighbour, about 0.1% of the
+dish per week, whereas the engine had used the abundance of the whole patch as the count and
+moved 1–10% per week. The third test therefore modelled individuals per dish, sampled 1/120
+of each dish, let dishes differ in quality, and fixed dispersal at the value of the protocol.
+At this scale the fraction of *Didinium* fell with disturbance by 75–80%, as observed, and the
+fraction of resource reached the observed order (6.0% without disturbance, against 4.4%), but
+the fraction of the predator was too low at every level (12.4%, 6.7% and 2.9%) and that of
+space too high (22–31%, against 6–12%). With so little dispersal, emptied dishes stayed empty
+for weeks, which gave the prey a spatial structure that the microcosms did not have.
+
+By the rule fixed before the third test, the replication is closed as partial: the
+qualitative criteria C1–C3 can be met, but no version of the model reproduced the partition
+quantitatively together with the dynamics of the experiment. One reading of the three tests,
+which we did not test, is that the prey recolonised emptied dishes faster than 3 µL transfers
+and the growth rates of the model allow, while the predator moved little, a combination that a
+single dispersal rate for the three species cannot produce.
+
 ## Summary
 
 The partition of Livingston et al. (2017) is reproduced exactly from the data in the package.
@@ -105,6 +149,10 @@ MEMs absorbed it, whereas the observed predator barely moved between neighbourin
 With a dispersal of the predator five to ten times lower than that of the prey, all three
 criteria pass. The engine still explains more of the variation than the microcosms (61%
 against 47% without disturbance), so it carries less noise than the experiment.
+Three later tests, with criteria fixed before running and the partition predicted rather than
+fitted, did not reproduce the partition quantitatively: neither mechanisms of low dispersal of
+the predator, nor fresh resources and cysts, nor the scale of the counts and of dispersal of
+the protocol. The replication is therefore partial.
 
 ## References
 
