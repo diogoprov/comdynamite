@@ -38,8 +38,11 @@ implementation can be checked against published results.
 2.  Follow the existing style: base R where possible, lines of at most
     100 characters (see `.lintr`), and roxygen2 for documentation.
 3.  Add tests with testthat for every new behaviour, including the
-    errors that invalid inputs should raise. Run `devtools::test()` and
-    `devtools::check()` before opening the pull request.
+    errors that invalid inputs should raise. Run
+    [`devtools::test()`](https://devtools.r-lib.org/reference/test.html)
+    and
+    [`devtools::check()`](https://devtools.r-lib.org/reference/check.html)
+    before opening the pull request.
 4.  Add a bullet to the top section of `NEWS.md` describing the change.
 5.  Open a pull request against `main`. Continuous integration runs
     `R CMD check` on Linux, macOS and Windows and reports test coverage.

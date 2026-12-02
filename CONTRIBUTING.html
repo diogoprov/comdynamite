@@ -86,7 +86,7 @@
 <h2 id="submitting-code">Submitting code<a class="anchor" aria-label="anchor" href="#submitting-code"></a></h2>
 <ol style="list-style-type: decimal"><li>Fork the repository and create a branch from <code>main</code>.</li>
 <li>Follow the existing style: base R where possible, lines of at most 100 characters (see <code>.lintr</code>), and roxygen2 for documentation.</li>
-<li>Add tests with testthat for every new behaviour, including the errors that invalid inputs should raise. Run <code>devtools::test()</code> and <code>devtools::check()</code> before opening the pull request.</li>
+<li>Add tests with testthat for every new behaviour, including the errors that invalid inputs should raise. Run <code><a href="https://devtools.r-lib.org/reference/test.html" class="external-link">devtools::test()</a></code> and <code><a href="https://devtools.r-lib.org/reference/check.html" class="external-link">devtools::check()</a></code> before opening the pull request.</li>
 <li>Add a bullet to the top section of <code>NEWS.md</code> describing the change.</li>
 <li>Open a pull request against <code>main</code>. Continuous integration runs <code>R CMD check</code> on Linux, macOS and Windows and reports test coverage.</li>
 </ol><p>Code from other packages or publications can only be included when its license is compatible with the MIT license of comdynamite. Code under GPL can be used only through <code>Suggests</code>.</p>

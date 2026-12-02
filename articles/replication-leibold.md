@@ -22,7 +22,11 @@ dispersal in their model](#realised-dispersal-in-their-model) describes
 the error and shows that, with their demography and dispersal, our
 individual-based prototype reproduces their local dominance. The
 sections in between test mechanisms at our higher dispersal, and are
-kept as a record of what does not explain the departure.
+kept as a record of what does not explain the departure. The section
+[The individual-based engine](#the-individual-based-engine) runs their
+model with
+[`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md),
+the function of the package that grew out of that prototype.
 
 ## Translation of the model
 
@@ -610,6 +614,122 @@ average at the end (empty patches included), against 360 without
 evolution and about 370 adults per occupied patch in the prototype,
 where the genetic variance at the end was 1.2 to 5.1.
 
+## The individual-based engine
+
+The prototype became the individual-based engine of the package,
+[`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md),
+which reproduces it seed by seed. We therefore ran their model with the
+function of the package, with 30 replicates instead of 10, a control
+without evolution and sweeps of dispersal and patch extinction
+(`data-raw/ibm_leibold_study.R`). The settings were those of the
+prototype:
+`individual_control(selection = "survival", inheritance = "sexual", microsites = 600, capacity = 400, birth = 2, mortality = 0.1, microsite_sd = 2)`,
+their 10 diploid loci with mutation 10^{-4} through
+`evolution_control(loci = ...)`, founders homozygous for the optimum of
+their patch type, a 10 \times 10 torus with the kernel \exp(-2d), and
+runs of 10,000 generations. The main setting had m = 1.25 \times 10^{-3}
+(N_m = 10) and patch extinction 0.01 per generation; the control had no
+mutation; the sweeps covered N_m of 1, 3, 30 and 100 and patch
+extinction of 0, 0.001 and 0.05 per generation. Five criteria were fixed
+before running, on the main setting unless stated: local dominance
+(under 10% of shared patches at generation 5000), evolution-mediated
+priority effects (at least 25% of switched patches), regional neutrality
+(adjusted R^2 of patch type under 0.2 for composition and above 0.8 for
+the community mean breeding value over generations 4000 to 5000),
+persistence of both species to generation 10,000 in at least 24 of 30
+runs, and, in the control, at least 80% of the patches held by the
+pre-adapted species. The sweeps were descriptive.
+
+All five criteria were met. In the 28 runs that kept both species at
+generation 5000, 50.0% of the occupied patches were held by the
+pre-adapted species, 44.0% were switched and 6.0% were shared, and both
+species persisted to generation 10,000 in 28 of 30 runs. Patch type
+explained 2.3% of composition and 94% of the community mean breeding
+value, whereas without evolution the pre-adapted species held 97.6% of
+the patches and patch type explained 91% of composition (Figures 1 and
+2). A patch received 0.58 immigrant recruits per generation and held 418
+individuals on average. The switched share rose over the first 2000
+generations and then stayed between 44% and 47% to generation 10,000 (a
+post hoc description, not among the criteria).
+
+![Figure 1. Patch classes at generation 5000 in the individual-based
+engine, pooled over the runs that keep both species, along the sweeps of
+dispersal (left, patch extinction 0.01 per generation) and patch
+extinction (right, Nm = 10). A patch is held by its pre-adapted species
+or switched when one species has 90% or more of its individuals, and
+shared otherwise. Notice that switched patches need both patch
+extinction and low dispersal, and that they disappear without evolution.
+With patch extinction of 0.05 no run kept both species to generation
+5000, so the setting is not shown.](ibm_leibold_classes.png)
+
+Figure 1. Patch classes at generation 5000 in the individual-based
+engine, pooled over the runs that keep both species, along the sweeps of
+dispersal (left, patch extinction 0.01 per generation) and patch
+extinction (right, Nm = 10). A patch is held by its pre-adapted species
+or switched when one species has 90% or more of its individuals, and
+shared otherwise. Notice that switched patches need both patch
+extinction and low dispersal, and that they disappear without evolution.
+With patch extinction of 0.05 no run kept both species to generation
+5000, so the setting is not shown.
+
+![Figure 2. Adjusted R² of patch type for composition and for the
+community mean breeding value over time in the main setting (Nm = 10,
+patch extinction 0.01), with and without evolution, as means over the
+runs that keep both species. Without evolution the two lines overlap,
+because species and trait are the same thing. With evolution patch type
+stops predicting composition within about 1000 generations, while it
+still predicts the trait.](ibm_leibold_neutrality.png)
+
+Figure 2. Adjusted R² of patch type for composition and for the
+community mean breeding value over time in the main setting (Nm = 10,
+patch extinction 0.01), with and without evolution, as means over the
+runs that keep both species. Without evolution the two lines overlap,
+because species and trait are the same thing. With evolution patch type
+stops predicting composition within about 1000 generations, while it
+still predicts the trait.
+
+The sweeps show where local dominance and persistence hold together
+(Figures 1 and 3). With N_m of 30, 12.0% of the patches were shared and
+patch type explained 34% of composition, and with N_m of 100 (5.8
+immigrants per generation) the pre-adapted species held 98.7% of the
+patches, so mass effects restored species sorting. With N_m of 1 and 3,
+about half the patches were switched and almost none were shared, but
+one species was lost by generation 10,000 in 26 and 18 of 30 runs,
+respectively. Without patch extinction no patch was switched, because
+priority effects need empty patches to be recolonised, and with an
+extinction of 0.001 per generation 24.2% of the patches were switched
+and 9.7% shared. With an extinction of 0.05, one species was lost in all
+30 runs, at a median of generation 1250. Both species therefore
+persisted with local dominance only in a band of intermediate dispersal
+and extinction around their main setting.
+
+![Figure 3. Share of the 30 runs that keep both species over time in the
+individual-based engine. The runs without evolution and with Nm = 30 or
+100 kept both species to generation 10,000 and lie under the line at
+100%. Notice that species are lost at low dispersal and at high patch
+extinction, where recolonisation by single founders is frequent and the
+identity of the species that holds each patch
+drifts.](ibm_leibold_persistence.png)
+
+Figure 3. Share of the 30 runs that keep both species over time in the
+individual-based engine. The runs without evolution and with Nm = 30 or
+100 kept both species to generation 10,000 and lie under the line at
+100%. Notice that species are lost at low dispersal and at high patch
+extinction, where recolonisation by single founders is frequent and the
+identity of the species that holds each patch drifts.
+
+The individual-based engine thus reproduces both results that the
+population engine reproduced only in part: local dominance with regional
+neutrality, and the persistence of both species. With a constant G, the
+population engine kept both species in 18% to 38% of the runs at the
+same realised dispersal, against 93% here. The loss of species at low
+dispersal and high extinction seems to follow from the same process as
+local dominance: when most patches are founded by one colonist, the
+species that holds each patch changes by chance, and with few immigrants
+nothing returns a species that becomes rare. We did not test which
+feature of the population engine makes this regional drift faster,
+although its smaller populations at the end (above) are one candidate.
+
 ## Summary
 
 The quantitative-genetic engine reproduces the qualitative result of
@@ -642,10 +762,17 @@ and the population engine with a constant G reproduced their local
 dominance, so the weak local dominance was a product of our translation
 rather than a missing mechanism. The faster regional drift, by contrast,
 remained at their realised dispersal: with G \geq 100, the population
-engine lost one species by generation 10,000 in 62% to 82% of the runs,
-whereas the prototype kept both in 9 of 10. This departure seems to come
-from how the population engine represents genetic variance and drift,
-not from dispersal.
+engine lost one species by generation 10,000 in 62% to 82% of the runs.
+This departure seems to come from how the population engine represents
+genetic variance and drift, not from dispersal. With
+[`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md),
+the individual-based engine of the package, their model reproduced all
+three results with criteria fixed before running: 6.0% of shared and
+44.0% of switched patches, an adjusted R^2 of patch type of 0.02 for
+composition and 0.94 for the community mean breeding value, and both
+species to generation 10,000 in 28 of 30 runs. Local dominance and
+persistence held together only in a band of intermediate dispersal and
+patch extinction around their main setting.
 
 ## References
 

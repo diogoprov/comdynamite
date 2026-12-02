@@ -24,7 +24,7 @@ extraction, with the location of every item in its source, is in
 | Thompson et al. (2020) | Populations, ecological time | Native: the engine implements its equations; validated against analytical results, mcomsimr and the article ([article](https://provetelab.org/comdynamite/articles/validation.md)) |
 | Hajian-Forooshani & Chase (2026) | Populations, ecological time | Native: a special case of the engine with a pulse in the environment; replicated, with mean changes indistinguishable from their archived simulations ([article](https://provetelab.org/comdynamite/articles/replication-disturbance.md)) |
 | Urban & De Meester (2009) | Individuals with loci, ecological time | Replicated in part; five of seven results reproduced by the individual-based engine ([article](https://provetelab.org/comdynamite/articles/replication-urban.md)) |
-| Leibold et al. (2019) | Individuals with loci, ecological time | Replicated in part; local dominance reproduced by the individual-based engine ([article](https://provetelab.org/comdynamite/articles/replication-leibold.md)) |
+| Leibold et al. (2019) | Individuals with loci, ecological time | Replicated by the individual-based engine: local dominance, regional neutrality and persistence of both species ([article](https://provetelab.org/comdynamite/articles/replication-leibold.md)) |
 | Cabral & Kreft (2012) | Stage-structured populations, ecological time | Ecological analogue only; not run |
 | Cabral, Wiegand & Kreft (2019), BioGEEM | Stage-structured populations, deep time on an island | Out of scope: weak analogue, not run |
 | Hagen et al. (2021), gen3sis | Species as sets of populations, deep time | Out of scope: partial analogue, not run |
@@ -142,7 +142,10 @@ faster regional drift does not come from dispersal. The prototype is now
 in the package as
 [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md),
 with sexual reproduction and environmental variation among microsites,
-and reproduces it seed by seed.
+and reproduces it seed by seed. With 30 replicates, this engine
+reproduced their local dominance and regional neutrality and kept both
+species to generation 10,000 in 28 of 30 runs, with criteria fixed
+before running.
 
 ## Cabral & Kreft (2012)
 
