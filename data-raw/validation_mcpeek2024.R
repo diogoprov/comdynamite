@@ -70,6 +70,31 @@
 # running, as a check and with no criterion of its own: the same statistics from the
 # reference, at the census of the Java code (after regulation). Everything is reported,
 # failures included; any analysis added after seeing the results is marked post hoc.
+#
+# Result (2026-12-02, single run; V2 took 1.7 minutes on 8 cores).
+# V1 passed in the 30 cases: the largest relative difference was 6.1e-14 (directed extent,
+# habitat selection, survival 1, module 1R1N) and the largest absolute difference in the cells
+# below 1e-12 was 4.4e-16. V1b passed in the 24 cases with passive dispersal or the local
+# extent (at most 1.4e-14) and failed in the 6 with the directed extent and habitat selection
+# (relative differences from 0.77 to 3.7e3), as the development run had shown.
+# V2a passed: with passive dispersal, max |D| was 1.57 (local) and 1.54 (directed) with
+# survival 1, and 1.31 and 1.28 with survival 0.9. N2 and the predator went extinct in the
+# patches of type 1 (D = -1), where they persist in isolation, and N1 more than doubled in
+# both types of patch. D was not defined for N2 and P in the patches of type 2, where neither
+# persists in isolation.
+# V2b failed, in the direction opposite to the criterion: the mean |D| was smaller with
+# habitat selection in the 4 scenarios, 0.022 against 0.866 (local) and 0.023 against 0.863
+# (directed) with survival 1, and 0.416 against 0.796 and 0.427 against 0.793 with survival
+# 0.9. With survival 1 no species changed by more than 5% under habitat selection; with
+# survival 0.9, N2 went extinct in the patches of type 1 and N1 rose there by 91%.
+# V2c failed: no species differed by more than 0.1 between the strategies, in either extent.
+# With passive dispersal the mean propensity fell below 1e-17 in the four species; with
+# habitat selection it stayed at 0.037 in N1 and 0.050 in N2 (both extents) and fell below
+# 1e-39 in R and P, so the differences were 0.037 and 0.050.
+# The reference at the census of the Java code gave the same outcome for the three criteria:
+# max |D| with passive dispersal from 1.16 to 1.41; mean |D| of 0.022, 0.025, 0.410 and 0.420
+# with habitat selection against 0.851, 0.848, 0.786 and 0.784 with passive dispersal;
+# differences in mean propensity of 0.037 (N1) and 0.050 (N2).
 
 mcp_species <- c("R", "N1", "N2", "P")
 
