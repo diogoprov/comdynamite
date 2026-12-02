@@ -710,6 +710,17 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    não há troca, e com 0,05 uma espécie some em todas as rodadas (mediana na geração 1250).
    O motor individual mantém as duas espécies onde o motor de populações com G constante
    perdia uma (18–38% de persistência); a causa no motor de populações segue sem teste.
+2zo. **Bloco I, item (a) após o D5, escala espacial da dispersão, feito em 2026-12-01:
+   interpretação rejeitada** (`data-raw/spatial_guariento2026_scale.R`; critérios T0, S1 e S2
+   fixados antes, bd643dad). Clones em cadeias de 10, 20 e 40 sítios (a de 40 nunca rodada
+   antes), d_N em grade log10 de passo 0,1, d_P = d_N ou 0; dispersão reescalada como
+   d·(Δ/Δ₁₀)^p, com p = 1 (linear) ou 2 (difusiva). T0 passa. S2 (meia queda da variância
+   regional) passa só com p = 2: 0,41, 1,66 e 6,96, expoentes 1,87 a 1,99. S1 (pico da variância
+   local) falha nas duas: com p = 2, só o par 10–20 sai da tolerância (1,70 e 1,60 contra 1,5);
+   expoentes dos picos de 1,29 a 2,63. A altura do pico cai com o número de sítios quando o
+   predador dispersa (0,0143, 0,0110, 0,0089), e com d_P = 0 o pico é um platô largo. Leitura
+   não testada: a variância regional segue a escala difusiva, e a local depende também da
+   diferença de fenótipo entre vizinhos. Parágrafo novo no artigo `defence-gradient`.
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças
@@ -1019,11 +1030,11 @@ regional depende de o predador dispersar. Teste D5 (ver 2u): a explicação do p
 do fenótipo vizinho foi refutada. Teste preditivo (ver 2zi, 2026-12-01): nenhum dos mecanismos de dispersão,
 nem a interferência, reproduz a queda do efeito do predador com o distúrbio. Recurso reposto e cistos
 (ver 2zk) também não: a fração única do Didinium cai pouco e começa alta demais. A escala
-do protocolo (ver 2zm) também não; réplica fechada como parcial.
+do protocolo (ver 2zm) também não; réplica fechada como parcial. Escala espacial da dispersão após o D5 (ver 2zo): rejeitada.
 Abertos após o D5 (2026-11-29): (a) testar, com critérios fixados antes, a interpretação da
 escala espacial da dispersão, por exemplo mantendo constante a dispersão por unidade do
 gradiente de K (d_N proporcional ao número de sítios) e verificando se o pico de 10 e 20 sítios
-coincide; não rodado; (b) estratégias de dispersão além da passiva com taxa fixa: seleção de
+coincide; feito em 2026-12-01 (ver 2zo): rejeitada, a variância regional segue a escala difusiva e o pico local não segue nenhuma; (b) estratégias de dispersão além da passiva com taxa fixa: seleção de
 habitat demográfica e evolução da propensão a dispersar de presa e predador, como em McPeek,
 Resetarits & Holt (2024, Phil. Trans. R. Soc. B 379, 20230126, doi:10.1098/rstb.2023.0126,
 conferido no Crossref), que mostram que a seleção de habitat distorce mais as abundâncias que a
