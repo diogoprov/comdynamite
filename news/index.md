@@ -1,6 +1,6 @@
 # Changelog
 
-## comdynamite (development version)
+## comdynamite 0.15.0
 
 - [`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md)
   gains `interference`, the coefficient of mutual interference among
