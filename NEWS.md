@@ -49,6 +49,11 @@
   `simulate_individuals()` and their demography (`data-raw/ibm_urban_study.R`): it reproduces
   monopolization of the new site when both species evolve and both regions of their dispersal
   grid, but not the loss of the source at high dispersal.
+- The article "Replicating Leibold et al. (2019)" has a section with `simulate_individuals()`
+  and their demography (`data-raw/ibm_leibold_study.R`), with 30 replicates, a control
+  without evolution and sweeps of dispersal and patch extinction. With criteria fixed before
+  the runs, it reproduces their local dominance, regional neutrality and the persistence of
+  both species, which held together only at intermediate dispersal and patch extinction.
 - The snapshots of `simulate_individuals()` record an `id` for each individual, the
   environment of its microsite (`microsite_env`) and its realised fitness over the next time
   step: `survived` and `offspring` with selection on survival, `offspring` and `recruits` with

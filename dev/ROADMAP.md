@@ -18,7 +18,7 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    (PR #195), `wright()` e `kernel_sigma()` com o estudo do wright (PR #196) e a calibração das
    taxas com o PROCEED v6.2 (PR #197), ver 2w a 2za. Funções novas: `wright()` e
    `kernel_sigma()`. Bloco L em andamento: protótipo em R puro e validação (2zb a 2zf), motor de populações com a dispersão realizada (2zg) e motor em `R/` como
-   `simulate_individuals()` e `individual_control()` (2zh), com o estudo de Urban & De Meester (2009) no motor individual (2zj) e os gradientes de seleção com a aptidão realizada (2zl). Abertos do K: a variante contínua do wright, o
+   `simulate_individuals()` e `individual_control()` (2zh), com o estudo de Urban & De Meester (2009) no motor individual (2zj) os gradientes de seleção com a aptidão realizada (2zl) e o estudo de Leibold et al. (2019) no motor individual (2zn). Abertos do K: a variante contínua do wright, o
    porquê do H4 e um custo fixo por população no desenho de campo.
 0a. **0.13.0 em 2026-11-29** (tag `v0.13.0`; release no GitHub em 2026-11-29, DOI
    `10.5281/zenodo.24668892`): fecha o bloco I (metacomunidades multitróficas),
@@ -696,6 +696,20 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    Pela regra registrada, a réplica fecha como parcial; seção nova "Predictive tests" no
    artigo `replication-livingston`. Leitura não testada: as presas recolonizam mais rápido do
    que 3 µL permitem, enquanto o predador se move pouco.
+2zn. **Bloco L: Leibold et al. (2019) no motor individual, feito em 2026-12-01.** Critérios
+   H-L1 a H-L5 fixados antes de rodar (7304b77f) em `data-raw/ibm_leibold_study.R`; 30
+   réplicas de 10.000 gerações, controle sem evolução e varreduras de Nm (1, 3, 30, 100) e da
+   extinção (0, 0,001, 0,05); figuras em `data-raw/figures_ibm_leibold.R`; seção nova "The
+   individual-based engine" no artigo `replication-leibold`, com introdução e Summary
+   atualizados. As cinco hipóteses suportadas no cenário principal: 6,0% de manchas
+   compartilhadas (H-L1), 44,0% trocadas (H-L2), R² do tipo de mancha 0,023 na composição e
+   0,943 no valor genético médio (H-L3), duas espécies até a geração 10.000 em 28 de 30
+   rodadas (H-L4), e sem evolução a pré-adaptada fica com 97,6% (H-L5). Varreduras: Nm = 30
+   dá 12% compartilhadas e Nm = 100 volta à separação de espécies (98,7%); Nm = 1 e 3 dão
+   monopolização quase total, mas perdem uma espécie em 26 e 18 de 30 rodadas; sem extinção
+   não há troca, e com 0,05 uma espécie some em todas as rodadas (mediana na geração 1250).
+   O motor individual mantém as duas espécies onde o motor de populações com G constante
+   perdia uma (18–38% de persistência); a causa no motor de populações segue sem teste.
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças
