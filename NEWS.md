@@ -15,6 +15,10 @@
 - `trophic_control()` gains `basal = "ricker"`, for basal species that grow by the
   exponential of minus the competition they experience, and accepts in `mortality` a matrix
   of sites x species for consumer mortality that differs among sites.
+- `mortality` of `trophic_control()` also accepts a function of the time step that returns a
+  matrix of sites x species, as `r` of `mc_dynamics()` does, for consumer mortality that
+  changes in time. With habitat selection, the emigrants compare the sites with the
+  mortality of the next step, as with the growth rates.
 - A replication of McPeek et al. (2024), with criteria fixed before running
   (`data-raw/validation_mcpeek2024.R`; article `replication-mcpeek`): the engine reproduces a
   transcription of the authors' model to a relative difference of 6e-14 in 30 cases, with
