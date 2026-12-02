@@ -1,3 +1,5 @@
+# comdynamite (development version)
+
 # comdynamite 0.15.0
 
 - `trophic_control()` gains `interference`, the coefficient of mutual interference among
