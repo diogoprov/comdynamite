@@ -15,6 +15,13 @@
 - `trophic_control()` gains `basal = "ricker"`, for basal species that grow by the
   exponential of minus the competition they experience, and accepts in `mortality` a matrix
   of sites x species for consumer mortality that differs among sites.
+- A replication of McPeek et al. (2024), with criteria fixed before running
+  (`data-raw/validation_mcpeek2024.R`; article `replication-mcpeek`): the engine reproduces a
+  transcription of the authors' model to a relative difference of 6e-14 in 30 cases, with
+  passive dispersal and habitat selection. Of the claims of their abstract, passive dispersal
+  distorted abundances strongly, but habitat selection distorted them less, not more, and the
+  propensity to disperse evolved to low values under both strategies, in an environment
+  constant in time.
 
 # comdynamite 0.15.0
 
