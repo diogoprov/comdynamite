@@ -60,6 +60,29 @@
 # without criteria. A failure is not rescued by changing the thresholds afterwards; any
 # further analysis is labelled post hoc.
 #
+# Results (2026-12-01, 270 runs, 5.5 h on 16 cores). All five hypotheses were supported.
+#   main (28 of 30 runs kept both species at generation 5000): 50.0% of the occupied patches
+#     held by the pre-adapted species, 44.0% switched and 6.0% shared (H-L1, H-L2); mean
+#     adjusted R^2 of patch type 0.023 for composition and 0.943 for the community mean
+#     breeding value over generations 4000 to 5000 (H-L3); both species to generation 10,000 in
+#     28 of 30 runs (H-L4); 0.58 immigrant recruits per patch and generation, 418 individuals
+#     per occupied patch, mean genetic variance 2.18 at the end.
+#   none: the pre-adapted species held 97.6% of the occupied patches (H-L5), R^2 0.91 for
+#     composition, both species in 30 of 30 runs.
+#   Dispersal sweep (pre-adapted / switched / shared at generation 5000; R^2 of composition;
+#   runs with both species at generation 10,000; immigrants per patch and generation):
+#     Nm = 1: 49.0 / 50.6 / 0.3%, 0.008, 4 of 30, 0.05; Nm = 3: 48.7 / 49.4 / 1.9%, 0.011,
+#     12 of 30, 0.17; Nm = 30: 60.1 / 27.9 / 12.0%, 0.34, 30 of 30, 1.7; Nm = 100: 98.7 /
+#     0.6 / 0.8%, 0.97, 30 of 30, 5.8.
+#   Extinction sweep: e = 0: 100 / 0 / 0%, R^2 1.00, 30 of 30; e = 0.001: 66.1 / 24.2 / 9.7%,
+#     0.26, 30 of 30; e = 0.05: one species lost in all 30 runs (median generation 1250,
+#     range 400 to 3200), so the classes at generation 5000 are not defined.
+# Post hoc (not among the criteria): in main the switched share rose from 9.8% at generation
+# 100 to 43.2% at generation 2000 and stayed at 44% to 47% to generation 10,000; the two runs
+# that lost a species lost it at generations 3500 and 4800; with Nm = 1 the median generation
+# of loss was 4300 (26 runs) and with Nm = 3 4800 (18 runs). The printout of H-L3 was changed
+# after the run to show both R^2 values; the verdicts are unchanged.
+#
 # Run from the root of the package: Rscript data-raw/ibm_leibold_study.R. CORES, REPS, STEPS
 # and SETTINGS (comma-separated names of settings) change the run for smoke tests; the
 # results go to data-raw/ibm_leibold_study.rds only with the registered design.
@@ -189,7 +212,9 @@ if (all(c("main", "none") %in% by_setting$setting)) {
   ok <- mn$runs_both >= 3
   hyp <- data.frame(
     hypothesis = paste0("H-L", 1:5),
-    value = c(mn$shared, mn$switched, NA, mn$both_end, by_setting["none", "preadapted_all"]),
+    value = c(format(mn$shared, digits = 3), format(mn$switched, digits = 3),
+              paste(format(mn$r2_comp, digits = 3), format(mn$r2_trait, digits = 3), sep = " / "),
+              mn$both_end, format(by_setting["none", "preadapted_all"], digits = 3)),
     supported = c(if (ok) mn$shared < 0.10 else NA, if (ok) mn$switched >= 0.25 else NA,
                   if (ok) mn$r2_comp < 0.2 && mn$r2_trait > 0.8 else NA,
                   mn$both_end >= 0.8 * mn$runs,
