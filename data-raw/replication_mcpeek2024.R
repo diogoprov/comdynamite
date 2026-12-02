@@ -103,6 +103,32 @@
 #   (7) The cells of R3 are those with a number in Table 2 for both strategies (36: all but P
 #       in P-N2-R, which is "ext" or "e2p" in every source of variation).
 #
+# Result (2026-12-02, single run; 4.7 hours on 8 cores). No criterion or code was changed
+# after the criteria were committed.
+# R0 passed in the 6 cases: the largest relative difference was 8.4e-14 (f1, habitat
+# selection) and the largest absolute difference in the cells below 1e-12 was 8.7e-19.
+# Baseline: R = 10 alone; N1-R: R 4.00, N1 2.40; P-N1-R: R 6.09, N1 1.56, P 0.33; P-N2-R:
+# R 4.44, N2 2.47, P absent (5.9e-23); diamond: R 5.45, N1 0.98, N2 0.93, P 0.23, the
+# abundances without dispersal of the article.
+# R1 passed for both strategies. Habitat selection: 39 of 39 cells within 0.1 of the target
+# (largest difference 0.024). Passive dispersal: 31 of 37 (84%); the 13 cells with a value in
+# the table (0.80 to 0.94) differ by at most 0.003, and the 6 that disagree are "no
+# selection" cells where the mean propensity moved away from 0.5: N1 in the diamond with
+# noise in c (0.28) and in x (0.25), N2 in the diamond with noise in x (0.38), N1 in P-N1-R
+# with noise in x (0.34), and R with noise in f in P-N1-R (0.63) and P-N2-R (0.61).
+# R2 passed for both strategies. R2a: 35 of 36 numeric cells with passive dispersal (N2 in
+# the diamond with noise in x: 1.005 against 1.021, unchanged against inflated) and 36 of 36
+# with habitat selection. R2b: 36 of 36 for both; the largest difference from a target was
+# 0.016. R2c: the 3 cells of each strategy match (passive: P extinct in P-N2-R with noise in
+# f and in x, and extinct to present with noise in c; habitat selection: P extinct to present
+# in P-N2-R with the three sources of variation).
+# R3 passed: over the 36 cells, the mean of |ratio - 1| was 0.308 with habitat selection
+# against 0.102 with passive dispersal (article: 0.308 against 0.104), and 30 cells against
+# 16 were outside [0.98, 1.02] (article: 30 against 17).
+# The frequencies of the types (no criterion) show the polymorphisms of R under habitat
+# selection, e.g. with noise in f in N1-R, 0.61 at the propensity 0.15 and 0.37 at 1
+# (article: 0.60 at 0.15 and 0.40 at 1).
+#
 # Usage, from the root of the package: Rscript data-raw/replication_mcpeek2024.R [dir]
 # [r0|main|eval ...]; `dir` receives one rds per scenario, so that a run can be resumed.
 
