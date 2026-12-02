@@ -14,7 +14,15 @@ for a consumer, with conversion efficiencies \(e\), mortality \(m\) and the per 
 rate \(p_i = \sum_c f_{ci} N_c / N_i\) at which its own consumers
 eat it, and
 $$\frac{r N_j}{1 + \sum_l \alpha_{jl} N_l} \exp(-p_j \Delta t)$$
-for a basal species, where the sum runs over basal species only. Abundances are then drawn
+for a basal species, where the sum runs over basal species only. With basal = &quot;ricker&quot;,
+the growth of basal species is of the Ricker type instead,
+$$r N_j \exp(-\sum_l \alpha_{jl} N_l) \exp(-p_j \Delta t),$$
+so that, with step_length = 1 and handling = 0, every species changes by the
+exponential of a linear function of the abundances, as in the discrete-time food webs of
+McPeek et al. (2024): \(r = e^c\) for an intrinsic rate \(c\) and
+\(\alpha_{jj} = d\) for the strength \(d\) of density dependence. The
+growth rates and the competition coefficients are per step, as with Beverton-Holt growth.
+Abundances are then drawn
 from a Poisson distribution with that mean, as for basal species without consumers. Growth
 rates and competition coefficients of consumers are not used. Each trophic level, or each
 species, disperses with its own probability through dispersal and is lost from a site
@@ -51,7 +59,15 @@ for a consumer, with conversion efficiencies \(e\), mortality \(m\) and the per 
 rate \(p_i = \sum_c f_{ci} N_c / N_i\) at which its own consumers
 eat it, and
 $$\frac{r N_j}{1 + \sum_l \alpha_{jl} N_l} \exp(-p_j \Delta t)$$
-for a basal species, where the sum runs over basal species only. Abundances are then drawn
+for a basal species, where the sum runs over basal species only. With basal = &quot;ricker&quot;,
+the growth of basal species is of the Ricker type instead,
+$$r N_j \exp(-\sum_l \alpha_{jl} N_l) \exp(-p_j \Delta t),$$
+so that, with step_length = 1 and handling = 0, every species changes by the
+exponential of a linear function of the abundances, as in the discrete-time food webs of
+McPeek et al. (2024): \(r = e^c\) for an intrinsic rate \(c\) and
+\(\alpha_{jj} = d\) for the strength \(d\) of density dependence. The
+growth rates and the competition coefficients are per step, as with Beverton-Holt growth.
+Abundances are then drawn
 from a Poisson distribution with that mean, as for basal species without consumers. Growth
 rates and competition coefficients of consumers are not used. Each trophic level, or each
 species, disperses with its own probability through dispersal and is lost from a site
@@ -124,6 +140,7 @@ description of food webs (block A of the roadmap)."><meta property="og:image" co
     <li><a class="dropdown-item" href="../articles/replication-urban.html">Replicating Urban &amp; De Meester (2009)</a></li>
     <li><a class="dropdown-item" href="../articles/replication-disturbance.html">Replicating Hajian-Forooshani &amp; Chase (2026)</a></li>
     <li><a class="dropdown-item" href="../articles/replication-livingston.html">Replicating Livingston et al. (2017)</a></li>
+    <li><a class="dropdown-item" href="../articles/replication-mcpeek.html">Habitat selection and the evolution of dispersal</a></li>
     <li><a class="dropdown-item" href="../articles/herodotools.html">Known biogeographic histories for Herodotools</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -138,7 +155,7 @@ description of food webs (block A of the roadmap)."><meta property="og:image" co
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Settings for consumers in a metacommunity</h1>
-      <small class="dont-index">Source: <a href="https://github.com/diogoprov/comdynamite/blob/v0.15.0/R/trophic.R" class="external-link"><code>R/trophic.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/diogoprov/comdynamite/blob/main/R/trophic.R" class="external-link"><code>R/trophic.R</code></a></small>
       <div class="d-none name"><code>trophic_control.Rd</code></div>
     </div>
 
@@ -158,7 +175,15 @@ for a consumer, with conversion efficiencies \(e\), mortality \(m\) and the per 
 rate \(p_i = \sum_c f_{ci} N_c / N_i\) at which its own consumers
 eat it, and
 $$\frac{r N_j}{1 + \sum_l \alpha_{jl} N_l} \exp(-p_j \Delta t)$$
-for a basal species, where the sum runs over basal species only. Abundances are then drawn
+for a basal species, where the sum runs over basal species only. With <code>basal = "ricker"</code>,
+the growth of basal species is of the Ricker type instead,
+$$r N_j \exp(-\sum_l \alpha_{jl} N_l) \exp(-p_j \Delta t),$$
+so that, with <code>step_length = 1</code> and <code>handling = 0</code>, every species changes by the
+exponential of a linear function of the abundances, as in the discrete-time food webs of
+McPeek et al. (2024): \(r = e^c\) for an intrinsic rate \(c\) and
+\(\alpha_{jj} = d\) for the strength \(d\) of density dependence. The
+growth rates and the competition coefficients are per step, as with Beverton-Holt growth.
+Abundances are then drawn
 from a Poisson distribution with that mean, as for basal species without consumers. Growth
 rates and competition coefficients of consumers are not used. Each trophic level, or each
 species, disperses with its own probability through <code>dispersal</code> and is lost from a site
@@ -194,7 +219,8 @@ description of food webs (block A of the roadmap).</p>
 <span>  deterministic <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  threshold <span class="op">=</span> <span class="fl">1e-06</span>,</span>
 <span>  trait_attack <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  interference <span class="op">=</span> <span class="fl">0</span></span>
+<span>  interference <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  basal <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"beverton_holt"</span>, <span class="st">"ricker"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -220,7 +246,9 @@ species x species x sites, with the sites named or in their order.</p></dd>
 
 <dt id="arg-mortality">mortality<a class="anchor" aria-label="anchor" href="#arg-mortality"></a></dt>
 <dd><p>Mortality rate of consumers, 0 or more: one value or one per species, named
-or in the order of <code>attack</code>; the values of basal species are not used.</p></dd>
+or in the order of <code>attack</code>; the values of basal species are not used. For rates that
+differ among sites, a matrix of sites x species, with the species on named columns or in
+the order of <code>attack</code>, and the sites on named rows or in their order.</p></dd>
 
 
 <dt id="arg-step-length">step_length<a class="anchor" aria-label="anchor" href="#arg-step-length"></a></dt>
@@ -250,6 +278,12 @@ default). The functions take a vector of traits and return one value for each. N
 \(c\) of a Beddington-DeAngelis functional response), 0 or more: one value or one per
 species, as <code>mortality</code>; the values of basal species are not used. With 0, the default,
 the response is the type II one above.</p></dd>
+
+
+<dt id="arg-basal">basal<a class="anchor" aria-label="anchor" href="#arg-basal"></a></dt>
+<dd><p>How basal species grow: <code>"beverton_holt"</code> (the default), as without <code>trophic</code>,
+or <code>"ricker"</code>, the growth rate times the exponential of minus the competition they
+experience (see the description).</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -316,6 +350,10 @@ II. The "handicap" principle. <em>Evolution</em>, 45, 1431–1442.
 <em>Evolution</em>, 30, 314–334. <a href="https://doi.org/10.1111/j.1558-5646.1976.tb00911.x" class="external-link">doi:10.1111/j.1558-5646.1976.tb00911.x</a></p>
 <p>McPeek, M. A. (2017). <em>Evolutionary Community Ecology</em>. Princeton University Press.
 <a href="https://doi.org/10.23943/princeton/9780691088778.001.0001" class="external-link">doi:10.23943/princeton/9780691088778.001.0001</a></p>
+<p>McPeek, M. A., Resetarits, W. J., Jr, &amp; Holt, R. D. (2024). The evolution of passive
+dispersal versus habitat selection have differing emergent consequences in
+metacommunities. <em>Philosophical Transactions of the Royal Society B</em>, 379, 20230126.
+<a href="https://doi.org/10.1098/rstb.2023.0126" class="external-link">doi:10.1098/rstb.2023.0126</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -323,6 +361,7 @@ II. The "handicap" principle. <em>Evolution</em>, 45, 1431–1442.
 <code><a href="adaptive_dynamics.html">adaptive_dynamics()</a></code>,
 <code><a href="as_metacommunity.html">as_metacommunity()</a></code>,
 <code><a href="colonisation_history.html">colonisation_history()</a></code>,
+<code><a href="dispersal_lineages.html">dispersal_lineages()</a></code>,
 <code><a href="dormancy_control.html">dormancy_control()</a></code>,
 <code><a href="evolution_control.html">evolution_control()</a></code>,
 <code><a href="genetic_matrices.html">genetic_matrices()</a></code>,
@@ -349,12 +388,6 @@ II. The "handicap" principle. <em>Evolution</em>, 45, 1431–1442.
 <span class="r-in"><span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fl">2</span>, dimnames <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R"</span>, <span class="st">"C"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R"</span>, <span class="st">"C"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">dt</span> <span class="op">&lt;-</span> <span class="fl">0.05</span></span></span>
 <span class="r-in"><span><span class="va">troph</span> <span class="op">&lt;-</span> <span class="fu">trophic_control</span><span class="op">(</span><span class="va">a</span>, mortality <span class="op">=</span> <span class="fl">1</span>, step_length <span class="op">=</span> <span class="va">dt</span>, deterministic <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> trophic_control() implements the method of:</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   Haegeman, B., &amp; Loreau, M. (2014). General relationships between consumer dispersal, resource dispersal and metacommunity diversity. Ecology Letters, 17, 175-184. https://doi.org/10.1111/ele.12214</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   Beddington, J. R. (1975). Mutual interference between parasites or predators and its effect on searching efficiency. Journal of Animal Ecology, 44, 331-340. https://doi.org/10.2307/3866</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   DeAngelis, D. L., Goldstein, R. A., &amp; O'Neill, R. V. (1975). A model for trophic interaction. Ecology, 56, 881-892. https://doi.org/10.2307/1936298</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Please cite these papers together with comdynamite (citation("comdynamite")).</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> This message is shown once per session; options(comdynamite.cite = FALSE) turns it off.</span>
 <span class="r-in"><span><span class="va">start</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">0.1</span>, <span class="fl">0.1</span><span class="op">)</span>, <span class="fl">2</span>, dimnames <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="cn">NULL</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"R"</span>, <span class="st">"C"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="mc_dynamics.html">mc_dynamics</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">dt</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fl">2</span>, <span class="fl">2</span>, byrow <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">dt</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                   dispersal <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.01</span>, <span class="fl">0.01</span><span class="op">)</span>, n_steps <span class="op">=</span> <span class="fl">2000</span>, seed_steps <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span></span>

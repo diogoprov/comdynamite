@@ -36,6 +36,10 @@ The process-based model, from landscape and traits to abundances.
   : Settings for consumers in a metacommunity
 - [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md)
   : Settings for a dormant bank in a metacommunity
+- [`dispersal_lineages()`](https://provetelab.org/comdynamite/reference/dispersal_lineages.md)
+  : Clonal lineages that differ in dispersal propensity
+- [`summary(`*`<dispersal_lineages>`*`)`](https://provetelab.org/comdynamite/reference/summary.dispersal_lineages.md)
+  : Frequencies of the dispersal propensities of each species
 - [`adaptive_dynamics()`](https://provetelab.org/comdynamite/reference/adaptive_dynamics.md)
   : Adaptive dynamics of a single trait
 - [`trophic_levels()`](https://provetelab.org/comdynamite/reference/trophic_levels.md)

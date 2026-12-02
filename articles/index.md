@@ -60,5 +60,7 @@
   (2026)](https://provetelab.org/comdynamite/articles/replication-disturbance.md):
 - [Replicating Livingston et al.
   (2017)](https://provetelab.org/comdynamite/articles/replication-livingston.md):
+- [Habitat selection and the evolution of
+  dispersal](https://provetelab.org/comdynamite/articles/replication-mcpeek.md):
 - [Known biogeographic histories for
   Herodotools](https://provetelab.org/comdynamite/articles/herodotools.md):

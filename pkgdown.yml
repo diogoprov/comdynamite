@@ -19,6 +19,7 @@ articles:
   articles/replication-disturbance: replication-disturbance.html
   articles/replication-leibold: replication-leibold.html
   articles/replication-livingston: replication-livingston.html
+  articles/replication-mcpeek: replication-mcpeek.html
   articles/replication-urban: replication-urban.html
   articles/river-persistence: river-persistence.html
   articles/selection-gradients: selection-gradients.html
@@ -29,7 +30,7 @@ articles:
   articles/watching-assembly: watching-assembly.html
   articles/whole-tree: whole-tree.html
   articles/wright: wright.html
-last_built: 2026-12-02T15:56Z
+last_built: 2026-12-02T18:37Z
 urls:
   reference: https://provetelab.org/comdynamite/reference
   article: https://provetelab.org/comdynamite/articles

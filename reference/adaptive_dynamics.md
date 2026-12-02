@@ -77,6 +77,7 @@ gradients. *Ecology*, 107, e70518.
 Other simulate metacommunities:
 [`as_metacommunity()`](https://provetelab.org/comdynamite/reference/as_metacommunity.md),
 [`colonisation_history()`](https://provetelab.org/comdynamite/reference/colonisation_history.md),
+[`dispersal_lineages()`](https://provetelab.org/comdynamite/reference/dispersal_lineages.md),
 [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md),
 [`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md),
 [`genetic_matrices()`](https://provetelab.org/comdynamite/reference/genetic_matrices.md),

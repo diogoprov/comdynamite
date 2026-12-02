@@ -8,7 +8,7 @@
 ## Citation
 
 Source:
-[`inst/CITATION`](https://github.com/diogoprov/comdynamite/blob/v0.15.0/inst/CITATION)
+[`inst/CITATION`](https://github.com/diogoprov/comdynamite/blob/main/inst/CITATION)
 
 Provete, D. B. (2026). comdynamite: Linking traits, phylogenies and
 biogeography in metacommunities. R package version 0.15.0.
@@ -556,4 +556,20 @@ Sciences, 116, 2612-2617. https://doi.org/10.1073/pnas.1808615116
       volume = {116},
       pages = {2612--2617},
       doi = {10.1073/pnas.1808615116},
+    }
+
+McPeek, M. A., Resetarits, W. J., Jr, & Holt, R. D. (2024). The
+evolution of passive dispersal versus habitat selection have differing
+emergent consequences in metacommunities. Philosophical Transactions of
+the Royal Society B, 379, 20230126.
+https://doi.org/10.1098/rstb.2023.0126
+
+    @Article{,
+      author = {M. A. McPeek and W. J. {Resetarits, Jr} and R. D. Holt},
+      year = {2024},
+      title = {The evolution of passive dispersal versus habitat selection have differing emergent consequences in metacommunities},
+      journal = {Philosophical Transactions of the Royal Society B},
+      volume = {379},
+      pages = {20230126},
+      doi = {10.1098/rstb.2023.0126},
     }

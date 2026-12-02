@@ -41,7 +41,9 @@ simulate_metacommunity(
   dispersal_site = NULL,
   disturbance_sensitivity = 1,
   trophic = NULL,
-  dormancy = NULL
+  dormancy = NULL,
+  dispersal_rule = c("passive", "habitat_selection"),
+  disperser_survival = 1
 )
 ```
 
@@ -279,6 +281,37 @@ simulate_metacommunity(
   for a local bank of dormant individuals in each population
   (experimental). Not yet available with `evolution` or a lottery.
 
+- dispersal_rule:
+
+  How the emigrants of a species settle: `"passive"` (the default), in
+  the sites they reach, or `"habitat_selection"`, after McPeek et al.
+  (2024): the emigrants that go from site \\i\\ to site \\j\\ (through
+  the dispersal matrix, or to every other site equally in an implicit
+  landscape) settle in \\j\\ only if the per capita growth rate of their
+  species there is strictly greater than in \\i\\, and otherwise return
+  to \\i\\. The rate compared is the expected per capita change of the
+  species at the next step (growth, competition and, with `trophic`,
+  consumption), from the abundances of all species after reproduction
+  and before dispersal, so that species with the same parameters have
+  the same rate (see
+  [`dispersal_lineages()`](https://provetelab.org/comdynamite/reference/dispersal_lineages.md)).
+  The engine reproduces and then disperses, whereas McPeek et al. (2024)
+  disperse and then regulate the populations: the sequence of events is
+  the same and only the census differs, since the abundances returned
+  here are those after dispersal and theirs those after regulation.
+  Habitat selection works on expected flows, so it needs `trophic` with
+  `deterministic = TRUE` (an `attack` matrix of zeros for species
+  without consumers) and stops otherwise; it is not yet available with
+  `evolution`, `dormancy`, `pool_from` or a lottery.
+
+- disperser_survival:
+
+  Probability that an emigrant survives dispersal, between 0 and 1: one
+  value or one per species. With habitat selection, the emigrants that
+  return to their site pay it too, as the cost of testing another site.
+  In runs with random draws, the immigrants that survive are a binomial
+  draw; with 1 (the default) nothing is drawn and results are as before.
+
 ## Value
 
 An `mc_sim` object: a list with `abundance` (sites x species matrix at
@@ -292,12 +325,13 @@ with a tree, the colonisation history (`arrival`, `propagule`,
 `n_steps`, and the settings `dispersal_time`, `kernels` (rescaled),
 `kernel_step`, `kernel_group`, `dispersal_site`,
 `disturbance_sensitivity` (one per species), `disturbance`,
-`recruitment`, `microsites` and `mortality`. With `dormancy`, also the
-dormant individuals at the last step (`bank`, sites x species) and at
-`record_steps` (`bank_history`); `abundance` and `history` then hold the
-active individuals. With `evolution`, also `evolution`, a list with the
-genetic mean of the optimum in each population (`genetic`), the plastic
-part of its phenotype at the last step (`plastic`), the phenotype after
+`recruitment`, `microsites`, `mortality`, `dispersal_rule` and
+`disperser_survival`. With `dormancy`, also the dormant individuals at
+the last step (`bank`, sites x species) and at `record_steps`
+(`bank_history`); `abundance` and `history` then hold the active
+individuals. With `evolution`, also `evolution`, a list with the genetic
+mean of the optimum in each population (`genetic`), the plastic part of
+its phenotype at the last step (`plastic`), the phenotype after
 dispersal (`phenotype`, which mixes residents and immigrants), the
 genetic means and the environment at `record_steps` (`history`,
 `environment_history`), the steps since the environment of each site
@@ -454,12 +488,19 @@ adaptive niche evolution. *Proceedings of the National Academy of
 Sciences*, 116, 2612–2617.
 [doi:10.1073/pnas.1808615116](https://doi.org/10.1073/pnas.1808615116)
 
+McPeek, M. A., Resetarits, W. J., Jr, & Holt, R. D. (2024). The
+evolution of passive dispersal versus habitat selection have differing
+emergent consequences in metacommunities. *Philosophical Transactions of
+the Royal Society B*, 379, 20230126.
+[doi:10.1098/rstb.2023.0126](https://doi.org/10.1098/rstb.2023.0126)
+
 ## See also
 
 Other simulate metacommunities:
 [`adaptive_dynamics()`](https://provetelab.org/comdynamite/reference/adaptive_dynamics.md),
 [`as_metacommunity()`](https://provetelab.org/comdynamite/reference/as_metacommunity.md),
 [`colonisation_history()`](https://provetelab.org/comdynamite/reference/colonisation_history.md),
+[`dispersal_lineages()`](https://provetelab.org/comdynamite/reference/dispersal_lineages.md),
 [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md),
 [`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md),
 [`genetic_matrices()`](https://provetelab.org/comdynamite/reference/genetic_matrices.md),

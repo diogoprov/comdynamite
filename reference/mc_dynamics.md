@@ -36,7 +36,9 @@ mc_dynamics(
   dispersal_site = NULL,
   disturbance_sensitivity = 1,
   trophic = NULL,
-  dormancy = NULL
+  dormancy = NULL,
+  dispersal_rule = c("passive", "habitat_selection"),
+  disperser_survival = 1
 )
 ```
 
@@ -257,6 +259,37 @@ mc_dynamics(
   for a local bank of dormant individuals in each population
   (experimental). Not yet available with `evolution` or a lottery.
 
+- dispersal_rule:
+
+  How the emigrants of a species settle: `"passive"` (the default), in
+  the sites they reach, or `"habitat_selection"`, after McPeek et al.
+  (2024): the emigrants that go from site \\i\\ to site \\j\\ (through
+  the dispersal matrix, or to every other site equally in an implicit
+  landscape) settle in \\j\\ only if the per capita growth rate of their
+  species there is strictly greater than in \\i\\, and otherwise return
+  to \\i\\. The rate compared is the expected per capita change of the
+  species at the next step (growth, competition and, with `trophic`,
+  consumption), from the abundances of all species after reproduction
+  and before dispersal, so that species with the same parameters have
+  the same rate (see
+  [`dispersal_lineages()`](https://provetelab.org/comdynamite/reference/dispersal_lineages.md)).
+  The engine reproduces and then disperses, whereas McPeek et al. (2024)
+  disperse and then regulate the populations: the sequence of events is
+  the same and only the census differs, since the abundances returned
+  here are those after dispersal and theirs those after regulation.
+  Habitat selection works on expected flows, so it needs `trophic` with
+  `deterministic = TRUE` (an `attack` matrix of zeros for species
+  without consumers) and stops otherwise; it is not yet available with
+  `evolution`, `dormancy`, `pool_from` or a lottery.
+
+- disperser_survival:
+
+  Probability that an emigrant survives dispersal, between 0 and 1: one
+  value or one per species. With habitat selection, the emigrants that
+  return to their site pay it too, as the cost of testing another site.
+  In runs with random draws, the immigrants that survive are a binomial
+  draw; with 1 (the default) nothing is drawn and results are as before.
+
 ## Value
 
 List with `abundance`, `history`, the colonisation history (`arrival`,
@@ -270,6 +303,7 @@ Other simulate metacommunities:
 [`adaptive_dynamics()`](https://provetelab.org/comdynamite/reference/adaptive_dynamics.md),
 [`as_metacommunity()`](https://provetelab.org/comdynamite/reference/as_metacommunity.md),
 [`colonisation_history()`](https://provetelab.org/comdynamite/reference/colonisation_history.md),
+[`dispersal_lineages()`](https://provetelab.org/comdynamite/reference/dispersal_lineages.md),
 [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md),
 [`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md),
 [`genetic_matrices()`](https://provetelab.org/comdynamite/reference/genetic_matrices.md),

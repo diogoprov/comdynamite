@@ -19,8 +19,16 @@ p_i)\\\Delta t\\\$\$ for a consumer, with conversion efficiencies \\e\\,
 mortality \\m\\ and the per capita rate \\p_i = \sum_c f\_{ci} N_c /
 N_i\\ at which its own consumers eat it, and \$\$\frac{r N_j}{1 + \sum_l
 \alpha\_{jl} N_l} \exp(-p_j \Delta t)\$\$ for a basal species, where the
-sum runs over basal species only. Abundances are then drawn from a
-Poisson distribution with that mean, as for basal species without
+sum runs over basal species only. With `basal = "ricker"`, the growth of
+basal species is of the Ricker type instead, \$\$r N_j \exp(-\sum_l
+\alpha\_{jl} N_l) \exp(-p_j \Delta t),\$\$ so that, with
+`step_length = 1` and `handling = 0`, every species changes by the
+exponential of a linear function of the abundances, as in the
+discrete-time food webs of McPeek et al. (2024): \\r = e^c\\ for an
+intrinsic rate \\c\\ and \\\alpha\_{jj} = d\\ for the strength \\d\\ of
+density dependence. The growth rates and the competition coefficients
+are per step, as with Beverton-Holt growth. Abundances are then drawn
+from a Poisson distribution with that mean, as for basal species without
 consumers. Growth rates and competition coefficients of consumers are
 not used. Each trophic level, or each species, disperses with its own
 probability through `dispersal` and is lost from a site with its own
@@ -70,7 +78,8 @@ trophic_control(
   deterministic = FALSE,
   threshold = 1e-06,
   trait_attack = NULL,
-  interference = 0
+  interference = 0,
+  basal = c("beverton_holt", "ricker")
 )
 ```
 
@@ -99,7 +108,9 @@ trophic_control(
 
   Mortality rate of consumers, 0 or more: one value or one per species,
   named or in the order of `attack`; the values of basal species are not
-  used.
+  used. For rates that differ among sites, a matrix of sites x species,
+  with the species on named columns or in the order of `attack`, and the
+  sites on named rows or in their order.
 
 - step_length:
 
@@ -131,6 +142,12 @@ trophic_control(
   value or one per species, as `mortality`; the values of basal species
   are not used. With 0, the default, the response is the type II one
   above.
+
+- basal:
+
+  How basal species grow: `"beverton_holt"` (the default), as without
+  `trophic`, or `"ricker"`, the growth rate times the exponential of
+  minus the competition they experience (see the description).
 
 ## Value
 
@@ -219,12 +236,19 @@ McPeek, M. A. (2017). *Evolutionary Community Ecology*. Princeton
 University Press.
 [doi:10.23943/princeton/9780691088778.001.0001](https://doi.org/10.23943/princeton/9780691088778.001.0001)
 
+McPeek, M. A., Resetarits, W. J., Jr, & Holt, R. D. (2024). The
+evolution of passive dispersal versus habitat selection have differing
+emergent consequences in metacommunities. *Philosophical Transactions of
+the Royal Society B*, 379, 20230126.
+[doi:10.1098/rstb.2023.0126](https://doi.org/10.1098/rstb.2023.0126)
+
 ## See also
 
 Other simulate metacommunities:
 [`adaptive_dynamics()`](https://provetelab.org/comdynamite/reference/adaptive_dynamics.md),
 [`as_metacommunity()`](https://provetelab.org/comdynamite/reference/as_metacommunity.md),
 [`colonisation_history()`](https://provetelab.org/comdynamite/reference/colonisation_history.md),
+[`dispersal_lineages()`](https://provetelab.org/comdynamite/reference/dispersal_lineages.md),
 [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md),
 [`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md),
 [`genetic_matrices()`](https://provetelab.org/comdynamite/reference/genetic_matrices.md),
@@ -251,12 +275,6 @@ Other simulate metacommunities:
 a <- matrix(c(0, 2, 0, 0), 2, dimnames = list(c("R", "C"), c("R", "C")))
 dt <- 0.05
 troph <- trophic_control(a, mortality = 1, step_length = dt, deterministic = TRUE)
-#> trophic_control() implements the method of:
-#>   Haegeman, B., & Loreau, M. (2014). General relationships between consumer dispersal, resource dispersal and metacommunity diversity. Ecology Letters, 17, 175-184. https://doi.org/10.1111/ele.12214
-#>   Beddington, J. R. (1975). Mutual interference between parasites or predators and its effect on searching efficiency. Journal of Animal Ecology, 44, 331-340. https://doi.org/10.2307/3866
-#>   DeAngelis, D. L., Goldstein, R. A., & O'Neill, R. V. (1975). A model for trophic interaction. Ecology, 56, 881-892. https://doi.org/10.2307/1936298
-#> Please cite these papers together with comdynamite (citation("comdynamite")).
-#> This message is shown once per session; options(comdynamite.cite = FALSE) turns it off.
 start <- matrix(c(1, 1, 0.1, 0.1), 2, dimnames = list(NULL, c("R", "C")))
 out <- mc_dynamics(matrix(c(1 + dt, 1), 2, 2, byrow = TRUE), diag(c(dt, 0)),
                    dispersal = c(0.01, 0.01), n_steps = 2000, seed_steps = numeric(0),

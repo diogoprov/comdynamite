@@ -62,6 +62,7 @@ probability dispersal, and emigrants are redistributed among sites:"><meta prope
     <li><a class="dropdown-item" href="../articles/replication-urban.html">Replicating Urban &amp; De Meester (2009)</a></li>
     <li><a class="dropdown-item" href="../articles/replication-disturbance.html">Replicating Hajian-Forooshani &amp; Chase (2026)</a></li>
     <li><a class="dropdown-item" href="../articles/replication-livingston.html">Replicating Livingston et al. (2017)</a></li>
+    <li><a class="dropdown-item" href="../articles/replication-mcpeek.html">Habitat selection and the evolution of dispersal</a></li>
     <li><a class="dropdown-item" href="../articles/herodotools.html">Known biogeographic histories for Herodotools</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -76,7 +77,7 @@ probability dispersal, and emigrants are redistributed among sites:"><meta prope
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Simulate a metacommunity</h1>
-      <small class="dont-index">Source: <a href="https://github.com/diogoprov/comdynamite/blob/v0.15.0/R/dynamics.R" class="external-link"><code>R/dynamics.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/diogoprov/comdynamite/blob/main/R/dynamics.R" class="external-link"><code>R/dynamics.R</code></a></small>
       <div class="d-none name"><code>simulate_metacommunity.Rd</code></div>
     </div>
 
@@ -120,7 +121,9 @@ probability <code>dispersal</code>, and emigrants are redistributed among sites:
 <span>  dispersal_site <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  disturbance_sensitivity <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  trophic <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  dormancy <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  dormancy <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  dispersal_rule <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"passive"</span>, <span class="st">"habitat_selection"</span><span class="op">)</span>,</span>
+<span>  disperser_survival <span class="op">=</span> <span class="fl">1</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -323,6 +326,33 @@ trait (<code>trait_attack</code>). Not yet available with a lottery.</p></dd>
 individuals in each population (experimental). Not yet available with <code>evolution</code> or a
 lottery.</p></dd>
 
+
+<dt id="arg-dispersal-rule">dispersal_rule<a class="anchor" aria-label="anchor" href="#arg-dispersal-rule"></a></dt>
+<dd><p>How the emigrants of a species settle: <code>"passive"</code> (the default),
+in the sites they reach, or <code>"habitat_selection"</code>, after McPeek et al. (2024): the
+emigrants that go from site \(i\) to site \(j\) (through the dispersal matrix, or to
+every other site equally in an implicit landscape) settle in \(j\) only if the per
+capita growth rate of their species there is strictly greater than in \(i\), and
+otherwise return to \(i\). The rate compared is the expected per capita change of the
+species at the next step (growth, competition and, with <code>trophic</code>, consumption), from the
+abundances of all species after reproduction and before dispersal, so that species with
+the same parameters have the same rate (see <code><a href="dispersal_lineages.html">dispersal_lineages()</a></code>). The engine
+reproduces and then disperses, whereas McPeek et al. (2024) disperse and then regulate
+the populations: the sequence of events is the same and only the census differs, since
+the abundances returned here are those after dispersal and theirs those after
+regulation. Habitat selection works on expected flows, so it needs <code>trophic</code> with
+<code>deterministic = TRUE</code> (an <code>attack</code> matrix of zeros for species without consumers) and
+stops otherwise; it is not yet available with <code>evolution</code>, <code>dormancy</code>, <code>pool_from</code> or a
+lottery.</p></dd>
+
+
+<dt id="arg-disperser-survival">disperser_survival<a class="anchor" aria-label="anchor" href="#arg-disperser-survival"></a></dt>
+<dd><p>Probability that an emigrant survives dispersal, between 0 and 1:
+one value or one per species. With habitat selection, the emigrants that return to their
+site pay it too, as the cost of testing another site. In runs with random draws, the
+immigrants that survive are a binomial draw; with 1 (the default) nothing is drawn and
+results are as before.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -333,8 +363,9 @@ used, <code>env</code> when given, and <code>tree</code> when the traits came fr
 tree, the colonisation history (<code>arrival</code>, <code>propagule</code>, <code>immigrants</code>, <code>migrant_load</code>;
 see the section Colonisation history), <code>n_steps</code>, and the settings <code>dispersal_time</code>,
 <code>kernels</code> (rescaled), <code>kernel_step</code>, <code>kernel_group</code>, <code>dispersal_site</code>,
-<code>disturbance_sensitivity</code> (one per species), <code>disturbance</code>, <code>recruitment</code>, <code>microsites</code> and
-<code>mortality</code>. With <code>dormancy</code>, also the dormant individuals at the last step (<code>bank</code>, sites
+<code>disturbance_sensitivity</code> (one per species), <code>disturbance</code>, <code>recruitment</code>, <code>microsites</code>,
+<code>mortality</code>, <code>dispersal_rule</code> and <code>disperser_survival</code>. With <code>dormancy</code>, also the dormant
+individuals at the last step (<code>bank</code>, sites
 x species) and at <code>record_steps</code> (<code>bank_history</code>); <code>abundance</code> and <code>history</code> then hold the
 active individuals. With <code>evolution</code>, also <code>evolution</code>, a
 list with the genetic mean of the optimum in each population (<code>genetic</code>), the plastic part
@@ -455,6 +486,10 @@ priority effects in an evolving metacommunity. <em>Proceedings of the Royal Soci
 (2019). Regional neutrality evolves through local adaptive niche evolution.
 <em>Proceedings of the National Academy of Sciences</em>, 116, 2612–2617.
 <a href="https://doi.org/10.1073/pnas.1808615116" class="external-link">doi:10.1073/pnas.1808615116</a></p>
+<p>McPeek, M. A., Resetarits, W. J., Jr, &amp; Holt, R. D. (2024). The evolution of passive
+dispersal versus habitat selection have differing emergent consequences in
+metacommunities. <em>Philosophical Transactions of the Royal Society B</em>, 379, 20230126.
+<a href="https://doi.org/10.1098/rstb.2023.0126" class="external-link">doi:10.1098/rstb.2023.0126</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -462,6 +497,7 @@ priority effects in an evolving metacommunity. <em>Proceedings of the Royal Soci
 <code><a href="adaptive_dynamics.html">adaptive_dynamics()</a></code>,
 <code><a href="as_metacommunity.html">as_metacommunity()</a></code>,
 <code><a href="colonisation_history.html">colonisation_history()</a></code>,
+<code><a href="dispersal_lineages.html">dispersal_lineages()</a></code>,
 <code><a href="dormancy_control.html">dormancy_control()</a></code>,
 <code><a href="evolution_control.html">evolution_control()</a></code>,
 <code><a href="genetic_matrices.html">genetic_matrices()</a></code>,
