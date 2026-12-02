@@ -32,6 +32,7 @@ as_metacommunity(sim)
 Other simulate metacommunities:
 \code{\link[=adaptive_dynamics]{adaptive_dynamics()}},
 \code{\link[=colonisation_history]{colonisation_history()}},
+\code{\link[=dispersal_lineages]{dispersal_lineages()}},
 \code{\link[=dormancy_control]{dormancy_control()}},
 \code{\link[=evolution_control]{evolution_control()}},
 \code{\link[=genetic_matrices]{genetic_matrices()}},

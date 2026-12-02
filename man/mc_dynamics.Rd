@@ -32,7 +32,9 @@ mc_dynamics(
   dispersal_site = NULL,
   disturbance_sensitivity = 1,
   trophic = NULL,
-  dormancy = NULL
+  dormancy = NULL,
+  dispersal_rule = c("passive", "habitat_selection"),
+  disperser_survival = 1
 )
 }
 \arguments{
@@ -167,6 +169,29 @@ trait (\code{trait_attack}). Not yet available with a lottery.}
 \item{dormancy}{Optional settings from \code{\link[=dormancy_control]{dormancy_control()}} for a local bank of dormant
 individuals in each population (experimental). Not yet available with \code{evolution} or a
 lottery.}
+
+\item{dispersal_rule}{How the emigrants of a species settle: \code{"passive"} (the default),
+in the sites they reach, or \code{"habitat_selection"}, after McPeek et al. (2024): the
+emigrants that go from site \eqn{i} to site \eqn{j} (through the dispersal matrix, or to
+every other site equally in an implicit landscape) settle in \eqn{j} only if the per
+capita growth rate of their species there is strictly greater than in \eqn{i}, and
+otherwise return to \eqn{i}. The rate compared is the expected per capita change of the
+species at the next step (growth, competition and, with \code{trophic}, consumption), from the
+abundances of all species after reproduction and before dispersal, so that species with
+the same parameters have the same rate (see \code{\link[=dispersal_lineages]{dispersal_lineages()}}). The engine
+reproduces and then disperses, whereas McPeek et al. (2024) disperse and then regulate
+the populations: the sequence of events is the same and only the census differs, since
+the abundances returned here are those after dispersal and theirs those after
+regulation. Habitat selection works on expected flows, so it needs \code{trophic} with
+\code{deterministic = TRUE} (an \code{attack} matrix of zeros for species without consumers) and
+stops otherwise; it is not yet available with \code{evolution}, \code{dormancy}, \code{pool_from} or a
+lottery.}
+
+\item{disperser_survival}{Probability that an emigrant survives dispersal, between 0 and 1:
+one value or one per species. With habitat selection, the emigrants that return to their
+site pay it too, as the cost of testing another site. In runs with random draws, the
+immigrants that survive are a binomial draw; with 1 (the default) nothing is drawn and
+results are as before.}
 }
 \value{
 List with \code{abundance}, \code{history}, the colonisation history (\code{arrival},
@@ -188,6 +213,7 @@ Other simulate metacommunities:
 \code{\link[=adaptive_dynamics]{adaptive_dynamics()}},
 \code{\link[=as_metacommunity]{as_metacommunity()}},
 \code{\link[=colonisation_history]{colonisation_history()}},
+\code{\link[=dispersal_lineages]{dispersal_lineages()}},
 \code{\link[=dormancy_control]{dormancy_control()}},
 \code{\link[=evolution_control]{evolution_control()}},
 \code{\link[=genetic_matrices]{genetic_matrices()}},

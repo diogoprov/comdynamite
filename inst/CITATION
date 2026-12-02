@@ -419,3 +419,14 @@ bibentry(
   doi = "10.1073/pnas.1808615116",
   textVersion = "Leibold, M. A., Urban, M. C., De Meester, L., Klausmeier, C. A., & Vanoverbeke, J. (2019). Regional neutrality evolves through local adaptive niche evolution. Proceedings of the National Academy of Sciences, 116, 2612-2617. https://doi.org/10.1073/pnas.1808615116"
 )
+bibentry(
+  bibtype = "Article",
+  author = c(person("M. A.", "McPeek"), person("W. J.", "Resetarits, Jr"), person("R. D.", "Holt")),
+  year = "2024",
+  title = "The evolution of passive dispersal versus habitat selection have differing emergent consequences in metacommunities",
+  journal = "Philosophical Transactions of the Royal Society B",
+  volume = "379",
+  pages = "20230126",
+  doi = "10.1098/rstb.2023.0126",
+  textVersion = "McPeek, M. A., Resetarits, W. J., Jr, & Holt, R. D. (2024). The evolution of passive dispersal versus habitat selection have differing emergent consequences in metacommunities. Philosophical Transactions of the Royal Society B, 379, 20230126. https://doi.org/10.1098/rstb.2023.0126"
+)

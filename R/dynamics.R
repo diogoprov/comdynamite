@@ -186,6 +186,27 @@
 #' @param dormancy Optional settings from [dormancy_control()] for a local bank of dormant
 #'   individuals in each population (experimental). Not yet available with `evolution` or a
 #'   lottery.
+#' @param dispersal_rule How the emigrants of a species settle: `"passive"` (the default),
+#'   in the sites they reach, or `"habitat_selection"`, after McPeek et al. (2024): the
+#'   emigrants that go from site \eqn{i} to site \eqn{j} (through the dispersal matrix, or to
+#'   every other site equally in an implicit landscape) settle in \eqn{j} only if the per
+#'   capita growth rate of their species there is strictly greater than in \eqn{i}, and
+#'   otherwise return to \eqn{i}. The rate compared is the expected per capita change of the
+#'   species at the next step (growth, competition and, with `trophic`, consumption), from the
+#'   abundances of all species after reproduction and before dispersal, so that species with
+#'   the same parameters have the same rate (see [dispersal_lineages()]). The engine
+#'   reproduces and then disperses, whereas McPeek et al. (2024) disperse and then regulate
+#'   the populations: the sequence of events is the same and only the census differs, since
+#'   the abundances returned here are those after dispersal and theirs those after
+#'   regulation. Habitat selection works on expected flows, so it needs `trophic` with
+#'   `deterministic = TRUE` (an `attack` matrix of zeros for species without consumers) and
+#'   stops otherwise; it is not yet available with `evolution`, `dormancy`, `pool_from` or a
+#'   lottery.
+#' @param disperser_survival Probability that an emigrant survives dispersal, between 0 and 1:
+#'   one value or one per species. With habitat selection, the emigrants that return to their
+#'   site pay it too, as the cost of testing another site. In runs with random draws, the
+#'   immigrants that survive are a binomial draw; with 1 (the default) nothing is drawn and
+#'   results are as before.
 #' @param mortality With `recruitment = "lottery"`, the probability that an adult dies at each step,
 #'   whatever its phenotype, one number greater than 0 and up to 1: 1 (the default) for discrete
 #'   generations, lower values for overlapping generations, with a generation time of about
@@ -210,8 +231,9 @@
 #'   tree, the colonisation history (`arrival`, `propagule`, `immigrants`, `migrant_load`;
 #'   see the section Colonisation history), `n_steps`, and the settings `dispersal_time`,
 #'   `kernels` (rescaled), `kernel_step`, `kernel_group`, `dispersal_site`,
-#'   `disturbance_sensitivity` (one per species), `disturbance`, `recruitment`, `microsites` and
-#'   `mortality`. With `dormancy`, also the dormant individuals at the last step (`bank`, sites
+#'   `disturbance_sensitivity` (one per species), `disturbance`, `recruitment`, `microsites`,
+#'   `mortality`, `dispersal_rule` and `disperser_survival`. With `dormancy`, also the dormant
+#'   individuals at the last step (`bank`, sites
 #'   x species) and at `record_steps` (`bank_history`); `abundance` and `history` then hold the
 #'   active individuals. With `evolution`, also `evolution`, a
 #'   list with the genetic mean of the optimum in each population (`genetic`), the plastic part
@@ -247,6 +269,11 @@
 #'   (2019). Regional neutrality evolves through local adaptive niche evolution.
 #'   *Proceedings of the National Academy of Sciences*, 116, 2612--2617.
 #'   \doi{10.1073/pnas.1808615116}
+#'
+#'   McPeek, M. A., Resetarits, W. J., Jr, & Holt, R. D. (2024). The evolution of passive
+#'   dispersal versus habitat selection have differing emergent consequences in
+#'   metacommunities. *Philosophical Transactions of the Royal Society B*, 379, 20230126.
+#'   \doi{10.1098/rstb.2023.0126}
 #' @family simulate metacommunities
 #' @examplesIf requireNamespace("treeshapesim", quietly = TRUE)
 #' set.seed(1)
@@ -275,7 +302,9 @@ simulate_metacommunity <- function(landscape, traits, alpha, dispersal = 0.01,
                                    dispersal_time = NULL, kernels = NULL,
                                    kernel_step = NULL, kernel_group = NULL,
                                    dispersal_site = NULL, disturbance_sensitivity = 1,
-                                   trophic = NULL, dormancy = NULL) {
+                                   trophic = NULL, dormancy = NULL,
+                                   dispersal_rule = c("passive", "habitat_selection"),
+                                   disperser_survival = 1) {
   cite_method("simulate_metacommunity")
   if (!inherits(landscape, "mc_landscape")) {
     stop("`landscape` must be an `mc_landscape` object, such as one from ",
@@ -284,6 +313,7 @@ simulate_metacommunity <- function(landscape, traits, alpha, dispersal = 0.01,
   check_count(n_steps, "n_steps")
   immigration <- match.arg(immigration)
   recruitment <- match.arg(recruitment)
+  dispersal_rule <- match.arg(dispersal_rule)
   inp <- mc_sim_inputs(landscape, traits, alpha, env, env_time, evolution, n_steps)
   out <- mc_dynamics(inp$r, inp$alpha, dispersal, n_steps = n_steps, seed_steps = seed_steps,
                      seed_mean = seed_mean, disp_matrix = landscape$dispersal,
@@ -297,7 +327,9 @@ simulate_metacommunity <- function(landscape, traits, alpha, dispersal = 0.01,
                      kernel_step = kernel_step, kernel_group = kernel_group,
                      dispersal_site = dispersal_site,
                      disturbance_sensitivity = disturbance_sensitivity,
-                     trophic = trophic, dormancy = dormancy)
+                     trophic = trophic, dormancy = dormancy,
+                     dispersal_rule = dispersal_rule,
+                     disperser_survival = disperser_survival)
   structure(c(out, list(landscape = landscape, env = inp$env, traits = inp$niche,
                         alpha = inp$alpha, dispersal = dispersal,
                         dispersal_time = dispersal_time, kernels = kernels,
@@ -308,7 +340,9 @@ simulate_metacommunity <- function(landscape, traits, alpha, dispersal = 0.01,
                         tree = attr(inp$traits, "tree"), recruitment = recruitment,
                         microsites = if (recruitment == "lottery") microsites,
                         mortality = if (recruitment == "lottery") mortality,
-                        trophic = trophic, dormancy = dormancy)),
+                        trophic = trophic, dormancy = dormancy,
+                        dispersal_rule = dispersal_rule,
+                        disperser_survival = disperser_survival)),
             class = "mc_sim")
 }
 
@@ -496,7 +530,9 @@ mc_dynamics <- function(r, alpha, dispersal, n_steps = 1000,
                         recruitment = c("beverton_holt", "lottery"), microsites = NULL,
                         mortality = 1, dispersal_time = NULL, kernels = NULL,
                         kernel_step = NULL, kernel_group = NULL, dispersal_site = NULL,
-                        disturbance_sensitivity = 1, trophic = NULL, dormancy = NULL) {
+                        disturbance_sensitivity = 1, trophic = NULL, dormancy = NULL,
+                        dispersal_rule = c("passive", "habitat_selection"),
+                        disperser_survival = 1) {
   # the state lives in this frame; the preparation, each step and the end are evaluated in it, so
   # that simulate_evolving_metacommunity() can run the same steps and change species in between
   mc_setup(environment())
@@ -511,6 +547,7 @@ mc_setup <- function(st) {
   mc_setup_arguments(st)
   mc_setup_dispersal(st)
   mc_setup_trophic(st)
+  mc_setup_habitat(st)
   mc_setup_start(st)
   mc_setup_dormancy(st)
   mc_setup_abundance(st)
@@ -526,6 +563,76 @@ mc_setup <- function(st) {
     present <- matrix(FALSE, m, k_all)
   }), st)
   invisible(st)
+}
+
+#' prepares, in the frame `st`, the rule of settlement of the emigrants (`habitat`) and their
+#' survival by species (`surv_d`)
+#' @noRd
+mc_setup_habitat <- function(st) {
+  eval(quote({
+    dispersal_rule <- match.arg(dispersal_rule, c("passive", "habitat_selection"))
+    habitat <- dispersal_rule == "habitat_selection"
+    if (habitat) {
+      mc_check_habitat(isTRUE(troph$deterministic), lottery,
+                       is.null(evolution) && is.null(dormancy) && is.null(pool_from))
+    }
+    probabilities_per_species(disperser_survival, "disperser_survival", k_all)
+    surv_d <- rep_len(as.numeric(disperser_survival), k_all)
+  }), st)
+  invisible(st)
+}
+
+#' stops when habitat selection cannot go with the other settings of the engine
+#' @noRd
+mc_check_habitat <- function(deterministic, lottery, alone) {
+  if (!deterministic) {
+    stop("`dispersal_rule = \"habitat_selection\"` works on expected flows: it needs ",
+         "`trophic` from `trophic_control()` with `deterministic = TRUE`", call. = FALSE)
+  }
+  if (lottery || !alone) {
+    stop("`dispersal_rule = \"habitat_selection\"` does not yet work with `evolution`, ",
+         "`dormancy`, `pool_from` or `recruitment = \"lottery\"`", call. = FALSE)
+  }
+  invisible(TRUE)
+}
+
+#' the expected per capita change of each population at abundances `n` (sites x alive
+#' species), with growth rates `r`, the crowding matrix `at` and the trophic settings: what
+#' habitat selection compares among sites
+#' @noRd
+mc_per_capita <- function(n, r, at, troph, alive) {
+  crowding <- n %*% at
+  w <- if (troph$ricker) r * exp(-crowding) else r / (1 + crowding)
+  trophic_lambda(n, w, troph, alive, per_capita = TRUE)
+}
+
+#' habitat selection (McPeek et al. 2024): the emigrants `em` (sites x species) that head
+#' from site i to site j settle in j only if the per capita rate `fit` of their species
+#' there is strictly greater than in i, and otherwise return to i; all of them survive with
+#' the probability `survival` of their species. Returns the immigrants that settle (`imm`)
+#' and the losses of each population (`em`: the emigrants less the survivors that return)
+#' @noRd
+habitat_flow <- function(em, fit, disp_matrix, survival) {
+  m <- nrow(em)
+  imm <- matrix(0, m, ncol(em))
+  uniform <- if (is.null(disp_matrix)) (1 - diag(m)) / (m - 1)
+  for (s in seq_len(ncol(em))) {
+    d <- uniform %||% species_kernel(disp_matrix, s)
+    # better[i, j]: the rate in j is strictly greater than in i
+    better <- outer(fit[, s], fit[, s], "<")
+    imm[, s] <- survival[s] * crossprod(d * better, em[, s])
+    em[, s] <- em[, s] - survival[s] * em[, s] * rowSums(d * !better)
+  }
+  list(em = em, imm = imm)
+}
+
+#' the immigrants `imm` (sites x species) that survive dispersal with the probability
+#' `survival` of their species: their expectation, or a binomial draw
+#' @noRd
+dispersers_surviving <- function(imm, survival, deterministic) {
+  p <- rep(survival, each = nrow(imm))
+  if (deterministic) return(imm * p)
+  matrix(stats::rbinom(length(imm), imm, p), nrow(imm), ncol(imm))
 }
 
 #' stops unless `seed_mean` holds one finite number, 0 or more, or one per species
@@ -1144,7 +1251,8 @@ mc_step_reproduce <- function(st) {
       # crowding; simulate_evolving_metacommunity() may replace it with competition that
       # depends on the phenotypes in each site
       crowding <- if (is.null(competition_hook)) n %*% at else competition_hook(n, pa)
-      lam <- r_now * n / (1 + crowding)
+      lam <- if (isTRUE(troph$ricker)) r_now * n * exp(-crowding) else
+        r_now * n / (1 + crowding)
       if (!is.null(troph) && is.null(ev)) {
         lam <- trophic_lambda(n, lam, troph, alive)
       } else if (!is.null(troph)) {
@@ -1229,6 +1337,12 @@ mc_step_emigrate <- function(st) {
     }
     tot <- colSums(em)
     imm <- 0L
+    # what habitat selection compares: the rates of the next step at the abundances after
+    # reproduction and before dispersal
+    if (habitat) {
+      fit <- mc_per_capita(n, r_fun(min(step + 1, n_steps))[, alive, drop = FALSE], at, troph,
+                           alive)
+    }
   }), st)
   invisible(st)
 }
@@ -1238,7 +1352,11 @@ mc_step_emigrate <- function(st) {
 #' @noRd
 mc_step_immigrate <- function(st) {
   eval(quote({
-    if (is.null(disp_matrix)) {
+    if (habitat) {
+      moved <- habitat_flow(em, fit, disp_matrix, surv_d[alive])
+      em <- moved$em
+      imm <- moved$imm
+    } else if (is.null(disp_matrix)) {
       # an implicit landscape: the emigrants of the other sites, pooled
       w <- sweep(-em, 2, tot, "+")
       if (!is.null(open_to)) w[!open_to] <- 0
@@ -1267,6 +1385,9 @@ mc_step_immigrate <- function(st) {
       imm <- matrix(stats::rpois(m * k, sel$lambda), m, k)
     } else {
       imm <- matrix(stats::rpois(m * k, kernel_flow(disp_matrix, em_to)), m, k)
+    }
+    if (!habitat && any(surv_d < 1)) {
+      imm <- dispersers_surviving(imm, surv_d[alive], isTRUE(troph$deterministic))
     }
   }), st)
   invisible(st)

@@ -16,7 +16,15 @@
 #' rate \eqn{p_i = \sum_c f_{ci} N_c / N_i}{p_i = sum_c f_ci N_c / N_i} at which its own consumers
 #' eat it, and
 #' \deqn{\frac{r N_j}{1 + \sum_l \alpha_{jl} N_l} \exp(-p_j \Delta t)}{r N_j / (1 + sum_l alpha_jl N_l) exp(-p_j dt)}
-#' for a basal species, where the sum runs over basal species only. Abundances are then drawn
+#' for a basal species, where the sum runs over basal species only. With `basal = "ricker"`,
+#' the growth of basal species is of the Ricker type instead,
+#' \deqn{r N_j \exp(-\sum_l \alpha_{jl} N_l) \exp(-p_j \Delta t),}{r N_j exp(-sum_l alpha_jl N_l) exp(-p_j dt),}
+#' so that, with `step_length = 1` and `handling = 0`, every species changes by the
+#' exponential of a linear function of the abundances, as in the discrete-time food webs of
+#' McPeek et al. (2024): \eqn{r = e^c}{r = exp(c)} for an intrinsic rate \eqn{c} and
+#' \eqn{\alpha_{jj} = d}{alpha_jj = d} for the strength \eqn{d} of density dependence. The
+#' growth rates and the competition coefficients are per step, as with Beverton-Holt growth.
+#' Abundances are then drawn
 #' from a Poisson distribution with that mean, as for basal species without consumers. Growth
 #' rates and competition coefficients of consumers are not used. Each trophic level, or each
 #' species, disperses with its own probability through `dispersal` and is lost from a site
@@ -94,7 +102,9 @@
 #' @param handling Handling times, 0 or more: one value or a matrix like `attack`.
 #' @param efficiency Conversion efficiencies, 0 or more: one value or a matrix like `attack`.
 #' @param mortality Mortality rate of consumers, 0 or more: one value or one per species, named
-#'   or in the order of `attack`; the values of basal species are not used.
+#'   or in the order of `attack`; the values of basal species are not used. For rates that
+#'   differ among sites, a matrix of sites x species, with the species on named columns or in
+#'   the order of `attack`, and the sites on named rows or in their order.
 #' @param interference Interference among consumers of the same species (the coefficient
 #'   \eqn{c} of a Beddington-DeAngelis functional response), 0 or more: one value or one per
 #'   species, as `mortality`; the values of basal species are not used. With 0, the default,
@@ -109,6 +119,9 @@
 #'   consumers on it, and optionally `range`, the two limits of the trait (0 and 1 by
 #'   default). The functions take a vector of traits and return one value for each. Needs
 #'   `evolution`; see the section on rates that depend on an evolving trait.
+#' @param basal How basal species grow: `"beverton_holt"` (the default), as without `trophic`,
+#'   or `"ricker"`, the growth rate times the exponential of minus the competition they
+#'   experience (see the description).
 #' @return A list of class `trophic_control` with the settings.
 #' @references Beddington, J. R. (1975). Mutual interference between parasites or predators and
 #'   its effect on searching efficiency. *Journal of Animal Ecology*, 44, 331--340.
@@ -134,6 +147,11 @@
 #'
 #'   McPeek, M. A. (2017). *Evolutionary Community Ecology*. Princeton University Press.
 #'   \doi{10.23943/princeton/9780691088778.001.0001}
+#'
+#'   McPeek, M. A., Resetarits, W. J., Jr, & Holt, R. D. (2024). The evolution of passive
+#'   dispersal versus habitat selection have differing emergent consequences in
+#'   metacommunities. *Philosophical Transactions of the Royal Society B*, 379, 20230126.
+#'   \doi{10.1098/rstb.2023.0126}
 #' @family simulate metacommunities
 #' @examples
 #' # one resource and one consumer in two sites, as in Haegeman & Loreau (2014)
@@ -170,8 +188,10 @@
 #' @export
 trophic_control <- function(attack, handling = 0, efficiency = 1, mortality = 0,
                             step_length = 1, deterministic = FALSE, threshold = 1e-6,
-                            trait_attack = NULL, interference = 0) {
+                            trait_attack = NULL, interference = 0,
+                            basal = c("beverton_holt", "ricker")) {
   cite_method("trophic_control")
+  basal <- match.arg(basal)
   d <- dim(attack)
   ok <- is.numeric(attack) && length(d) %in% 2:3 && d[1] == d[2]
   ok <- ok && !is.null(dimnames(attack)[[1]]) &&
@@ -216,7 +236,9 @@ trophic_control <- function(attack, handling = 0, efficiency = 1, mortality = 0,
       x[species]
     } else stats::setNames(rep_len(as.numeric(x), length(species)), species)
   }
-  mortality <- per_species(mortality, "mortality")
+  mortality <- if (is.matrix(mortality)) {
+    check_site_mortality(mortality, species)
+  } else per_species(mortality, "mortality")
   interference <- per_species(interference, "interference")
   check_number(step_length, "step_length", lower = 0, open = c(TRUE, FALSE))
   check_flag(deterministic, "deterministic")
@@ -230,7 +252,50 @@ trophic_control <- function(attack, handling = 0, efficiency = 1, mortality = 0,
   # kept out of the settings without traits, so that they are as they were
   if (!is.null(trait_attack)) out$trait_attack <- check_trait_attack(trait_attack, species)
   if (any(interference > 0)) out$interference <- interference
+  if (basal == "ricker") out$basal <- basal
   structure(out, class = "trophic_control")
+}
+
+#' checks a matrix `mortality` (sites x species) of trophic_control() and returns it with the
+#' species of `attack` on its columns, in their order
+#' @noRd
+check_site_mortality <- function(mortality, species) {
+  bad <- !is.numeric(mortality) || anyNA(mortality) || any(!is.finite(mortality))
+  if (bad || any(mortality < 0) || ncol(mortality) != length(species)) {
+    stop("a matrix `mortality` must hold rates, 0 or more, with one row per site and one ",
+         "column per species", call. = FALSE)
+  }
+  if (!is.null(colnames(mortality))) {
+    if (!setequal(colnames(mortality), species)) {
+      stop("the column names of `mortality` must be the species of `attack`", call. = FALSE)
+    }
+    mortality <- mortality[, species, drop = FALSE]
+  }
+  colnames(mortality) <- species
+  mortality
+}
+
+#' the mortality of trophic_control() in the order of the species of the engine (`o`): a
+#' vector, or, when it differs among sites, a matrix with the `sites` of the engine on rows
+#' @noRd
+trophic_site_mortality <- function(mortality, o, sites) {
+  if (!is.matrix(mortality)) return(unname(mortality[o]))
+  if (nrow(mortality) != length(sites)) {
+    stop("a matrix `mortality` needs one row per site (", length(sites), ")", call. = FALSE)
+  }
+  s_o <- if (is.null(rownames(mortality))) seq_along(sites) else
+    match(sites, rownames(mortality))
+  if (anyNA(s_o)) stop("the sites of `mortality` must be those of the simulation",
+                       call. = FALSE)
+  unname(mortality[s_o, o, drop = FALSE])
+}
+
+#' the mortality of the consumers `cons` among the `alive` species, in a form that can be
+#' subtracted from a matrix of `m` sites x consumers
+#' @noRd
+trophic_mortality <- function(troph, alive, cons, m) {
+  if (is.matrix(troph$mortality)) return(troph$mortality[, alive, drop = FALSE][, cons])
+  rep(troph$mortality[alive][cons], each = m)
 }
 
 #' checks `trait_attack` of trophic_control() against the species and returns it with a
@@ -273,6 +338,7 @@ check_trait_attack <- function(trait_attack, species) {
 print.trophic_control <- function(x, ...) {
   cat("Trophic settings (experimental):", sum(x$consumer), "consumers,",
       sum(!x$consumer), "basal species,", sum(x$attack > 0), "links\n")
+  if (!is.null(x$basal)) cat("Basal growth: Ricker\n")
   cat("Step length:", x$step_length,
       if (x$deterministic) paste("| deterministic, threshold", x$threshold) else "", "\n")
   if (!is.null(x$trait_attack)) {
@@ -314,11 +380,11 @@ mc_setup_trophic <- function(st) {
       } else {
         att <- att[o, o, drop = FALSE]
       }
-      if (any(trophic$consumer) || trophic$deterministic) {
+      if (any(trophic$consumer) || trophic$deterministic || !is.null(trophic$basal)) {
         troph <- list(attack = att,
                       handling = trophic$handling[o, o, drop = FALSE],
                       efficiency = trophic$efficiency[o, o, drop = FALSE],
-                      mortality = unname(trophic$mortality[o]),
+                      mortality = trophic_site_mortality(trophic$mortality, o, sites),
                       consumer = unname(trophic$consumer[o]), dt = trophic$step_length,
                       deterministic = trophic$deterministic, threshold = trophic$threshold)
         if (!is.null(trophic$trait_attack)) {
@@ -327,6 +393,7 @@ mc_setup_trophic <- function(st) {
         if (!is.null(trophic$interference)) {
           troph$interference <- unname(trophic$interference[o])
         }
+        troph$ricker <- !is.null(trophic$basal)
       }
     }
   }), st)
@@ -335,9 +402,10 @@ mc_setup_trophic <- function(st) {
 
 #' expected abundances after reproduction and consumption, from the abundances at the start
 #' `n`, the basal expectation `lam` (Beverton-Holt) and the trophic settings of the alive
-#' species; see trophic_control()
+#' species; see trophic_control(). With `per_capita`, `lam` holds the per capita expectation
+#' of basal species and the result is per capita too, also where a population is absent
 #' @noRd
-trophic_lambda <- function(n, lam, troph, alive) {
+trophic_lambda <- function(n, lam, troph, alive, per_capita = FALSE) {
   h <- troph$handling[alive, alive, drop = FALSE]
   e <- troph$efficiency[alive, alive, drop = FALSE]
   crowd <- trophic_interference(n, troph, alive)
@@ -365,9 +433,9 @@ trophic_lambda <- function(n, lam, troph, alive) {
     eaten <- (n / denom) %*% a
   }
   rate <- matrix(0, nrow(n), ncol(n))
-  rate[, cons] <- gain[, cons] - rep(troph$mortality[alive][cons], each = nrow(n))
+  rate[, cons] <- gain[, cons] - trophic_mortality(troph, alive, cons, nrow(n))
   out <- lam
-  out[, cons] <- n[, cons] * exp(rate[, cons] * dt)
+  out[, cons] <- if (per_capita) exp(rate[, cons] * dt) else n[, cons] * exp(rate[, cons] * dt)
   out * exp(-eaten * dt)
 }
 
@@ -494,7 +562,7 @@ trophic_lambda_trait <- function(n, lam, troph, alive, x) {
   gain <- mult$consumption * intake / denom
   eaten <- mult$vulnerability * pressure
   rate <- zero
-  rate[, cons] <- gain[, cons] - rep(troph$mortality[alive][cons], each = nrow(n))
+  rate[, cons] <- gain[, cons] - trophic_mortality(troph, alive, cons, nrow(n))
   out <- lam
   out[, cons] <- n[, cons] * exp(rate[, cons] * dt)
   list(lambda = out * exp(-eaten * dt),

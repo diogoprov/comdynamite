@@ -13,7 +13,8 @@ trophic_control(
   deterministic = FALSE,
   threshold = 1e-06,
   trait_attack = NULL,
-  interference = 0
+  interference = 0,
+  basal = c("beverton_holt", "ricker")
 )
 }
 \arguments{
@@ -28,7 +29,9 @@ species x species x sites, with the sites named or in their order.}
 \item{efficiency}{Conversion efficiencies, 0 or more: one value or a matrix like \code{attack}.}
 
 \item{mortality}{Mortality rate of consumers, 0 or more: one value or one per species, named
-or in the order of \code{attack}; the values of basal species are not used.}
+or in the order of \code{attack}; the values of basal species are not used. For rates that
+differ among sites, a matrix of sites x species, with the species on named columns or in
+the order of \code{attack}, and the sites on named rows or in their order.}
 
 \item{step_length}{Length of a step in the units of the rates, a positive number.}
 
@@ -48,6 +51,10 @@ default). The functions take a vector of traits and return one value for each. N
 \eqn{c} of a Beddington-DeAngelis functional response), 0 or more: one value or one per
 species, as \code{mortality}; the values of basal species are not used. With 0, the default,
 the response is the type II one above.}
+
+\item{basal}{How basal species grow: \code{"beverton_holt"} (the default), as without \code{trophic},
+or \code{"ricker"}, the growth rate times the exponential of minus the competition they
+experience (see the description).}
 }
 \value{
 A list of class \code{trophic_control} with the settings.
@@ -68,7 +75,15 @@ for a consumer, with conversion efficiencies \eqn{e}, mortality \eqn{m} and the 
 rate \eqn{p_i = \sum_c f_{ci} N_c / N_i}{p_i = sum_c f_ci N_c / N_i} at which its own consumers
 eat it, and
 \deqn{\frac{r N_j}{1 + \sum_l \alpha_{jl} N_l} \exp(-p_j \Delta t)}{r N_j / (1 + sum_l alpha_jl N_l) exp(-p_j dt)}
-for a basal species, where the sum runs over basal species only. Abundances are then drawn
+for a basal species, where the sum runs over basal species only. With \code{basal = "ricker"},
+the growth of basal species is of the Ricker type instead,
+\deqn{r N_j \exp(-\sum_l \alpha_{jl} N_l) \exp(-p_j \Delta t),}{r N_j exp(-sum_l alpha_jl N_l) exp(-p_j dt),}
+so that, with \code{step_length = 1} and \code{handling = 0}, every species changes by the
+exponential of a linear function of the abundances, as in the discrete-time food webs of
+McPeek et al. (2024): \eqn{r = e^c}{r = exp(c)} for an intrinsic rate \eqn{c} and
+\eqn{\alpha_{jj} = d}{alpha_jj = d} for the strength \eqn{d} of density dependence. The
+growth rates and the competition coefficients are per step, as with Beverton-Holt growth.
+Abundances are then drawn
 from a Poisson distribution with that mean, as for basal species without consumers. Growth
 rates and competition coefficients of consumers are not used. Each trophic level, or each
 species, disperses with its own probability through \code{dispersal} and is lost from a site
@@ -197,12 +212,18 @@ Lande, R. (1976). Natural selection and random genetic drift in phenotypic evolu
 
 McPeek, M. A. (2017). \emph{Evolutionary Community Ecology}. Princeton University Press.
 \doi{10.23943/princeton/9780691088778.001.0001}
+
+McPeek, M. A., Resetarits, W. J., Jr, & Holt, R. D. (2024). The evolution of passive
+dispersal versus habitat selection have differing emergent consequences in
+metacommunities. \emph{Philosophical Transactions of the Royal Society B}, 379, 20230126.
+\doi{10.1098/rstb.2023.0126}
 }
 \seealso{
 Other simulate metacommunities:
 \code{\link[=adaptive_dynamics]{adaptive_dynamics()}},
 \code{\link[=as_metacommunity]{as_metacommunity()}},
 \code{\link[=colonisation_history]{colonisation_history()}},
+\code{\link[=dispersal_lineages]{dispersal_lineages()}},
 \code{\link[=dormancy_control]{dormancy_control()}},
 \code{\link[=evolution_control]{evolution_control()}},
 \code{\link[=genetic_matrices]{genetic_matrices()}},

@@ -183,6 +183,12 @@ method_papers <- list(
     title = "Regional neutrality evolves through local adaptive niche evolution",
     journal = "Proceedings of the National Academy of Sciences", volume = "116",
     pages = "2612--2617", doi = "10.1073/pnas.1808615116"),
+  mcpeek2024 = list(
+    authors = c("McPeek, M. A.", "Resetarits, W. J., Jr", "Holt, R. D."), year = 2024,
+    title = paste("The evolution of passive dispersal versus habitat selection have differing",
+                  "emergent consequences in metacommunities"),
+    journal = "Philosophical Transactions of the Royal Society B", volume = "379",
+    pages = "20230126", doi = "10.1098/rstb.2023.0126"),
   mcpeek2017 = list(
     authors = "McPeek, M. A.", year = 2017, title = "Evolutionary Community Ecology",
     publisher = "Princeton University Press",
@@ -238,6 +244,7 @@ method_functions <- list(
   abc_sequential = c("dinh2025", "beaumont2009", "raynal2019"),
   simulate_metacommunity = "thompson2020",
   simulate_individuals = "leibold2019",
+  dispersal_lineages = "mcpeek2024",
   food_web_dynamics = c("mcpeek2017", "mcpeek2017an"),
   population_shifts = c("goldberg2006", "adams2007")
 )
