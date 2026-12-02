@@ -227,6 +227,37 @@ more dispersal. In agreement with this, the local variance at each low
 rate of dispersal was about half as large with 20 patches as with 10
 (0.0018 against 0.0036 at <span class="math inline">d_N =
 0.01</span>).</p>
+<p>We then tested this reason, again with criteria fixed before running
+(script <code>data-raw/spatial_guariento2026_scale.R</code>), on chains
+of 10, 20 and 40 patches over the same range of <span class="math inline">K</span>. If the spatial scale of dispersal alone
+explains the shift, the curves should coincide among chains once
+dispersal is expressed per unit of the gradient, as <span class="math inline">d\,(\Delta/\Delta_{10})^p</span>, where <span class="math inline">\Delta</span> is the step between neighbouring
+patches. We compared a linear scaling (<span class="math inline">p =
+1</span>, gene flow across a fixed stretch of the gradient) with a
+diffusive one (<span class="math inline">p = 2</span>, the diffusion
+coefficient of a stepping-stone chain). For a scaling to be supported,
+the rescaled peak of the local variance (S1) and the rescaled dispersal
+at which the regional variance falls to half (S2) had to agree within a
+factor of 1.5 between every pair of chains. The chain of 40 patches had
+not been run before the criteria were written. Neither scaling passed
+both criteria, so the explanation is rejected. The regional variance,
+however, followed the diffusive scaling closely: its half-point was at
+<span class="math inline">d_N</span> = 0.41, 1.66 and 6.96 with 10, 20
+and 40 patches, which corresponds to exponents of 1.87 to 1.99, and S2
+passed with <span class="math inline">p = 2</span>. The peak of the
+local variance did not: with <span class="math inline">p = 2</span> the
+pairs including 40 patches agreed, but the pair of 10 and 20 patches
+differed by a factor of 1.6 to 1.7, and the exponents fitted to the
+peaks ranged from 1.3 to 2.6. The height of the peak also fell with the
+number of patches when the predator dispersed (0.014, 0.011 and 0.009),
+so the local variance does not approach a limit that is independent of
+the spacing of patches. When the predator stayed put, the local variance
+had a broad plateau rather than a sharp peak, which leaves the position
+of the peak poorly determined. Our interpretation, which we did not
+test, is that the regional variance depends on the diffusive scale of
+dispersal, whereas the local variance also depends on the difference
+between the phenotypes of neighbouring patches, which shrinks as the
+patches become closer.</p>
 <div class="float">
 <img src="defence_variance.png" alt="Variance of the allocation among clones, weighted by biomass, within patches (mean over patches) and over the whole chain, against prey dispersal. Notice that the regional variance collapses at high dispersal only when the predator also disperses. Rates above 0.2 per unit of time are post hoc."><div class="figcaption">Variance of the allocation among clones,
 weighted by biomass, within patches (mean over patches) and over the
@@ -267,10 +298,13 @@ productive patches. Whether variation in defence survives at the scale
 of the region depends on the predator: it was lost when the predator
 moved as fast as the prey, and kept when the predator stayed put. The
 position of the peak of local variation depended on the number of
-patches in a way our first explanation did not predict. These results
-come from chains of ten and twenty patches, one trade-off shape (<span class="math inline">\alpha = 2</span>) and deterministic dynamics, and
-they extend the single-patch model of Guariento et al. (2026), which did
-not consider space.</p>
+patches in a way our first explanation did not predict. The regional
+variance followed a diffusive scaling of dispersal with the spacing of
+patches, but the local variance did not follow any single scaling. These
+results come from chains of ten to forty patches, one trade-off shape
+(<span class="math inline">\alpha = 2</span>) and deterministic
+dynamics, and they extend the single-patch model of Guariento et
+al. (2026), which did not consider space.</p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
