@@ -744,9 +744,12 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    informativo). V2a passa (max |D| passivo 1,28 a 1,57); V2b falha no sentido oposto (|D| médio
    menor com seleção de habitat nos 4 cenários: 0,02 contra 0,87 com sobrevivência 1; 0,42
    contra 0,79 com 0,9); V2c falha (propensão cai a ~0 com passiva; 0,04 e 0,05 nos consumidores
-   com seleção de habitat). Leitura não testada: sem variação ambiental no tempo dispersar só
-   custa, e a medida de distorção pode diferir da dos autores. Aberto: teste com ruído ambiental,
-   critérios fixados antes. Artigo `replication-mcpeek`.
+   com seleção de habitat). O PDF, lido depois da rodada, mostra que o desenho deles é outro: 16
+   manchas de mesma média, directed sem custo, um parâmetro (c, f ou x) com ruído no espaço e no
+   tempo (DP 0,5, 0,1, 0,025), 50000 gerações, 100 réplicas; distorção = abundância com
+   variação / sem variação (Tabela 2). Logo V2 não testa o artigo. Aberto: réplica do desenho
+   deles (Tabelas 1 e 2, Figs. 2 a 4), critérios fixados antes; exige mortalidade variando por
+   sítio e passo. Artigo `replication-mcpeek`.
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças

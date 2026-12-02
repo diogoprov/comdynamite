@@ -21,7 +21,8 @@
   passive dispersal and habitat selection. Of the claims of their abstract, passive dispersal
   distorted abundances strongly, but habitat selection distorted them less, not more, and the
   propensity to disperse evolved to low values under both strategies, in an environment
-  constant in time.
+  constant in time. These criteria came from the abstract alone; the article varies one
+  parameter in time among patches of the same mean, so they do not test its results.
 
 # comdynamite 0.15.0
 

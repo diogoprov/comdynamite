@@ -101,14 +101,20 @@ second, and fell to nearly 0 in the resource and the predator. The differences b
 strategies were therefore smaller than 0.1. The transcription of the Java code, at its own
 census, gave the same outcome for the three criteria.
 
-Our interpretation, which we did not test, is twofold. First, the environment did not vary
-in time in these runs, as in the defaults of the Java code, so dispersal carries a cost and no
-benefit, and selection against it is expected under both strategies. Second, the
-distortion we measured may differ from the one used by McPeek et al. (2024), whose full text
-we could not consult; with habitat selection that only accepts better patches, dispersers
-seem to move towards an even distribution of fitness, which would reduce rather than increase
-distortion. A test with temporal variation in the environment would separate these
-explanations.
+After this run we obtained the full text of McPeek et al. (2024), which shows that our
+scenarios differed from theirs in design, not only in detail. Their 16 patches had the same
+mean parameters, dispersal went to every other patch at no cost, and in each run one
+density-independent parameter (\(c\), \(f_k\) or \(x\)) varied at random among patches and
+generations, with standard deviations of 0.5, 0.1 and 0.025. Their distortion is the ratio of
+the abundance of a species with this spatiotemporal variation to its abundance without it,
+the abundance inflation that dispersal produces under fluctuating fitness. Our runs had two
+types of patch, no temporal variation and, in half of the scenarios, a cost of dispersal, and
+our distortion compared the metacommunity with isolated patches. The criteria V2a to V2c
+were therefore built from the abstract alone and do not test the results of the article.
+Without temporal variation, dispersal carries no benefit, which seems to explain why the
+propensity fell under both strategies, in agreement with their appendix, where the
+propensity favoured under passive dispersal depends on the variance of fitness. A
+replication of their design, with criteria fixed before running, remains to be done.
 
 ## Using the pieces
 
@@ -126,8 +132,9 @@ The engine reproduces the model of McPeek et al. (2024) to numerical precision, 
 dispersal and with habitat selection. Passive dispersal distorted abundances strongly, as they
 reported. In our scenarios, however, habitat selection distorted abundances less than passive
 dispersal, and the propensity to disperse evolved to low values under both strategies. These
-results come from a 4 x 4 grid, the default parameters of the authors' code and an environment
-constant in time.
+results come from a 4 x 4 grid with two types of patch, the default parameters of the authors'
+code and an environment constant in time, a design that differs from that of their article, so
+they do not test its results.
 
 ## References
 
