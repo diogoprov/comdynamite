@@ -53,6 +53,23 @@
 # log(d*_a / d*_b) / log(Delta_b / Delta_a), for the peaks and half-points, and the heights of
 # the peaks.
 #
+# Result (2026-12-01, single run, 223 runs, 2.2 hours on 8 cores): T0 passed for every run. The
+# interpretation is rejected by the registered rule, since neither scaling passed S1 and S2.
+# S2 passed with p = 2 and failed with p = 1: the half-points of the regional variance were
+# d = 0.41, 1.66 and 6.96 with 10, 20 and 40 patches, fitted exponents 1.87, 1.93 and 1.99.
+# S1 failed with both scalings. With p = 2 it failed only for the pair 10-20 (ratios of the
+# rescaled peaks 1.70 with d_P = d_N and 1.60 with d_P = 0, against 1.5); the pairs with 40
+# patches were within 1.19 to 1.44. Peaks d* (d_P = d_N, d_P = 0): 0.228 and 0.643 (10
+# patches), 0.597 and 4.58 (20), 3.61 and 17.5 (40); fitted exponents of the peaks 1.29 to
+# 2.63. Reported only: the height of the peak fell with the number of patches when the predator
+# dispersed (0.0143, 0.0110, 0.0089) and did not when it stayed put (0.0271, 0.0209, 0.0209);
+# with d_P = 0 the curve has a broad plateau (0.0204 to 0.0205 between d = 3 and 6 with 20
+# patches), which leaves the position of the peak poorly determined; at a given low dispersal,
+# the local variance halved with each doubling of the number of patches (0.0036, 0.0018 and
+# 0.0009 at d = 0.01). Interpretation, not tested: the regional variance follows the diffusive
+# scale of dispersal, whereas the local variance also depends on something that changes with
+# the spacing of patches, such as the difference between the phenotypes of neighbours.
+#
 # Run from the root of the package: Rscript data-raw/spatial_guariento2026_scale.R
 source("data-raw/spatial_guariento2026_d5.R")
 

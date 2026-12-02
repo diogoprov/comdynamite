@@ -22,6 +22,13 @@
   but it is too low at every level and the fraction of space too high, so the replication of
   Livingston et al. (2017) is closed as partial. The article "Replicating Livingston et al.
   (2017)" gains a section on the three predictive tests.
+- A test of the spatial scale of dispersal in the spatial extension of Guariento et al.
+  (2026), with criteria fixed before running (`data-raw/spatial_guariento2026_scale.R`), on
+  chains of 10, 20 and 40 patches. Neither a linear nor a diffusive scaling of dispersal with
+  the spacing of patches made both the peak of the local variance of defence and the decline
+  of the regional variance coincide among chains, so the explanation is rejected. The regional
+  variance alone followed the diffusive scaling. The article "Defence along a gradient of
+  resource supply" gains a paragraph on the test.
 - New `simulate_individuals()`, an individual-based engine in pure R: each individual has a
   microsite, a species, a breeding value and a phenotype, and the output is an `mc_sim`
   object, so that `summary_stats()`, `persistence()`, `maladaptation()`, `trait_change()` and
