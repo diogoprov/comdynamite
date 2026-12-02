@@ -1,4 +1,4 @@
-# comdynamite (development version)
+# comdynamite 0.15.0
 
 - `trophic_control()` gains `interference`, the coefficient of mutual interference among
   consumers of the same species (a Beddington-DeAngelis functional response; Beddington

@@ -1,33 +1,44 @@
 # comdynamite: estado e próximos passos
 
-Atualizado em 2026-11-30. Versão atual: 0.14.0 (tag `v0.14.0`, release, DOI
-`10.5281/zenodo.24691747`), após a 0.13.0 (tag `v0.13.0`, release, DOI
+Atualizado em 2026-12-02. Versão atual: 0.15.0 (tag `v0.15.0`), após a 0.14.0 (tag `v0.14.0`,
+release, DOI `10.5281/zenodo.24691747`), a 0.13.0 (tag `v0.13.0`, release, DOI
 `10.5281/zenodo.24668892`), a 0.12.0 (tag `v0.12.0`, release, DOI `10.5281/zenodo.24588970`),
 a 0.11.0 (tag `v0.11.0`, release, DOI `10.5281/zenodo.24446713`), a 0.10.0 (tag `v0.10.0`,
 release, DOI `10.5281/zenodo.24423302`) e a 0.9.0 (DOI `10.5281/zenodo.24341231`; DOI de
-conceito `10.5281/zenodo.23993533`). Em desenvolvimento: 0.14.0.9000.
+conceito `10.5281/zenodo.23993533`). Em desenvolvimento: 0.15.0.
 Tags: `v0.1.0`, `v0.2.0`, `v0.5.0`, `v0.5.1`, `v0.5.2`, `v0.6.0` a `v0.6.3`, `v0.7.0`, `v0.8.0`,
-`v0.9.0`, `v0.10.0`, `v0.11.0`, `v0.12.0`, `v0.13.0` e `v0.14.0`.
+`v0.9.0`, `v0.10.0`, `v0.11.0`, `v0.12.0`, `v0.13.0`, `v0.14.0` e `v0.15.0`.
 O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
 
-## Próximos passos (2026-11-30)
+## Próximos passos (2026-12-02)
 
-0. **0.14.0 em 2026-11-30** (tag `v0.14.0`; release no GitHub em 2026-11-30, DOI
+0. **0.15.0 em 2026-12-02** (tag `v0.15.0`): fecha o Bloco L, motor individual (IBM), com
+   o protótipo em R puro e a validação (2zb a 2zf, PRs #200 a #204), o motor de populações com
+   a dispersão realizada de Leibold et al. (2019) (2zg, PR #207), `simulate_individuals()` e
+   `individual_control()` em `R/` (2zh, PR #206), o estudo de Urban & De Meester (2009) no motor
+   individual (2zj, PR #208), os gradientes de seleção com a aptidão realizada (2zl, PR #211) e
+   o estudo de Leibold et al. (2019) no motor individual (2zn, PR #214). Também: os testes
+   preditivos de Livingston et al. (2017), réplica fechada como parcial (2zi, 2zk e 2zm; PRs
+   #209, #210 e #212), com `interference` em `trophic_control()`, e o teste da escala espacial
+   da dispersão depois do D5 (2zo, PR #213). Funções novas:
+   `simulate_individuals()` e `individual_control()`. Abertos do L: a causa da deriva regional
+   mais rápida do motor de populações com G constante, e H-U2 e H-U7 de Urban & De Meester
+   (2009). pkgcheck rodado no main antes do release.
+0a. **0.14.0 em 2026-11-30** (tag `v0.14.0`; release no GitHub em 2026-11-30, DOI
    `10.5281/zenodo.24691747`): fecha o Bloco K (projeto FUNDECT/CNPq), com o
    gradiente de urbanização (PR #192), os gradientes de seleção (PR #194), o desenho de campo
    (PR #195), `wright()` e `kernel_sigma()` com o estudo do wright (PR #196) e a calibração das
    taxas com o PROCEED v6.2 (PR #197), ver 2w a 2za. Funções novas: `wright()` e
-   `kernel_sigma()`. Bloco L em andamento: protótipo em R puro e validação (2zb a 2zf), motor de populações com a dispersão realizada (2zg) e motor em `R/` como
-   `simulate_individuals()` e `individual_control()` (2zh), com o estudo de Urban & De Meester (2009) no motor individual (2zj) os gradientes de seleção com a aptidão realizada (2zl) e o estudo de Leibold et al. (2019) no motor individual (2zn). Abertos do K: a variante contínua do wright, o
-   porquê do H4 e um custo fixo por população no desenho de campo.
-0a. **0.13.0 em 2026-11-29** (tag `v0.13.0`; release no GitHub em 2026-11-29, DOI
+   `kernel_sigma()`. Abertos do K: a variante contínua do wright, o porquê do H4 e um custo
+   fixo por população no desenho de campo.
+0b. **0.13.0 em 2026-11-29** (tag `v0.13.0`; release no GitHub em 2026-11-29, DOI
    `10.5281/zenodo.24668892`): fecha o bloco I (metacomunidades multitróficas),
    com `trophic_control()` (PR #184), `dormancy_control()` (PR #186), `trait_attack` e
    `adaptive_dynamics()` (PR #188), `trophic_levels()` e `trophic_stats()` (PR #191), além de
    `trait_change()` do bloco K, item (i) (PR #183), e os estudos e artigos em `data-raw` e no
    site (ver 2n a 2v). Seguem abertos: os dois itens de depois do D5 e a interface geral de
    teias.
-0b. **0.12.0 em 2026-11-26** (tag `v0.12.0`; release no GitHub em 2026-11-27, DOI
+0c. **0.12.0 em 2026-11-26** (tag `v0.12.0`; release no GitHub em 2026-11-27, DOI
    `10.5281/zenodo.24588970`): fecha o bloco C (inferência por ABC: robustez),
    itens (i) a (v) e (vii) a (xii), com `abc_calibrate()` (PR #179), `abc_sequential()` (PR
    #180), `temporal_step` em `population_stats()` (PR #177), o DOI de download do GBIF para os
@@ -37,7 +48,7 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    exige Julia) fica de fora; (vi) likelihood sintética por sítio para PSIS-LOO, adiada sem data. Próximo
    marco de código: `abc_npe()` (decidido em 2026-11-27; ver 2m), depois do bloco K, item
    (i), feito em 2026-11-27 (`trait_change()`, ver 2n).
-0c. **0.11.0 em 2026-11-22** (tag `v0.11.0`): fecha os padrões do rOpenSci. Todos os padrões
+0d. **0.11.0 em 2026-11-22** (tag `v0.11.0`): fecha os padrões do rOpenSci. Todos os padrões
    aplicáveis do `srr` documentados (blocos A a D, PRs #150 a #153), com as tags também nos
    arquivos de teste, e o pkgcheck local sem falhas nos checks principais (PR #155). Restam só
    avisos de estilo do goodpractice. Release no GitHub com DOI `10.5281/zenodo.24446713`. A
@@ -1138,7 +1149,7 @@ simulada (ótimos e `sigma`). Depende do item (i) do Bloco D, porque hoje os ind
 sorteados depois da simulação e não têm aptidão própria; no lado empírico, exige uma medida de
 aptidão junto da morfometria. Objetivo 1. **Feito em 2026-11-29 sem o Bloco D (ver 2x).**
 
-**Bloco L, motor individual (IBM), próximo bloco depois do K (pedido em 2026-11-29).** Item (i)
+**Bloco L, motor individual (IBM), pedido em 2026-11-29 (fechado em 2026-12-02 na 0.15.0: (i) a (v) feitos; ver 2zb a 2zn).** Item (i)
 do Bloco D (traits de indivíduos que afetam a dinâmica) como motor separado e opcional, sem
 mexer em `simulate_metacommunity()`. Razão científica: o artigo de replicação de Leibold et
 al. (2019) e o Bloco H descartaram, uma a uma, as explicações do lado das populações para a
