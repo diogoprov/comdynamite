@@ -110,7 +110,13 @@ trophic_control(
   named or in the order of `attack`; the values of basal species are not
   used. For rates that differ among sites, a matrix of sites x species,
   with the species on named columns or in the order of `attack`, and the
-  sites on named rows or in their order.
+  sites on named rows or in their order. For rates that also change in
+  time, a function of the time step that returns such a matrix, as `r`
+  of
+  [`mc_dynamics()`](https://provetelab.org/comdynamite/reference/mc_dynamics.md);
+  with `dispersal_rule = "habitat_selection"`, the emigrants compare the
+  sites with the mortality of the next step, as they do with the growth
+  rates.
 
 - step_length:
 

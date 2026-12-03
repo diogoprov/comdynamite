@@ -103,18 +103,21 @@
     
     
 <p>McPeek, Resetarits &amp; Holt (2024) compared two dispersal
-strategies in simple food webs on a grid of patches. With passive
+strategies in simple food webs on a set of patches. With passive
 dispersal, a fixed fraction of each population leaves its patch every
 generation. With demographic habitat selection, the dispersers settle in
 another patch only if their species has a higher fitness there than at
 home, and otherwise return. They also let the propensity to disperse of
-each species evolve. According to their abstract, both strategies
-distort abundances away from those favoured by local conditions, habitat
-selection distorts them more, and the propensity to disperse evolves
-differently under the two strategies. This article describes how the
-engine reproduces their model and reports a test of those three claims,
-with criteria fixed before running. The script is
-<code>data-raw/validation_mcpeek2024.R</code>.</p>
+each species evolve, in an environment where one density-independent
+parameter fluctuates among patches and generations. They found that both
+strategies distort abundances away from those of a constant environment,
+that habitat selection distorts them more often and more strongly, and
+that the propensity to disperse evolves differently under the two
+strategies. This article describes how the engine reproduces their model
+and reports a replication of their design, with criteria fixed before
+running (<code>data-raw/replication_mcpeek2024.R</code>), after an
+earlier test built from their abstract alone
+(<code>data-raw/validation_mcpeek2024.R</code>).</p>
 <div class="section level2">
 <h2 id="the-model-and-the-engine">The model and the engine<a class="anchor" aria-label="anchor" href="#the-model-and-the-engine"></a>
 </h2>
@@ -122,13 +125,14 @@ with criteria fixed before running. The script is
 depends on the total abundances there. In the diamond module, a resource
 <span class="math inline">R</span> grows as <span class="math inline">\exp(c - d R - a_{11}N_1 - a_{12}N_2)</span>, two
 consumers <span class="math inline">N_i</span> as <span class="math inline">\exp(b_i a_{1i} R - m_{i1} P - f_i)</span>, and a
-predator <span class="math inline">P</span> as <span class="math inline">\exp(n(m_{11}N_1 + m_{21}N_2) - x)</span>. The
-patches form a torus of two types, which differ in <span class="math inline">c</span> and <span class="math inline">x</span>.
-Each species is split into clonal lineages that differ only in their
-propensity to disperse, and evolution is the change in the frequencies
-of these lineages. Dispersers go to the 8 neighbouring patches (local
-extent), to every other patch (directed extent) or to a common pool
-(passive dispersal only), and survive dispersal with a fixed
+predator <span class="math inline">P</span> as <span class="math inline">\exp(n(m_{11}N_1 + m_{21}N_2) - x)</span>. In the
+default of the authors’ code the patches form a torus of two types,
+which differ in <span class="math inline">c</span> and <span class="math inline">x</span>; in the article all patches share the same
+mean parameters. Each species is split into clonal lineages that differ
+only in their propensity to disperse, and evolution is the change in the
+frequencies of these lineages. Dispersers go to the 8 neighbouring
+patches (local extent), to every other patch (directed extent) or to a
+common pool (passive dispersal only), and survive dispersal with a fixed
 probability, also paid by those that return.</p>
 <p>Four pieces of the package build this model:</p>
 <ul>
@@ -139,7 +143,8 @@ whose growth falls exponentially with competition; with
 <code><a href="../reference/trophic_control.html">trophic_control()</a></code> grow as in the model;</li>
 <li>a matrix of sites x species in the <code>mortality</code> of
 <code><a href="../reference/trophic_control.html">trophic_control()</a></code>, for the mortality of the predator that
-differs between types of patch;</li>
+differs among patches, or a function of the time step that returns such
+a matrix, for a mortality that also changes in time;</li>
 <li>
 <code>dispersal_rule = "habitat_selection"</code> and
 <code>disperser_survival</code> in <code><a href="../reference/simulate_metacommunity.html">simulate_metacommunity()</a></code>
@@ -176,20 +181,159 @@ vary, patches of the same type stay equal, and the strict comparison of
 their fitnesses under habitat selection then depends on the order of
 floating-point sums. In the transcription, patches of the same type
 differed by <span class="math inline">10^{-16}</span> after one
-generation and by 0.1 after four with the directed extent. The runs
-below therefore start from abundances drawn at random in each patch.</p>
+generation and by 0.1 after four with the directed extent. The runs of
+the earlier test therefore started from abundances drawn at random in
+each patch.</p>
+<p>For the replication, we extended the transcription so that each patch
+and generation takes its own parameters, and compared it with the engine
+in the diamond with noise in <span class="math inline">c</span>, <span class="math inline">f_1</span> or <span class="math inline">x</span> and
+both strategies (criterion R0, 6 cases with the same draws). After 500
+generations the largest relative difference was <span class="math inline">8.4 \times 10^{-14}</span>, against the same
+threshold of <span class="math inline">10^{-8}</span>.</p>
 </div>
 <div class="section level2">
-<h2 id="the-claims-of-the-abstract">The claims of the abstract<a class="anchor" aria-label="anchor" href="#the-claims-of-the-abstract"></a>
+<h2 id="replication-of-the-design-of-the-article">Replication of the design of the article<a class="anchor" aria-label="anchor" href="#replication-of-the-design-of-the-article"></a>
 </h2>
-<p>We used the diamond with the default parameters of the Java code, on
-a grid of 4 x 4 patches with half of each type, with the local and
-directed extents and a survival of dispersers of 1 or 0.9, over 20000
-generations. The distortion <span class="math inline">D</span> of a
-species in a type of patch is the relative difference between its mean
-abundance in the metacommunity and in the same patches without
-dispersal, over the last 5000 generations, with a propensity of 0.1 for
-every species. Three criteria were fixed before running:</p>
+<p>The design follows the article and the defaults of the authors’ code.
+Sixteen patches share the same mean parameters (<span class="math inline">c = 2</span>, <span class="math inline">d =
+0.2</span>, <span class="math inline">a_{11} = 0.5</span>, <span class="math inline">a_{12} = 0.45</span>, <span class="math inline">b_1
+= b_2 = 0.1</span>, <span class="math inline">f_1 = f_2 = 0.2</span>,
+<span class="math inline">m_{11} = 0.32</span>, <span class="math inline">m_{21} = 0.2</span>, <span class="math inline">n =
+0.1</span>, <span class="math inline">x = 0.05</span>), and dispersers
+go to every other patch with equal probability and no cost. Each species
+has 21 lineages with propensities from 0 to 1 by 0.05. In each run one
+parameter is drawn independently for each patch and generation: <span class="math inline">c \sim N(2, 0.5)</span>, <span class="math inline">f_k \sim N(0.2, 0.1)</span> or <span class="math inline">x \sim N(0.05, 0.025)</span>, with <span class="math inline">f_k</span> and <span class="math inline">x</span>
+set to 0.001 below that value, as in the code. The 13 combinations of
+module (resource alone, one consumer, one consumer and a predator, the
+diamond) and source of variation of their tables were run with each
+strategy, in 100 replicates of 50000 generations, with paired seeds
+between strategies. The draws of a run are made beforehand, so that
+<code>r</code> of <code><a href="../reference/mc_dynamics.html">mc_dynamics()</a></code> and <code>mortality</code>
+of <code><a href="../reference/trophic_control.html">trophic_control()</a></code> are functions of the step.</p>
+<p>The abundance of a species is its mean per patch over the last 5000
+generations and the replicates; its distortion is the ratio of this
+abundance to that of the same module without noise (their Table 2). The
+mean propensity is weighted by the abundance of each lineage at the last
+generation (their Table 1, where we converted a polymorphism into its
+mean and “no selection” into 0.5). Without noise, the engine gave the
+abundances without dispersal of the article (for example, in the
+diamond, <span class="math inline">R</span> 5.45, <span class="math inline">N_1</span> 0.98, <span class="math inline">N_2</span> 0.93, <span class="math inline">P</span>
+0.23). Four criteria were fixed and committed before any run:</p>
+<ul>
+<li>R1, the mean propensity is within 0.1 of Table 1 in at least 80% of
+the cells of a strategy;</li>
+<li>R2a, at least 80% of the numeric cells of Table 2 fall in the same
+category, inflated (above 1.02), depressed (below 0.98) or unchanged;
+R2b, at least 80% are within 0.1 of the ratio of the table; R2c, every
+extinction, and every species absent without noise and present with it,
+matches;</li>
+<li>R3, the mean of <span class="math inline">|\text{ratio} - 1|</span>
+and the number of cells outside <span class="math inline">[0.98,
+1.02]</span> are larger with habitat selection than with passive
+dispersal.</li>
+</ul>
+<p>All criteria passed with both strategies:</p>
+<table class="table">
+<thead><tr class="header">
+<th>Criterion</th>
+<th>Passive dispersal</th>
+<th>Habitat selection</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>R1, propensity within 0.1</td>
+<td>31 of 37 cells (84%)</td>
+<td>39 of 39</td>
+</tr>
+<tr class="even">
+<td>R2a, same category</td>
+<td>35 of 36</td>
+<td>36 of 36</td>
+</tr>
+<tr class="odd">
+<td>R2b, ratio within 0.1</td>
+<td>36 of 36</td>
+<td>36 of 36</td>
+</tr>
+<tr class="even">
+<td>R2c, extinctions</td>
+<td>3 of 3</td>
+<td>3 of 3</td>
+</tr>
+</tbody>
+</table>
+<p>The largest difference between our ratios and those of Table 2 was
+0.016. Under passive dispersal, the propensity of the species whose
+parameter fluctuates evolved to the values of Table 1 (0.80 to 0.94,
+differences of at most 0.003); for the resource with noise in <span class="math inline">c</span>, 0.94 is the <span class="math inline">(n -
+1)/n</span> with <span class="math inline">n = 16</span> patches that
+their appendix derives. Under habitat selection, the largest difference
+from Table 1 was 0.024. R3 also passed, with values close to those of
+the article:</p>
+<table class="table">
+<colgroup>
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+</colgroup>
+<thead><tr class="header">
+<th>Source</th>
+<th>Mean |ratio - 1|, passive</th>
+<th>Mean |ratio - 1|, habitat selection</th>
+<th>Cells outside [0.98, 1.02], passive</th>
+<th>Cells outside [0.98, 1.02], habitat selection</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Engine</td>
+<td>0.102</td>
+<td>0.308</td>
+<td>16</td>
+<td>30</td>
+</tr>
+<tr class="even">
+<td>Article</td>
+<td>0.104</td>
+<td>0.308</td>
+<td>17</td>
+<td>30</td>
+</tr>
+</tbody>
+</table>
+<p>Seven cells disagreed. With passive dispersal, six cells marked as
+“no selection” in Table 1 had mean propensities away from 0.5: <span class="math inline">N_1</span> in the diamond with noise in <span class="math inline">c</span> (0.28) and in <span class="math inline">x</span> (0.25), <span class="math inline">N_2</span> in the diamond with noise in <span class="math inline">x</span> (0.38), <span class="math inline">N_1</span> in the module with one consumer and a
+predator with noise in <span class="math inline">x</span> (0.34), and
+<span class="math inline">R</span> with noise in <span class="math inline">f</span> in the two modules with a predator (0.63
+and 0.61). The frequencies of the types in these cells were spread over
+the whole range, which suggests weak selection rather than its absence;
+the article does not report the test behind “no selection”, so we cannot
+tell whether these cells would differ from its own runs. One ratio fell
+in a different category: <span class="math inline">N_2</span> in the
+diamond with noise in <span class="math inline">x</span>, 1.005 against
+1.021. Without a criterion, the frequencies of the types also reproduced
+most polymorphisms of Table 1 under habitat selection, for example 0.61
+at the propensity 0.15 and 0.37 at 1 for <span class="math inline">R</span> with noise in <span class="math inline">f</span> in the module with one consumer (article:
+0.60 and 0.40). With noise in <span class="math inline">c</span> in the
+module with <span class="math inline">N_2</span> and a predator,
+however, the means over replicates placed all of the predator at the
+propensity 1, whereas the article reports a polymorphism of 0 and 1,
+although the mean propensity agreed with the table (1.00 against
+0.98).</p>
+</div>
+<div class="section level2">
+<h2 id="an-earlier-test-built-from-the-abstract">An earlier test built from the abstract<a class="anchor" aria-label="anchor" href="#an-earlier-test-built-from-the-abstract"></a>
+</h2>
+<p>Before the full text was available, we tested the three claims of the
+abstract with criteria built from it. We used the diamond with the
+default parameters of the Java code, on a grid of 4 x 4 patches with
+half of each type, with the local and directed extents and a survival of
+dispersers of 1 or 0.9, over 20000 generations. The distortion <span class="math inline">D</span> of a species in a type of patch is the
+relative difference between its mean abundance in the metacommunity and
+in the same patches without dispersal, over the last 5000 generations,
+with a propensity of 0.1 for every species. Three criteria were fixed
+before running:</p>
 <ul>
 <li>V2a, with passive dispersal, the largest <span class="math inline">|D|</span> exceeds 0.05 in each of the four
 scenarios;</li>
@@ -253,25 +397,16 @@ in the first consumer and 0.050 in the second, and fell to nearly 0 in
 the resource and the predator. The differences between strategies were
 therefore smaller than 0.1. The transcription of the Java code, at its
 own census, gave the same outcome for the three criteria.</p>
-<p>After this run we obtained the full text of McPeek et al. (2024),
-which shows that our scenarios differed from theirs in design, not only
-in detail. Their 16 patches had the same mean parameters, dispersal went
-to every other patch at no cost, and in each run one density-independent
-parameter (<span class="math inline">c</span>, <span class="math inline">f_k</span> or <span class="math inline">x</span>)
-varied at random among patches and generations, with standard deviations
-of 0.5, 0.1 and 0.025. Their distortion is the ratio of the abundance of
-a species with this spatiotemporal variation to its abundance without
-it, the abundance inflation that dispersal produces under fluctuating
-fitness. Our runs had two types of patch, no temporal variation and, in
-half of the scenarios, a cost of dispersal, and our distortion compared
-the metacommunity with isolated patches. The criteria V2a to V2c were
-therefore built from the abstract alone and do not test the results of
-the article. Without temporal variation, dispersal carries no benefit,
-which seems to explain why the propensity fell under both strategies, in
-agreement with their appendix, where the propensity favoured under
-passive dispersal depends on the variance of fitness. A replication of
-their design, with criteria fixed before running, remains to be
-done.</p>
+<p>The full text showed that these scenarios differed from those of the
+article in design, not only in detail: they had two types of patch, no
+temporal variation and, in half of the scenarios, a cost of dispersal,
+and their distortion compared the metacommunity with isolated patches.
+The criteria V2a to V2c therefore do not test the results of the
+article. Without temporal variation, dispersal carries no benefit, which
+seems to explain why the propensity fell under both strategies, in
+agreement with the appendix of the article, where the propensity
+favoured under passive dispersal depends on the variance of fitness. The
+replication above tests the design of the article.</p>
 </div>
 <div class="section level2">
 <h2 id="using-the-pieces">Using the pieces<a class="anchor" aria-label="anchor" href="#using-the-pieces"></a>
@@ -287,14 +422,15 @@ done.</p>
 <h2 id="summary">Summary<a class="anchor" aria-label="anchor" href="#summary"></a>
 </h2>
 <p>The engine reproduces the model of McPeek et al. (2024) to numerical
-precision, with passive dispersal and with habitat selection. Passive
-dispersal distorted abundances strongly, as they reported. In our
-scenarios, however, habitat selection distorted abundances less than
-passive dispersal, and the propensity to disperse evolved to low values
-under both strategies. These results come from a 4 x 4 grid with two
-types of patch, the default parameters of the authors’ code and an
-environment constant in time, a design that differs from that of their
-article, so they do not test its results.</p>
+precision, with passive dispersal and with habitat selection, in a
+constant and in a fluctuating environment. With their design, it
+reproduced the evolved propensities of their Table 1 and the abundance
+distortions of their Table 2 within the tolerances fixed in advance,
+including the larger and more frequent distortions under habitat
+selection. The disagreements were six cells of no selection under
+passive dispersal, one category of distortion and one polymorphism. An
+earlier test with a different design, built from their abstract, did not
+test their results.</p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
