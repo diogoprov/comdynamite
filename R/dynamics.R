@@ -1177,6 +1177,7 @@ mc_step_prune <- function(st) {
 #' @noRd
 mc_step_growth <- function(st) {
   eval(quote({
+    if (!is.null(troph)) troph <- trophic_at(troph, step)
     if (is.null(ev)) {
       r_now <- r_fun(step)[, alive, drop = FALSE]
     } else if (isTRUE(ev$mv)) {
@@ -1340,8 +1341,8 @@ mc_step_emigrate <- function(st) {
     # what habitat selection compares: the rates of the next step at the abundances after
     # reproduction and before dispersal
     if (habitat) {
-      fit <- mc_per_capita(n, r_fun(min(step + 1, n_steps))[, alive, drop = FALSE], at, troph,
-                           alive)
+      fit <- mc_per_capita(n, r_fun(min(step + 1, n_steps))[, alive, drop = FALSE], at,
+                           trophic_at(troph, min(step + 1, n_steps)), alive)
     }
   }), st)
   invisible(st)

@@ -31,7 +31,10 @@ species x species x sites, with the sites named or in their order.}
 \item{mortality}{Mortality rate of consumers, 0 or more: one value or one per species, named
 or in the order of \code{attack}; the values of basal species are not used. For rates that
 differ among sites, a matrix of sites x species, with the species on named columns or in
-the order of \code{attack}, and the sites on named rows or in their order.}
+the order of \code{attack}, and the sites on named rows or in their order. For rates that
+also change in time, a function of the time step that returns such a matrix, as \code{r} of
+\code{\link[=mc_dynamics]{mc_dynamics()}}; with \code{dispersal_rule = "habitat_selection"}, the emigrants compare the
+sites with the mortality of the next step, as they do with the growth rates.}
 
 \item{step_length}{Length of a step in the units of the rates, a positive number.}
 

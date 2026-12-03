@@ -750,6 +750,18 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    variação / sem variação (Tabela 2). Logo V2 não testa o artigo. Aberto: réplica do desenho
    deles (Tabelas 1 e 2, Figs. 2 a 4), critérios fixados antes; exige mortalidade variando por
    sítio e passo. Artigo `replication-mcpeek`.
+2zq. **Bloco I, item (b), réplica do desenho de McPeek et al. (2024), feita em 2026-12-02**
+   (`data-raw/replication_mcpeek2024.R`; critérios R0 a R3 commitados antes de qualquer rodada,
+   a3ec40ec). Motor: `mortality` de `trophic_control()` aceita função do passo. Desenho do
+   artigo: 16 manchas de mesma média, directed sem custo, 21 linhagens, um parâmetro com ruído
+   por mancha e geração (c, f ou x), 13 combinações de módulo e fonte × 2 estratégias, 100
+   réplicas de 50000 gerações (4,7 h em 8 núcleos). R0 passa (diferença relativa máxima
+   8,4e-14). R1 passa: 31/37 com passiva (6 células "no selection" com média longe de 0,5),
+   39/39 com seleção de habitat. R2 passa nas duas: R2a 35/36 e 36/36, R2b 36/36 (maior
+   diferença 0,016), R2c 3/3. R3 passa: |razão − 1| médio 0,308 contra 0,102 (artigo 0,308 e
+   0,104), 30 contra 16 células fora de [0,98; 1,02] (artigo 30 e 17). Sem critério: a maioria
+   dos polimorfismos da Tabela 1 aparece; o de P em P-N2-R com ruído em c não. Seção nova no
+   artigo `replication-mcpeek`.
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças
@@ -1060,11 +1072,12 @@ do fenótipo vizinho foi refutada. Teste preditivo (ver 2zi, 2026-12-01): nenhum
 nem a interferência, reproduz a queda do efeito do predador com o distúrbio. Recurso reposto e cistos
 (ver 2zk) também não: a fração única do Didinium cai pouco e começa alta demais. A escala
 do protocolo (ver 2zm) também não; réplica fechada como parcial. Escala espacial da dispersão após o D5 (ver 2zo): rejeitada. Seleção de habitat e evolução da
-propensão (ver 2zp): motor validado; V2b e V2c falham.
+propensão (ver 2zp): motor validado; V2b e V2c falham. Réplica do desenho do artigo (ver 2zq):
+Tabelas 1 e 2 reproduzidas, R0 a R3 passam.
 Abertos após o D5 (2026-11-29): (a) testar, com critérios fixados antes, a interpretação da
 escala espacial da dispersão, por exemplo mantendo constante a dispersão por unidade do
 gradiente de K (d_N proporcional ao número de sítios) e verificando se o pico de 10 e 20 sítios
-coincide; feito em 2026-12-01 (ver 2zo): rejeitada, a variância regional segue a escala difusiva e o pico local não segue nenhuma; (b) feito em 2026-12-02 (ver 2zp): motor validado, V2b e V2c falham; estratégias de dispersão além da passiva com taxa fixa: seleção de
+coincide; feito em 2026-12-01 (ver 2zo): rejeitada, a variância regional segue a escala difusiva e o pico local não segue nenhuma; (b) feito em 2026-12-02 (ver 2zp e 2zq): motor validado, réplica do desenho do artigo passa em R0 a R3; estratégias de dispersão além da passiva com taxa fixa: seleção de
 habitat demográfica e evolução da propensão a dispersar de presa e predador, como em McPeek,
 Resetarits & Holt (2024, Phil. Trans. R. Soc. B 379, 20230126, doi:10.1098/rstb.2023.0126,
 conferido no Crossref), que mostram que a seleção de habitat distorce mais as abundâncias que a

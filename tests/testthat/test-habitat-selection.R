@@ -1,3 +1,64 @@
+test_that("mortality can change in time", {
+  sp <- c("R", "C")
+  a <- matrix(c(0, 0.5, 0, 0), 2, dimnames = list(sp, sp))
+  # sites x species at each step, with the species in another order than in `attack`
+  mort <- function(step) {
+    matrix(c(0.2, 0.6, 9, 9) * step, 2, dimnames = list(c("s1", "s2"), c("C", "R")))
+  }
+  troph <- trophic_control(a, efficiency = 0.1, mortality = mort, deterministic = TRUE,
+                           threshold = 0)
+  expect_true(is.function(troph$mortality))
+  run <- function(troph, n_steps = 2, ...) {
+    mc_dynamics(matrix(1, 2, 2), matrix(0, 2, 2), dispersal = 0, n_steps = n_steps,
+                seed_steps = numeric(0), sites = c("s1", "s2"), species = sp, trophic = troph,
+                initial = matrix(c(3, 3, 2, 2), 2, dimnames = list(NULL, sp)), ...)
+  }
+  out <- run(troph, n_steps = 1)
+  expect_equal(unname(out$abundance[, "C"]), 2 * exp(0.1 * 0.5 * 3 - c(0.2, 0.6)))
+  # the second step uses the mortality of step 2; the resource was eaten in the first
+  res <- unname(out$abundance[, "R"])
+  out2 <- run(troph)
+  expect_equal(unname(out2$abundance[, "C"]),
+               unname(out$abundance[, "C"]) * exp(0.1 * 0.5 * res - 2 * c(0.2, 0.6)))
+  # a function that returns the same matrix at every step is that matrix
+  fixed <- trophic_control(a, efficiency = 0.1, mortality = function(step) mort(1),
+                           deterministic = TRUE, threshold = 0)
+  expect_identical(run(fixed)$abundance,
+                   run(trophic_control(a, efficiency = 0.1, mortality = mort(1),
+                                       deterministic = TRUE, threshold = 0))$abundance)
+  expect_error(trophic_control(a, mortality = function(step) c(0, 0.2)),
+               "function `mortality` must return a matrix")
+  expect_error(trophic_control(a, mortality = function(step) matrix(-1, 2, 2)),
+               "matrix `mortality`")
+  # checked at every step
+  late <- function(step) if (step == 1) mort(1) else matrix(-1, 2, 2)
+  expect_error(run(trophic_control(a, mortality = late, deterministic = TRUE)),
+               "matrix `mortality`")
+})
+
+test_that("habitat selection compares the sites with the mortality of the next step", {
+  sp <- c("R", "C")
+  a <- matrix(c(0, 0.5, 0, 0), 2, dimnames = list(sp, sp))
+  # equal sites in the first step; in the second, the consumer dies more in the first site
+  mort <- function(step) cbind(R = 0, C = if (step == 1) c(0.2, 0.2) else c(0.9, 0.1))
+  troph <- trophic_control(a, efficiency = 0.1, mortality = mort, basal = "ricker",
+                           deterministic = TRUE, threshold = 0)
+  run <- function(n_steps) {
+    mc_dynamics(matrix(c(exp(1), exp(1), 1, 1), 2), matrix(c(0.2, 0, 0, 0), 2),
+                dispersal = c(0, 0.5), n_steps = n_steps, seed_steps = numeric(0),
+                disp_matrix = 1 - diag(2), species = sp, trophic = troph,
+                initial = matrix(c(3, 3, 2, 2), 2, dimnames = list(NULL, sp)),
+                dispersal_rule = "habitat_selection", record_steps = 1)$history[, "C", 1]
+  }
+  grown <- 2 * exp(0.1 * 0.5 * 3 - 0.2)
+  # in the last step of a run the emigrants see the mortality of that step: the sites are
+  # equal and all return
+  expect_equal(unname(run(1)), c(grown, grown))
+  # with a step to follow they see its mortality: those of the first site settle in the
+  # second, and those of the second return
+  expect_equal(unname(run(2)), c(0.5 * grown, 1.5 * grown))
+})
+
 # a resource and its consumer in three patches, the last one poor for the resource, as in the
 # modules of McPeek et al. (2024)
 hs_model <- function() {
