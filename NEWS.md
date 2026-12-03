@@ -27,6 +27,14 @@
   propensity to disperse evolved to low values under both strategies, in an environment
   constant in time. These criteria came from the abstract alone; the article varies one
   parameter in time among patches of the same mean, so they do not test its results.
+- A replication of the design of McPeek et al. (2024), with criteria fixed before running
+  (`data-raw/replication_mcpeek2024.R`; article `replication-mcpeek`): 16 patches of the same
+  mean, one parameter fluctuating among patches and generations, 100 replicates of 50000
+  generations in 13 combinations of module and source of variation. The engine reproduced the
+  evolved propensities of their Table 1 (84% of cells within 0.1 with passive dispersal, all
+  with habitat selection) and the abundance distortions of their Table 2 (all ratios within
+  0.1, largest difference 0.016), including the larger and more frequent distortions under
+  habitat selection (mean |ratio - 1| of 0.308 against 0.102; article 0.308 against 0.104).
 
 # comdynamite 0.15.0
 
