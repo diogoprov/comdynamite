@@ -376,11 +376,12 @@ mc_sim_inputs <- function(landscape, traits, alpha, env, env_time, evolution, n_
 #' the niche of several axes: the tables of traits (one per axis), the environment of the
 #' sites on each axis as a data frame and, with `env_time`, its matrices through time
 #' @noRd
-mc_niche_axes <- function(traits, env, landscape, env_time, n_steps, several) {
+mc_niche_axes <- function(traits, env, landscape, env_time, n_steps, several,
+                          fn = "simulate_metacommunity") {
   trait_list <- if (several) lapply(traits, as_traits) else list(as_traits(traits))
   attr(trait_list, "niche_cor") <- attr(traits, "niche_cor")
   if (is.null(env)) env <- landscape$env_axes
-  if (is.null(env)) stop("simulate_metacommunity(): a list of traits needs `env`, one ",
+  if (is.null(env)) stop(fn, "(): a list of traits needs `env`, one ",
                          "column per element", call. = FALSE)
   unnamed <- is.null(colnames(env)) && !is.data.frame(env)
   env <- as.data.frame(env)
@@ -388,7 +389,7 @@ mc_niche_axes <- function(traits, env, landscape, env_time, n_steps, several) {
     names(env) <- (if (several) names(traits)) %||% paste0("axis", seq_len(ncol(env)))
   }
   if (nrow(env) != length(landscape$env) || ncol(env) != length(trait_list)) {
-    stop("simulate_metacommunity(): `env` needs one row per site (",
+    stop(fn, "(): `env` needs one row per site (",
          length(landscape$env), ") and one column per ",
          "set of traits (", length(trait_list), ")", call. = FALSE)
   }

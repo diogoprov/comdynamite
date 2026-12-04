@@ -13,7 +13,8 @@ individual_control(
   mortality = 0.1,
   microsite_sd = 0,
   omega = NULL,
-  snapshots = FALSE
+  snapshots = FALSE,
+  plasticity = c("developmental", "labile")
 )
 }
 \arguments{
@@ -45,18 +46,25 @@ generation lasts about \code{1 / mortality} steps.}
 
 \item{microsite_sd}{With \code{selection = "survival"}, the standard deviation of the
 environment among the microsites of a site, in the units of the environment: one finite
-number, 0 (the default, for none) or more.}
+number, 0 (the default, for none) or more. With a niche of several axes, it applies to
+every axis, with independent deviations.}
 
 \item{omega}{Optional width \eqn{\omega}{omega} of the Gaussian fitness function, in the
 units of the environment: \code{NULL} (the default) to use \code{sigma} of \code{traits}, or finite
 numbers greater than 0, one value or one per species in the order of \code{traits}. In
 Leibold et al. (2019) \eqn{\omega}{omega} = 0.2 on an environment from 0 to 1, that is 20
-on the scale of 0 to 100 used in the examples.}
+on the scale of 0 to 100 used in the examples. For a niche of one axis only: with
+several, the function stops, and the widths are the \code{sigma} of each axis.}
 
 \item{snapshots}{Should the individuals present at each recorded step be kept (their
 identifier, site, species, breeding value, phenotype and environment, and their survival
 and offspring over the next step)? \code{TRUE} or \code{FALSE} (the default); they can take much
 memory.}
+
+\item{plasticity}{When the plastic part of the phenotype is set, with \code{plasticity} in
+\code{\link[=evolution_control]{evolution_control()}}: \code{"developmental"} (the default), from the environment at the step
+in which the individual settles, fixed for life, or \code{"labile"}, from the environment of
+each step. See the section Plasticity of \code{\link[=simulate_individuals]{simulate_individuals()}}.}
 }
 \value{
 A list of class \code{individual_control} with the settings, to pass as \code{control}.

@@ -19,7 +19,16 @@ check_loci <- function(loci) {
          "`origin` and `frequency`)", call. = FALSE)
   }
   check_count(loci$n, "loci$n")
-  check_number(loci$effect, "loci$effect", lower = 0, open = c(TRUE, FALSE))
+  if (is.matrix(loci$effect)) {
+    # effects on several traits (pleiotropy), for simulate_individuals()
+    if (!is.numeric(loci$effect) || nrow(loci$effect) != loci$n ||
+        !all(is.finite(loci$effect))) {
+      stop("`loci$effect` as a matrix needs one row per locus (", loci$n, ") and one column ",
+           "per trait, with finite numbers", call. = FALSE)
+    }
+  } else {
+    check_number(loci$effect, "loci$effect", lower = 0, open = c(TRUE, FALSE))
+  }
   mu <- loci$mutation
   if (!is.numeric(mu) || length(mu) < 1 || anyNA(mu) || any(mu < 0 | mu > 0.5)) {
     stop("`loci$mutation` must hold numbers between 0 and 0.5: one value or one per species",
@@ -42,7 +51,7 @@ check_loci <- function(loci) {
 #' when `genetic_var` was given (`given`), since the variance comes from the loci
 #' @noRd
 check_loci_settings <- function(given, env_var, mutation_var, variance_selection,
-                                immigrant_selection) {
+                                immigrant_selection, several = FALSE) {
   if (!is.null(mutation_var)) {
     stop("`loci` cannot go with `mutation_var`: the variance comes from the allele ",
          "frequencies, and mutation from `loci$mutation`", call. = FALSE)
@@ -54,8 +63,9 @@ check_loci_settings <- function(given, env_var, mutation_var, variance_selection
   if (!isFALSE(immigrant_selection)) {
     stop("`loci` cannot go with `immigrant_selection = TRUE`", call. = FALSE)
   }
-  if (is_covariance(env_var)) {
-    stop("`loci` are for one trait: `env_var` cannot be a covariance matrix", call. = FALSE)
+  if (is_covariance(env_var) && !several) {
+    stop("`loci` with one `effect` are for one trait: `env_var` cannot be a covariance matrix",
+         call. = FALSE)
   }
   if (given) {
     warning("`genetic_var` is ignored with `loci`: the genetic variance comes from the allele ",

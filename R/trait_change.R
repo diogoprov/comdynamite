@@ -215,7 +215,10 @@ change_sim_state <- function(x, trait) {
       g <- matrix(g, dim(ev$history)[1], dimnames = dimnames(ev$genetic)[1:2])
       e <- unname(ev$environment_history[, axis, label])
       b <- ev$plasticity[colnames(g), axis]
-      q <- outer(e - ev$reference[axis], b)
+      q <- if (plastic_recorded(ev)) plastic_at(ev, label)[, , axis] else {
+        outer(e - ev$reference[axis], b)
+      }
+      q <- matrix(q, nrow(g))
       q[is.na(g)] <- NA_real_
       dimnames(q) <- dimnames(g)
     }
