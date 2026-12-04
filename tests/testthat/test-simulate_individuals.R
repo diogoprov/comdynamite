@@ -670,12 +670,12 @@ test_that("snapshots carry identifiers and the realised fitness over the next st
 })
 
 test_that("a kernel whose cumulative sums pass 1 by rounding still draws destinations", {
-  # one row of the kernel sums to 1 + 2e-16 before its last column (0.33 + 0.56 + 0.11 in
-  # floating point, the same on every platform), as happens with clustered sites and a small
-  # dispersal scale
+  # one row of the kernel sums to just above 1 before its last column, as rounding can do
+  # with clustered sites and a small dispersal scale; 0.5 + (0.5 + 2 eps) = 1 + 2 eps is
+  # exact in double and in extended precision, so the case is the same on every platform
   cs <- ind_case(side = 3, n = 20)
-  cs$ls$dispersal[1, ] <- c(0, 0.33, 0.56, 0.11, 0, 0, 0, 0, 0)
-  expect_true(cumsum(cs$ls$dispersal[1, ])[4] > 1)
+  cs$ls$dispersal[1, ] <- c(0, 0.5, 0.5 + 2 * .Machine$double.eps, 0, 0, 0, 0, 0, 0)
+  expect_true(cumsum(cs$ls$dispersal[1, ])[3] > 1)
   set.seed(2)
   sim <- simulate_individuals(cs$ls, cs$traits, cs$initial, dispersal = 0.5, n_steps = 5,
                               control = lottery())
