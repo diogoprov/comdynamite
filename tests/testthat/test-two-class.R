@@ -32,32 +32,34 @@ tc_run <- function(several, sel, dispersal = 0.1, ...) {
 # the evolutionary output without the settings, which differ in `immigrant_selection`
 tc_evolved <- function(sim) sim$evolution[names(sim$evolution) != "settings"]
 
-# the total abundance, the genetic means at the last step and the sum of the recorded means,
-# to 15 significant digits
+# the total abundance, the genetic means at the last step and the sum of the recorded means;
+# the stored values have 15 significant digits, and the comparison allows 1e-10 because the
+# last digit differs between platforms (libm), while the abundances, which are counts, and
+# any change of the random stream would differ far more
 tc_values <- function(sim) {
-  c(sprintf("%.15g", sum(sim$abundance)),
-    sprintf("%.15g", as.vector(sim$evolution$genetic)),
-    sprintf("%.15g", sum(sim$evolution$history, na.rm = TRUE)))
+  c(sum(sim$abundance), as.vector(sim$evolution$genetic),
+    sum(sim$evolution$history, na.rm = TRUE))
 }
+tc_expect <- function(got, want) expect_equal(got, as.numeric(want), tolerance = 1e-10)
 
 test_that("immigrant_selection FALSE and TRUE give the results of before \"two_class\"", {
   # criterion T0 of data-raw/validation_two_class.R: values from the package before the
   # option (b833ccf4, whose R code is that of main at f411ef90)
-  expect_identical(tc_values(tc_run(FALSE, FALSE)),
+  tc_expect(tc_values(tc_run(FALSE, FALSE)),
                    c("3034", "0.677330446744366", "-0.270858597011409", "0.288278617529861",
                      "0.674343252740451", "-0.314208287029785", "0.303584293157765",
                      "2.54284522786173"))
-  expect_identical(tc_values(tc_run(FALSE, TRUE)),
+  tc_expect(tc_values(tc_run(FALSE, TRUE)),
                    c("2973", "0.928753513878304", "-0.754730082200476", "0.28103998226822",
                      "0.849453549252642", "-0.719431546457754", "0.296120417208249",
                      "1.84401741751607"))
-  expect_identical(tc_values(tc_run(TRUE, FALSE)),
+  tc_expect(tc_values(tc_run(TRUE, FALSE)),
                    c("2779", "0.582789744103624", "-0.312411078776382", "0.260158131858457",
                      "0.700620618646351", "-0.277763549489523", "0.277155867137442",
                      "0.240576226352444", "-0.309233925637721", "-0.0267774725606062",
                      "0.454028650787253", "-0.158869011981939", "0.130342967590321",
                      "3.04366807538564"))
-  expect_identical(tc_values(tc_run(TRUE, TRUE)),
+  tc_expect(tc_values(tc_run(TRUE, TRUE)),
                    c("2659", "0.974671818532613", "-0.463453420183939", "0.322937701637586",
                      "0.820340029666653", "-0.523553631575976", "0.278875046302919",
                      "0.49025048499888", "-0.578866436770625", "-0.0401950031109024",
