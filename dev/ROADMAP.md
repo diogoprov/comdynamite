@@ -1,6 +1,6 @@
 # comdynamite: estado e próximos passos
 
-Atualizado em 2026-12-02. Versão atual: 0.15.0 (tag `v0.15.0`), após a 0.14.0 (tag `v0.14.0`,
+Atualizado em 2026-12-04. Versão atual: 0.15.0 (tag `v0.15.0`), após a 0.14.0 (tag `v0.14.0`,
 release, DOI `10.5281/zenodo.24691747`), a 0.13.0 (tag `v0.13.0`, release, DOI
 `10.5281/zenodo.24668892`), a 0.12.0 (tag `v0.12.0`, release, DOI `10.5281/zenodo.24588970`),
 a 0.11.0 (tag `v0.11.0`, release, DOI `10.5281/zenodo.24446713`), a 0.10.0 (tag `v0.10.0`,
@@ -10,8 +10,20 @@ Tags: `v0.1.0`, `v0.2.0`, `v0.5.0`, `v0.5.1`, `v0.5.2`, `v0.6.0` a `v0.6.3`, `v0
 `v0.9.0`, `v0.10.0`, `v0.11.0`, `v0.12.0`, `v0.13.0`, `v0.14.0` e `v0.15.0`.
 O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
 
-## Próximos passos (2026-12-02)
+## Próximos passos (2026-12-04)
 
+00. **Depois da 0.15.0 (2026-12-02 a 2026-12-04), rumo à 0.16.0:** o Bloco I, item (b),
+   seleção de habitat e evolução da propensão a dispersar (McPeek, Resetarits & Holt 2024),
+   com o motor validado (2zp, PR #217) e a réplica do desenho do artigo (2zq, PR #218, R0 a R3
+   passam); o motor individual com ambiente no tempo, plasticidade (de desenvolvimento, o
+   padrão, ou lábil), vários traits e loci pleiotrópicos (2zr, PR #219, V0 a V8 passam); e a
+   convergência da erosão de G com o número de loci (2zs, PR #220, 20 loci bastam). Abertos:
+   (a) o motor de populações com os padrões subestima em alguns por cento a divergência de
+   equilíbrio com migração moderada, porque funde imigrantes e residentes antes da seleção
+   (2zr); decidir se vale uma opção de duas classes, já que `immigrant_selection = TRUE`
+   passa do ponto com herança sexual; (b) a covariância realizada dos valores genéticos fica
+   2% a 6% acima da gênica 2Σp(1−p)eeᵀ (2zs), sem explicação; (c) o modelo infinitesimal com
+   endogamia, opção futura só se os loci ficarem caros (2zs).
 0. **0.15.0 em 2026-12-02** (tag `v0.15.0`): fecha o Bloco L, motor individual (IBM), com
    o protótipo em R puro e a validação (2zb a 2zf, PRs #200 a #204), o motor de populações com
    a dispersão realizada de Leibold et al. (2019) (2zg, PR #207), `simulate_individuals()` e
@@ -733,7 +745,7 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    não testada: a variância regional segue a escala difusiva, e a local depende também da
    diferença de fenótipo entre vizinhos. Parágrafo novo no artigo `defence-gradient`.
 2zp. **Bloco I, item (b), seleção de habitat e evolução da propensão a dispersar, feito em
-   2026-12-02** (McPeek, Resetarits & Holt 2024; `data-raw/validation_mcpeek2024.R`; critérios
+   2026-12-02, PR #217** (McPeek, Resetarits & Holt 2024; `data-raw/validation_mcpeek2024.R`; critérios
    V1 e V2 fixados antes, V2 commitado antes de rodar). Motor: `trophic_control(basal =
    "ricker")`, `mortality` por sítio, `dispersal_rule = "habitat_selection"` e
    `disperser_survival` em `simulate_metacommunity()`/`mc_dynamics()` (só modo determinístico),
@@ -750,7 +762,7 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    variação / sem variação (Tabela 2). Logo V2 não testa o artigo. Aberto: réplica do desenho
    deles (Tabelas 1 e 2, Figs. 2 a 4), critérios fixados antes; exige mortalidade variando por
    sítio e passo. Artigo `replication-mcpeek`.
-2zq. **Bloco I, item (b), réplica do desenho de McPeek et al. (2024), feita em 2026-12-02**
+2zq. **Bloco I, item (b), réplica do desenho de McPeek et al. (2024), feita em 2026-12-02, PR #218 (afd362c9)**
    (`data-raw/replication_mcpeek2024.R`; critérios R0 a R3 commitados antes de qualquer rodada,
    a3ec40ec). Motor: `mortality` de `trophic_control()` aceita função do passo. Desenho do
    artigo: 16 manchas de mesma média, directed sem custo, 21 linhagens, um parâmetro com ruído
@@ -763,7 +775,7 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    dos polimorfismos da Tabela 1 aparece; o de P em P-N2-R com ruído em c não. Seção nova no
    artigo `replication-mcpeek`.
 2zr. **Motor individual: ambiente no tempo, plasticidade, vários traits e loci pleiotrópicos,
-   feito em 2026-12-03** (pedido da sessão do Cap 1 do Marcos, sem os dados dele;
+   feito em 2026-12-03, PR #219 (744ba378)** (pedido da sessão do Cap 1 do Marcos, sem os dados dele;
    `data-raw/validation_individuals_mv.R`; critérios V0 a V8 commitados antes de rodar V3 a
    V8). `simulate_individuals()` ganha `env` e `env_time`; `individual_control(plasticity =
    "developmental" | "labile")`, com `plasticity` de `evolution_control()`; `traits` em lista
@@ -777,7 +789,7 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    o reproduz a ~1 ponto; o ponto restante bate com a covariância realizada acima de G. Com
    herança clonal o excesso vai a 34%. Artigo `validation-individuals`.
 2zs. **Motor individual: convergência da erosão de G com o número de loci, feito em
-   2026-12-03** (`data-raw/validation_individuals_loci.R`; critérios C1 a C3 commitados antes,
+   2026-12-03, PR #220 (73467382)** (`data-raw/validation_individuals_loci.R`; critérios C1 a C3 commitados antes,
    ea51f4cb). G_0 fixo com 20, 100 e 500 loci, N = 10 e 25, 50 gerações: tr(G_t)/tr(G_0) a no
    máximo 0,4% de (1 − 1/2N)^(t+1) (C1, limite 5%), diferenças entre L de no máximo 0,5% (C2,
    limite 5%), forma de G mantida (C3, 0,002). 20 loci bastam para a erosão de G. Opção
@@ -1205,7 +1217,7 @@ simulada (ótimos e `sigma`). Depende do item (i) do Bloco D, porque hoje os ind
 sorteados depois da simulação e não têm aptidão própria; no lado empírico, exige uma medida de
 aptidão junto da morfometria. Objetivo 1. **Feito em 2026-11-29 sem o Bloco D (ver 2x).**
 
-**Bloco L, motor individual (IBM), pedido em 2026-11-29 (fechado em 2026-12-02 na 0.15.0: (i) a (v) feitos; ver 2zb a 2zn).** Item (i)
+**Bloco L, motor individual (IBM), pedido em 2026-11-29 (fechado em 2026-12-02 na 0.15.0: (i) a (v) feitos; ver 2zb a 2zn; extensões depois da tag em 2zr e 2zs).** Item (i)
 do Bloco D (traits de indivíduos que afetam a dinâmica) como motor separado e opcional, sem
 mexer em `simulate_metacommunity()`. Razão científica: o artigo de replicação de Leibold et
 al. (2019) e o Bloco H descartaram, uma a uma, as explicações do lado das populações para a
@@ -2518,3 +2530,7 @@ Conferidas no Crossref em 2026-11-10 (item do `pcps.curve()`).
 - Duarte, L. D. S., Debastiani, V. J., Carlucci, M. B., & Diniz-Filho, J. A. F. (2018). *Ecology*, 99, 385–398. https://doi.org/10.1002/ecy.2081
 - Peres-Neto, P. R., Dray, S., & ter Braak, C. J. F. (2017). *Ecography*, 40, 806–816. https://doi.org/10.1111/ecog.02302
 - Zelený, D. (2018). *Journal of Vegetation Science*, 29, 953–966. https://doi.org/10.1111/jvs.12688
+
+Conferida no Crossref em 2026-12-03 (item 2zs).
+
+- Barton, N. H., Etheridge, A. M., & Véber, A. (2017). *Theoretical Population Biology*, 118, 50–73. https://doi.org/10.1016/j.tpb.2017.06.001
