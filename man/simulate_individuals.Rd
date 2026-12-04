@@ -14,17 +14,21 @@ simulate_individuals(
   disturbance = 0,
   evolution = NULL,
   control = individual_control(),
-  pool_from = NULL
+  pool_from = NULL,
+  env = NULL,
+  env_time = NULL
 )
 }
 \arguments{
 \item{landscape}{An \code{mc_landscape} object, from \code{\link[=landscape_implicit]{landscape_implicit()}}, \code{\link[=landscape_grid]{landscape_grid()}},
 \code{\link[=landscape_points]{landscape_points()}} or \code{\link[=landscape_matrix]{landscape_matrix()}}. Its \code{env} is the environment of each site,
-constant through time, and its \code{dispersal} the kernel among sites.}
+constant through time unless \code{env_time} is given, and its \code{dispersal} the kernel among
+sites.}
 
 \item{traits}{Data frame of species traits from \code{\link[=species_traits]{species_traits()}}, with the columns
 \code{optimum}, \code{sigma} and \code{r_max} and one row per species. \code{r_max} is used with
-\code{selection = "fecundity"} only.}
+\code{selection = "fecundity"} only. For a niche of several axes, a list with one such data
+frame per axis, also from \code{\link[=niche_correlation]{niche_correlation()}} (see the section Several traits).}
 
 \item{initial}{Matrix (sites x species) with the whole number of individuals of each species
 in each site at the start, with species names in its columns; no site may hold more
@@ -45,8 +49,9 @@ value between 0 and 1 (0, the default, for none), or a matrix of sites x steps, 
 \code{\link[=simulate_metacommunity]{simulate_metacommunity()}}.}
 
 \item{evolution}{Genetic settings from \code{\link[=evolution_control]{evolution_control()}}: \code{genetic_var}, \code{env_var},
-\code{mutation_var} and \code{loci} are used (see the section Inheritance). \code{NULL} (the default)
-is \code{evolution_control(genetic_var = 0)}: no genetic or environmental variance.}
+\code{plasticity}, \code{mutation_var} and \code{loci} are used (see the sections Inheritance,
+Plasticity and Several traits). \code{NULL} (the default) is
+\code{evolution_control(genetic_var = 0)}: no genetic or environmental variance.}
 
 \item{control}{Settings of the individuals and of their life cycle, from
 \code{\link[=individual_control]{individual_control()}}.}
@@ -56,6 +61,17 @@ can recruit in each site (1 for the start), as in \code{\link[=simulate_metacomm
 default) for no restriction. Until that step the site is not a destination for the
 offspring of the species, which stay in the site of their mother, and \code{initial} must have
 no individuals of the species there.}
+
+\item{env}{Optional environment of the sites, as in \code{\link[=simulate_metacommunity]{simulate_metacommunity()}}: a data
+frame or matrix with one row per site and one column per axis of the niche. \code{NULL} (the
+default) for the \code{env} of the landscape; needed with a list of \code{traits}, unless the
+landscape carries the axes.}
+
+\item{env_time}{Optional environment through time, as in \code{\link[=simulate_metacommunity]{simulate_metacommunity()}}: a
+numeric matrix with one row per site and at least \code{n_steps} columns or, with several
+axes, a list with one such matrix per column of \code{env} (or an array of sites x steps x
+axes). \code{NULL} (the default) for an environment constant in time. See the section
+Environment in time.}
 }
 \value{
 An \code{mc_sim} object, as from \code{\link[=simulate_metacommunity]{simulate_metacommunity()}}: a list with \code{abundance}
@@ -67,8 +83,10 @@ without \code{record_steps}), \code{record_steps}, \code{n_steps}, the \code{lan
 (\code{genetic}) and at \code{record_steps} (\code{history}), the variance of the breeding values among
 its individuals (\eqn{n - 1}{n - 1} in the denominator; \code{genetic_variance} and
 \code{variance_history}; \code{NA} for fewer than two individuals), the mean phenotype
-(\code{phenotype}), \code{plastic} (zero: there is no plasticity), the environment
-(\code{environment}, \code{environment_history}, \code{reference}, \code{since_change}) and the \code{settings};
+(\code{phenotype}), the mean plastic part (\code{plastic}, zero without plasticity; with it,
+also \code{plastic_history} at \code{record_steps}), the environment (\code{environment},
+\code{environment_history} and \code{since_change}, which follow \code{env_time}, and \code{reference},
+which with plasticity is \eqn{E_0}{E0}) and the \code{settings};
 with \code{loci}, also \code{allele_frequency}, an array of sites x species x loci with the
 frequency of allele 1 in each population at the last step. \code{NA} where a population is
 absent;
@@ -82,7 +100,8 @@ and \code{deaths}; with selection on fecundity, also \code{offspring}. \code{NUL
 \item \code{individuals}: with \code{snapshots = TRUE}, a list with one data frame per recorded step,
 one row per individual, with its \code{id} (an integer that no other individual of the run
 takes), \code{site}, \code{species}, \code{breeding_value}, \code{phenotype} and \code{microsite_env} (the
-environment of its microsite; with selection on fecundity, that of its site), and its
+environment of its microsite; with selection on fecundity, that of its site), with
+plasticity also \code{plastic} (its plastic part), and its
 realised fitness over the next time step: with selection on survival, \code{survived}
 (\code{TRUE} if it is alive after the survival of that step) and \code{offspring} (the offspring
 of which it is the mother that settle in that step); with selection on fecundity,
@@ -108,9 +127,10 @@ fate of the individuals rather than from equations for the mean. The output has 
 }
 \details{
 The breeding value \eqn{a}{a} of an individual is inherited (see the section Inheritance)
-and its phenotype is \eqn{z = a + \epsilon}{z = a + e}, with
-\eqn{\epsilon \sim N(0, V_E)}{e ~ N(0, VE)} drawn once, when the individual takes its
-microsite (\code{env_var} of \code{evolution}). The fitness of a phenotype in the environment
+and its phenotype is \eqn{z = a + b (e - E_0) + \epsilon}{z = a + b (e - E0) + eps}, with
+\eqn{\epsilon \sim N(0, V_E)}{eps ~ N(0, VE)} drawn once, when the individual takes its
+microsite (\code{env_var} of \code{evolution}), and a plastic part that is zero by default (see the
+section Plasticity). The fitness of a phenotype in the environment
 \eqn{E}{E} is the Gaussian response of \code{\link[=growth_rates]{growth_rates()}},
 \deqn{f(z, E) = \exp\left(-\frac{(z - E)^2}{2 \sigma^2}\right),}{f(z, E) = exp(-(z - E)^2 /
 (2 sigma^2)),}
@@ -128,8 +148,11 @@ time step, in this order:
 \item \strong{Survival.} Each individual survives with probability \eqn{(1 - d) f(z, e)}{(1 - d)
    f(z, e)}, where \eqn{d}{d} is \code{mortality} and \eqn{e}{e} the environment of its own
 microsite: that of the site plus a deviation drawn once, at the start, from
-\eqn{N(0, s^2)}{N(0, s^2)} with \eqn{s}{s} the \code{microsite_sd}. The phenotype and the
-microsite of an individual do not change, so neither does its survival probability.
+\eqn{N(0, s^2)}{N(0, s^2)} with \eqn{s}{s} the \code{microsite_sd}. In an environment that
+is constant in time, the phenotype and the microsite of an individual do not change, so
+neither does its survival probability; with \code{env_time}, the environment of a microsite
+is that of its site at the step plus its deviation, and the survival probability of
+every individual is computed again at each step.
 \item \strong{Births.} With \eqn{N_j}{N_j} survivors of all species in site \eqn{j}{j}, each of them
 contributes \eqn{1 - N_j / K}{1 - N_j / K} (0 when \eqn{N_j \ge K}{N_j >= K}), where
 \eqn{K}{K} is \code{capacity}. The offspring assigned to site \eqn{p}{p} number
@@ -181,7 +204,7 @@ time step, which is one generation:
 \enumerate{
 \item \strong{Reproduction.} Each individual leaves a Poisson number of offspring with mean
 \eqn{r_{max} f(z, E)}{r_max f(z, E)}, with \eqn{r_{max}}{r_max} of its species in \code{traits}
-and \eqn{E}{E} the environment of its site.
+and \eqn{E}{E} the environment of its site at that step.
 \item \strong{Dispersal.} Each offspring leaves its site with probability \code{dispersal} (that of its
 species when one per species is given) and reaches another one drawn from the kernel of
 the landscape; one drawn to a site that \code{pool_from} has not yet opened to its species
@@ -236,11 +259,93 @@ adds 100 / 20 = 5). In the output, the \code{allele_frequency} of locus \eqn{l}{
 of the frequencies of the haploid loci \eqn{l}{l} and \eqn{l + n}{l + n}.
 
 The other settings of \code{\link[=evolution_control]{evolution_control()}} describe the dynamics of population means and
-have no place here: \code{ne_ratio}, \code{plasticity}, \code{steps_per_generation}, \code{founder},
-\code{immigrant_selection} and \code{variance_selection} must keep their defaults, and several traits
-(covariance matrices) are not available; the function stops otherwise. Drift, founder
-effects, the loss of variance to selection and the selection of immigrants follow from the
-individuals.
+have no place here: \code{ne_ratio}, \code{steps_per_generation}, \code{founder}, \code{immigrant_selection}
+and \code{variance_selection} must keep their defaults; the function stops otherwise. Drift,
+founder effects, the loss of variance to selection and the selection of immigrants follow
+from the individuals.
+}
+
+\section{Environment in time}{
+
+By default the environment of each site is that of the \code{landscape}, constant in time. As
+in \code{\link[=simulate_metacommunity]{simulate_metacommunity()}}, \code{env_time} gives it at every step, as a matrix of sites x
+steps, and \code{env} gives the environment of the sites in place of that of the landscape, with
+one column per axis of the niche. With \code{env_time}, the environment of step 1 is its first
+column. In the output, \code{environment}, \code{environment_history} and \code{since_change} of
+\code{evolution} follow the environment of each step.
+}
+
+\section{Plasticity}{
+
+With \code{plasticity} in \code{\link[=evolution_control]{evolution_control()}}, the phenotype has a plastic part
+\eqn{b (e - E_0)}{b (e - E0)}: a linear reaction norm with slope \eqn{b}{b} (one value or
+one per species) around the reference environment \eqn{E_0}{E0}, the mean environment of
+the sites at the first step, as in the population engine. The environment \eqn{e}{e} is
+that of the microsite of the individual with selection on survival (the microsite
+deviations included) and that of its site with selection on fecundity. \code{plasticity} in
+\code{\link[=individual_control]{individual_control()}} sets when it acts:
+\itemize{
+\item \code{"developmental"} (the default): \eqn{e}{e} is the environment at the step in which the
+individual settles (the first step for the founders), and its plastic part is fixed for
+life. After a change of the environment, the individuals that were already there keep
+the phenotype of the environment in which they developed. With selection on fecundity,
+a recruit develops in the environment of the step of its lottery and reproduces in that
+of the next step.
+\item \code{"labile"}: the plastic part is computed again at each step from the environment of that
+step, as in the population engine, where the plastic response is immediate and
+reversible.
+}
+
+The plastic part is not inherited. In an environment constant in time the two settings
+give the same run. In the output, \code{genetic}, \code{plastic} and \code{phenotype} of \code{evolution} are
+the means of the breeding values, of the plastic parts and of the phenotypes of the
+individuals of each population, and \code{plastic_history} keeps the mean plastic part at the
+recorded steps, which \code{\link[=maladaptation]{maladaptation()}} and \code{\link[=trait_change]{trait_change()}} read.
+}
+
+\section{Several traits}{
+
+With a niche of several axes (a list of \code{traits}, one per axis, and an \code{env} with one
+column per axis, as in \code{\link[=simulate_metacommunity]{simulate_metacommunity()}}), every individual has one trait per
+axis: its optimum on that axis. \code{genetic_var} and \code{env_var} of \code{\link[=evolution_control]{evolution_control()}} are
+then covariance matrices \eqn{G}{G} and \eqn{E}{E} (or one per species), which need not
+be proportional, and \code{plasticity} takes one value, one per trait or a matrix of species x
+traits. The fitness of a vector of phenotypes \eqn{z}{z} in the environment \eqn{e}{e} is
+the multivariate Gaussian
+\deqn{f(z, e) = \exp\left(-\frac{1}{2} d^\top \Omega^{-1} d\right), \quad d = z - e,}{f(z,
+e) = exp(-d' Omega^-1 d / 2), d = z - e,}
+over the axes with a finite niche breadth, with \eqn{\Omega}{Omega} the diagonal matrix
+of the squared niche breadths or, with \code{\link[=niche_correlation]{niche_correlation()}},
+\eqn{\Omega = D R D}{Omega = D R D} as in \code{\link[=evolution_control]{evolution_control()}}. An axis with
+\code{sigma = Inf} exerts no selection: its trait changes by drift and through its genetic
+covariance with the selected traits. With selection on fecundity, \eqn{r_{max}}{r_max} is
+the product over the axes. Founders have the optima of their species plus a deviation
+from \eqn{N(0, G)}{N(0, G)}; with sexual inheritance an offspring has the midparent values
+plus a segregation deviation from \eqn{N(0, G / 2)}{N(0, G / 2)}, and with clonal
+inheritance the values of its mother. The environmental deviation of the phenotype is
+from \eqn{N(0, E)}{N(0, E)}. \code{mutation_var} is not available with several traits, and
+neither is \code{omega} of \code{\link[=individual_control]{individual_control()}}: the widths are the \code{sigma} of each axis.
+\code{microsite_sd} applies to every axis, with independent deviations. \code{env_time} is a list
+with one matrix (sites x steps) per axis, or an array of sites x steps x axes.
+
+With \code{loci}, \code{effect} is a matrix of loci x traits, the effect of one copy of allele 1 of
+each locus on each trait, of any sign (pleiotropy). The founders are drawn from
+\code{frequency}, which is needed, and the origin of each species is set so that the expected
+breeding values of its founders are its optima on every axis (\code{origin} of \code{loci} is not
+used). The breeding values are the origin plus the effects of the copies of allele 1, so
+that under Hardy-Weinberg proportions and linkage equilibrium \eqn{G = 2 \sum_l p_l (1 -
+p_l) e_l e_l^\top}{G = 2 sum_l p_l (1 - p_l) e_l e_l'}, with \eqn{e_l}{e_l} the row of
+\code{effect} of locus \eqn{l}{l}; recombination and mutation are as with one trait.
+
+The \code{evolution} of the output is then as that of \code{\link[=simulate_metacommunity]{simulate_metacommunity()}} with several
+traits: \code{genetic}, \code{plastic} and \code{phenotype} are arrays of sites x species x traits,
+\code{history} of sites x species x traits x recorded steps, \code{environment} a matrix of sites x
+axes, and \code{genetic_var}, \code{env_var} and \code{plasticity} are those of each species (with
+\code{loci}, \code{genetic_var} is the matrix that the frequencies of the founders give).
+\code{genetic_variance} has the variance of the breeding values of each population on each
+trait and \code{genetic_covariance} their covariance matrix (sites x species x traits x
+traits) at the last step. In the snapshots, the breeding value, the phenotype, the
+plastic part and the environment have one column per axis, named with the axis.
 }
 
 \examples{
@@ -266,6 +371,22 @@ sim2 <- simulate_individuals(
   evolution = evolution_control(genetic_var = 4, env_var = 4),
   control = individual_control(selection = "fecundity", microsites = 40))
 round(sim2$evolution$genetic_variance, 1)
+# two traits with a genetic correlation, plasticity on the first and an environment that
+# changes on the first axis at step 11; the second axis exerts no selection
+niche <- list(axis1 = traits,
+              axis2 = data.frame(optimum = c(0, 0), sigma = Inf, r_max = 1,
+                                 row.names = c("sp1", "sp2")))
+env <- data.frame(axis1 = ls$env, axis2 = 0)
+env_time <- list(axis1 = cbind(matrix(ls$env, 16, 10), matrix(ls$env + 10, 16, 20)),
+                 axis2 = matrix(0, 16, 30))
+sim3 <- simulate_individuals(
+  ls, niche, initial, dispersal = 0.05, n_steps = 30, record_steps = c(10, 30),
+  env = env, env_time = env_time,
+  evolution = evolution_control(genetic_var = matrix(c(4, 2, 2, 4), 2), env_var = 1,
+                                plasticity = c(0.3, 0)),
+  control = individual_control(selection = "fecundity", microsites = 40,
+                               plasticity = "labile"))
+round(sim3$evolution$genetic["site1", "sp1", ], 1)
 }
 \references{
 Leibold, M. A., Urban, M. C., De Meester, L., Klausmeier, C. A., & Vanoverbeke, J.

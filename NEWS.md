@@ -1,5 +1,27 @@
 # comdynamite (development version)
 
+- `simulate_individuals()` gains an environment that varies in time, plasticity and several
+  traits. `env` and `env_time` give the environment of the sites and its course in time, as
+  in `simulate_metacommunity()`; the survival probabilities (selection on survival) and the
+  fecundities (selection on fecundity) follow the environment of each step, and so do
+  `environment_history` and `since_change` of the output. `plasticity` of
+  `evolution_control()` is now used: the phenotype of an individual is its breeding value
+  plus `b (e - E0)` plus the environmental deviation, and `individual_control()` gains
+  `plasticity`, `"developmental"` (the default; the environment at the step in which the
+  individual settles, fixed for life) or `"labile"` (the environment of each step, as in
+  the population engine). The output keeps the means of the breeding values, of the
+  plastic parts and of the phenotypes of each population, with `plastic_history` at the
+  recorded steps, which `maladaptation()` and `trait_change()` read.
+- With a list of `traits`, one per axis of the niche (also from `niche_correlation()`, and
+  with axes of `sigma = Inf` that exert no selection), `simulate_individuals()` follows one
+  trait per axis: `genetic_var` and `env_var` are covariance matrices, which need not be
+  proportional, the fitness is the multivariate Gaussian of the niche, founders are drawn
+  from `N(0, G)` around the optima and, with sexual inheritance, offspring from `N(0, G / 2)`
+  around the midparent values. `effect` of `loci` may be a matrix of loci x traits, for
+  loci with effects on several traits (pleiotropy), with the founders drawn from
+  `frequency`. `mutation_var` and `omega` are not available with several traits. With one
+  trait, no `env_time` and no plasticity, the results are the same as before for a seed.
+
 - Habitat selection and the evolution of dispersal propensity, after McPeek et al. (2024).
   `simulate_metacommunity()` and `mc_dynamics()` gain `dispersal_rule`: with
   `"habitat_selection"`, the emigrants that go from one site to another settle there only if
