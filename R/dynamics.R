@@ -949,10 +949,6 @@ mc_setup_evolution <- function(st) {
 #' @noRd
 mc_check_evolution_state <- function(ev, lottery, disp_matrix, immigration) {
   if (lottery) mc_check_lottery_evolution(ev)
-  if (isTRUE(ev$two_class) && isTRUE(ev$loci_on)) {
-    # evolution_control() already stops; this guards settings changed by hand
-    stop("`loci` cannot go with `immigrant_selection = \"two_class\"`", call. = FALSE)
-  }
   if (isTRUE(ev$imm_sel) && (is.null(disp_matrix) || immigration != "poisson")) {
     stop("`immigrant_selection` needs a spatially explicit landscape and ",
          "`immigration = \"poisson\"`", call. = FALSE)

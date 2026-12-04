@@ -194,3 +194,22 @@ test_that("\"two_class\" is checked and refused where it has no place", {
                                     evolution = ev),
                "`immigrant_selection`")
 })
+
+test_that("\"two_class\" with several traits takes seeds into populations with immigrants", {
+  ls <- landscape_points(cbind(c(0, 1, 2), c(0, 0, 1)), c(1.5, -1.5, 0.5), disp_scale = 0.8)
+  sp <- c("sp1", "sp2")
+  one <- function(optimum, sigma, r_max) {
+    data.frame(optimum = optimum, sigma = sigma, r_max = r_max, row.names = sp)
+  }
+  alpha <- matrix(c(0.004, 0.002, 0.002, 0.004), 2, 2, dimnames = list(sp, sp))
+  start <- matrix(c(300L, 200L, 250L, 150L, 300L, 200L), 3, 2, dimnames = list(NULL, sp))
+  set.seed(5)
+  sim <- simulate_metacommunity(
+    ls, list(axis1 = one(c(0.5, -0.5), 2, 5), axis2 = one(c(0, 0), 3, 1)), alpha,
+    dispersal = 0.1, n_steps = 20, seed_steps = c(5, 10, 15), initial = start,
+    env = data.frame(axis1 = c(1.5, -1.5, 0.5), axis2 = c(1, -1, 0)),
+    evolution = evolution_control(genetic_var = matrix(c(1, 0.4, 0.4, 0.8), 2),
+                                  env_var = matrix(c(0.6, -0.3, -0.3, 1.2), 2),
+                                  immigrant_selection = "two_class"))
+  expect_true(all(is.finite(sim$evolution$genetic[sim$abundance > 0])))
+})
