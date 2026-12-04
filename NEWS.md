@@ -1,5 +1,10 @@
 # comdynamite (development version)
 
+- Bug fix: `simulate_individuals()` with selection on fecundity stopped in `findInterval()`
+  when one site held almost all of the first row of the dispersal kernel, as with clustered
+  sites and a small `disp_scale`: rounding pushed a cumulative sum just above 1 before the
+  last column. The cumulative sums are now capped at 1; results are otherwise unchanged.
+
 - `simulate_individuals()` gains an environment that varies in time, plasticity and several
   traits. `env` and `env_time` give the environment of the sites and its course in time, as
   in `simulate_metacommunity()`; the survival probabilities (selection on survival) and the
