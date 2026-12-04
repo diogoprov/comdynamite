@@ -502,7 +502,7 @@ trophic_check_evolution <- function(evolution, trophic) {
   }
   check_evolution(evolution)
   several <- evolution_is_mv(evolution) || is_covariance(evolution$genetic_var)
-  if (several || !is.null(evolution$loci) || isTRUE(evolution$immigrant_selection) ||
+  if (several || !is.null(evolution$loci) || !isFALSE(evolution$immigrant_selection) ||
         !isFALSE(evolution$variance_selection)) {
     stop("`trophic` does not yet work with several traits, `loci`, `immigrant_selection` or ",
          "`variance_selection` in `evolution`", call. = FALSE)

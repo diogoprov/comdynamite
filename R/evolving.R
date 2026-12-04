@@ -479,6 +479,11 @@ evolving_check_evolution <- function(evolution, several, speciation) {
          "niche of several axes (a list of ",
          "`traits` and `env`), one trait per axis", call. = FALSE)
   }
+  if (identical(evolution$immigrant_selection, "two_class")) {
+    # the gene flow that keeps populations together reads one mean per population
+    stop("simulate_evolving_metacommunity(): `immigrant_selection = \"two_class\"` is not ",
+         "available; use `TRUE` or `FALSE`", call. = FALSE)
+  }
   if (speciation$mode == "ecological" && all(unlist(evolution$genetic_var) == 0)) {
     stop("ecological speciation needs `evolution` with genetic variance", call. = FALSE)
   }

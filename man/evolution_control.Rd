@@ -49,8 +49,8 @@ returns one) and the traits of the species (from \code{\link[=species_traits]{sp
 \code{\link[=simulate_metacommunity]{simulate_metacommunity()}}; needed only with \code{\link[=mc_dynamics]{mc_dynamics()}}.}
 
 \item{immigrant_selection}{Should immigrants face viability selection in the site they reach
-before they mix with residents? \code{TRUE} or \code{FALSE}. With \code{FALSE} (the default), the immigrants
-from all sources
+before they mix with residents? \code{TRUE}, \code{FALSE} or \code{"two_class"}. With \code{FALSE} (the
+default), the immigrants from all sources
 join the population and the mean of the merged population is selected. With \code{TRUE}, the
 immigrants from each source arrive in proportion to the mean fitness of their source
 phenotype in the new site, relative to a perfectly adapted population (the same Gaussian
@@ -60,7 +60,24 @@ mean and variance of the immigrants are those of the survivors. With several tra
 fitness is the multivariate Gaussian of the growth rate. Needs a spatially explicit
 landscape with \code{immigration = "poisson"}; also in \code{\link[=simulate_evolving_metacommunity]{simulate_evolving_metacommunity()}},
 where the gene flow that keeps populations together counts only the immigrants that
-survive. Used in the article "Replicating Leibold et al. (2019)".}
+survive. Used in the article "Replicating Leibold et al. (2019)". With \code{"two_class"},
+the immigrants arrive in the numbers of the default but are selected as a distinct group
+before they merge with the residents, as in \code{\link[=simulate_individuals]{simulate_individuals()}}, where immigrants
+reproduce with their own breeding values: from gene flow to the next selection step the
+residents and the immigrants of a population keep their own genetic means, each class
+has its mean Gaussian fitness in the site (the Gaussian of the growth rate, with the
+variance of the phenotypes) and its own response to selection, and the mean of the
+offspring is that of the two shifted classes, weighted by their numbers times their
+fitness. The growth rate of the population is the mean of those of the classes,
+weighted by their numbers, and the mean recorded after dispersal is that of the merged
+population, as with the default. The default, which merges the two before selection,
+gives maladapted immigrants the fitness and the response of the mixed mean, and so a
+smaller divergence among sites than \code{\link[=simulate_individuals]{simulate_individuals()}} when the optima of the
+sites are far apart. \code{"two_class"} works with implicit landscapes, any \code{immigration},
+both kinds of \code{recruitment} and several traits (the multivariate Gaussian of the growth
+rate); with \code{recruitment = "lottery"} and \code{mortality} below 1, the adults that survive
+a step count as residents. Not available with \code{loci}, \code{trophic},
+\code{\link[=simulate_evolving_metacommunity]{simulate_evolving_metacommunity()}} or \code{\link[=simulate_individuals]{simulate_individuals()}}.}
 
 \item{mutation_var}{\code{NULL} (the default) for a constant genetic variance, or the mutational
 variance \eqn{V_m}{Vm} added per generation, one value or one per species. Each population
