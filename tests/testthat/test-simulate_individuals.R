@@ -670,18 +670,14 @@ test_that("snapshots carry identifiers and the realised fitness over the next st
 })
 
 test_that("a kernel whose cumulative sums pass 1 by rounding still draws destinations", {
-  # one site holds almost all of the first row, and its cumulative sum passes 1 before the
-  # last column (a bug found with clustered ponds and a small dispersal scale)
-  set.seed(20)
-  xy <- cbind(x = stats::runif(8, 0, 3), y = stats::runif(8, 0, 3))
-  env <- rep(c(40, 60), length.out = 8)
-  ls <- landscape_points(xy, env = env, disp_scale = 0.05)
-  expect_true(any(cumsum(ls$dispersal[1, ])[-8] > 1))
-  sp <- c("sp1", "sp2")
-  traits <- data.frame(optimum = c(40, 60), sigma = 20, r_max = 5, row.names = sp)
-  initial <- cbind(sp1 = (env == 40) * 20, sp2 = (env == 60) * 20)
+  # one row of the kernel sums to 1 + 2e-16 before its last column (0.33 + 0.56 + 0.11 in
+  # floating point, the same on every platform), as happens with clustered sites and a small
+  # dispersal scale
+  cs <- ind_case(side = 3, n = 20)
+  cs$ls$dispersal[1, ] <- c(0, 0.33, 0.56, 0.11, 0, 0, 0, 0, 0)
+  expect_true(cumsum(cs$ls$dispersal[1, ])[4] > 1)
   set.seed(2)
-  sim <- simulate_individuals(ls, traits, initial, dispersal = 0.5, n_steps = 5,
+  sim <- simulate_individuals(cs$ls, cs$traits, cs$initial, dispersal = 0.5, n_steps = 5,
                               control = lottery())
-  expect_identical(dim(sim$abundance), c(8L, 2L))
+  expect_identical(dim(sim$abundance), c(9L, 2L))
 })
