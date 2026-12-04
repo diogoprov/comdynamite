@@ -93,6 +93,34 @@
 #    individuals of that step whose `id` is not in the snapshot of step 100 (differences
 #    below 1e-12).
 #
+# Result (2026-12-03, 7 s on 8 cores, with the code and the criteria of commit b6d3d7de):
+# all of V0 to V8 passed.
+# V0: the eight cases were identical to the outputs of afd362c9. V1: the six cases were
+#    identical. V2: all six comparisons were identical (160 individuals kept their plastic
+#    part across the change and 81 were born in step 6).
+# V3: the mean of V over the 20 demes differed from G by at most 0.009 on the correlation
+#    scale (limit 0.1); the largest deviation in a single deme was 0.115.
+# V4: the mean changes were 2.313 (SE 0.013) on axis 1 and 1.141 (SE 0.020) on axis 2, a
+#    ratio of 0.493 against G_12 / G_11 = 0.5 (-1.4%; limit 10%).
+# V5: B = [0.802, 0.498; 0.498, 1.561] among 2000 demes; B / tr(B) differed from G / tr(G) by
+#    at most 0.011 (limit 0.1) and tr(B) = 2.363 against t tr(G) / N = 2.4 (-1.5%; limit 15%).
+# V6: tr(G_t) / tr(G_0) was 0.0721 against 0.0769 for N = 10 (-6.3%; limit 10%) and 0.3586
+#    against 0.3642 for N = 25 (-1.5%); against the expectation with the draw of the
+#    founders, (1 - 1 / (2N))^(t + 1), the differences were -1.4% and +0.5%. G_t / tr(G_t)
+#    differed from G_0 / tr(G_0) by at most 0.004 (N = 10) and 0.005 (N = 25; limit 0.1).
+# V7: the divergence was (1.599, 1.219) in the individual engine (SE 0.010 and 0.008 among
+#    8 replicates), (1.511, 1.154) in the population engine and (1.507, 1.152) from the
+#    recursion: the individual engine was 5.8% and 5.6% above the population engine and 6.1%
+#    and 5.9% above d* (limit 10%), and the population engine was within 0.3% of d*. The
+#    criteria were met, but the excess of the individual engine is several times its
+#    standard error, so it is a difference between the engines and not sampling noise; its
+#    cause was not tested here.
+# V8: labile, the mean plastic part of every deme was exactly 0 at step 100 and exactly 2.5
+#    at step 101. Developmental, the mean plastic part at 1, 5, 10 and 20 steps after the
+#    change was 0.382, 1.266, 1.867 and 2.334, against 0.375, 1.253, 1.869 and 2.339
+#    predicted (differences of +1.6%, +1.1%, -0.2% and -0.2%; limit 15%), and equal to b dE
+#    times the share of individuals born after the change (differences below 1e-12).
+#
 # Run from the root of the package: Rscript data-raw/validation_individuals_mv.R
 # The results are saved in data-raw/validation_individuals_mv.rds.
 
