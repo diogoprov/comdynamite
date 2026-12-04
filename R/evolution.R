@@ -198,7 +198,8 @@
 #'   `origin` plus `2 * effect` times the sum of the frequencies. The frequencies at the last step are returned as `allele_frequency` and the
 #'   variance that follows from them as `genetic_variance`. Not available with
 #'   `mutation_var`, `variance_selection`, `immigrant_selection`, several traits or
-#'   [simulate_evolving_metacommunity()].
+#'   [simulate_evolving_metacommunity()]. For [simulate_individuals()] with several traits,
+#'   `effect` may be a matrix of loci x traits (see its section Several traits).
 #' @param env,traits The environment of each site (a vector, or a function of the step that
 #'   returns one) and the traits of the species (from [species_traits()]). Filled in by
 #'   [simulate_metacommunity()]; needed only with [mc_dynamics()].
@@ -249,7 +250,7 @@ evolution_control <- function(genetic_var, ne_ratio = 1, plasticity = 0, env_var
   if (!is.null(loci)) {
     loci <- check_loci(loci)
     check_loci_settings(!missing(genetic_var), env_var, mutation_var, variance_selection,
-                        immigrant_selection)
+                        immigrant_selection, several = is.matrix(loci$effect))
     # the variance comes from the allele frequencies
     genetic_var <- 0
   }
@@ -333,7 +334,7 @@ print.mc_evolution <- function(x, ...) {
       "| plasticity =", show(x$plasticity), "| VE =", show(x$env_var),
       "| steps per generation =", format(x$steps_per_generation),
       "| founder sampling:", x$founder,
-      if (!is.null(x$loci)) paste("| loci:", x$loci$n, "of effect", format(x$loci$effect)),
+      if (!is.null(x$loci)) paste("| loci:", x$loci$n, "of effect", show(x$loci$effect)),
       "\n")
   invisible(x)
 }
@@ -391,6 +392,10 @@ evolution_state_traits <- function(evolution, k_all, species) {
   if (is_covariance(evolution$genetic_var) || is_covariance(evolution$env_var)) {
     stop("covariance matrices in `evolution` need a niche of several axes (a list of ",
          "`traits`), one trait per axis", call. = FALSE)
+  }
+  if (is.matrix(evolution$loci$effect)) {
+    stop("`loci` with a matrix of effects are for `simulate_individuals()` with several traits",
+         call. = FALSE)
   }
   traits
 }

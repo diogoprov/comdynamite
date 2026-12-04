@@ -104,7 +104,10 @@
 #' @param mortality Mortality rate of consumers, 0 or more: one value or one per species, named
 #'   or in the order of `attack`; the values of basal species are not used. For rates that
 #'   differ among sites, a matrix of sites x species, with the species on named columns or in
-#'   the order of `attack`, and the sites on named rows or in their order.
+#'   the order of `attack`, and the sites on named rows or in their order. For rates that
+#'   also change in time, a function of the time step that returns such a matrix, as `r` of
+#'   [mc_dynamics()]; with `dispersal_rule = "habitat_selection"`, the emigrants compare the
+#'   sites with the mortality of the next step, as they do with the growth rates.
 #' @param interference Interference among consumers of the same species (the coefficient
 #'   \eqn{c} of a Beddington-DeAngelis functional response), 0 or more: one value or one per
 #'   species, as `mortality`; the values of basal species are not used. With 0, the default,
@@ -236,7 +239,10 @@ trophic_control <- function(attack, handling = 0, efficiency = 1, mortality = 0,
       x[species]
     } else stats::setNames(rep_len(as.numeric(x), length(species)), species)
   }
-  mortality <- if (is.matrix(mortality)) {
+  mortality <- if (is.function(mortality)) {
+    check_step_mortality(mortality, 1, species)
+    mortality
+  } else if (is.matrix(mortality)) {
     check_site_mortality(mortality, species)
   } else per_species(mortality, "mortality")
   interference <- per_species(interference, "interference")
@@ -273,6 +279,37 @@ check_site_mortality <- function(mortality, species) {
   }
   colnames(mortality) <- species
   mortality
+}
+
+#' the matrix (sites x species) that a function `mortality` of trophic_control() returns at
+#' `step`, checked and with the species of `attack` on its columns
+#' @noRd
+check_step_mortality <- function(mortality, step, species) {
+  now <- mortality(step)
+  if (!is.matrix(now)) {
+    stop("a function `mortality` must return a matrix of sites x species", call. = FALSE)
+  }
+  check_site_mortality(now, species)
+}
+
+#' a function of the step that gives the mortality of a function `mortality` of
+#' trophic_control() as the engine uses it: sites x species, in the order `o` of its species
+#' @noRd
+trophic_mortality_step <- function(mortality, species, o, sites) {
+  force(mortality)
+  force(species)
+  force(o)
+  force(sites)
+  function(step) {
+    trophic_site_mortality(check_step_mortality(mortality, step, species), o, sites)
+  }
+}
+
+#' the trophic settings of the engine with the mortality of `step`, when it changes in time
+#' @noRd
+trophic_at <- function(troph, step) {
+  if (!is.null(troph$mortality_step)) troph$mortality <- troph$mortality_step(step)
+  troph
 }
 
 #' the mortality of trophic_control() in the order of the species of the engine (`o`): a
@@ -381,10 +418,17 @@ mc_setup_trophic <- function(st) {
         att <- att[o, o, drop = FALSE]
       }
       if (any(trophic$consumer) || trophic$deterministic || !is.null(trophic$basal)) {
+        # a mortality that changes in time: the matrix of each step, in the order of the engine
+        mortality_step <- if (is.function(trophic$mortality)) {
+          trophic_mortality_step(trophic$mortality, rownames(trophic$attack), o, sites)
+        }
         troph <- list(attack = att,
                       handling = trophic$handling[o, o, drop = FALSE],
                       efficiency = trophic$efficiency[o, o, drop = FALSE],
-                      mortality = trophic_site_mortality(trophic$mortality, o, sites),
+                      mortality = if (is.null(mortality_step)) {
+                        trophic_site_mortality(trophic$mortality, o, sites)
+                      } else mortality_step(1),
+                      mortality_step = mortality_step,
                       consumer = unname(trophic$consumer[o]), dt = trophic$step_length,
                       deterministic = trophic$deterministic, threshold = trophic$threshold)
         if (!is.null(trophic$trait_attack)) {

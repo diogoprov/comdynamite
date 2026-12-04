@@ -1,5 +1,43 @@
 # comdynamite (development version)
 
+- `simulate_individuals()` gains an environment that varies in time, plasticity and several
+  traits. `env` and `env_time` give the environment of the sites and its course in time, as
+  in `simulate_metacommunity()`; the survival probabilities (selection on survival) and the
+  fecundities (selection on fecundity) follow the environment of each step, and so do
+  `environment_history` and `since_change` of the output. `plasticity` of
+  `evolution_control()` is now used: the phenotype of an individual is its breeding value
+  plus `b (e - E0)` plus the environmental deviation, and `individual_control()` gains
+  `plasticity`, `"developmental"` (the default; the environment at the step in which the
+  individual settles, fixed for life) or `"labile"` (the environment of each step, as in
+  the population engine). The output keeps the means of the breeding values, of the
+  plastic parts and of the phenotypes of each population, with `plastic_history` at the
+  recorded steps, which `maladaptation()` and `trait_change()` read.
+- With a list of `traits`, one per axis of the niche (also from `niche_correlation()`, and
+  with axes of `sigma = Inf` that exert no selection), `simulate_individuals()` follows one
+  trait per axis: `genetic_var` and `env_var` are covariance matrices, which need not be
+  proportional, the fitness is the multivariate Gaussian of the niche, founders are drawn
+  from `N(0, G)` around the optima and, with sexual inheritance, offspring from `N(0, G / 2)`
+  around the midparent values. `effect` of `loci` may be a matrix of loci x traits, for
+  loci with effects on several traits (pleiotropy), with the founders drawn from
+  `frequency`. `mutation_var` and `omega` are not available with several traits. With one
+  trait, no `env_time` and no plasticity, the results are the same as before for a seed.
+- A validation of these settings, with criteria fixed before running
+  (`data-raw/validation_individuals_mv.R`; article `validation-individuals`): the defaults
+  give the same results as before, bit for bit; the covariance of breeding values within
+  demes, the correlated response, the neutral divergence among demes (proportional to `G`)
+  and the erosion of `G` with loci agree with their expectations; and the plastic part
+  follows a change of the environment at once (labile) or as individuals are replaced
+  (developmental). The equilibrium divergence between two sites was within 10% of the
+  population engine, but about 6% above it on both axes. A post hoc analysis
+  (`data-raw/validation_individuals_v7_posthoc.R`) traced this to immigrants being selected
+  as a distinct group before recombination, which the population engine merges first: a
+  recursion with two classes, residents and immigrants, reproduced the excess within about
+  one percentage point, and the excess vanished without migration.
+- A test of convergence with the number of loci, with criteria fixed before running
+  (`data-raw/validation_individuals_loci.R`): with the same `G` at the start, the erosion of
+  `G` by drift with 20, 100 and 500 loci followed `(1 - 1 / (2N))^(t + 1)` within 0.4%, and
+  the numbers of loci differed by at most 0.5%, so 20 loci suffice for this purpose.
+
 - Habitat selection and the evolution of dispersal propensity, after McPeek et al. (2024).
   `simulate_metacommunity()` and `mc_dynamics()` gain `dispersal_rule`: with
   `"habitat_selection"`, the emigrants that go from one site to another settle there only if
@@ -15,6 +53,10 @@
 - `trophic_control()` gains `basal = "ricker"`, for basal species that grow by the
   exponential of minus the competition they experience, and accepts in `mortality` a matrix
   of sites x species for consumer mortality that differs among sites.
+- `mortality` of `trophic_control()` also accepts a function of the time step that returns a
+  matrix of sites x species, as `r` of `mc_dynamics()` does, for consumer mortality that
+  changes in time. With habitat selection, the emigrants compare the sites with the
+  mortality of the next step, as with the growth rates.
 - A replication of McPeek et al. (2024), with criteria fixed before running
   (`data-raw/validation_mcpeek2024.R`; article `replication-mcpeek`): the engine reproduces a
   transcription of the authors' model to a relative difference of 6e-14 in 30 cases, with
@@ -23,6 +65,14 @@
   propensity to disperse evolved to low values under both strategies, in an environment
   constant in time. These criteria came from the abstract alone; the article varies one
   parameter in time among patches of the same mean, so they do not test its results.
+- A replication of the design of McPeek et al. (2024), with criteria fixed before running
+  (`data-raw/replication_mcpeek2024.R`; article `replication-mcpeek`): 16 patches of the same
+  mean, one parameter fluctuating among patches and generations, 100 replicates of 50000
+  generations in 13 combinations of module and source of variation. The engine reproduced the
+  evolved propensities of their Table 1 (84% of cells within 0.1 with passive dispersal, all
+  with habitat selection) and the abundance distortions of their Table 2 (all ratios within
+  0.1, largest difference 0.016), including the larger and more frequent distortions under
+  habitat selection (mean |ratio - 1| of 0.308 against 0.102; article 0.308 against 0.104).
 
 # comdynamite 0.15.0
 

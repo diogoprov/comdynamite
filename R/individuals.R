@@ -1091,7 +1091,9 @@ evolved_at <- function(ev, step) {
   z <- matrix(z, dim(ev$history)[1], dimnames = dimnames(ev$history)[1:2])
   b <- ev$plasticity %||% ev$settings$plasticity %||% 0
   b <- if (!is.null(names(b))) b[colnames(z)] else rep_len(b, ncol(z))
-  plastic <- outer(ev$environment_history[, label] - ev$reference, b)
+  plastic <- if (plastic_recorded(ev)) plastic_at(ev, label) else {
+    outer(ev$environment_history[, label] - ev$reference, b)
+  }
   plastic[is.na(z)] <- NA_real_
   dimnames(plastic) <- dimnames(z)
   within <- if (!is.null(ev$within_history)) {
@@ -1156,6 +1158,11 @@ mv_populations <- function(x, step = NULL) {
   pop <- z
   for (a in seq_len(q)) {
     pop[, , a] <- z[, , a] + outer(e[, a] - ev$reference[a], b[, a])
+  }
+  if (plastic_recorded(ev)) {
+    # the mean plastic part of the individuals of each population (simulate_individuals())
+    plastic <- if (is.null(step)) ev$plastic else plastic_at(ev, label)
+    pop <- z + plastic[sites, species, , drop = FALSE]
   }
   e <- matrix(e, length(sites), q, dimnames = list(sites, axes))
   list(mean = pop, env = e, abundance = abundance, axes = axes, within = within)

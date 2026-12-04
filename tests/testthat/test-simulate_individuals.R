@@ -79,7 +79,7 @@ test_that("simulate_individuals() checks its inputs", {
     simulate_individuals(landscape, traits, initial, n_steps = 2, control = small(), ...)
   }
   expect_error(run(landscape = cs$env), "`landscape` must be an `mc_landscape` object")
-  expect_error(run(traits = list(cs$traits, cs$traits)), "niche of one axis")
+  expect_error(run(traits = list(cs$traits, cs$traits)), "a list of traits needs `env`")
   expect_error(run(traits = cs$traits[c("optimum", "sigma")]), "missing: r_max")
   bad <- cs$traits
   bad$sigma <- 0
@@ -114,13 +114,12 @@ test_that("settings of evolution_control() for population means are refused", {
                          control = control)
   }
   expect_error(run(evolution_control(genetic_var = 1, ne_ratio = 0.5)), "`ne_ratio`")
-  expect_error(run(evolution_control(genetic_var = 1, plasticity = 0.5)), "`plasticity`")
   expect_error(run(evolution_control(genetic_var = 1, steps_per_generation = 2)),
                "`steps_per_generation`")
   expect_error(run(evolution_control(genetic_var = 1, founder = FALSE)), "`founder`")
   expect_error(run(evolution_control(genetic_var = 1, mutation_var = 0.1,
                                      variance_selection = TRUE)), "`variance_selection`")
-  expect_error(run(evolution_control(genetic_var = diag(2))), "one trait")
+  expect_error(run(evolution_control(genetic_var = diag(2))), "niche of several axes")
   expect_error(run(evolution_control(genetic_var = c(1, 2, 3))), "one value or one per species")
   expect_error(run(evolution_control(loci = list(n = 2, effect = 5, mutation = 0))),
                "optimum of every species")

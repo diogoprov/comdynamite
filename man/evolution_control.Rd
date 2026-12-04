@@ -135,7 +135,8 @@ species x loci; the optima in \code{traits} are then not used for the pool, whos
 \code{origin} plus \code{2 * effect} times the sum of the frequencies. The frequencies at the last step are returned as \code{allele_frequency} and the
 variance that follows from them as \code{genetic_variance}. Not available with
 \code{mutation_var}, \code{variance_selection}, \code{immigrant_selection}, several traits or
-\code{\link[=simulate_evolving_metacommunity]{simulate_evolving_metacommunity()}}.}
+\code{\link[=simulate_evolving_metacommunity]{simulate_evolving_metacommunity()}}. For \code{\link[=simulate_individuals]{simulate_individuals()}} with several traits,
+\code{effect} may be a matrix of loci x traits (see its section Several traits).}
 }
 \value{
 An \code{mc_evolution} object, to pass as \code{evolution}.
