@@ -20,7 +20,8 @@ individual_control(
   mortality = 0.1,
   microsite_sd = 0,
   omega = NULL,
-  snapshots = FALSE
+  snapshots = FALSE,
+  plasticity = c("developmental", "labile")
 )
 ```
 
@@ -71,6 +72,8 @@ individual_control(
   With `selection = "survival"`, the standard deviation of the
   environment among the microsites of a site, in the units of the
   environment: one finite number, 0 (the default, for none) or more.
+  With a niche of several axes, it applies to every axis, with
+  independent deviations.
 
 - omega:
 
@@ -79,7 +82,8 @@ individual_control(
   `traits`, or finite numbers greater than 0, one value or one per
   species in the order of `traits`. In Leibold et al. (2019) \\\omega\\
   = 0.2 on an environment from 0 to 1, that is 20 on the scale of 0 to
-  100 used in the examples.
+  100 used in the examples. For a niche of one axis only: with several,
+  the function stops, and the widths are the `sigma` of each axis.
 
 - snapshots:
 
@@ -87,6 +91,15 @@ individual_control(
   identifier, site, species, breeding value, phenotype and environment,
   and their survival and offspring over the next step)? `TRUE` or
   `FALSE` (the default); they can take much memory.
+
+- plasticity:
+
+  When the plastic part of the phenotype is set, with `plasticity` in
+  [`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md):
+  `"developmental"` (the default), from the environment at the step in
+  which the individual settles, fixed for life, or `"labile"`, from the
+  environment of each step. See the section Plasticity of
+  [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md).
 
 ## Value
 

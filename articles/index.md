@@ -52,6 +52,8 @@
   (2020)](https://provetelab.org/comdynamite/articles/validation.md):
 - [Validating the methods of Leibold et al. (2010) and Peres-Neto et al.
   (2012)](https://provetelab.org/comdynamite/articles/validation-gradient.md):
+- [Plasticity and several traits in the individual-based
+  engine](https://provetelab.org/comdynamite/articles/validation-individuals.md):
 - [Replicating Leibold et al.
   (2019)](https://provetelab.org/comdynamite/articles/replication-leibold.md):
 - [Replicating Urban & De Meester

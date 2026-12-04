@@ -190,6 +190,10 @@ evolution_control(
   `mutation_var`, `variance_selection`, `immigrant_selection`, several
   traits or
   [`simulate_evolving_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_evolving_metacommunity.md).
+  For
+  [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md)
+  with several traits, `effect` may be a matrix of loci x traits (see
+  its section Several traits).
 
 ## Value
 

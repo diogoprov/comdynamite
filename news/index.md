@@ -2,6 +2,62 @@
 
 ## comdynamite (development version)
 
+- [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md)
+  gains an environment that varies in time, plasticity and several
+  traits. `env` and `env_time` give the environment of the sites and its
+  course in time, as in
+  [`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md);
+  the survival probabilities (selection on survival) and the fecundities
+  (selection on fecundity) follow the environment of each step, and so
+  do `environment_history` and `since_change` of the output.
+  `plasticity` of
+  [`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md)
+  is now used: the phenotype of an individual is its breeding value plus
+  `b (e - E0)` plus the environmental deviation, and
+  [`individual_control()`](https://provetelab.org/comdynamite/reference/individual_control.md)
+  gains `plasticity`, `"developmental"` (the default; the environment at
+  the step in which the individual settles, fixed for life) or
+  `"labile"` (the environment of each step, as in the population
+  engine). The output keeps the means of the breeding values, of the
+  plastic parts and of the phenotypes of each population, with
+  `plastic_history` at the recorded steps, which
+  [`maladaptation()`](https://provetelab.org/comdynamite/reference/maladaptation.md)
+  and
+  [`trait_change()`](https://provetelab.org/comdynamite/reference/trait_change.md)
+  read.
+
+- With a list of `traits`, one per axis of the niche (also from
+  [`niche_correlation()`](https://provetelab.org/comdynamite/reference/niche_correlation.md),
+  and with axes of `sigma = Inf` that exert no selection),
+  [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md)
+  follows one trait per axis: `genetic_var` and `env_var` are covariance
+  matrices, which need not be proportional, the fitness is the
+  multivariate Gaussian of the niche, founders are drawn from `N(0, G)`
+  around the optima and, with sexual inheritance, offspring from
+  `N(0, G / 2)` around the midparent values. `effect` of `loci` may be a
+  matrix of loci x traits, for loci with effects on several traits
+  (pleiotropy), with the founders drawn from `frequency`. `mutation_var`
+  and `omega` are not available with several traits. With one trait, no
+  `env_time` and no plasticity, the results are the same as before for a
+  seed.
+
+- A validation of these settings, with criteria fixed before running
+  (`data-raw/validation_individuals_mv.R`; article
+  `validation-individuals`): the defaults give the same results as
+  before, bit for bit; the covariance of breeding values within demes,
+  the correlated response, the neutral divergence among demes
+  (proportional to `G`) and the erosion of `G` with loci agree with
+  their expectations; and the plastic part follows a change of the
+  environment at once (labile) or as individuals are replaced
+  (developmental). The equilibrium divergence between two sites was
+  within 10% of the population engine, but about 6% above it on both
+  axes. A post hoc analysis
+  (`data-raw/validation_individuals_v7_posthoc.R`) traced this to
+  immigrants being selected as a distinct group before recombination,
+  which the population engine merges first: a recursion with two
+  classes, residents and immigrants, reproduced the excess within about
+  one percentage point, and the excess vanished without migration.
+
 - Habitat selection and the evolution of dispersal propensity, after
   McPeek et al. (2024).
   [`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md)
@@ -15,6 +71,7 @@
   random draws. `disperser_survival` is the probability that an emigrant
   survives dispersal, also paid by those that return. With the defaults,
   results are as before.
+
 - [`dispersal_lineages()`](https://provetelab.org/comdynamite/reference/dispersal_lineages.md)
   splits each species into clonal lineages that differ in dispersal
   propensity and expands the inputs of the engine into blocks, so that
@@ -22,11 +79,13 @@
   [`summary()`](https://rdrr.io/r/base/summary.html) gives the
   frequencies and the mean of the propensities by species and group of
   sites.
+
 - [`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md)
   gains `basal = "ricker"`, for basal species that grow by the
   exponential of minus the competition they experience, and accepts in
   `mortality` a matrix of sites x species for consumer mortality that
   differs among sites.
+
 - `mortality` of
   [`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md)
   also accepts a function of the time step that returns a matrix of
@@ -35,6 +94,7 @@
   does, for consumer mortality that changes in time. With habitat
   selection, the emigrants compare the sites with the mortality of the
   next step, as with the growth rates.
+
 - A replication of McPeek et al. (2024), with criteria fixed before
   running (`data-raw/validation_mcpeek2024.R`; article
   `replication-mcpeek`): the engine reproduces a transcription of the
@@ -46,6 +106,7 @@
   environment constant in time. These criteria came from the abstract
   alone; the article varies one parameter in time among patches of the
   same mean, so they do not test its results.
+
 - A replication of the design of McPeek et al. (2024), with criteria
   fixed before running (`data-raw/replication_mcpeek2024.R`; article
   `replication-mcpeek`): 16 patches of the same mean, one parameter

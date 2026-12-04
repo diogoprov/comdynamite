@@ -52,6 +52,7 @@ microsites, capacity, birth and mortality are those of the model of Leibold et a
     <li><a class="dropdown-item" href="../articles/nesting-map.html">Nesting map</a></li>
     <li><a class="dropdown-item" href="../articles/validation.html">Validating the model of Thompson et al. (2020)</a></li>
     <li><a class="dropdown-item" href="../articles/validation-gradient.html">Validating the methods of Leibold et al. (2010) and Peres-Neto et al. (2012)</a></li>
+    <li><a class="dropdown-item" href="../articles/validation-individuals.html">Plasticity and several traits in the individual-based engine</a></li>
     <li><a class="dropdown-item" href="../articles/replication-leibold.html">Replicating Leibold et al. (2019)</a></li>
     <li><a class="dropdown-item" href="../articles/replication-urban.html">Replicating Urban &amp; De Meester (2009)</a></li>
     <li><a class="dropdown-item" href="../articles/replication-disturbance.html">Replicating Hajian-Forooshani &amp; Chase (2026)</a></li>
@@ -93,7 +94,8 @@ values are inherited, and the demography of a site. The defaults of <code>select
 <span>  mortality <span class="op">=</span> <span class="fl">0.1</span>,</span>
 <span>  microsite_sd <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  omega <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  snapshots <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  snapshots <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  plasticity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"developmental"</span>, <span class="st">"labile"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -142,7 +144,8 @@ generation lasts about <code>1 / mortality</code> steps.</p></dd>
 <dt id="arg-microsite-sd">microsite_sd<a class="anchor" aria-label="anchor" href="#arg-microsite-sd"></a></dt>
 <dd><p>With <code>selection = "survival"</code>, the standard deviation of the
 environment among the microsites of a site, in the units of the environment: one finite
-number, 0 (the default, for none) or more.</p></dd>
+number, 0 (the default, for none) or more. With a niche of several axes, it applies to
+every axis, with independent deviations.</p></dd>
 
 
 <dt id="arg-omega">omega<a class="anchor" aria-label="anchor" href="#arg-omega"></a></dt>
@@ -150,7 +153,8 @@ number, 0 (the default, for none) or more.</p></dd>
 units of the environment: <code>NULL</code> (the default) to use <code>sigma</code> of <code>traits</code>, or finite
 numbers greater than 0, one value or one per species in the order of <code>traits</code>. In
 Leibold et al. (2019) \(\omega\) = 0.2 on an environment from 0 to 1, that is 20
-on the scale of 0 to 100 used in the examples.</p></dd>
+on the scale of 0 to 100 used in the examples. For a niche of one axis only: with
+several, the function stops, and the widths are the <code>sigma</code> of each axis.</p></dd>
 
 
 <dt id="arg-snapshots">snapshots<a class="anchor" aria-label="anchor" href="#arg-snapshots"></a></dt>
@@ -158,6 +162,13 @@ on the scale of 0 to 100 used in the examples.</p></dd>
 identifier, site, species, breeding value, phenotype and environment, and their survival
 and offspring over the next step)? <code>TRUE</code> or <code>FALSE</code> (the default); they can take much
 memory.</p></dd>
+
+
+<dt id="arg-plasticity">plasticity<a class="anchor" aria-label="anchor" href="#arg-plasticity"></a></dt>
+<dd><p>When the plastic part of the phenotype is set, with <code>plasticity</code> in
+<code><a href="evolution_control.html">evolution_control()</a></code>: <code>"developmental"</code> (the default), from the environment at the step
+in which the individual settles, fixed for life, or <code>"labile"</code>, from the environment of
+each step. See the section Plasticity of <code><a href="simulate_individuals.html">simulate_individuals()</a></code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

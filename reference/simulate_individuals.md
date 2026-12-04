@@ -27,7 +27,9 @@ simulate_individuals(
   disturbance = 0,
   evolution = NULL,
   control = individual_control(),
-  pool_from = NULL
+  pool_from = NULL,
+  env = NULL,
+  env_time = NULL
 )
 ```
 
@@ -41,15 +43,20 @@ simulate_individuals(
   [`landscape_points()`](https://provetelab.org/comdynamite/reference/landscape_points.md)
   or
   [`landscape_matrix()`](https://provetelab.org/comdynamite/reference/landscape_matrix.md).
-  Its `env` is the environment of each site, constant through time, and
-  its `dispersal` the kernel among sites.
+  Its `env` is the environment of each site, constant through time
+  unless `env_time` is given, and its `dispersal` the kernel among
+  sites.
 
 - traits:
 
   Data frame of species traits from
   [`species_traits()`](https://provetelab.org/comdynamite/reference/species_traits.md),
   with the columns `optimum`, `sigma` and `r_max` and one row per
-  species. `r_max` is used with `selection = "fecundity"` only.
+  species. `r_max` is used with `selection = "fecundity"` only. For a
+  niche of several axes, a list with one such data frame per axis, also
+  from
+  [`niche_correlation()`](https://provetelab.org/comdynamite/reference/niche_correlation.md)
+  (see the section Several traits).
 
 - initial:
 
@@ -84,10 +91,10 @@ simulate_individuals(
 
   Genetic settings from
   [`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md):
-  `genetic_var`, `env_var`, `mutation_var` and `loci` are used (see the
-  section Inheritance). `NULL` (the default) is
-  `evolution_control(genetic_var = 0)`: no genetic or environmental
-  variance.
+  `genetic_var`, `env_var`, `plasticity`, `mutation_var` and `loci` are
+  used (see the sections Inheritance, Plasticity and Several traits).
+  `NULL` (the default) is `evolution_control(genetic_var = 0)`: no
+  genetic or environmental variance.
 
 - control:
 
@@ -104,6 +111,23 @@ simulate_individuals(
   site of their mother, and `initial` must have no individuals of the
   species there.
 
+- env:
+
+  Optional environment of the sites, as in
+  [`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md):
+  a data frame or matrix with one row per site and one column per axis
+  of the niche. `NULL` (the default) for the `env` of the landscape;
+  needed with a list of `traits`, unless the landscape carries the axes.
+
+- env_time:
+
+  Optional environment through time, as in
+  [`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md):
+  a numeric matrix with one row per site and at least `n_steps` columns
+  or, with several axes, a list with one such matrix per column of `env`
+  (or an array of sites x steps x axes). `NULL` (the default) for an
+  environment constant in time. See the section Environment in time.
+
 ## Value
 
 An `mc_sim` object, as from
@@ -117,12 +141,14 @@ a list with `abundance` (sites x species at the last step), `history`
   the last step (`genetic`) and at `record_steps` (`history`), the
   variance of the breeding values among its individuals (\\n - 1\\ in
   the denominator; `genetic_variance` and `variance_history`; `NA` for
-  fewer than two individuals), the mean phenotype (`phenotype`),
-  `plastic` (zero: there is no plasticity), the environment
-  (`environment`, `environment_history`, `reference`, `since_change`)
-  and the `settings`; with `loci`, also `allele_frequency`, an array of
-  sites x species x loci with the frequency of allele 1 in each
-  population at the last step. `NA` where a population is absent;
+  fewer than two individuals), the mean phenotype (`phenotype`), the
+  mean plastic part (`plastic`, zero without plasticity; with it, also
+  `plastic_history` at `record_steps`), the environment (`environment`,
+  `environment_history` and `since_change`, which follow `env_time`, and
+  `reference`, which with plasticity is \\E_0\\) and the `settings`;
+  with `loci`, also `allele_frequency`, an array of sites x species x
+  loci with the frequency of allele 1 in each population at the last
+  step. `NA` where a population is absent;
 
 - `demography`: a matrix with one row per recorded step and the sums,
   over the steps since the previous record, of the number of `steps`,
@@ -137,9 +163,10 @@ a list with `abundance` (sites x species at the last step), `history`
   recorded step, one row per individual, with its `id` (an integer that
   no other individual of the run takes), `site`, `species`,
   `breeding_value`, `phenotype` and `microsite_env` (the environment of
-  its microsite; with selection on fecundity, that of its site), and its
-  realised fitness over the next time step: with selection on survival,
-  `survived` (`TRUE` if it is alive after the survival of that step) and
+  its microsite; with selection on fecundity, that of its site), with
+  plasticity also `plastic` (its plastic part), and its realised fitness
+  over the next time step: with selection on survival, `survived`
+  (`TRUE` if it is alive after the survival of that step) and
   `offspring` (the offspring of which it is the mother that settle in
   that step); with selection on fecundity, `offspring` (its Poisson
   number of offspring) and `recruits` (those of them that win a
@@ -160,10 +187,11 @@ they read the means and variances of the populations, not the snapshots.
 ## Details
 
 The breeding value \\a\\ of an individual is inherited (see the section
-Inheritance) and its phenotype is \\z = a + \epsilon\\, with \\\epsilon
-\sim N(0, V_E)\\ drawn once, when the individual takes its microsite
-(`env_var` of `evolution`). The fitness of a phenotype in the
-environment \\E\\ is the Gaussian response of
+Inheritance) and its phenotype is \\z = a + b (e - E_0) + \epsilon\\,
+with \\\epsilon \sim N(0, V_E)\\ drawn once, when the individual takes
+its microsite (`env_var` of `evolution`), and a plastic part that is
+zero by default (see the section Plasticity). The fitness of a phenotype
+in the environment \\E\\ is the Gaussian response of
 [`growth_rates()`](https://provetelab.org/comdynamite/reference/growth_rates.md),
 \$\$f(z, E) = \exp\left(-\frac{(z - E)^2}{2 \sigma^2}\right),\$\$ with
 the niche breadth \\\sigma\\ of the species in `traits`, or the width
@@ -188,9 +216,13 @@ generations. At each time step, in this order:
 2.  **Survival.** Each individual survives with probability \\(1 - d)
     f(z, e)\\, where \\d\\ is `mortality` and \\e\\ the environment of
     its own microsite: that of the site plus a deviation drawn once, at
-    the start, from \\N(0, s^2)\\ with \\s\\ the `microsite_sd`. The
-    phenotype and the microsite of an individual do not change, so
-    neither does its survival probability.
+    the start, from \\N(0, s^2)\\ with \\s\\ the `microsite_sd`. In an
+    environment that is constant in time, the phenotype and the
+    microsite of an individual do not change, so neither does its
+    survival probability; with `env_time`, the environment of a
+    microsite is that of its site at the step plus its deviation, and
+    the survival probability of every individual is computed again at
+    each step.
 
 3.  **Births.** With \\N_j\\ survivors of all species in site \\j\\,
     each of them contributes \\1 - N_j / K\\ (0 when \\N_j \ge K\\),
@@ -251,7 +283,8 @@ with `mortality = 1`. At each time step, which is one generation:
 
 1.  **Reproduction.** Each individual leaves a Poisson number of
     offspring with mean \\r\_{max} f(z, E)\\, with \\r\_{max}\\ of its
-    species in `traits` and \\E\\ the environment of its site.
+    species in `traits` and \\E\\ the environment of its site at that
+    step.
 
 2.  **Dispersal.** Each offspring leaves its site with probability
     `dispersal` (that of its species when one per species is given) and
@@ -324,11 +357,115 @@ frequencies of the haploid loci \\l\\ and \\l + n\\.
 The other settings of
 [`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md)
 describe the dynamics of population means and have no place here:
-`ne_ratio`, `plasticity`, `steps_per_generation`, `founder`,
-`immigrant_selection` and `variance_selection` must keep their defaults,
-and several traits (covariance matrices) are not available; the function
-stops otherwise. Drift, founder effects, the loss of variance to
-selection and the selection of immigrants follow from the individuals.
+`ne_ratio`, `steps_per_generation`, `founder`, `immigrant_selection` and
+`variance_selection` must keep their defaults; the function stops
+otherwise. Drift, founder effects, the loss of variance to selection and
+the selection of immigrants follow from the individuals.
+
+## Environment in time
+
+By default the environment of each site is that of the `landscape`,
+constant in time. As in
+[`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md),
+`env_time` gives it at every step, as a matrix of sites x steps, and
+`env` gives the environment of the sites in place of that of the
+landscape, with one column per axis of the niche. With `env_time`, the
+environment of step 1 is its first column. In the output, `environment`,
+`environment_history` and `since_change` of `evolution` follow the
+environment of each step.
+
+## Plasticity
+
+With `plasticity` in
+[`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md),
+the phenotype has a plastic part \\b (e - E_0)\\: a linear reaction norm
+with slope \\b\\ (one value or one per species) around the reference
+environment \\E_0\\, the mean environment of the sites at the first
+step, as in the population engine. The environment \\e\\ is that of the
+microsite of the individual with selection on survival (the microsite
+deviations included) and that of its site with selection on fecundity.
+`plasticity` in
+[`individual_control()`](https://provetelab.org/comdynamite/reference/individual_control.md)
+sets when it acts:
+
+- `"developmental"` (the default): \\e\\ is the environment at the step
+  in which the individual settles (the first step for the founders), and
+  its plastic part is fixed for life. After a change of the environment,
+  the individuals that were already there keep the phenotype of the
+  environment in which they developed. With selection on fecundity, a
+  recruit develops in the environment of the step of its lottery and
+  reproduces in that of the next step.
+
+- `"labile"`: the plastic part is computed again at each step from the
+  environment of that step, as in the population engine, where the
+  plastic response is immediate and reversible.
+
+The plastic part is not inherited. In an environment constant in time
+the two settings give the same run. In the output, `genetic`, `plastic`
+and `phenotype` of `evolution` are the means of the breeding values, of
+the plastic parts and of the phenotypes of the individuals of each
+population, and `plastic_history` keeps the mean plastic part at the
+recorded steps, which
+[`maladaptation()`](https://provetelab.org/comdynamite/reference/maladaptation.md)
+and
+[`trait_change()`](https://provetelab.org/comdynamite/reference/trait_change.md)
+read.
+
+## Several traits
+
+With a niche of several axes (a list of `traits`, one per axis, and an
+`env` with one column per axis, as in
+[`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md)),
+every individual has one trait per axis: its optimum on that axis.
+`genetic_var` and `env_var` of
+[`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md)
+are then covariance matrices \\G\\ and \\E\\ (or one per species), which
+need not be proportional, and `plasticity` takes one value, one per
+trait or a matrix of species x traits. The fitness of a vector of
+phenotypes \\z\\ in the environment \\e\\ is the multivariate Gaussian
+\$\$f(z, e) = \exp\left(-\frac{1}{2} d^\top \Omega^{-1} d\right), \quad
+d = z - e,\$\$ over the axes with a finite niche breadth, with
+\\\Omega\\ the diagonal matrix of the squared niche breadths or, with
+[`niche_correlation()`](https://provetelab.org/comdynamite/reference/niche_correlation.md),
+\\\Omega = D R D\\ as in
+[`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md).
+An axis with `sigma = Inf` exerts no selection: its trait changes by
+drift and through its genetic covariance with the selected traits. With
+selection on fecundity, \\r\_{max}\\ is the product over the axes.
+Founders have the optima of their species plus a deviation from \\N(0,
+G)\\; with sexual inheritance an offspring has the midparent values plus
+a segregation deviation from \\N(0, G / 2)\\, and with clonal
+inheritance the values of its mother. The environmental deviation of the
+phenotype is from \\N(0, E)\\. `mutation_var` is not available with
+several traits, and neither is `omega` of
+[`individual_control()`](https://provetelab.org/comdynamite/reference/individual_control.md):
+the widths are the `sigma` of each axis. `microsite_sd` applies to every
+axis, with independent deviations. `env_time` is a list with one matrix
+(sites x steps) per axis, or an array of sites x steps x axes.
+
+With `loci`, `effect` is a matrix of loci x traits, the effect of one
+copy of allele 1 of each locus on each trait, of any sign (pleiotropy).
+The founders are drawn from `frequency`, which is needed, and the origin
+of each species is set so that the expected breeding values of its
+founders are its optima on every axis (`origin` of `loci` is not used).
+The breeding values are the origin plus the effects of the copies of
+allele 1, so that under Hardy-Weinberg proportions and linkage
+equilibrium \\G = 2 \sum_l p_l (1 - p_l) e_l e_l^\top\\, with \\e_l\\
+the row of `effect` of locus \\l\\; recombination and mutation are as
+with one trait.
+
+The `evolution` of the output is then as that of
+[`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md)
+with several traits: `genetic`, `plastic` and `phenotype` are arrays of
+sites x species x traits, `history` of sites x species x traits x
+recorded steps, `environment` a matrix of sites x axes, and
+`genetic_var`, `env_var` and `plasticity` are those of each species
+(with `loci`, `genetic_var` is the matrix that the frequencies of the
+founders give). `genetic_variance` has the variance of the breeding
+values of each population on each trait and `genetic_covariance` their
+covariance matrix (sites x species x traits x traits) at the last step.
+In the snapshots, the breeding value, the phenotype, the plastic part
+and the environment have one column per axis, named with the axis.
 
 ## References
 
@@ -452,4 +589,22 @@ round(sim2$evolution$genetic_variance, 1)
 #> site14 0.6 6.7
 #> site15 2.9 4.3
 #> site16 4.1 1.7
+# two traits with a genetic correlation, plasticity on the first and an environment that
+# changes on the first axis at step 11; the second axis exerts no selection
+niche <- list(axis1 = traits,
+              axis2 = data.frame(optimum = c(0, 0), sigma = Inf, r_max = 1,
+                                 row.names = c("sp1", "sp2")))
+env <- data.frame(axis1 = ls$env, axis2 = 0)
+env_time <- list(axis1 = cbind(matrix(ls$env, 16, 10), matrix(ls$env + 10, 16, 20)),
+                 axis2 = matrix(0, 16, 30))
+sim3 <- simulate_individuals(
+  ls, niche, initial, dispersal = 0.05, n_steps = 30, record_steps = c(10, 30),
+  env = env, env_time = env_time,
+  evolution = evolution_control(genetic_var = matrix(c(4, 2, 2, 4), 2), env_var = 1,
+                                plasticity = c(0.3, 0)),
+  control = individual_control(selection = "fecundity", microsites = 40,
+                               plasticity = "labile"))
+round(sim3$evolution$genetic["site1", "sp1", ], 1)
+#> axis1 axis2 
+#>  46.1  -1.6 
 ```

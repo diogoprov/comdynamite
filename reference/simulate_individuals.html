@@ -60,6 +60,7 @@ mc_sim, so that the functions for simulations of simulate_metacommunity() apply.
     <li><a class="dropdown-item" href="../articles/nesting-map.html">Nesting map</a></li>
     <li><a class="dropdown-item" href="../articles/validation.html">Validating the model of Thompson et al. (2020)</a></li>
     <li><a class="dropdown-item" href="../articles/validation-gradient.html">Validating the methods of Leibold et al. (2010) and Peres-Neto et al. (2012)</a></li>
+    <li><a class="dropdown-item" href="../articles/validation-individuals.html">Plasticity and several traits in the individual-based engine</a></li>
     <li><a class="dropdown-item" href="../articles/replication-leibold.html">Replicating Leibold et al. (2019)</a></li>
     <li><a class="dropdown-item" href="../articles/replication-urban.html">Replicating Urban &amp; De Meester (2009)</a></li>
     <li><a class="dropdown-item" href="../articles/replication-disturbance.html">Replicating Hajian-Forooshani &amp; Chase (2026)</a></li>
@@ -106,7 +107,9 @@ fate of the individuals rather than from equations for the mean. The output has 
 <span>  disturbance <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  evolution <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  control <span class="op">=</span> <span class="fu"><a href="individual_control.html">individual_control</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>  pool_from <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  pool_from <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  env <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  env_time <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -117,13 +120,15 @@ fate of the individuals rather than from equations for the mean. The output has 
 <dl><dt id="arg-landscape">landscape<a class="anchor" aria-label="anchor" href="#arg-landscape"></a></dt>
 <dd><p>An <code>mc_landscape</code> object, from <code><a href="landscape_implicit.html">landscape_implicit()</a></code>, <code><a href="landscape_grid.html">landscape_grid()</a></code>,
 <code><a href="landscape_points.html">landscape_points()</a></code> or <code><a href="landscape_matrix.html">landscape_matrix()</a></code>. Its <code>env</code> is the environment of each site,
-constant through time, and its <code>dispersal</code> the kernel among sites.</p></dd>
+constant through time unless <code>env_time</code> is given, and its <code>dispersal</code> the kernel among
+sites.</p></dd>
 
 
 <dt id="arg-traits">traits<a class="anchor" aria-label="anchor" href="#arg-traits"></a></dt>
 <dd><p>Data frame of species traits from <code><a href="species_traits.html">species_traits()</a></code>, with the columns
 <code>optimum</code>, <code>sigma</code> and <code>r_max</code> and one row per species. <code>r_max</code> is used with
-<code>selection = "fecundity"</code> only.</p></dd>
+<code>selection = "fecundity"</code> only. For a niche of several axes, a list with one such data
+frame per axis, also from <code><a href="niche_correlation.html">niche_correlation()</a></code> (see the section Several traits).</p></dd>
 
 
 <dt id="arg-initial">initial<a class="anchor" aria-label="anchor" href="#arg-initial"></a></dt>
@@ -156,8 +161,9 @@ value between 0 and 1 (0, the default, for none), or a matrix of sites x steps, 
 
 <dt id="arg-evolution">evolution<a class="anchor" aria-label="anchor" href="#arg-evolution"></a></dt>
 <dd><p>Genetic settings from <code><a href="evolution_control.html">evolution_control()</a></code>: <code>genetic_var</code>, <code>env_var</code>,
-<code>mutation_var</code> and <code>loci</code> are used (see the section Inheritance). <code>NULL</code> (the default)
-is <code>evolution_control(genetic_var = 0)</code>: no genetic or environmental variance.</p></dd>
+<code>plasticity</code>, <code>mutation_var</code> and <code>loci</code> are used (see the sections Inheritance,
+Plasticity and Several traits). <code>NULL</code> (the default) is
+<code>evolution_control(genetic_var = 0)</code>: no genetic or environmental variance.</p></dd>
 
 
 <dt id="arg-control">control<a class="anchor" aria-label="anchor" href="#arg-control"></a></dt>
@@ -172,6 +178,21 @@ default) for no restriction. Until that step the site is not a destination for t
 offspring of the species, which stay in the site of their mother, and <code>initial</code> must have
 no individuals of the species there.</p></dd>
 
+
+<dt id="arg-env">env<a class="anchor" aria-label="anchor" href="#arg-env"></a></dt>
+<dd><p>Optional environment of the sites, as in <code><a href="simulate_metacommunity.html">simulate_metacommunity()</a></code>: a data
+frame or matrix with one row per site and one column per axis of the niche. <code>NULL</code> (the
+default) for the <code>env</code> of the landscape; needed with a list of <code>traits</code>, unless the
+landscape carries the axes.</p></dd>
+
+
+<dt id="arg-env-time">env_time<a class="anchor" aria-label="anchor" href="#arg-env-time"></a></dt>
+<dd><p>Optional environment through time, as in <code><a href="simulate_metacommunity.html">simulate_metacommunity()</a></code>: a
+numeric matrix with one row per site and at least <code>n_steps</code> columns or, with several
+axes, a list with one such matrix per column of <code>env</code> (or an array of sites x steps x
+axes). <code>NULL</code> (the default) for an environment constant in time. See the section
+Environment in time.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -182,8 +203,10 @@ without <code>record_steps</code>), <code>record_steps</code>, <code>n_steps</co
 (<code>genetic</code>) and at <code>record_steps</code> (<code>history</code>), the variance of the breeding values among
 its individuals (\(n - 1\) in the denominator; <code>genetic_variance</code> and
 <code>variance_history</code>; <code>NA</code> for fewer than two individuals), the mean phenotype
-(<code>phenotype</code>), <code>plastic</code> (zero: there is no plasticity), the environment
-(<code>environment</code>, <code>environment_history</code>, <code>reference</code>, <code>since_change</code>) and the <code>settings</code>;
+(<code>phenotype</code>), the mean plastic part (<code>plastic</code>, zero without plasticity; with it,
+also <code>plastic_history</code> at <code>record_steps</code>), the environment (<code>environment</code>,
+<code>environment_history</code> and <code>since_change</code>, which follow <code>env_time</code>, and <code>reference</code>,
+which with plasticity is \(E_0\)) and the <code>settings</code>;
 with <code>loci</code>, also <code>allele_frequency</code>, an array of sites x species x loci with the
 frequency of allele 1 in each population at the last step. <code>NA</code> where a population is
 absent;</p></li>
@@ -197,7 +220,8 @@ and <code>deaths</code>; with selection on fecundity, also <code>offspring</code
 <li><p><code>individuals</code>: with <code>snapshots = TRUE</code>, a list with one data frame per recorded step,
 one row per individual, with its <code>id</code> (an integer that no other individual of the run
 takes), <code>site</code>, <code>species</code>, <code>breeding_value</code>, <code>phenotype</code> and <code>microsite_env</code> (the
-environment of its microsite; with selection on fecundity, that of its site), and its
+environment of its microsite; with selection on fecundity, that of its site), with
+plasticity also <code>plastic</code> (its plastic part), and its
 realised fitness over the next time step: with selection on survival, <code>survived</code>
 (<code>TRUE</code> if it is alive after the survival of that step) and <code>offspring</code> (the offspring
 of which it is the mother that settle in that step); with selection on fecundity,
@@ -212,9 +236,10 @@ they read the means and variances of the populations, not the snapshots.</p>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The breeding value \(a\) of an individual is inherited (see the section Inheritance)
-and its phenotype is \(z = a + \epsilon\), with
+and its phenotype is \(z = a + b (e - E_0) + \epsilon\), with
 \(\epsilon \sim N(0, V_E)\) drawn once, when the individual takes its
-microsite (<code>env_var</code> of <code>evolution</code>). The fitness of a phenotype in the environment
+microsite (<code>env_var</code> of <code>evolution</code>), and a plastic part that is zero by default (see the
+section Plasticity). The fitness of a phenotype in the environment
 \(E\) is the Gaussian response of <code><a href="growth_rates.html">growth_rates()</a></code>,
 $$f(z, E) = \exp\left(-\frac{(z - E)^2}{2 \sigma^2}\right),$$
 with the niche breadth \(\sigma\) of the species in <code>traits</code>, or the width
@@ -230,8 +255,11 @@ width. Two life cycles are available, chosen by <code>selection</code> in <code>
 time step, in this order:</p><ol><li><p><strong>Disturbance.</strong> Each site loses all its individuals with probability <code>disturbance</code>.</p></li>
 <li><p><strong>Survival.</strong> Each individual survives with probability \((1 - d) f(z, e)\), where \(d\) is <code>mortality</code> and \(e\) the environment of its own
 microsite: that of the site plus a deviation drawn once, at the start, from
-\(N(0, s^2)\) with \(s\) the <code>microsite_sd</code>. The phenotype and the
-microsite of an individual do not change, so neither does its survival probability.</p></li>
+\(N(0, s^2)\) with \(s\) the <code>microsite_sd</code>. In an environment that
+is constant in time, the phenotype and the microsite of an individual do not change, so
+neither does its survival probability; with <code>env_time</code>, the environment of a microsite
+is that of its site at the step plus its deviation, and the survival probability of
+every individual is computed again at each step.</p></li>
 <li><p><strong>Births.</strong> With \(N_j\) survivors of all species in site \(j\), each of them
 contributes \(1 - N_j / K\) (0 when \(N_j \ge K\)), where
 \(K\) is <code>capacity</code>. The offspring assigned to site \(p\) number
@@ -278,7 +306,7 @@ normalised by source, as in the rest of the package, and sites at the edge recei
 in <code>recruitment = "lottery"</code> of <code><a href="simulate_metacommunity.html">simulate_metacommunity()</a></code> with <code>mortality = 1</code>. At each
 time step, which is one generation:</p><ol><li><p><strong>Reproduction.</strong> Each individual leaves a Poisson number of offspring with mean
 \(r_{max} f(z, E)\), with \(r_{max}\) of its species in <code>traits</code>
-and \(E\) the environment of its site.</p></li>
+and \(E\) the environment of its site at that step.</p></li>
 <li><p><strong>Dispersal.</strong> Each offspring leaves its site with probability <code>dispersal</code> (that of its
 species when one per species is given) and reaches another one drawn from the kernel of
 the landscape; one drawn to a site that <code>pool_from</code> has not yet opened to its species
@@ -329,11 +357,89 @@ is the mean of the alleles and whose environment runs from 0 to 1, are
 adds 100 / 20 = 5). In the output, the <code>allele_frequency</code> of locus \(l\) is then the mean
 of the frequencies of the haploid loci \(l\) and \(l + n\).</p>
 <p>The other settings of <code><a href="evolution_control.html">evolution_control()</a></code> describe the dynamics of population means and
-have no place here: <code>ne_ratio</code>, <code>plasticity</code>, <code>steps_per_generation</code>, <code>founder</code>,
-<code>immigrant_selection</code> and <code>variance_selection</code> must keep their defaults, and several traits
-(covariance matrices) are not available; the function stops otherwise. Drift, founder
-effects, the loss of variance to selection and the selection of immigrants follow from the
-individuals.</p>
+have no place here: <code>ne_ratio</code>, <code>steps_per_generation</code>, <code>founder</code>, <code>immigrant_selection</code>
+and <code>variance_selection</code> must keep their defaults; the function stops otherwise. Drift,
+founder effects, the loss of variance to selection and the selection of immigrants follow
+from the individuals.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="environment-in-time">Environment in time<a class="anchor" aria-label="anchor" href="#environment-in-time"></a></h2>
+
+
+<p>By default the environment of each site is that of the <code>landscape</code>, constant in time. As
+in <code><a href="simulate_metacommunity.html">simulate_metacommunity()</a></code>, <code>env_time</code> gives it at every step, as a matrix of sites x
+steps, and <code>env</code> gives the environment of the sites in place of that of the landscape, with
+one column per axis of the niche. With <code>env_time</code>, the environment of step 1 is its first
+column. In the output, <code>environment</code>, <code>environment_history</code> and <code>since_change</code> of
+<code>evolution</code> follow the environment of each step.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="plasticity">Plasticity<a class="anchor" aria-label="anchor" href="#plasticity"></a></h2>
+
+
+<p>With <code>plasticity</code> in <code><a href="evolution_control.html">evolution_control()</a></code>, the phenotype has a plastic part
+\(b (e - E_0)\): a linear reaction norm with slope \(b\) (one value or
+one per species) around the reference environment \(E_0\), the mean environment of
+the sites at the first step, as in the population engine. The environment \(e\) is
+that of the microsite of the individual with selection on survival (the microsite
+deviations included) and that of its site with selection on fecundity. <code>plasticity</code> in
+<code><a href="individual_control.html">individual_control()</a></code> sets when it acts:</p><ul><li><p><code>"developmental"</code> (the default): \(e\) is the environment at the step in which the
+individual settles (the first step for the founders), and its plastic part is fixed for
+life. After a change of the environment, the individuals that were already there keep
+the phenotype of the environment in which they developed. With selection on fecundity,
+a recruit develops in the environment of the step of its lottery and reproduces in that
+of the next step.</p></li>
+<li><p><code>"labile"</code>: the plastic part is computed again at each step from the environment of that
+step, as in the population engine, where the plastic response is immediate and
+reversible.</p></li>
+</ul><p>The plastic part is not inherited. In an environment constant in time the two settings
+give the same run. In the output, <code>genetic</code>, <code>plastic</code> and <code>phenotype</code> of <code>evolution</code> are
+the means of the breeding values, of the plastic parts and of the phenotypes of the
+individuals of each population, and <code>plastic_history</code> keeps the mean plastic part at the
+recorded steps, which <code><a href="maladaptation.html">maladaptation()</a></code> and <code><a href="trait_change.html">trait_change()</a></code> read.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="several-traits">Several traits<a class="anchor" aria-label="anchor" href="#several-traits"></a></h2>
+
+
+<p>With a niche of several axes (a list of <code>traits</code>, one per axis, and an <code>env</code> with one
+column per axis, as in <code><a href="simulate_metacommunity.html">simulate_metacommunity()</a></code>), every individual has one trait per
+axis: its optimum on that axis. <code>genetic_var</code> and <code>env_var</code> of <code><a href="evolution_control.html">evolution_control()</a></code> are
+then covariance matrices \(G\) and \(E\) (or one per species), which need not
+be proportional, and <code>plasticity</code> takes one value, one per trait or a matrix of species x
+traits. The fitness of a vector of phenotypes \(z\) in the environment \(e\) is
+the multivariate Gaussian
+$$f(z, e) = \exp\left(-\frac{1}{2} d^\top \Omega^{-1} d\right), \quad d = z - e,$$
+over the axes with a finite niche breadth, with \(\Omega\) the diagonal matrix
+of the squared niche breadths or, with <code><a href="niche_correlation.html">niche_correlation()</a></code>,
+\(\Omega = D R D\) as in <code><a href="evolution_control.html">evolution_control()</a></code>. An axis with
+<code>sigma = Inf</code> exerts no selection: its trait changes by drift and through its genetic
+covariance with the selected traits. With selection on fecundity, \(r_{max}\) is
+the product over the axes. Founders have the optima of their species plus a deviation
+from \(N(0, G)\); with sexual inheritance an offspring has the midparent values
+plus a segregation deviation from \(N(0, G / 2)\), and with clonal
+inheritance the values of its mother. The environmental deviation of the phenotype is
+from \(N(0, E)\). <code>mutation_var</code> is not available with several traits, and
+neither is <code>omega</code> of <code><a href="individual_control.html">individual_control()</a></code>: the widths are the <code>sigma</code> of each axis.
+<code>microsite_sd</code> applies to every axis, with independent deviations. <code>env_time</code> is a list
+with one matrix (sites x steps) per axis, or an array of sites x steps x axes.</p>
+<p>With <code>loci</code>, <code>effect</code> is a matrix of loci x traits, the effect of one copy of allele 1 of
+each locus on each trait, of any sign (pleiotropy). The founders are drawn from
+<code>frequency</code>, which is needed, and the origin of each species is set so that the expected
+breeding values of its founders are its optima on every axis (<code>origin</code> of <code>loci</code> is not
+used). The breeding values are the origin plus the effects of the copies of allele 1, so
+that under Hardy-Weinberg proportions and linkage equilibrium \(G = 2 \sum_l p_l (1 -
+p_l) e_l e_l^\top\), with \(e_l\) the row of
+<code>effect</code> of locus \(l\); recombination and mutation are as with one trait.</p>
+<p>The <code>evolution</code> of the output is then as that of <code><a href="simulate_metacommunity.html">simulate_metacommunity()</a></code> with several
+traits: <code>genetic</code>, <code>plastic</code> and <code>phenotype</code> are arrays of sites x species x traits,
+<code>history</code> of sites x species x traits x recorded steps, <code>environment</code> a matrix of sites x
+axes, and <code>genetic_var</code>, <code>env_var</code> and <code>plasticity</code> are those of each species (with
+<code>loci</code>, <code>genetic_var</code> is the matrix that the frequencies of the founders give).
+<code>genetic_variance</code> has the variance of the breeding values of each population on each
+trait and <code>genetic_covariance</code> their covariance matrix (sites x species x traits x
+traits) at the last step. In the snapshots, the breeding value, the phenotype, the
+plastic part and the environment have one column per axis, named with the axis.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -447,6 +553,24 @@ genetic settings.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> site14 0.6 6.7</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> site15 2.9 4.3</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> site16 4.1 1.7</span>
+<span class="r-in"><span><span class="co"># two traits with a genetic correlation, plasticity on the first and an environment that</span></span></span>
+<span class="r-in"><span><span class="co"># changes on the first axis at step 11; the second axis exerts no selection</span></span></span>
+<span class="r-in"><span><span class="va">niche</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>axis1 <span class="op">=</span> <span class="va">traits</span>,</span></span>
+<span class="r-in"><span>              axis2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>optimum <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>, sigma <span class="op">=</span> <span class="cn">Inf</span>, r_max <span class="op">=</span> <span class="fl">1</span>,</span></span>
+<span class="r-in"><span>                                 row.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sp1"</span>, <span class="st">"sp2"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">env</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>axis1 <span class="op">=</span> <span class="va">ls</span><span class="op">$</span><span class="va">env</span>, axis2 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">env_time</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>axis1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="va">ls</span><span class="op">$</span><span class="va">env</span>, <span class="fl">16</span>, <span class="fl">10</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="va">ls</span><span class="op">$</span><span class="va">env</span> <span class="op">+</span> <span class="fl">10</span>, <span class="fl">16</span>, <span class="fl">20</span><span class="op">)</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>                 axis2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">16</span>, <span class="fl">30</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">sim3</span> <span class="op">&lt;-</span> <span class="fu">simulate_individuals</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">ls</span>, <span class="va">niche</span>, <span class="va">initial</span>, dispersal <span class="op">=</span> <span class="fl">0.05</span>, n_steps <span class="op">=</span> <span class="fl">30</span>, record_steps <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">30</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  env <span class="op">=</span> <span class="va">env</span>, env_time <span class="op">=</span> <span class="va">env_time</span>,</span></span>
+<span class="r-in"><span>  evolution <span class="op">=</span> <span class="fu"><a href="evolution_control.html">evolution_control</a></span><span class="op">(</span>genetic_var <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">4</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span>, env_var <span class="op">=</span> <span class="fl">1</span>,</span></span>
+<span class="r-in"><span>                                plasticity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.3</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  control <span class="op">=</span> <span class="fu"><a href="individual_control.html">individual_control</a></span><span class="op">(</span>selection <span class="op">=</span> <span class="st">"fecundity"</span>, microsites <span class="op">=</span> <span class="fl">40</span>,</span></span>
+<span class="r-in"><span>                               plasticity <span class="op">=</span> <span class="st">"labile"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">sim3</span><span class="op">$</span><span class="va">evolution</span><span class="op">$</span><span class="va">genetic</span><span class="op">[</span><span class="st">"site1"</span>, <span class="st">"sp1"</span>, <span class="op">]</span>, <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> axis1 axis2 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  46.1  -1.6 </span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
