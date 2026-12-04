@@ -81,6 +81,29 @@ in the same step as the environment, whereas the developmental one
 followed the replacement of the individuals alive before the change,
 within 1.6% of that expectation.
 
+Within demes, the realised covariance of breeding values was 2% to 6%
+larger than the genic matrix 2 \sum_l \hat p_l (1 - \hat p_l) e_l
+e_l^\top computed from the allele frequencies of the same individuals. A
+post hoc analysis
+(`data-raw/validation_individuals_realised_g_posthoc.R`), added after
+seeing this excess and with its criteria fixed before running, showed
+that it is a property of the estimators, not of the engine. Fathers are
+drawn among the adults of the mother’s site, the mother included, so
+with no selection the 2N gene copies of a locus are independent draws
+from the allele frequency of the parents. The realised covariance, with
+N - 1 in the denominator, is then unbiased, whereas the genic matrix
+from the frequencies of the offspring themselves carries one more round
+of sampling and has expectation 1 - 1/2N times the true value, so the
+expected ratio is 2N/(2N - 1). With 20 loci and 50,000 to 200,000 demes
+of 5 to 100 individuals, the ratio was within 0.05% of 2N/(2N - 1) for
+every N (largest deviation 1.1 standard errors), and the same held with
+a single locus, where there is no linkage disequilibrium (largest
+deviation 1.2 standard errors). A first run with 50 times fewer demes
+had failed its tolerance of 1% at N = 10 (+1.6%), a tolerance smaller
+than the standard error of that run. The genic matrix of a small deme
+therefore underestimates the variance among its individuals by a factor
+of 1 - 1/2N, 5% with N = 10.
+
 ## A difference between the engines
 
 V7 passed, but the individual-based engine gave a divergence about 6%
@@ -110,14 +133,15 @@ residents and immigrants, each reweighted by its mean fitness and
 shifted by its own response before the offspring form one class,
 reproduced the excess of the individual-based engine within about one
 percentage point. The remaining point agrees with the realised
-covariance of breeding values within sites, slightly above G. With
-clonal inheritance, immigrant lineages keep their identity and the
-excess rose to 34% and 16% (m = 0.02). Selecting immigrants before
-mixing in the population engine overshoots the individual-based engine
-with sexual inheritance, because recombination dilutes the immigrant
-group after one generation. With moderate migration between divergent
-sites, the population engine with its defaults therefore seems to
-underestimate the equilibrium divergence by a few percent.
+covariance of breeding values within sites, which exceeds the genic G by
+2N/(2N - 1) (previous section). With clonal inheritance, immigrant
+lineages keep their identity and the excess rose to 34% and 16% (m =
+0.02). Selecting immigrants before mixing in the population engine
+overshoots the individual-based engine with sexual inheritance, because
+recombination dilutes the immigrant group after one generation. With
+moderate migration between divergent sites, the population engine with
+its defaults therefore seems to underestimate the equilibrium divergence
+by a few percent.
 
 ## Using the settings
 

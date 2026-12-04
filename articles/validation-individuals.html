@@ -264,6 +264,29 @@ difference is 1.4%. In V8 the labile phenotype changed in the same step
 as the environment, whereas the developmental one followed the
 replacement of the individuals alive before the change, within 1.6% of
 that expectation.</p>
+<p>Within demes, the realised covariance of breeding values was 2% to 6%
+larger than the genic matrix <span class="math inline">2 \sum_l \hat p_l
+(1 - \hat p_l) e_l e_l^\top</span> computed from the allele frequencies
+of the same individuals. A post hoc analysis
+(<code>data-raw/validation_individuals_realised_g_posthoc.R</code>),
+added after seeing this excess and with its criteria fixed before
+running, showed that it is a property of the estimators, not of the
+engine. Fathers are drawn among the adults of the mother’s site, the
+mother included, so with no selection the <span class="math inline">2N</span> gene copies of a locus are independent
+draws from the allele frequency of the parents. The realised covariance,
+with <span class="math inline">N - 1</span> in the denominator, is then
+unbiased, whereas the genic matrix from the frequencies of the offspring
+themselves carries one more round of sampling and has expectation <span class="math inline">1 - 1/2N</span> times the true value, so the
+expected ratio is <span class="math inline">2N/(2N - 1)</span>. With 20
+loci and 50,000 to 200,000 demes of 5 to 100 individuals, the ratio was
+within 0.05% of <span class="math inline">2N/(2N - 1)</span> for every
+<span class="math inline">N</span> (largest deviation 1.1 standard
+errors), and the same held with a single locus, where there is no
+linkage disequilibrium (largest deviation 1.2 standard errors). A first
+run with 50 times fewer demes had failed its tolerance of 1% at <span class="math inline">N = 10</span> (+1.6%), a tolerance smaller than the
+standard error of that run. The genic matrix of a small deme therefore
+underestimates the variance among its individuals by a factor of <span class="math inline">1 - 1/2N</span>, 5% with <span class="math inline">N
+= 10</span>.</p>
 </div>
 <div class="section level2">
 <h2 id="a-difference-between-the-engines">A difference between the engines<a class="anchor" aria-label="anchor" href="#a-difference-between-the-engines"></a>
@@ -335,7 +358,9 @@ residents and immigrants, each reweighted by its mean fitness and
 shifted by its own response before the offspring form one class,
 reproduced the excess of the individual-based engine within about one
 percentage point. The remaining point agrees with the realised
-covariance of breeding values within sites, slightly above <span class="math inline">G</span>. With clonal inheritance, immigrant
+covariance of breeding values within sites, which exceeds the genic
+<span class="math inline">G</span> by <span class="math inline">2N/(2N -
+1)</span> (previous section). With clonal inheritance, immigrant
 lineages keep their identity and the excess rose to 34% and 16% (<span class="math inline">m = 0.02</span>). Selecting immigrants before mixing
 in the population engine overshoots the individual-based engine with
 sexual inheritance, because recombination dilutes the immigrant group
