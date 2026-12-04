@@ -31,6 +31,18 @@
 #   Everything is reported, failures included; an analysis added after seeing the results is
 #   marked post hoc.
 #
+# Result (2026-12-03, single run, 38 seconds on 8 cores). No criterion or code was changed
+# after the criteria were committed. All three criteria passed.
+#   N = 10, expected 0.0731: L = 20 0.0728 (-0.4%), L = 100 0.0732 (+0.2%), L = 500 0.0732
+#   (+0.1%). N = 25, expected 0.3569: L = 20 0.3567 (-0.1%), L = 100 0.3554 (-0.4%),
+#   L = 500 0.3572 (+0.1%).
+#   C2: the ratios with 20 and 100 loci differed from those with 500 by at most 0.5%.
+#   C3: the largest deviation of the shape of G was 0.002.
+#   Without a criterion: the realised covariance within demes exceeded the genic matrix by
+#   5.4% to 6.2% (N = 10) and 1.7% to 2.7% (N = 25), with no trend in L; not explained here.
+#   Reading: with G_0 fixed, the erosion of G does not depend on the number of loci between
+#   20 and 500, and follows (1 - 1 / (2N))^(t + 1); 20 loci suffice for this purpose.
+#
 # Run from the root of the package: Rscript data-raw/validation_individuals_loci.R
 # The results are saved in data-raw/validation_individuals_loci.rds.
 

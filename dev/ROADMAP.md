@@ -776,6 +776,16 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    classes (residentes e imigrantes, cada uma selecionada antes de a recombinação as juntar)
    o reproduz a ~1 ponto; o ponto restante bate com a covariância realizada acima de G. Com
    herança clonal o excesso vai a 34%. Artigo `validation-individuals`.
+2zs. **Motor individual: convergência da erosão de G com o número de loci, feito em
+   2026-12-03** (`data-raw/validation_individuals_loci.R`; critérios C1 a C3 commitados antes,
+   ea51f4cb). G_0 fixo com 20, 100 e 500 loci, N = 10 e 25, 50 gerações: tr(G_t)/tr(G_0) a no
+   máximo 0,4% de (1 − 1/2N)^(t+1) (C1, limite 5%), diferenças entre L de no máximo 0,5% (C2,
+   limite 5%), forma de G mantida (C3, 0,002). 20 loci bastam para a erosão de G. Opção
+   futura, não implementada: o modelo infinitesimal com endogamia (Barton, Etheridge & Véber
+   2017, Theor. Popul. Biol. 118: 50–73, doi:10.1016/j.tpb.2017.06.001, conferido no
+   Crossref), com variância de segregação (G_0/2)(1 − F) pela coancestria dos pais; exige a
+   matriz de coancestria (ordem N² por população por geração). Só se os loci ficarem caros,
+   por exemplo com populações muito grandes.
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças
