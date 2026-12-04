@@ -30,8 +30,16 @@ test_that("V0: the defaults give the runs of the engine before these settings, b
   old <- readRDS(test_path("fixtures", "individuals_v0.rds"))
   cases <- individuals_v0_cases()
   expect_setequal(names(cases), names(old))
+  # the fixtures were made on macOS; elsewhere the kernel of the landscape and other results
+  # of floating-point functions can differ in the last bits, so the comparison allows that
+  same_platform <- Sys.info()[["sysname"]] == "Darwin"
   for (case in names(cases)) {
-    expect_identical(individuals_v0_strip(cases[[case]]()), old[[case]], info = case)
+    new <- individuals_v0_strip(cases[[case]]())
+    if (same_platform) {
+      expect_identical(new, old[[case]], info = case)
+    } else {
+      expect_equal(new, old[[case]], tolerance = 1e-10, info = case)
+    }
   }
 })
 
