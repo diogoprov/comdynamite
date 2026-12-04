@@ -28,8 +28,11 @@
   and the erosion of `G` with loci agree with their expectations; and the plastic part
   follows a change of the environment at once (labile) or as individuals are replaced
   (developmental). The equilibrium divergence between two sites was within 10% of the
-  population engine, but about 6% above it on both axes, a systematic difference only partly
-  explained by the realised genetic covariance within sites.
+  population engine, but about 6% above it on both axes. A post hoc analysis
+  (`data-raw/validation_individuals_v7_posthoc.R`) traced this to immigrants being selected
+  as a distinct group before recombination, which the population engine merges first: a
+  recursion with two classes, residents and immigrants, reproduced the excess within about
+  one percentage point, and the excess vanished without migration.
 
 - Habitat selection and the evolution of dispersal propensity, after McPeek et al. (2024).
   `simulate_metacommunity()` and `mc_dynamics()` gain `dispersal_rule`: with

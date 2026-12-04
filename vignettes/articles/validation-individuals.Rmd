@@ -79,14 +79,33 @@ the replacement of the individuals alive before the change, within 1.6% of that 
 
 V7 passed, but the individual-based engine gave a divergence about 6% larger than the
 population engine on both axes, with a standard error of 0.6%, so the difference is
-systematic rather than noise. The population engine was within 0.3% of the equilibrium of its
-own recursion. The two runs differ in demography, because the lottery of the individual-based
-engine is not available in the population engine with several traits, which used
-Beverton-Holt recruitment instead. An analysis after the run (not committed) showed that the
-realised covariance of breeding values within sites, slightly above \(G\), accounts for about
-two of the six percentage points; the rest is not explained. The population engine assumes a
-constant \(G\) within populations, whereas in the individual-based engine selection and
-immigration change it, which may account for part of the remainder. We did not test this.
+systematic rather than noise. The population engine was within 0.3% of the equilibrium
+\(d^*\) of its own recursion. An analysis after the run, not part of the validation
+(`data-raw/validation_individuals_v7_posthoc.R`), traced the difference to the way
+immigrants are selected. The ratio of the divergence to \(d^*\) on the two axes was:
+
+| Migration \(m\) | Individual-based engine | Two-class recursion | Population engine, `immigrant_selection = TRUE` |
+|---|---|---|---|
+| 0 | 1.007, 0.992 | | |
+| 0.005 | 1.033, 1.011 | 1.032, 1.020 | 1.059, 1.038 |
+| 0.02 | 1.072, 1.044 | 1.061, 1.051 | 1.141, 1.118 |
+| 0.05 | 1.050, 1.058 | 1.058, 1.054 | 1.185, 1.173 |
+| 0.1 | 1.031, 1.028 | 1.041, 1.039 | 1.212, 1.205 |
+
+The excess vanished without migration. In the individual-based engine, immigrants reproduce
+with their own breeding values, and their lower fitness reduces their fecundity before
+recombination merges them with residents, so they are selected as a distinct group. The
+population engine, by default, merges immigrants and residents into one mean and then selects
+it. A deterministic recursion with two Gaussian classes, residents and immigrants, each
+reweighted by its mean fitness and shifted by its own response before the offspring form one
+class, reproduced the excess of the individual-based engine within about one percentage
+point. The remaining point agrees with the realised covariance of breeding values within
+sites, slightly above \(G\). With clonal inheritance, immigrant lineages keep their identity
+and the excess rose to 34% and 16% (\(m = 0.02\)). Selecting immigrants before mixing in the
+population engine overshoots the individual-based engine with sexual inheritance, because
+recombination dilutes the immigrant group after one generation. With moderate migration
+between divergent sites, the population engine with its defaults therefore seems to
+underestimate the equilibrium divergence by a few percent.
 
 ## Using the settings
 

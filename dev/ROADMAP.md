@@ -771,9 +771,11 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    exatos (padrões idênticos bit a bit a afd362c9). V3 0,009; V4 0,493 contra 0,5; V5 forma
    0,011 e tr(B) −1,5%; V6 −6,3% (N = 10, previsto pelo sorteio dos fundadores) e −1,5% (N =
    25); V7 passa, mas o motor individual fica ~6% acima do populacional nos dois eixos (EP
-   0,6%), só ~2 pontos explicados pela covariância realizada; V8 passa. Aberto: explicar o
-   desvio de V7 (G constante no motor populacional contra G que muda com seleção e imigração;
-   demografia lottery contra Beverton-Holt). Artigo `validation-individuals`.
+   0,6%); V8 passa. Desvio de V7 explicado post hoc
+   (`data-raw/validation_individuals_v7_posthoc.R`): some sem migração, e uma recursão de duas
+   classes (residentes e imigrantes, cada uma selecionada antes de a recombinação as juntar)
+   o reproduz a ~1 ponto; o ponto restante bate com a covariância realizada acima de G. Com
+   herança clonal o excesso vai a 34%. Artigo `validation-individuals`.
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças
