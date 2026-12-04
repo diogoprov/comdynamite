@@ -1,0 +1,104 @@
+---
+title: "Plasticity and several traits in the individual-based engine"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+The individual-based engine, `simulate_individuals()`, follows every individual, so drift,
+founder effects and the erosion of genetic variance arise from the fate of the individuals
+rather than from equations for population means. It now takes three settings that the
+population engine, `simulate_metacommunity()`, already had: an environment that varies in
+time (`env_time`), phenotypic plasticity, and several traits with genetic and environmental
+covariance matrices. It also takes loci with effects on several traits, so that the genetic
+covariance matrix \(G\) is built from allele frequencies and erodes under drift. With these
+settings the individual-based engine can check the population engine where its assumptions
+are weakest: small populations, strong selection with migration, and genetic matrices that
+are not proportional to the phenotypic ones. This article describes the settings and reports
+their validation, with criteria fixed before running (`data-raw/validation_individuals_mv.R`).
+All data are simulated.
+
+## The settings
+
+The phenotype of an individual is
+\[
+z = a + b (e - E_0) + \epsilon,
+\]
+with \(a\) its breeding value, \(b\) the slope of the reaction norm (`plasticity` of
+`evolution_control()`), \(e\) the environment, \(E_0\) the mean environment of the sites at
+the first step, as in the population engine, and \(\epsilon\) an environmental deviation.
+`individual_control(plasticity = )` sets which environment enters:
+
+* `"developmental"` (the default): the environment of the microsite (selection on survival)
+  or of the site (selection on fecundity) in the step in which the individual settles, kept
+  for life. With overlapping generations, the plastic part of a population then follows a
+  change of the environment only as old individuals are replaced;
+* `"labile"`: the environment of each step, as in the population engine.
+
+The plastic part is not inherited. With `env_time`, survival probabilities and fecundities
+follow the environment of each step.
+
+With a list of `traits`, one per axis of the niche, the engine follows one trait per axis.
+`genetic_var` and `env_var` are then covariance matrices \(G\) and \(E\), with \(P = G + E\),
+and fitness is the multivariate Gaussian of the niche, which also accepts correlated axes
+(`niche_correlation()`) and axes with `sigma = Inf`, which exert no selection. Founders are
+drawn from \(N(0, G)\) around the optima, and, with sexual inheritance, an offspring has the
+mean of its parents plus a segregation deviation from \(N(0, G / 2)\). With `loci`, `effect`
+may be a matrix of loci x traits. Founders are then drawn from `frequency`, and
+\(G = 2 \sum_l p_l (1 - p_l) e_l e_l^\top\), with \(p_l\) the frequency and \(e_l\) the
+effects of locus \(l\), changes as the frequencies drift.
+
+## Criteria and results
+
+Nine criteria were fixed and committed before running. V0 to V2 are exact and are also tests
+of the package; V3 to V8 are statistical, with tolerances fixed in advance. Unless stated, the
+life cycle is selection on fecundity, inheritance is sexual and demes are isolated, so that
+they are replicates.
+
+| | Test | Result | Tolerance |
+|---|---|---|---|
+| V0 | Defaults (one trait, no `env_time`, no plasticity) against the engine before the change, 8 cases | identical | bit for bit |
+| V1 | `env_time` that repeats the environment against no `env_time` | identical | bit for bit |
+| V2 | Phenotype without variance against \(a + b(e - E_0)\), both kinds of plasticity | identical | bit for bit |
+| V3 | Within-deme covariance of breeding values against \(G\), 3 traits, no selection | largest deviation 0.009 | 0.1 |
+| V4 | Correlated response, ratio of changes on an unselected and a selected axis against \(G_{12}/G_{11} = 0.5\) | 0.493 | 10% |
+| V5 | Neutral divergence among demes of 25: shape of \(B\) against \(G\); \(\mathrm{tr}(B)\) against \(t\,\mathrm{tr}(G)/N\) | 0.011; 2.363 against 2.4 | 0.1; 15% |
+| V6 | Erosion of \(G\) with loci, \(\mathrm{tr}(G_t)/\mathrm{tr}(G_0)\) against \((1 - 1/2N)^t\), \(t = 50\) | \(N = 10\): 0.072 against 0.077; \(N = 25\): 0.359 against 0.364 | 10% |
+| V7 | Equilibrium divergence between two sites on two axes against the population engine | +5.8% and +5.6% | 10% |
+| V8 | Plastic part after a step change: labile; developmental with overlapping generations | exact; \(-0.2\%\) to \(+1.6\%\) | \(10^{-12}\); 15% |
+
+All criteria passed. In V6 the shape of \(G\) was also kept (largest deviation 0.005), as
+expected when drift changes all allele frequencies alike. The deficit of 6.3% with
+\(N = 10\) was anticipated in the criteria: the draw of the founders is one more round of
+sampling, and against \((1 - 1/2N)^{t + 1}\) the difference is 1.4%. In V8 the labile
+phenotype changed in the same step as the environment, whereas the developmental one followed
+the replacement of the individuals alive before the change, within 1.6% of that expectation.
+
+## A difference between the engines
+
+V7 passed, but the individual-based engine gave a divergence about 6% larger than the
+population engine on both axes, with a standard error of 0.6%, so the difference is
+systematic rather than noise. The population engine was within 0.3% of the equilibrium of its
+own recursion. The two runs differ in demography, because the lottery of the individual-based
+engine is not available in the population engine with several traits, which used
+Beverton-Holt recruitment instead. An analysis after the run (not committed) showed that the
+realised covariance of breeding values within sites, slightly above \(G\), accounts for about
+two of the six percentage points; the rest is not explained. The population engine assumes a
+constant \(G\) within populations, whereas in the individual-based engine selection and
+immigration change it, which may account for part of the remainder. We did not test this.
+
+## Using the settings
+
+```{r, eval = FALSE}
+ls <- landscape_grid(side = 3, disp_scale = 0.5)
+ev <- evolution_control(genetic_var = 0.5, env_var = 0.2, plasticity = 0.3)
+sim <- simulate_individuals(ls, traits, initial, dispersal = 0.05, n_steps = 200,
+                            evolution = ev, env_time = env_time,
+                            control = individual_control(plasticity = "developmental"))
+```
+
+Here `traits` comes from `species_traits()`, `initial` is a matrix of sites x species with
+whole numbers of individuals, and `env_time` is a matrix of sites x steps. For several traits,
+`traits` is a list with one table per axis, `env` has one column per axis, `env_time` is a
+list of matrices, and `genetic_var` and `env_var` are covariance matrices.

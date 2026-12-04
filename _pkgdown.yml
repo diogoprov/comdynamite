@@ -250,6 +250,7 @@ articles:
   - articles/nesting-map
   - articles/validation
   - articles/validation-gradient
+  - articles/validation-individuals
   - articles/replication-leibold
   - articles/replication-urban
   - articles/replication-disturbance

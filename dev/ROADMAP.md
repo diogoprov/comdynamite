@@ -762,6 +762,18 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    0,104), 30 contra 16 células fora de [0,98; 1,02] (artigo 30 e 17). Sem critério: a maioria
    dos polimorfismos da Tabela 1 aparece; o de P em P-N2-R com ruído em c não. Seção nova no
    artigo `replication-mcpeek`.
+2zr. **Motor individual: ambiente no tempo, plasticidade, vários traits e loci pleiotrópicos,
+   feito em 2026-12-03** (pedido da sessão do Cap 1 do Marcos, sem os dados dele;
+   `data-raw/validation_individuals_mv.R`; critérios V0 a V8 commitados antes de rodar V3 a
+   V8). `simulate_individuals()` ganha `env` e `env_time`; `individual_control(plasticity =
+   "developmental" | "labile")`, com `plasticity` de `evolution_control()`; `traits` em lista
+   por eixo com G e E matriciais; `loci$effect` matricial (G erode com a deriva). V0 a V2
+   exatos (padrões idênticos bit a bit a afd362c9). V3 0,009; V4 0,493 contra 0,5; V5 forma
+   0,011 e tr(B) −1,5%; V6 −6,3% (N = 10, previsto pelo sorteio dos fundadores) e −1,5% (N =
+   25); V7 passa, mas o motor individual fica ~6% acima do populacional nos dois eixos (EP
+   0,6%), só ~2 pontos explicados pela covariância realizada; V8 passa. Aberto: explicar o
+   desvio de V7 (G constante no motor populacional contra G que muda com seleção e imigração;
+   demografia lottery contra Beverton-Holt). Artigo `validation-individuals`.
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças

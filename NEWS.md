@@ -21,6 +21,15 @@
   loci with effects on several traits (pleiotropy), with the founders drawn from
   `frequency`. `mutation_var` and `omega` are not available with several traits. With one
   trait, no `env_time` and no plasticity, the results are the same as before for a seed.
+- A validation of these settings, with criteria fixed before running
+  (`data-raw/validation_individuals_mv.R`; article `validation-individuals`): the defaults
+  give the same results as before, bit for bit; the covariance of breeding values within
+  demes, the correlated response, the neutral divergence among demes (proportional to `G`)
+  and the erosion of `G` with loci agree with their expectations; and the plastic part
+  follows a change of the environment at once (labile) or as individuals are replaced
+  (developmental). The equilibrium divergence between two sites was within 10% of the
+  population engine, but about 6% above it on both axes, a systematic difference only partly
+  explained by the realised genetic covariance within sites.
 
 - Habitat selection and the evolution of dispersal propensity, after McPeek et al. (2024).
   `simulate_metacommunity()` and `mc_dynamics()` gain `dispersal_rule`: with
