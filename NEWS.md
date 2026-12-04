@@ -33,6 +33,10 @@
   as a distinct group before recombination, which the population engine merges first: a
   recursion with two classes, residents and immigrants, reproduced the excess within about
   one percentage point, and the excess vanished without migration.
+- A test of convergence with the number of loci, with criteria fixed before running
+  (`data-raw/validation_individuals_loci.R`): with the same `G` at the start, the erosion of
+  `G` by drift with 20, 100 and 500 loci followed `(1 - 1 / (2N))^(t + 1)` within 0.4%, and
+  the numbers of loci differed by at most 0.5%, so 20 loci suffice for this purpose.
 
 - Habitat selection and the evolution of dispersal propensity, after McPeek et al. (2024).
   `simulate_metacommunity()` and `mc_dynamics()` gain `dispersal_rule`: with
