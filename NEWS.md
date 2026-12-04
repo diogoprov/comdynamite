@@ -42,6 +42,13 @@
   (`data-raw/validation_individuals_loci.R`): with the same `G` at the start, the erosion of
   `G` by drift with 20, 100 and 500 loci followed `(1 - 1 / (2N))^(t + 1)` within 0.4%, and
   the numbers of loci differed by at most 0.5%, so 20 loci suffice for this purpose.
+- A post hoc analysis of why the realised covariance of breeding values within demes exceeds
+  the genic matrix by 2% to 6% (`data-raw/validation_individuals_realised_g_posthoc.R`;
+  article `validation-individuals`): the genic matrix from the frequencies of the current
+  individuals carries one more round of sampling, so the expected ratio is `2N / (2N - 1)`.
+  With 20 loci and with a single locus (no linkage disequilibrium), and up to 200,000 demes,
+  the ratio stayed within 0.05% of `2N / (2N - 1)` for N from 5 to 100. The excess is a
+  property of the estimators, not of the engine.
 
 - Habitat selection and the evolution of dispersal propensity, after McPeek et al. (2024).
   `simulate_metacommunity()` and `mc_dynamics()` gain `dispersal_rule`: with

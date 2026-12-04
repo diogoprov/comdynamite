@@ -21,8 +21,9 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    (a) o motor de populações com os padrões subestima em alguns por cento a divergência de
    equilíbrio com migração moderada, porque funde imigrantes e residentes antes da seleção
    (2zr); decidir se vale uma opção de duas classes, já que `immigrant_selection = TRUE`
-   passa do ponto com herança sexual; (b) a covariância realizada dos valores genéticos fica
-   2% a 6% acima da gênica 2Σp(1−p)eeᵀ (2zs), sem explicação; (c) o modelo infinitesimal com
+   passa do ponto com herança sexual; (b) fechado: a covariância realizada dos valores
+   genéticos fica 2% a 6% acima da gênica 2Σp(1−p)eeᵀ porque a gênica, com as frequências dos
+   próprios indivíduos, tem uma rodada a mais de amostragem; a razão é 2N/(2N − 1) (2zt); (c) o modelo infinitesimal com
    endogamia, opção futura só se os loci ficarem caros (2zs).
 0. **0.15.0 em 2026-12-02** (tag `v0.15.0`): fecha o Bloco L, motor individual (IBM), com
    o protótipo em R puro e a validação (2zb a 2zf, PRs #200 a #204), o motor de populações com
@@ -798,6 +799,17 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    Crossref), com variância de segregação (G_0/2)(1 − F) pela coancestria dos pais; exige a
    matriz de coancestria (ordem N² por população por geração). Só se os loci ficarem caros,
    por exemplo com populações muito grandes.
+2zt. **Motor individual: excesso da covariância realizada sobre a gênica explicado, feito em
+   2026-12-04** (post hoc, `data-raw/validation_individuals_realised_g_posthoc.R`; hipótese e
+   H1 commitados antes, a6cdcee2; acompanhamento H2 e H3 commitado antes, 1cf87e97). Pais
+   sorteados no sítio da mãe, a mãe incluída, então as 2N cópias de um locus são sorteios
+   independentes da frequência dos pais: a covariância realizada (n − 1) é não viesada, e a
+   gênica com as frequências dos filhos tem esperança (1 − 1/2N) vezes o valor verdadeiro.
+   Primeira rodada (L = 20, N = 5 a 100, 1000 a 4000 demes): H1 (a 1% de 2N/(2N − 1)) falhou
+   em N = 10 (+1,6%), tolerância menor que o EP (0,5% a 1,3%). Acompanhamento com 50 vezes mais
+   demes: parte A (20 loci) e parte B (1 locus, sem desequilíbrio de ligação), todos os desvios
+   a no máximo 1,2 EP (H2, limite 3 EP), médias ponderadas −0,03% e +0,02% (H3, z −0,83 e
+   0,58). O resíduo da primeira rodada era ruído. Artigo `validation-individuals`.
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças
