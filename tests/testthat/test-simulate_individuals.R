@@ -668,3 +668,16 @@ test_that("snapshots carry identifiers and the realised fitness over the next st
                                control = lottery(snapshots = TRUE))
   expect_identical(nrow(gone$individuals$step3), 0L)
 })
+
+test_that("a kernel whose cumulative sums pass 1 by rounding still draws destinations", {
+  # one row of the kernel sums to just above 1 before its last column, as rounding can do
+  # with clustered sites and a small dispersal scale; 0.5 + (0.5 + 2 eps) = 1 + 2 eps is
+  # exact in double and in extended precision, so the case is the same on every platform
+  cs <- ind_case(side = 3, n = 20)
+  cs$ls$dispersal[1, ] <- c(0, 0.5, 0.5 + 2 * .Machine$double.eps, 0, 0, 0, 0, 0, 0)
+  expect_true(cumsum(cs$ls$dispersal[1, ])[3] > 1)
+  set.seed(2)
+  sim <- simulate_individuals(cs$ls, cs$traits, cs$initial, dispersal = 0.5, n_steps = 5,
+                              control = lottery())
+  expect_identical(dim(sim$abundance), c(9L, 2L))
+})

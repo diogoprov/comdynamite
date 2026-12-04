@@ -1057,7 +1057,9 @@ individuals_fecundity <- function(st) {
   by_step <- is.matrix(st$disturbance)
   # cumulative dispersal probabilities of each source site, laid end to end with source i
   # shifted by i - 1, so that one findInterval() draws the destinations of all dispersers
-  cum <- t(apply(st$kernel, 1, cumsum))
+  # (rounding can push a cumulative sum just above 1 before the last column when one site
+  # holds almost all of a row; capping at 1 keeps every row non-decreasing)
+  cum <- pmin(t(apply(st$kernel, 1, cumsum)), 1)
   cum[, m] <- 1
   cum_flat <- as.vector(t(cum)) + rep(seq_len(m) - 1, each = m)
 
