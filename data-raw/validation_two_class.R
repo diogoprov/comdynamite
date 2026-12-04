@@ -42,6 +42,12 @@
 #   T4. Beverton-Holt demography (the default, a_ii = 0.002, r_max = 5): with "two_class", at
 #       the last step the smaller population is at least half the larger one in cells 1, 4 and
 #       5, where the merged default collapses one site.
+# Amendment to T2, before the validation was run (2026-12-04): the engine does not yet allow
+#   `recruitment = "lottery"` with several traits, so T2 as written stops with an error. T2
+#   uses Beverton-Holt instead, with a_ii = 2e-5 and r_max = 5 on axis 1 (about 170000
+#   individuals per site, so that drift-free demography stays nearly symmetric), with the
+#   same tolerance of 1%. The implementer had run a smoke check of this setting (deviations
+#   up to 0.1%) before the amendment, so T2 is not blind.
 # Cells (K = G / W, m, D): 1 (0.05, 0.05, 2); 2 (0.2, 0.1, 2); 3 (0.05, 0.01, 4);
 # 4 (0.5, 0.2, 4); 5 (0.2, 0.05, 4). G = K, E = min(K, 0.2), sigma^2 = 1 - G - E.
 # Everything is reported, failures included.
@@ -158,15 +164,14 @@ if (sys.nframe() == 0) {
   source("data-raw/validation_individuals_v7_posthoc.R", local = (v7 <- new.env()))
   t2 <- do.call(rbind, lapply(c(0.005, 0.02, 0.05, 0.1), function(m) {
     expected <- v7$two_class(m) * v7$dstar(m)
-    niche <- list(axis1 = one_sp(v7$sigma[1], 50), axis2 = one_sp(v7$sigma[2], 1))
+    niche <- list(axis1 = one_sp(v7$sigma[1], 5), axis2 = one_sp(v7$sigma[2], 1))
     set.seed(1)
     sim <- simulate_metacommunity(
-      v7$ls, niche, matrix(0.002, 1, 1, dimnames = list("sp1", "sp1")), dispersal = m,
+      v7$ls, niche, matrix(2e-5, 1, 1, dimnames = list("sp1", "sp1")), dispersal = m,
       n_steps = 300, seed_steps = integer(0), initial = v7$start, record_steps = 151:300,
       env = v7$env,
       evolution = evolution_control(genetic_var = v7$G, env_var = v7$E, plasticity = v7$b,
-                                    ne_ratio = Inf, immigrant_selection = "two_class"),
-      recruitment = "lottery", microsites = 1e5)
+                                    ne_ratio = Inf, immigrant_selection = "two_class"))
     got <- divergence(sim)
     data.frame(m = m, axis = 1:2, recursion = expected, got = got, rel = got / expected - 1,
                pass_t2 = abs(got / expected - 1) <= 0.01)
