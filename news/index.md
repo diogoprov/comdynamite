@@ -2,6 +2,29 @@
 
 ## comdynamite (development version)
 
+- [`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md)
+  gains `immigrant_selection = "two_class"` for
+  [`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md):
+  from gene flow to the next selection step, the residents and the
+  immigrants of a population keep their own genetic means; each class
+  has its mean Gaussian fitness in the site and its own response to
+  selection, and the mean of the offspring weights the two shifted
+  classes by their numbers times their fitness. The growth rate of the
+  population is the mean of the rates of the classes, weighted by their
+  numbers. Immigrants are thus selected as a distinct group before they
+  merge with residents, as in
+  [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md),
+  whereas the default merges them first and selects the mixed mean. It
+  works with one or several traits, implicit landscapes, any
+  `immigration` and both kinds of `recruitment`; it is not available
+  with `loci`, `trophic`,
+  [`simulate_evolving_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_evolving_metacommunity.md)
+  or
+  [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md).
+  `FALSE` (the default) and `TRUE` give the same results as before for a
+  seed. The criteria of its validation were fixed before running
+  (`data-raw/validation_two_class.R`).
+
 - Bug fix:
   [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md)
   with selection on fecundity stopped in

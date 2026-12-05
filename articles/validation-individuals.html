@@ -367,6 +367,34 @@ sexual inheritance, because recombination dilutes the immigrant group
 after one generation. With moderate migration between divergent sites,
 the population engine with its defaults therefore seems to underestimate
 the equilibrium divergence by a few percent.</p>
+<p>The gap is much larger when the optima of the sites differ by more
+than the width of selection. With two sites, one trait, <span class="math inline">W = \sigma^2 + P = 1</span> and the optima <span class="math inline">D = 2</span> to 4 apart and constant demography (a
+lottery), the merged population engine fell 27% to 57% short of the
+divergence of the individual-based engine (up to 2.4 times), and with
+Beverton-Holt demography the merged mean lowered the fitness of the
+whole population of one site, which shrank, received relatively more
+immigrants and became a sink adapted to the other site, with a
+divergence near 0. The individual-based engine kept both sites full and
+adapted, because maladapted immigrants were filtered before they merged.
+<code>immigrant_selection = "two_class"</code> in
+<code><a href="../reference/evolution_control.html">evolution_control()</a></code> keeps residents and immigrants as two
+classes from gene flow to the next selection step, each with its own
+fitness and response, and was validated against criteria fixed before
+running (<code>data-raw/validation_two_class.R</code>). With constant
+demography it matched the two-class recursion within 0.01% with one
+trait and within 0.11% with two traits (the design of V7; tolerance 1%).
+Against the individual-based engine, with the population engine also on
+a lottery, it was within 2.7% in four cells of <span class="math inline">K = G/W</span>, <span class="math inline">m</span>
+and <span class="math inline">D</span> (tolerance 5%), where the merged
+default was 27% to 100% short. With Beverton-Holt it kept the smaller
+population at 0.94 to 0.97 of the larger one, where the default
+collapsed one site. In the remaining cell, with weak selection (<span class="math inline">K = 0.05</span>, <span class="math inline">D =
+2</span>), reported without a criterion, it fell 20% short of the
+individual-based engine. A likely reason, not tested, is that with weak
+selection the descendants of immigrants stay distinct for more than the
+one generation that two classes keep. For strongly divergent sites,
+<code>"two_class"</code> is therefore the closer approximation to the
+individual-based engine.</p>
 </div>
 <div class="section level2">
 <h2 id="using-the-settings">Using the settings<a class="anchor" aria-label="anchor" href="#using-the-settings"></a>

@@ -143,6 +143,36 @@ moderate migration between divergent sites, the population engine with
 its defaults therefore seems to underestimate the equilibrium divergence
 by a few percent.
 
+The gap is much larger when the optima of the sites differ by more than
+the width of selection. With two sites, one trait, W = \sigma^2 + P = 1
+and the optima D = 2 to 4 apart and constant demography (a lottery), the
+merged population engine fell 27% to 57% short of the divergence of the
+individual-based engine (up to 2.4 times), and with Beverton-Holt
+demography the merged mean lowered the fitness of the whole population
+of one site, which shrank, received relatively more immigrants and
+became a sink adapted to the other site, with a divergence near 0. The
+individual-based engine kept both sites full and adapted, because
+maladapted immigrants were filtered before they merged.
+`immigrant_selection = "two_class"` in
+[`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md)
+keeps residents and immigrants as two classes from gene flow to the next
+selection step, each with its own fitness and response, and was
+validated against criteria fixed before running
+(`data-raw/validation_two_class.R`). With constant demography it matched
+the two-class recursion within 0.01% with one trait and within 0.11%
+with two traits (the design of V7; tolerance 1%). Against the
+individual-based engine, with the population engine also on a lottery,
+it was within 2.7% in four cells of K = G/W, m and D (tolerance 5%),
+where the merged default was 27% to 100% short. With Beverton-Holt it
+kept the smaller population at 0.94 to 0.97 of the larger one, where the
+default collapsed one site. In the remaining cell, with weak selection
+(K = 0.05, D = 2), reported without a criterion, it fell 20% short of
+the individual-based engine. A likely reason, not tested, is that with
+weak selection the descendants of immigrants stay distinct for more than
+the one generation that two classes keep. For strongly divergent sites,
+`"two_class"` is therefore the closer approximation to the
+individual-based engine.
+
 ## Using the settings
 
 ``` r

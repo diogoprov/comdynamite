@@ -85,22 +85,48 @@ evolution_control(
 - immigrant_selection:
 
   Should immigrants face viability selection in the site they reach
-  before they mix with residents? `TRUE` or `FALSE`. With `FALSE` (the
-  default), the immigrants from all sources join the population and the
-  mean of the merged population is selected. With `TRUE`, the immigrants
-  from each source arrive in proportion to the mean fitness of their
-  source phenotype in the new site, relative to a perfectly adapted
-  population (the same Gaussian as the growth rate, with the variance of
-  the phenotypes), so that maladapted immigrants are filtered source by
-  source, as individuals are in an individual-based model, and the mean
-  and variance of the immigrants are those of the survivors. With
-  several traits, the fitness is the multivariate Gaussian of the growth
-  rate. Needs a spatially explicit landscape with
-  `immigration = "poisson"`; also in
+  before they mix with residents? `TRUE`, `FALSE` or `"two_class"`. With
+  `FALSE` (the default), the immigrants from all sources join the
+  population and the mean of the merged population is selected. With
+  `TRUE`, the immigrants from each source arrive in proportion to the
+  mean fitness of their source phenotype in the new site, relative to a
+  perfectly adapted population (the same Gaussian as the growth rate,
+  with the variance of the phenotypes), so that maladapted immigrants
+  are filtered source by source, as individuals are in an
+  individual-based model, and the mean and variance of the immigrants
+  are those of the survivors. With several traits, the fitness is the
+  multivariate Gaussian of the growth rate. Needs a spatially explicit
+  landscape with `immigration = "poisson"`; also in
   [`simulate_evolving_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_evolving_metacommunity.md),
   where the gene flow that keeps populations together counts only the
   immigrants that survive. Used in the article "Replicating Leibold et
-  al. (2019)".
+  al. (2019)". With `"two_class"`, the immigrants arrive in the numbers
+  of the default but are selected as a distinct group before they merge
+  with the residents, as in
+  [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md),
+  where immigrants reproduce with their own breeding values: from gene
+  flow to the next selection step the residents and the immigrants of a
+  population keep their own genetic means, each class has its mean
+  Gaussian fitness in the site (the Gaussian of the growth rate, with
+  the variance of the phenotypes) and its own response to selection, and
+  the mean of the offspring is that of the two shifted classes, weighted
+  by their numbers times their fitness. The growth rate of the
+  population is the mean of those of the classes, weighted by their
+  numbers, and the mean recorded after dispersal is that of the merged
+  population, as with the default. The default, which merges the two
+  before selection, gives maladapted immigrants the fitness and the
+  response of the mixed mean, and so a smaller divergence among sites
+  than
+  [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md)
+  when the optima of the sites are far apart. `"two_class"` works with
+  implicit landscapes, any `immigration`, both kinds of `recruitment`
+  and several traits (the multivariate Gaussian of the growth rate);
+  with `recruitment = "lottery"` and `mortality` below 1, the adults
+  that survive a step count as residents. Not available with `loci`,
+  `trophic`,
+  [`simulate_evolving_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_evolving_metacommunity.md)
+  or
+  [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md).
 
 - mutation_var:
 
