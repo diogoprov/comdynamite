@@ -935,6 +935,12 @@ mc_setup_evolution <- function(st) {
     } else if (!is.null(ev)) {
       mc_setup_traits(environment())
     }
+    if (isTRUE(ev$two_class)) {
+      # immigrant_selection = "two_class": the share of immigrants in every population and
+      # their genetic means, kept from gene flow to the next selection step
+      imm_share <- matrix(0, m, k_all)
+      imm_z <- z
+    }
   }), st)
   invisible(st)
 }
@@ -1113,6 +1119,8 @@ mc_seed_traits_mv <- function(st) {
     new_seed <- n == 0 & added_m > 0
     if (any(new_seed)) za <- mv_found(ev, za, pm, added_m, new_seed, alive)
     z[, alive, ] <- za
+    # seeds join the residents: the immigrants become a smaller share
+    if (isTRUE(ev$two_class)) imm_share[, alive] <- imm_share[, alive, drop = FALSE] * w_mix
   }), st)
   invisible(st)
 }
@@ -1132,6 +1140,11 @@ mc_seed_traits <- function(st) {
     new_seed <- n == 0 & added_m > 0
     if (any(new_seed)) za[new_seed] <- found(pm, added_m, new_seed, alive)
     z[, alive] <- za
+    if (isTRUE(ev$two_class)) {
+      # seeds join the residents: the immigrants become a smaller share
+      imm_share[, alive] <- imm_share[, alive, drop = FALSE] *
+        ifelse(mix, n / (n + added_m), 1)
+    }
     if (isTRUE(ev$dyn)) {
       va <- vg[, alive, drop = FALSE]
       pg <- pool_g[, alive, drop = FALSE]
@@ -1189,6 +1202,11 @@ mc_step_growth <- function(st) {
       if (any(fixed_z[alive])) za[, fixed_z[alive], ] <- pm[, fixed_z[alive], , drop = FALSE]
       pa <- mv_phenotype(ev, za, e_now, alive)
       r_now <- mv_growth(ev, pa, e_now, alive)
+      if (isTRUE(ev$two_class)) {
+        classes <- mv_classes(ev, za, imm_share[, alive, drop = FALSE],
+                              imm_z[, alive, , drop = FALSE], n, e_now, alive, r_now)
+        r_now <- classes$r
+      }
     } else {
       e_now <- ev$env(step)
       za <- z[, alive, drop = FALSE]
@@ -1213,7 +1231,62 @@ mc_step_growth <- function(st) {
         r_now <- evolution_growth(pa, e_now, ev$sigma[alive], ev$r_max[alive],
                                   ev$g[alive] + ev$ve[alive])
       }
+      if (isTRUE(ev$two_class)) mc_classes_growth(environment())
     }
+  }), st)
+  invisible(st)
+}
+
+#' the classes of immigrant_selection = "two_class" at the start of a step, with one trait, in
+#' the state `st`: the populations with residents and immigrants (`cl`), the share of
+#' immigrants (`q_cl`) and the genetic means of the two classes (`z_res`, recovered from the
+#' merged mean, and `z_imm`); the growth rate `r_now` of those populations becomes the mean of
+#' the rates of the two classes, weighted by their numbers
+#' @noRd
+mc_classes_growth <- function(st) {
+  eval(quote({
+    q_cl <- imm_share[, alive, drop = FALSE]
+    cl <- q_cl > 0 & n > 0
+    # species without genetic variance keep the mean of the pool: one class
+    cl[, fixed_z[alive]] <- FALSE
+    if (any(cl)) {
+      z_imm <- z_res <- za
+      z_imm[cl] <- imm_z[, alive, drop = FALSE][cl]
+      z_res[cl] <- ((za - q_cl * z_imm) / (1 - q_cl))[cl]
+      # both classes develop in this site, as the merged population does
+      plastic <- sweep(matrix(e_now - ev$ref, m, k), 2, ev$b[alive], "*")
+      v_ph <- if (isTRUE(ev$dyn)) sweep(ga, 2, ev$ve[alive], "+") else
+        matrix(ev$g[alive] + ev$ve[alive], m, k, byrow = TRUE)
+      # the cost of the variance is shared, so the rates of the classes average
+      r_res <- evolution_growth_cells(z_res + plastic, e_now, ev$sigma[alive],
+                                      ev$r_max[alive], v_ph)
+      r_imm <- evolution_growth_cells(z_imm + plastic, e_now, ev$sigma[alive],
+                                      ev$r_max[alive], v_ph)
+      r_now[cl] <- ((1 - q_cl) * r_res + q_cl * r_imm)[cl]
+    }
+  }), st)
+  invisible(st)
+}
+
+#' selection with immigrant_selection = "two_class" and one trait, in the state `st`: in the
+#' populations with residents and immigrants (`cl`, from mc_classes_growth()), each class is
+#' shifted by its own response and the mean of the offspring `za` weights the two by their
+#' numbers times their mean Gaussian fitness, in place of the response of the merged mean;
+#' the classes end here
+#' @noRd
+mc_classes_select <- function(st) {
+  eval(quote({
+    if (any(cl & live)) {
+      d_res <- e_now - (z_res + plastic)
+      d_imm <- e_now - (z_imm + plastic)
+      w_res <- (1 - q_cl) * exp(-d_res^2 / (2 * width))
+      w_imm <- q_cl * exp(-d_imm^2 / (2 * width))
+      # where both fitnesses underflow to 0 the merged response stays
+      two <- cl & live & w_res + w_imm > 0
+      za[two] <- ((w_res * (z_res + (g / width) * d_res / ev$per) +
+                     w_imm * (z_imm + (g / width) * d_imm / ev$per)) / (w_res + w_imm))[two]
+    }
+    imm_share[, alive] <- 0
   }), st)
   invisible(st)
 }
@@ -1275,7 +1348,10 @@ mc_step_reproduce <- function(st) {
 mc_step_select <- function(st) {
   eval(quote({
     if (isTRUE(ev$mv)) {
-      za <- mv_select(ev, za, pa, e_now, n, alive)
+      za <- mv_select(ev, za, pa, e_now, n, alive,
+                      classes = if (isTRUE(ev$two_class)) classes)
+      # the classes end at selection
+      if (isTRUE(ev$two_class)) imm_share[, alive] <- 0
       pa <- mv_phenotype(ev, za, e_now, alive)
     } else if (isTRUE(ev$loci_on)) {
       loci_step_select(environment())
@@ -1288,6 +1364,7 @@ mc_step_select <- function(st) {
       shift <- (g / width) * (e_now - pa) / ev$per
       if (!is.null(troph)) shift <- trophic_selection(shift, g, troph_grad, troph, alive)
       za[live] <- za[live] + shift[live]
+      if (isTRUE(ev$two_class)) mc_classes_select(environment())
       drift <- live & g > 0
       # with a lottery, drift and the dynamics of the variance act on the recruits
       if (!lottery && is.finite(ev$nu) && any(drift)) {
@@ -1404,6 +1481,10 @@ mc_step_gene_flow <- function(st) {
                         sel = if (isTRUE(ev$imm_sel) && !is.null(disp_matrix)) sel)
       za <- flowed$za
       pa <- flowed$pa
+      if (isTRUE(ev$two_class)) {
+        imm_share[, alive] <- flowed$share
+        imm_z[, alive, ] <- flowed$zi
+      }
     }), st)
   } else if (!is.null(st$ev)) {
     mc_flow_sources(st)
@@ -1452,6 +1533,12 @@ mc_flow_merge <- function(st) {
   eval(quote({
     pa_now <- pa
     both <- res > 0 & imm_m > 0
+    if (isTRUE(ev$two_class)) {
+      # the immigrants stay a class of their own until the next selection step: their share
+      # and their mean; the mean of the residents is recovered from the merged mean
+      imm_share[, alive] <- ifelse(both, imm_m / (res + imm_m), 0)
+      imm_z[, alive] <- zi
+    }
     if (isTRUE(ev$dyn)) {
       # variance of the merged population: the mean of the variances of residents and
       # immigrants; the difference between their means is not added, as if selection
@@ -1510,7 +1597,9 @@ mc_step_recruit <- function(st) {
     if (isTRUE(ev$loci_on)) {
       loci_step_recruit(environment())
     } else if (!is.null(ev)) {
+      if (isTRUE(ev$two_class)) za_pool <- za
       mc_recruit_traits(environment())
+      if (isTRUE(ev$two_class)) mc_recruit_classes(environment())
     }
     n <- n_new
   }), st)
@@ -1575,6 +1664,26 @@ mc_recruit_traits <- function(st) {
   invisible(st)
 }
 
+#' the classes of immigrant_selection = "two_class" after a lottery, in the state `st`: the
+#' immigrants among the recruits keep the share that they had among the offspring (their
+#' expected number, so that the recorded mean stays that of the two classes) and take the
+#' drift of the recruits (`zr`, against the mean before it, `za_pool`); the adults that
+#' survive count as residents
+#' @noRd
+mc_recruit_classes <- function(st) {
+  eval(quote({
+    q_rec <- imm_share[, alive, drop = FALSE]
+    two <- q_rec > 0 & rec > 0
+    if (any(two)) {
+      zi_rec <- imm_z[, alive, drop = FALSE]
+      zi_rec[two] <- zi_rec[two] + (zr - za_pool)[two]
+      imm_z[, alive] <- zi_rec
+    }
+    imm_share[, alive] <- ifelse(two, q_rec * rec / pmax(n_new, 1), 0)
+  }), st)
+  invisible(st)
+}
+
 #' losses of populations at the end of the step: extirpation, disturbance and the sites
 #' outside the pool; changes `n` in the state `st`
 #' @noRd
@@ -1611,6 +1720,8 @@ mc_step_losses <- function(st) {
 #' @noRd
 mc_step_store <- function(st) {
   eval(quote({
+    # a population that is gone leaves no class of immigrants to one founded there later
+    if (isTRUE(ev$two_class)) imm_share[, alive][n == 0] <- 0
     if (isTRUE(ev$mv)) {
       if (any(fixed_z[alive])) {
         za[, fixed_z[alive], ] <- pool_mean[, alive, , drop = FALSE][, fixed_z[alive], ,

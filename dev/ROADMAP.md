@@ -18,10 +18,10 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    passam); o motor individual com ambiente no tempo, plasticidade (de desenvolvimento, o
    padrão, ou lábil), vários traits e loci pleiotrópicos (2zr, PR #219, V0 a V8 passam); e a
    convergência da erosão de G com o número de loci (2zs, PR #220, 20 loci bastam). Abertos:
-   (a) o motor de populações com os padrões subestima em alguns por cento a divergência de
-   equilíbrio com migração moderada, porque funde imigrantes e residentes antes da seleção
-   (2zr); decidir se vale uma opção de duas classes, já que `immigrant_selection = TRUE`
-   passa do ponto com herança sexual; (b) fechado: a covariância realizada dos valores
+   (a) fechado: o motor de populações com os padrões, que funde imigrantes e residentes antes
+   da seleção, subestima a divergência de equilíbrio em alguns por cento com migração
+   moderada (2zr) e em até 2,4 vezes com ótimos muito distantes, onde com Beverton-Holt um
+   sítio vira sumidouro; nova opção `immigrant_selection = "two_class"` (2zu); (b) fechado: a covariância realizada dos valores
    genéticos fica 2% a 6% acima da gênica 2Σp(1−p)eeᵀ porque a gênica, com as frequências dos
    próprios indivíduos, tem uma rodada a mais de amostragem; a razão é 2N/(2N − 1) (2zt); (c) o modelo infinitesimal com
    endogamia, opção futura só se os loci ficarem caros (2zs).
@@ -810,6 +810,24 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    demes: parte A (20 loci) e parte B (1 locus, sem desequilíbrio de ligação), todos os desvios
    a no máximo 1,2 EP (H2, limite 3 EP), médias ponderadas −0,03% e +0,02% (H3, z −0,83 e
    0,58). O resíduo da primeira rodada era ruído. Artigo `validation-individuals`.
+2zu. **Motor de populações: `immigrant_selection = "two_class"`, feito em 2026-12-04**
+   (`data-raw/validation_two_class.R`; critérios T0 a T4 commitados antes, b833ccf4; emenda
+   de T2 antes de rodar, d11f1f39, porque a loteria ainda não aceita vários traits: trocada
+   por Beverton-Holt com a_ii = 2e-5, depois de o implementador ver um smoke check).
+   Investigação prévia: com dois sítios, um trait, W = 1 e ótimos a D = 2 a 4, a fusão
+   subestima a divergência do motor individual em até 2,4 vezes, e com Beverton-Holt um sítio
+   colapsa em sumidouro adaptado ao outro; a recursão de duas classes reproduz o motor
+   individual. A opção guarda residentes e imigrantes como duas classes do fluxo gênico até a
+   seleção seguinte (fitness e resposta próprios; crescimento pela média das taxas das
+   classes); implementada por subagente Fable, revisada. T0 (FALSE e TRUE idênticos, teste
+   do pacote) passa; T1 (loteria, um trait, contra a recursão, 1%) desvios < 0,01%; T2 (dois
+   traits, desenho de V7, 1%) ≤ 0,11%; T3 (contra o motor individual, células 2 a 5, 5%)
+   ≤ 2,7%; T4 (Beverton-Holt, razão entre populações ≥ 0,5) 0,94 a 0,97. Célula 1 (seleção
+   fraca, K = 0,05, D = 2), sem critério: 20% abaixo do motor individual, provavelmente porque
+   a identidade dos descendentes de imigrantes dura mais de uma geração (não testado).
+   Decisões de implementação: adultos sobreviventes (mortality < 1) e sementes contam como
+   residentes; com steps_per_generation > 1 os pesos de fitness não são divididos por passo.
+   Loteria com vários traits segue em aberto. Artigo `validation-individuals`.
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças

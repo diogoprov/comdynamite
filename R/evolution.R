@@ -115,8 +115,8 @@
 #' @param founder Should populations founded at a step start from the sampled mean of their
 #'   founders (`TRUE`) or from the mean of their source (`FALSE`)? `TRUE` or `FALSE`.
 #' @param immigrant_selection Should immigrants face viability selection in the site they reach
-#'   before they mix with residents? `TRUE` or `FALSE`. With `FALSE` (the default), the immigrants
-#'   from all sources
+#'   before they mix with residents? `TRUE`, `FALSE` or `"two_class"`. With `FALSE` (the
+#'   default), the immigrants from all sources
 #'   join the population and the mean of the merged population is selected. With `TRUE`, the
 #'   immigrants from each source arrive in proportion to the mean fitness of their source
 #'   phenotype in the new site, relative to a perfectly adapted population (the same Gaussian
@@ -126,7 +126,24 @@
 #'   fitness is the multivariate Gaussian of the growth rate. Needs a spatially explicit
 #'   landscape with `immigration = "poisson"`; also in [simulate_evolving_metacommunity()],
 #'   where the gene flow that keeps populations together counts only the immigrants that
-#'   survive. Used in the article "Replicating Leibold et al. (2019)".
+#'   survive. Used in the article "Replicating Leibold et al. (2019)". With `"two_class"`,
+#'   the immigrants arrive in the numbers of the default but are selected as a distinct group
+#'   before they merge with the residents, as in [simulate_individuals()], where immigrants
+#'   reproduce with their own breeding values: from gene flow to the next selection step the
+#'   residents and the immigrants of a population keep their own genetic means, each class
+#'   has its mean Gaussian fitness in the site (the Gaussian of the growth rate, with the
+#'   variance of the phenotypes) and its own response to selection, and the mean of the
+#'   offspring is that of the two shifted classes, weighted by their numbers times their
+#'   fitness. The growth rate of the population is the mean of those of the classes,
+#'   weighted by their numbers, and the mean recorded after dispersal is that of the merged
+#'   population, as with the default. The default, which merges the two before selection,
+#'   gives maladapted immigrants the fitness and the response of the mixed mean, and so a
+#'   smaller divergence among sites than [simulate_individuals()] when the optima of the
+#'   sites are far apart. `"two_class"` works with implicit landscapes, any `immigration`,
+#'   both kinds of `recruitment` and several traits (the multivariate Gaussian of the growth
+#'   rate); with `recruitment = "lottery"` and `mortality` below 1, the adults that survive
+#'   a step count as residents. Not available with `loci`, `trophic`,
+#'   [simulate_evolving_metacommunity()] or [simulate_individuals()].
 #' @param mutation_var `NULL` (the default) for a constant genetic variance, or the mutational
 #'   variance \eqn{V_m}{Vm} added per generation, one value or one per species. Each population
 #'   then carries its own genetic variance, which loses a fraction \eqn{1 / (2 N_e)}{1 / (2 Ne)}
@@ -264,7 +281,7 @@ evolution_control <- function(genetic_var, ne_ratio = 1, plasticity = 0, env_var
   }
   check_number(steps_per_generation, "steps_per_generation", lower = 1)
   check_flag(founder, "founder")
-  check_flag(immigrant_selection, "immigrant_selection")
+  check_immigrant_selection(immigrant_selection)
   if (!is.null(mutation_var)) {
     if (!is_variances(mutation_var)) {
       stop("`mutation_var` must be one or more finite, non-negative numbers", call. = FALSE)
@@ -282,6 +299,17 @@ evolution_control <- function(genetic_var, ne_ratio = 1, plasticity = 0, env_var
   # kept out of the settings without loci, so that they are as they were
   if (!is.null(loci)) out$loci <- loci
   structure(out, class = "mc_evolution")
+}
+
+#' stops unless `immigrant_selection` is `FALSE`, `TRUE` or "two_class"
+#' @noRd
+check_immigrant_selection <- function(immigrant_selection) {
+  if (!identical(immigrant_selection, "two_class") &&
+        (!is.logical(immigrant_selection) || length(immigrant_selection) != 1 ||
+           is.na(immigrant_selection))) {
+    stop("`immigrant_selection` must be TRUE, FALSE or \"two_class\"", call. = FALSE)
+  }
+  invisible(immigrant_selection)
 }
 
 #' stops unless `variance_selection` is `FALSE`, `TRUE`, "clonal" or "sexual", and needs
@@ -357,6 +385,7 @@ evolution_state <- function(evolution, m, k_all, species) {
        ve = each(evolution$env_var), nu = evolution$ne_ratio,
        per = evolution$steps_per_generation, founder = evolution$founder,
        imm_sel = isTRUE(evolution$immigrant_selection),
+       two_class = identical(evolution$immigrant_selection, "two_class"),
        dyn = !is.null(evolution$mutation_var) || !is.null(evolution$loci),
        loci_on = !is.null(evolution$loci), loci = evolution$loci,
        loci_pool = if (!is.null(evolution$loci)) loci_pool(traits$optimum, evolution$loci),

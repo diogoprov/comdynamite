@@ -61,7 +61,7 @@ check_loci_settings <- function(given, env_var, mutation_var, variance_selection
          "frequencies, and the variance with them", call. = FALSE)
   }
   if (!isFALSE(immigrant_selection)) {
-    stop("`loci` cannot go with `immigrant_selection = TRUE`", call. = FALSE)
+    stop("`loci` cannot go with `immigrant_selection = TRUE` or \"two_class\"", call. = FALSE)
   }
   if (is_covariance(env_var) && !several) {
     stop("`loci` with one `effect` are for one trait: `env_var` cannot be a covariance matrix",

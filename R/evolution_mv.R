@@ -109,6 +109,7 @@ evolution_state_mv <- function(evolution, m, k_all, species) {
        L = lapply(G, evolution_root), fixed = vapply(G, function(g) all(g == 0), logical(1)),
        nu = evolution$ne_ratio, per = evolution$steps_per_generation,
        founder = evolution$founder, imm_sel = isTRUE(evolution$immigrant_selection),
+       two_class = identical(evolution$immigrant_selection, "two_class"),
        niche_cor = niche_cor, correlated = any(correlated))
 }
 
@@ -252,9 +253,11 @@ mv_growth <- function(ev, pa, e, cols) {
   r
 }
 
-#' selection and drift in the populations present after reproduction (n > 0)
+#' selection and drift in the populations present after reproduction (n > 0); with `classes`
+#' (immigrant_selection = "two_class"), the populations that hold residents and immigrants
+#' take the mean of mv_class_mean() in place of the response of their merged mean
 #' @noRd
-mv_select <- function(ev, za, pa, e, n, cols) {
+mv_select <- function(ev, za, pa, e, n, cols, classes = NULL) {
   for (i in seq_along(cols)) {
     j <- cols[i]
     live <- n[, i] > 0
@@ -264,6 +267,10 @@ mv_select <- function(ev, za, pa, e, n, cols) {
     if (length(s$s)) {
       d <- e[live, s$s, drop = FALSE] - matrix(pa[live, i, s$s], sum(live))
       z <- z + (d %*% t(s$K)) / ev$per
+      two <- if (!is.null(classes)) classes$cl[live, i] else FALSE
+      if (any(two)) {
+        z[two, ] <- mv_class_mean(ev, j, classes, i, which(live)[two], e, z[two, , drop = FALSE])
+      }
     }
     if (is.finite(ev$nu)) {
       noise <- matrix(stats::rnorm(sum(live) * ev$q), sum(live)) %*% t(ev$L[[j]])
@@ -273,6 +280,57 @@ mv_select <- function(ev, za, pa, e, n, cols) {
   }
   za[rep(n == 0, ev$q)] <- NA_real_
   za
+}
+
+#' the mean of the offspring of species j (column i of the alive species) in the sites `rows`,
+#' whose populations hold residents and immigrants (immigrant_selection = "two_class"): each
+#' class is shifted by its own response K (e - p) and the two are weighted by their numbers
+#' times their mean Gaussian fitness, exp(-d' A d / 2); `merged` (sites x traits) is kept
+#' where both fitnesses underflow to 0
+#' @noRd
+mv_class_mean <- function(ev, j, classes, i, rows, e, merged) {
+  s <- ev$sel[[j]]
+  nr <- length(rows)
+  # the plastic part of the phenotype is that of the site, for residents and immigrants alike
+  plastic <- sweep(e[rows, , drop = FALSE], 2, ev$ref, "-") *
+    matrix(ev$b[j, ], nr, ev$q, byrow = TRUE)
+  shifted <- function(z) {
+    z <- matrix(z, nr)
+    d <- e[rows, s$s, drop = FALSE] - (z + plastic)[, s$s, drop = FALSE]
+    list(z = z + (d %*% t(s$K)) / ev$per, w = exp(-0.5 * rowSums((d %*% s$A) * d)))
+  }
+  res <- shifted(classes$res[rows, i, ])
+  imm <- shifted(classes$imm[rows, i, ])
+  q <- classes$q[rows, i]
+  w_res <- (1 - q) * res$w
+  w_imm <- q * imm$w
+  out <- (w_res * res$z + w_imm * imm$z) / (w_res + w_imm)
+  lost <- w_res + w_imm <= 0
+  out[lost, ] <- merged[lost, ]
+  out
+}
+
+#' the classes of immigrant_selection = "two_class" with several traits, at the start of a
+#' step: `share` (sites x species) is the share of immigrants in each population and `zc`
+#' (sites x species x traits) their genetic means; returns the cells with two classes (`cl`),
+#' the share (`q`), the genetic means of residents (`res`, recovered from the merged mean `za`)
+#' and immigrants (`imm`), and the growth rates `r`, with those of the two classes averaged
+#' by their numbers
+#' @noRd
+mv_classes <- function(ev, za, share, zc, n, e, cols, r) {
+  cl <- share > 0 & n > 0
+  cl[, ev$fixed[cols]] <- FALSE
+  res <- imm <- za
+  if (any(cl)) {
+    for (a in seq_len(ev$q)) {
+      imm[, , a][cl] <- zc[, , a][cl]
+      res[, , a][cl] <- ((za[, , a] - share * zc[, , a]) / (1 - share))[cl]
+    }
+    r_res <- mv_growth(ev, mv_phenotype(ev, res, e, cols), e, cols)
+    r_imm <- mv_growth(ev, mv_phenotype(ev, imm, e, cols), e, cols)
+    r[cl] <- ((1 - share) * r_res + share * r_imm)[cl]
+  }
+  list(cl = cl, q = share, res = res, imm = imm, r = r)
 }
 
 #' means of founders in `cells` (sites x species of the alive columns `cols`): k founders drawn
@@ -384,7 +442,8 @@ mv_flow <- function(ev, za, pa, n, em, imm, disp_matrix, cols, sel = NULL) {
     za <- mv_found(ev, za, zi, imm, founded, cols, between)
     for (a in seq_len(ev$q)) pa[, , a][founded] <- p_imm[, , a][founded]
   }
-  list(za = za, pa = pa)
+  # the share and the means of the immigrants, for immigrant_selection = "two_class"
+  list(za = za, pa = pa, zi = zi, share = ifelse(both, 1 - w_res, 0))
 }
 
 #' Genetic and environmental covariance matrices for several traits
