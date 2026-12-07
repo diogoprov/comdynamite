@@ -121,6 +121,18 @@
 # sqrt(1 / 100000) = 0.0022 sqrt(P) (more with clonal sibs among the recruits; not computed),
 # so the difference is of the size of the sampling noise.
 #
+# Rerun (2026-12-07), after the offspring of a site were made in batches until its microsites
+# are full (same distribution, other random draws; .rds overwritten). All criteria passed
+# again. V1 variances (cells 1-5, V1b, V1c): 1.0013, 1.5946, 1.9149, 0.9994, 1.6032, 1.0006,
+# 0.9991 against 1, 1.6, 1.9231, 1, 1.6, 1, 1 (largest -0.43%; limit 2%); mean differences
+# within 0.0017 sqrt(P) (limit 0.01). V2: largest scaled deviation 0.0021 (limit 0.02). V3,
+# viability, w^2 = 2, 8, 50: breeding variance 0.6464, 0.8316, 0.9641 against 0.6458,
+# 0.8310, 0.9629; phenotypic variance 0.9539, 1.5439, 1.9058 against 0.9537, 1.5454, 1.9059;
+# ratio to the lottery 0.5234, 0.8071, 0.9626 against 0.5232, 0.8068, 0.9619 (all within
+# 0.2%; limit 3%). On 21 sites, 250 microsites, r_max 5, 20 loci and 3 traits, a run with
+# viability took 1.25 times the lottery (4.3 times before the batches); the offspring made
+# were 1.2 times those of the lottery, in one batch per step.
+#
 # Run from the root of the package: Rscript data-raw/validation_viability.R
 # The results are saved in data-raw/validation_viability.rds.
 

@@ -143,8 +143,11 @@
 #' \eqn{r_{max}}{r_max} times the mean fitness of its offspring in survivors, and a site in
 #' which few offspring survive is not filled. In the snapshots, `offspring` is then the
 #' Poisson number of offspring of an individual and `recruits` those that survive and win a
-#' microsite. Every offspring is made before it is selected, so that a run takes longer than
-#' with the lottery, more so with `loci` and a large `r_max`.
+#' microsite. Since survival does not depend on the order of the offspring, the offspring of
+#' a site are made in a uniformly random order, in batches, until its microsites are full:
+#' this is the same lottery among all the survivors, and spares making offspring that could
+#' not recruit. A site that is not filled makes all its offspring, so that a run takes longer
+#' than with the lottery when few offspring survive.
 #'
 #' @section Inheritance:
 #' The genetic settings come from [evolution_control()]. Without `loci`, the model is
@@ -1120,6 +1123,9 @@ individuals_fecundity <- function(st) {
   # viability selection at recruitment: neutral fecundity, then survival of each offspring
   # in the site it reached; every random draw of the lottery mode keeps its place otherwise
   viability <- individuals_viability(st$control)
+  # the share of the offspring of each site that survived at the last step, which sizes the
+  # batches of offspring made at the next (1 at the start: the first batch is `cap`)
+  if (viability) survived <- rep(1, m)
   dispersal <- st$disp[1]
   by_species <- length(unique(st$disp)) > 1
   pool_from <- st$pool_from
@@ -1209,40 +1215,77 @@ individuals_fecundity <- function(st) {
         moved[mover] <- TRUE
       }
       if (viability) {
-        # 3. viability: every offspring develops in the site it reached (breeding value,
-        # environmental deviation and plastic part of that site at this step) and survives
-        # with probability f(z, E). All candidates are made before any is selected, so that
-        # the recruits keep the very phenotype that survived
-        cand_sp <- sp[parent]
-        cand_father <- if (sexual) {
+        # 3. viability and lottery. Each offspring develops in the site it reached (breeding
+        # value, environmental deviation and plastic part of that site at this step) and
+        # survives with probability f(z, E); the microsites are then filled with equal
+        # probabilities among the survivors. Since survival does not depend on the order of
+        # the offspring, taking the offspring of a site in a uniformly random order and
+        # keeping the first `cap` survivors is that same lottery, exactly; so the offspring
+        # are made in batches, and a site stops making them once it is full. The batch of a
+        # site is sized from its share of survivors at the previous step, so that most sites
+        # are filled in one round
+        ord <- order(dest + stats::runif(n_off))
+        present <- tabulate(dest, m)
+        offset <- cumsum(present) - present
+        made <- integer(m)
+        got <- integer(m)
+        if (sexual) {
           # fathers: uniform draw within the population (site and species) of the mother,
           # since fecundity is neutral; the mother can be drawn
           g <- (patch - 1L) * k + sp
           og <- order(g)
           size <- tabulate(g, m * k)
-          gm <- g[parent]
-          og[(cumsum(size) - size)[gm] + as.integer(stats::runif(n_off) * size[gm]) + 1L]
+          g_off <- cumsum(size) - size
         }
-        cand <- individuals_offspring(gen, a, geno, parent, cand_father, cand_sp)
-        cand_z <- cand$a + gen$dev(cand_sp)
-        cand_env <- take(env, dest)
-        if (plastic_on) cand_pl <- gen$plastic(cand_env, cand_sp)
-        cand_fit <- gen$fit(if (plastic_on) cand_z + cand_pl else cand_z, cand_env, cand_sp)
-        alive <- which(stats::runif(n_off) < cand_fit)
-        # then the lottery among the survivors of each site, in random order: uniform, so
-        # that the recruits are distributed as the survivors whatever the share that recruits
-        ord <- alive[order(dest[alive] + stats::runif(length(alive)))]
-        present <- tabulate(dest[alive], m)
-        rank <- seq_along(alive) - rep.int(cumsum(present) - present, present)
-        winner <- ord[rank <= rep.int(cap, present)]
+        kept <- kept_a <- kept_z <- kept_pl <- kept_geno <- list()
+        round <- 0L
+        repeat {
+          need <- cap - got
+          open <- which(need > 0L & made < present)
+          if (!length(open)) break
+          round <- round + 1L
+          batch <- pmin.int(present[open] - made[open],
+                            as.integer(ceiling(1.1 * need[open] / survived[open])) + 4L)
+          idx <- ord[rep.int(offset[open] + made[open], batch) + sequence(batch)]
+          made[open] <- made[open] + batch
+          mum <- parent[idx]
+          c_sp <- sp[mum]
+          c_father <- if (sexual) {
+            gm <- g[mum]
+            og[g_off[gm] + as.integer(stats::runif(length(idx)) * size[gm]) + 1L]
+          }
+          cand <- individuals_offspring(gen, a, geno, mum, c_father, c_sp)
+          c_z <- cand$a + gen$dev(c_sp)
+          c_env <- take(env, dest[idx])
+          if (plastic_on) c_pl <- gen$plastic(c_env, c_sp)
+          c_fit <- gen$fit(if (plastic_on) c_z + c_pl else c_z, c_env, c_sp)
+          alive <- which(stats::runif(length(idx)) < c_fit)
+          got <- got + tabulate(dest[idx[alive]], m)
+          kept[[round]] <- idx[alive]
+          kept_a[[round]] <- take(cand$a, alive)
+          kept_z[[round]] <- take(c_z, alive)
+          if (plastic_on) kept_pl[[round]] <- take(c_pl, alive)
+          if (with_loci) kept_geno[[round]] <- cand$geno[alive, , drop = FALSE]
+        }
+        # the share of survivors of each site, for the batches of the next step
+        tried <- made > 0L
+        survived[tried] <- pmax(got[tried] / made[tried], 0.05)
+        bind <- function(x) if (is.matrix(x[[1]])) do.call(rbind, x) else unlist(x)
+        surv <- unlist(kept)
+        # the survivors of each site in the order in which they were made, the first `cap`
+        # recruit
+        by_site <- order(dest[surv])
+        rank <- seq_along(surv) - rep.int(cumsum(got) - got, got)
+        pick <- by_site[rank <= rep.int(cap, got)]
+        winner <- surv[pick]
         mother <- parent[winner]
         n_new <- length(winner)
-        new_sp <- cand_sp[winner]
-        new_a <- take(cand$a, winner)
-        new_geno <- if (with_loci) cand$geno[winner, , drop = FALSE]
+        new_sp <- sp[mother]
+        new_a <- take(bind(kept_a), pick)
+        new_geno <- if (with_loci) bind(kept_geno)[pick, , drop = FALSE]
         new_patch <- dest[winner]
-        new_z <- take(cand_z, winner)
-        if (plastic_on) new_pl <- take(cand_pl, winner)
+        new_z <- take(bind(kept_z), pick)
+        if (plastic_on) new_pl <- take(bind(kept_pl), pick)
       } else {
         # 3. lottery: the offspring of each site in random order, the first `cap` recruit
         ord <- order(dest + stats::runif(n_off))

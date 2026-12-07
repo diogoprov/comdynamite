@@ -14,6 +14,9 @@
   offspring to microsites. It works with one or several traits, clonal and sexual
   inheritance, the infinitesimal model and `loci`, plasticity, `env_time`, dispersal by
   species, `pool_from`, disturbance and snapshots; with `selection = "survival"` it stops.
+  The offspring of a site are made in a random order, in batches, until its microsites are
+  full, which is the same lottery among all survivors and spares most of the cost of making
+  offspring that could not recruit.
   `"lottery"` (the default) gives the same results as before for a seed. The criteria of its
   validation were fixed before implementing (`data-raw/validation_viability.R`).
 
