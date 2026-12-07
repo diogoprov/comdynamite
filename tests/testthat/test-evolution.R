@@ -392,7 +392,8 @@ test_that("evolution under lottery recruitment: adaptation, drift on recruits an
   expect_error(simulate_metacommunity(ls, list(a = tr, b = tr), matrix(0.01, 1, 1,
                                                                       dimnames = list("sp", "sp")),
                                       env = cbind(a = c(60, 60), b = c(60, 60)),
-                                      evolution = evolution_control(genetic_var = diag(2)),
+                                      evolution = evolution_control(genetic_var = diag(2),
+                                                                    mutation_var = 0.1),
                                       recruitment = "lottery", microsites = 10), "several traits")
 })
 

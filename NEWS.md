@@ -9,6 +9,49 @@
   `steps_per_generation` above 1 the fitness weights of the classes stay undivided, since
   neither version keeps the divergence independent of the number of steps.
 
+- `individual_control()` takes `capacity` by site and step: one number (as before), a
+  vector with one value per site, or a matrix of sites x steps, read as `microsites` is.
+  With `selection = "survival"`, the births of a site fall with the capacity of that site
+  at that step. One number gives the same run as before, and the same value everywhere
+  gives the run of that number; a capacity by site or step is kept in `capacity` of the
+  output of `simulate_individuals()`.
+- `individual_control()` gains `recruitment = "soft_viability"`, soft viability selection
+  with `selection = "fecundity"`: every adult leaves a Poisson number of offspring with
+  mean `r_max`, each offspring develops in the site it reached, and the microsites of a
+  site are filled by a draw without replacement among all its offspring, weighted by
+  their fitness `f(z, E)`. A site recruits the smaller of its offspring and its
+  microsites whatever their phenotypes, and selection only changes who recruits, where
+  `"viability"` (hard selection) leaves microsites empty when few offspring survive. It
+  works with several traits, `loci`, the three kinds of `plasticity`, `omega_scale`,
+  `env_var_scale` and `canalization`, as `"viability"` does. `"lottery"` and
+  `"viability"` give the same runs as before. The criteria of the validation are in
+  `data-raw/validation_individuals_capacity_soft.R`.
+
+- `simulate_metacommunity()` accepts `recruitment = "lottery"` with several traits (a list
+  of `traits`, one per niche axis, with `evolution`), which stopped with an error before.
+  Each step of the lottery with one trait has its multivariate analogue: the adults that
+  survive are a sample of the adults and their means drift by `N(0, G x / ne_ratio)`, with
+  `x = 1 / survivors - 1 / adults`; selection acts on the offspring without drift; the
+  recruits are a sample of the offspring and their means drift by
+  `N(0, G / (ne_ratio recruits))`; populations founded by immigrants are sampled once, when
+  they recruit, with the variance among their sources added by trait; and the new means are
+  those of survivors and recruits weighted by their numbers.
+  `immigrant_selection = "two_class"` is available with it. As with one trait,
+  `steps_per_generation` must be 1 with a lottery (overlapping generations come from
+  `mortality`), and `mutation_var` remains unavailable with several traits. Runs with one
+  trait, and runs with several traits and Beverton-Holt recruitment, give the same results
+  as before.
+
+- The articles of the website were reorganised from 29 pages into 16, in five menus (Get
+  started, Analyse data, Simulate, Case studies, Validation). The six replications of
+  published models and the validation of the methods of Leibold et al. (2010) and Peres-Neto
+  et al. (2012) are now one synthesis (`replication`) and one technical appendix
+  (`replication-appendix`); the full original articles are kept in `dev/replications/`.
+  Pages on related topics were merged (`landscapes-time`, `traits-tree`,
+  `evolution-ecological-time`, `sampling-individuals`), and `branch-rates` and
+  `phylogenetic-structure` are no longer CRAN vignettes. Old URLs redirect to the new
+  sections. The animation of the defence-gradient article was replaced by static panels.
+
 - `maladaptation()`, `trait_change()` and `sample_individuals()` from the population means
   now see the canalization of `simulate_individuals()` (`canalization`). A run with
   `canalization` records in `evolution` the mean canalization offset of each population,

@@ -1,9 +1,8 @@
 # Figures and animation for the article "Defence along a gradient of resource supply", from
 # data-raw/spatial_guariento2026.rds (run data-raw/spatial_guariento2026.R first). Run from the
-# package root; needs ggplot2, gganimate and gifski. Writes vignettes/articles/defence_qg.png,
-# defence_variance.png and defence_clones.gif.
+# package root; needs ggplot2. Writes vignettes/articles/defence_qg.png,
+# defence_variance.png and defence_clones.png.
 library(ggplot2)
-library(gganimate)
 res <- readRDS("data-raw/spatial_guariento2026.rds")
 all_res <- res$post_hoc$results
 base_theme <- theme_minimal(base_size = 12) +
@@ -55,7 +54,7 @@ fig2 <- ggplot(v, aes(d_plot, variance, colour = setting)) +
   base_theme
 ggsave("vignettes/articles/defence_variance.png", fig2, width = 9.5, height = 4.6, dpi = 110)
 
-# Animation: biomass of each clone along the gradient over time, without dispersal and with
+# Figure 3: biomass of each clone along the gradient over time, without dispersal and with
 # prey dispersal 0.2 (the peak of local variance when the predator disperses as well)
 pick <- function(runs, grid, d, same) runs[[which(grid$d_n == d & grid$same == same)]]
 panels <- list("No dispersal" = res$clones[[1]],
@@ -76,19 +75,23 @@ frames <- do.call(rbind, lapply(names(panels), function(nm) {
 frames$panel <- factor(frames$panel, names(panels))
 frames <- frames[frames$time <= 1500, ]
 star$site <- seq_along(res$k)
-anim <- ggplot(frames, aes(factor(round(K, 1)), x, fill = share)) +
+# Static small multiples instead of an animation: nearly all the change happens before time
+# 400, so a GIF spent most of its loop on a still image and was too small to read in the page.
+# Rows are the settings, columns four times spaced to catch the fast early phase.
+snap_times <- c(50, 150, 400, 1500)
+snaps <- frames[frames$time %in% snap_times, ]
+snaps$time <- factor(paste("Time", snaps$time), paste("Time", snap_times))
+k_lab <- function(k) ifelse(seq_along(k) %% 3 == 1, k, "")
+fig3 <- ggplot(snaps, aes(factor(round(K, 1)), x, fill = share)) +
   geom_tile() +
   geom_point(data = star, aes(factor(round(K, 1)), x_star), inherit.aes = FALSE,
-             shape = 4, colour = "white", size = 2.5, stroke = 1.1) +
-  facet_wrap(~panel, nrow = 1) +
-  scale_fill_viridis_c(option = "magma", limits = c(0, 1), name = "Share of prey biomass") +
-  labs(title = "Time {current_frame}", x = "Carrying capacity of the resource (K)",
-       y = "Allocation to consumption (x)",
+             shape = 4, colour = "#D55E00", size = 1.6, stroke = 0.9) +
+  facet_grid(panel ~ time, labeller = label_wrap_gen(width = 18)) +
+  scale_x_discrete(labels = k_lab) +
+  scale_fill_viridis_c(option = "mako", direction = -1, begin = 0.05, limits = c(0, 1),
+                       name = "Share of prey biomass") +
+  labs(x = "Carrying capacity of the resource (K)", y = "Allocation to consumption (x)",
        subtitle = "Crosses: singular strategy of an isolated site") +
   base_theme +
-  theme(axis.text.x = element_text(angle = 90, vjust = 0.5, size = 8),
-        panel.grid = element_blank()) +
-  transition_manual(time)
-animate(anim, nframes = length(unique(frames$time)), fps = 6, width = 1050, height = 480,
-        res = 96, renderer = gifski_renderer("vignettes/articles/defence_clones.gif",
-                                             loop = TRUE))
+  theme(panel.grid = element_blank(), strip.text.y = element_text(size = 10))
+ggsave("vignettes/articles/defence_clones.png", fig3, width = 9.5, height = 7.2, dpi = 110)

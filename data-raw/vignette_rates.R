@@ -1,5 +1,5 @@
-# Results for the vignette "Rates of trait evolution that vary among branches"
-# (vignettes/branch-rates.Rmd). Run from the root of the package with RRphylo and mvMORPH
+# Results for the section "Rates of trait evolution that vary among branches"
+# (vignettes/articles/traits-tree.Rmd). Run from the root of the package with RRphylo and mvMORPH
 # installed (both GPL; they are only called here). CORES sets the number of workers.
 # 1. RRphylo (Castiglione et al. 2018) under the three models of trait_rates(): Spearman
 #    correlation of its rate per branch with the change that happened on the branch (per unit
@@ -86,4 +86,4 @@ cat("3. Turnover, Spearman rho between the RRphylo tip rate and the turnover:\n"
 print(round(summary(turnover$rho), 2))
 
 saveRDS(list(models = models, regimes = regimes, turnover = turnover),
-        "vignettes/branch-rates.rds")
+        "vignettes/articles/branch-rates.rds")
