@@ -83,7 +83,7 @@ direction depended on the extent, as in the article: beta diversity decreased sl
 increased from 25% to 95% (up to 0.21 at 75%), and
 decreased again when the whole landscape was disturbed (\(-0.32\)).
 
-![Changes in local (\(\Delta\alpha\)) and regional (\(\Delta\gamma\)) richness and in beta diversity (\(\Delta\beta\)) between step 499 and step 700, against the percentage of the landscape disturbed, for niche breadth \(n = 0.25\). Means and 95% confidence intervals of 100 replicates. Dashed lines: the same changes in metacommunities without disturbance. Notice that with intermediate and high dispersal the undisturbed metacommunities also homogenise.](hajian_fig2.png)
+![Changes in local (\(\Delta\alpha\)) and regional (\(\Delta\gamma\)) richness and in beta diversity (\(\Delta\beta\)) between step 499 and step 700, against the percentage of the landscape disturbed, for niche breadth \(n = 0.25\). Means and 95% confidence intervals of 100 replicates. Dashed lines: the same changes in metacommunities without disturbance. Notice that with intermediate and high dispersal the undisturbed metacommunities also homogenise.](../../vignettes/articles/hajian_fig2.png)
 
 ## Agreement with their simulations
 
@@ -99,7 +99,7 @@ implementations sample the same model. For example, with \(n = 0.25\) at step 70
 landscape disturbed and dispersal limitation, \(\Delta\beta\) was 0.365 in their simulations
 and 0.358 in ours.
 
-![Mean changes from step 499 in comdynamite against those of the simulations archived by Hajian-Forooshani & Chase (2026), for the 2268 combinations of niche breadth (0.2, 0.25, 0.3, 0.4), dispersal, extent and step (601 to 1000) that both share. Grey line: identity.](hajian_comparison.png)
+![Mean changes from step 499 in comdynamite against those of the simulations archived by Hajian-Forooshani & Chase (2026), for the 2268 combinations of niche breadth (0.2, 0.25, 0.3, 0.4), dispersal, extent and step (601 to 1000) that both share. Grey line: identity.](../../vignettes/articles/hajian_comparison.png)
 
 ## Recovery and niche breadth
 
@@ -116,7 +116,7 @@ and with broad niches nearly linearly. With narrow niches and the whole landscap
 the whole metacommunity went extinct in 2 of 100 replicates with \(d = 10^{-5}\) and 6 with
 \(d = 10^{-3}\); these were left out of the means, as in their script of Fig. 3.
 
-![Changes in local (solid) and regional (dashed) richness from step 499 to steps 601–1000 (lighter colours: later steps), against the percentage of the landscape disturbed, for three niche breadths (rows) and three dispersal rates (columns). Means of 100 replicates.](hajian_fig3.png)
+![Changes in local (solid) and regional (dashed) richness from step 499 to steps 601–1000 (lighter colours: later steps), against the percentage of the landscape disturbed, for three niche breadths (rows) and three dispersal rates (columns). Means of 100 replicates.](figures/hajian_fig3.png)
 
 ## Regional extinctions during and after the pulse
 
@@ -132,7 +132,7 @@ rate. After the pulse, dispersal-limited metacommunities lost almost nothing (\(
 landscape disturbed, lost much more (\(-0.23\) to \(-0.40\) in ours, \(-0.29\) to \(-0.33\) in
 theirs).
 
-![Log change in regional richness during the pulse (step 499 to 601, top) and after it (step 601 to 1000, bottom), against the percentage of the landscape disturbed, by niche breadth. Lines: comdynamite; open circles: the simulations archived by Hajian-Forooshani & Chase (2026), kernel \(\exp(-0.1\,d)\); means of 100 replicates. Dashed lines: the same changes without disturbance. Notice that after the pulse the disturbed metacommunities lose about as many species as the undisturbed ones, except with a dispersal surplus and most of the landscape disturbed.](hajian_fig4.png)
+![Log change in regional richness during the pulse (step 499 to 601, top) and after it (step 601 to 1000, bottom), against the percentage of the landscape disturbed, by niche breadth. Lines: comdynamite; open circles: the simulations archived by Hajian-Forooshani & Chase (2026), kernel \(\exp(-0.1\,d)\); means of 100 replicates. Dashed lines: the same changes without disturbance. Notice that after the pulse the disturbed metacommunities lose about as many species as the undisturbed ones, except with a dispersal surplus and most of the landscape disturbed.](figures/hajian_fig4.png)
 
 ## Not all of the homogenisation is caused by the disturbance
 

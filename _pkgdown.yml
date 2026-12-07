@@ -220,41 +220,60 @@ reference:
   - dr_rates
 
 articles:
-- title: Analysing data
-  navbar: Analysing data
+- title: Get started
+  navbar: ~
+  contents:
+  - comdynamite
+- title: Analyse data
+  navbar: Analyse data
+  desc: Tests of phylogenetic and trait structure in observed metacommunities.
   contents:
   - articles/preparing-data
   - articles/analysing-clades
   - articles/whole-tree
   - articles/trait-gradient
   - abc
-- title: Simulating data
-  navbar: Simulating data
+- title: Simulate
+  navbar: Simulate
+  desc: Landscapes, traits, evolution and sampling in simulated metacommunities.
   contents:
-  - comdynamite
-  - phylogenetic-structure
+  - articles/landscapes-time
+  - articles/traits-tree
+  - articles/evolution-ecological-time
+  - articles/sampling-individuals
   - evaluating-methods
-  - branch-rates
-  - articles/rates-assembly
-  - articles/correlated-traits
-  - articles/watching-assembly
-  - articles/dispersal-disturbance
+- title: Case studies
+  navbar: Case studies
+  desc: Complete studies built with the package.
+  contents:
   - articles/river-persistence
   - articles/defence-gradient
   - articles/urban-gradient
-  - articles/selection-gradients
-  - articles/wright
-  - articles/quantitative-genetics
 - title: Validation
   navbar: Validation
+  desc: Tests of the engines against analytical results and published models.
   contents:
-  - articles/nesting-map
-  - articles/validation
-  - articles/validation-gradient
-  - articles/validation-individuals
-  - articles/replication-leibold
-  - articles/replication-urban
-  - articles/replication-disturbance
-  - articles/replication-livingston
-  - articles/replication-mcpeek
-  - articles/herodotools
+  - articles/replication
+  - articles/replication-appendix
+
+# Pages merged or archived on 2026-12-07; the old URLs land on the new sections.
+redirects:
+- ["articles/nesting-map.html", "articles/replication.html"]
+- ["articles/validation.html", "articles/replication-appendix.html#thompson2020"]
+- ["articles/replication-disturbance.html", "articles/replication-appendix.html#hajian2026"]
+- ["articles/replication-urban.html", "articles/replication-appendix.html#urban2009"]
+- ["articles/replication-leibold.html", "articles/replication-appendix.html#leibold2019"]
+- ["articles/replication-livingston.html", "articles/replication-appendix.html#livingston2017"]
+- ["articles/replication-mcpeek.html", "articles/replication-appendix.html#mcpeek2024"]
+- ["articles/validation-gradient.html", "articles/replication-appendix.html#clade-methods"]
+- ["articles/dispersal-disturbance.html", "articles/landscapes-time.html#dispersal-kernel"]
+- ["articles/watching-assembly.html", "articles/landscapes-time.html#watching-assembly"]
+- ["articles/correlated-traits.html", "articles/traits-tree.html#correlated-traits"]
+- ["articles/branch-rates.html", "articles/traits-tree.html#branch-rates"]
+- ["articles/rates-assembly.html", "articles/traits-tree.html#rates-assembly"]
+- ["articles/herodotools.html", "articles/traits-tree.html#herodotools"]
+- ["articles/quantitative-genetics.html", "articles/evolution-ecological-time.html#quantitative-genetics"]
+- ["articles/validation-individuals.html", "articles/evolution-ecological-time.html#individual-based-engine"]
+- ["articles/selection-gradients.html", "articles/sampling-individuals.html#selection-gradients"]
+- ["articles/wright.html", "articles/sampling-individuals.html#wright"]
+- ["articles/phylogenetic-structure.html", "articles/evaluating-methods.html#phylogenetic-structure"]

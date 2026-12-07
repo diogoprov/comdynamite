@@ -14,6 +14,17 @@
   `mortality`), and `mutation_var` remains unavailable with several traits. Runs with one
   trait, and runs with several traits and Beverton-Holt recruitment, give the same results
   as before.
+
+- The articles of the website were reorganised from 29 pages into 16, in five menus (Get
+  started, Analyse data, Simulate, Case studies, Validation). The six replications of
+  published models and the validation of the methods of Leibold et al. (2010) and Peres-Neto
+  et al. (2012) are now one synthesis (`replication`) and one technical appendix
+  (`replication-appendix`); the full original articles are kept in `dev/replications/`.
+  Pages on related topics were merged (`landscapes-time`, `traits-tree`,
+  `evolution-ecological-time`, `sampling-individuals`), and `branch-rates` and
+  `phylogenetic-structure` are no longer CRAN vignettes. Old URLs redirect to the new
+  sections. The animation of the defence-gradient article was replaced by static panels.
+
 - `maladaptation()`, `trait_change()` and `sample_individuals()` from the population means
   now see the canalization of `simulate_individuals()` (`canalization`). A run with
   `canalization` records in `evolution` the mean canalization offset of each population,
