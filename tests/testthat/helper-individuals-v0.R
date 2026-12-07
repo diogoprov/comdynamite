@@ -50,8 +50,14 @@ individuals_v0_cases <- function() {
   )
 }
 
-# the output of a case without `control`, which gained settings after afd362c9
+# the output of a case without `control`, which gained settings after afd362c9, and without
+# the column `natal_site` of the snapshots, which came after the fixtures (#230)
 individuals_v0_strip <- function(sim) {
   sim <- unclass(sim)
+  if (!is.null(sim$individuals)) {
+    sim$individuals <- lapply(sim$individuals, function(ind) {
+      ind[setdiff(names(ind), "natal_site")]
+    })
+  }
   sim[setdiff(names(sim), "control")]
 }

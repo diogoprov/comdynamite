@@ -151,7 +151,7 @@ test_that("the output is an mc_sim with populations, evolution and demography", 
   # snapshots hold the individuals of the recorded populations
   snap <- sim$individuals$step60
   expect_named(snap, c("id", "site", "species", "breeding_value", "phenotype",
-                       "microsite_env", "survived", "offspring"))
+                       "microsite_env", "survived", "offspring", "natal_site"))
   expect_identical(nrow(snap), sum(sim$abundance))
   means <- tapply(snap$breeding_value, list(snap$site, snap$species), mean)
   expect_equal(unname(means[labels[[1]], "sp1"]), unname(e$genetic[, "sp1"]))
@@ -646,7 +646,7 @@ test_that("snapshots carry identifiers and the realised fitness over the next st
   f20 <- fec$individuals$step20
   f21 <- fec$individuals$step21
   expect_named(f20, c("id", "site", "species", "breeding_value", "phenotype",
-                      "microsite_env", "offspring", "recruits"))
+                      "microsite_env", "offspring", "recruits", "natal_site"))
   expect_length(intersect(f20$id, f21$id), 0)
   expect_equal(sum(f20$offspring), fec$demography["step21", "offspring"])
   expect_equal(sum(f20$recruits), fec$demography["step21", "recruits"])
