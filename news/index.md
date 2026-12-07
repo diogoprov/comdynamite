@@ -31,6 +31,31 @@
   sum to zero on each trait. The criteria of the validation of both were
   fixed before implementing (`data-raw/validation_natal_site.R`).
 
+- [`sample_individuals()`](https://provetelab.org/comdynamite/reference/sample_individuals.md)
+  gains `source = "snapshot"`, which takes the individuals themselves
+  from the snapshots of
+  [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md)
+  (run with `record_steps` and `individual_control(snapshots = TRUE)`)
+  instead of drawing new ones around the means and variances of the
+  populations, so that a sample carries the realised covariance among
+  traits, the linkage disequilibrium and the drift of the run
+  ([\#232](https://github.com/diogoprov/comdynamite/issues/232)). With
+  this source `n` takes one number or one per site (named with the sites
+  in any order, or in their order), as in field data with a different
+  sample size in each site, and individuals are drawn without
+  replacement within each population; a population with fewer
+  individuals than asked gives all of them, and is listed in the
+  attribute `"shortfall"` of the result, with one warning. Several
+  values of `step` give samples of several dates, `visits`, `fraction`,
+  `min_n`, `session_sd` and `session` work as for the other sources, and
+  `intraspecific_sd`, when given, adds an error of measurement. The new
+  argument `oracle = TRUE` adds the columns of the snapshot that a field
+  study does not see (breeding values, plastic parts, environment of the
+  microsite, realised fitness), with the prefix `oracle_`. The sources
+  `"traits"` and `"evolution"` give the same results as before for a
+  seed. The criteria of the validation were fixed before implementing
+  (`data-raw/validation_sample_snapshots.R`).
+
 - [`individual_control()`](https://provetelab.org/comdynamite/reference/individual_control.md)
   gains `plasticity = "natal"` for
   [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md)

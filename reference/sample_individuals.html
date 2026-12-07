@@ -98,10 +98,11 @@ T-statistics of Violle et al. (2012) (<code><a href="tstats.html">tstats()</a></
 <span>  founder_sd <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  monopolization <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  gene_flow <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>  source <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"traits"</span>, <span class="st">"evolution"</span><span class="op">)</span>,</span>
+<span>  source <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"traits"</span>, <span class="st">"evolution"</span>, <span class="st">"snapshot"</span><span class="op">)</span>,</span>
 <span>  session_sd <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  visits <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>  session <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"step"</span>, <span class="st">"visit"</span><span class="op">)</span></span>
+<span>  session <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"step"</span>, <span class="st">"visit"</span><span class="op">)</span>,</span>
+<span>  oracle <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -110,14 +111,17 @@ T-statistics of Violle et al. (2012) (<code><a href="tstats.html">tstats()</a></
 
 
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p>An <code>mc_sim</code> object from <code><a href="simulate_metacommunity.html">simulate_metacommunity()</a></code> (or an <code>mc_evolving</code> one from
-<code><a href="simulate_evolving_metacommunity.html">simulate_evolving_metacommunity()</a></code>).</p></dd>
+<dd><p>An <code>mc_sim</code> object from <code><a href="simulate_metacommunity.html">simulate_metacommunity()</a></code> or <code><a href="simulate_individuals.html">simulate_individuals()</a></code>
+(or an <code>mc_evolving</code> one from <code><a href="simulate_evolving_metacommunity.html">simulate_evolving_metacommunity()</a></code>).</p></dd>
 
 
 <dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
 <dd><p>Number of individuals measured in each population, or all of them when the
 population is smaller. One whole number, 1 or more, or <code>Inf</code> for all individuals.
-Ignored when <code>fraction</code> is given.</p></dd>
+Ignored when <code>fraction</code> is given. With <code>source = "snapshot"</code> it can also have one number
+per site, as in field data with a different sample size in each site: a vector named
+with the sites, in any order, or without names in the order of the sites; the number of
+a site holds for each population (species) of that site.</p></dd>
 
 
 <dt id="arg-fraction">fraction<a class="anchor" aria-label="anchor" href="#arg-fraction"></a></dt>
@@ -156,7 +160,8 @@ default, <code>NULL</code>, is the mean niche breadth (<code>sigma</code>) of th
 
 <dt id="arg-step">step<a class="anchor" aria-label="anchor" href="#arg-step"></a></dt>
 <dd><p>Recorded step to sample (one or more numbers), as in <code>record_steps</code>; <code>NULL</code> (the
-default) uses the abundances at the last step. Several steps simulate collections on several
+default) uses the abundances at the last step (with <code>source = "snapshot"</code>, the last
+recorded step). Several steps simulate collections on several
 dates: each date is sampled on its own (new individuals, drawn from the populations then), and
 the result gets a column <code>step</code>. The deviations of each population from <code>population_sd</code> (and
 <code>founder_sd</code>) are kept across dates, so populations change between dates only through the
@@ -207,7 +212,7 @@ Has no effect without <code>founder_sd</code> or <code>monopolization</code>.</p
 
 
 <dt id="arg-source">source<a class="anchor" aria-label="anchor" href="#arg-source"></a></dt>
-<dd><p>Where population means come from: <code>"traits"</code> (the default) builds them from
+<dd><p>Where the individuals come from: <code>"traits"</code> (the default) builds them from
 the optimum of each species with the arguments above; <code>"evolution"</code> takes them from a
 simulation run with <code>evolution</code> (<code><a href="evolution_control.html">evolution_control()</a></code>), as the genetic mean plus the
 plastic part of each population at the sampled step, and draws individuals around them with
@@ -227,7 +232,24 @@ multivariate normal with covariance \(G + E\) of their species, and
 <code>intraspecific_sd</code> takes one value or one per trait; the output then has, for each trait,
 the columns <code>env_&lt;trait&gt;</code> and <code>mean_&lt;trait&gt;</code> and the trait itself (named after its axis)
 instead of <code>env</code>, <code>optimum</code>, <code>population_mean</code> and <code>trait</code>, with the trait names in the
-attribute <code>"traits"</code>. <code>session_sd</code> shifts each trait on its own.</p></dd>
+attribute <code>"traits"</code>. <code>session_sd</code> shifts each trait on its own.</p>
+<p><code>"snapshot"</code> takes the individuals themselves from the snapshots of
+<code><a href="simulate_individuals.html">simulate_individuals()</a></code> run with <code>record_steps</code> and
+<code>individual_control(snapshots = TRUE)</code>, instead of drawing new ones around the means of
+the populations, so that the sample carries the realised covariance among traits, the
+linkage disequilibrium and the drift of the simulation. At each <code>step</code> (one or more
+recorded steps, each sampled on its own) <code>n</code> individuals of each population are drawn
+without replacement, or each individual is kept with probability <code>fraction</code>. A
+population with fewer individuals than <code>n</code> gives all of them: these populations are
+listed in the attribute <code>"shortfall"</code> of the result (a data frame with <code>step</code>, <code>site</code>,
+<code>species</code>, <code>asked</code> and <code>got</code>, with no rows when there is none) and one warning is given;
+<code>n = Inf</code> asks for all and gives neither. Each of the <code>visits</code> draws its own sample
+from the same snapshot, so that an individual can be measured in two visits. The trait
+is the phenotype of the individual, plus a normal error of standard deviation
+<code>intraspecific_sd</code> when this is given (one value or one per trait) and the error of
+<code>session_sd</code>. <code>local_adaptation</code>, <code>population_sd</code>, <code>displacement</code>,
+<code>displacement_width</code>, <code>env</code>, <code>cover</code>, <code>founder_sd</code>, <code>monopolization</code> and <code>gene_flow</code>
+must keep their defaults.</p></dd>
 
 
 <dt id="arg-session-sd">session_sd<a class="anchor" aria-label="anchor" href="#arg-session-sd"></a></dt>
@@ -253,6 +275,16 @@ individuals of a date, at every site; or <code>"visit"</code>, the individuals o
 site at one step (every species measured then), as when each visit to a pond is a field
 session.</p></dd>
 
+
+<dt id="arg-oracle">oracle<a class="anchor" aria-label="anchor" href="#arg-oracle"></a></dt>
+<dd><p>With <code>source = "snapshot"</code>, should the result also have what a field study
+does not see? <code>TRUE</code> adds every other column of the snapshot with the prefix <code>oracle_</code>:
+the breeding value, the plastic part (with plasticity), the environment of the microsite
+the realised fitness and the natal site of the individual (see the value of
+<code><a href="simulate_individuals.html">simulate_individuals()</a></code>),
+one column per trait where the snapshot has one (as <code>oracle_breeding_value_&lt;trait&gt;</code>).
+<code>FALSE</code> by default; <code>TRUE</code> with another <code>source</code> is an error.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -264,6 +296,12 @@ population, \(m_{ij}\) above, after character displacement) and
 <code>trait</code>, and with <code>founder_sd</code> or <code>monopolization</code> also <code>arrival</code> (the step at which the
 population was founded), before <code>trait</code>. Populations with no individual measured are
 absent.</p>
+<p>With <code>source = "snapshot"</code>, the columns are <code>step</code> and <code>visit</code> (as above), <code>site</code>,
+<code>species</code>, <code>individual</code> (the <code>id</code> of the individual in the snapshot), <code>abundance</code> (the
+number of individuals of its population in the snapshot) and <code>trait</code> (its phenotype),
+or, with several traits, one column per trait named after its axis, with the trait names
+in the attribute <code>"traits"</code>; then the <code>oracle_</code> columns with <code>oracle = TRUE</code>. The
+attribute <code>"shortfall"</code> lists the populations with fewer individuals than asked.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -452,6 +490,39 @@ perspectives on monopolization and priority effects. <em>Trends in Ecology &amp;
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>early <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">closed</span><span class="op">[</span><span class="va">early</span><span class="op">]</span><span class="op">)</span>, late <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">closed</span><span class="op">[</span><span class="op">!</span><span class="va">early</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     early      late </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 0.7385448 0.3317174 </span>
+<span class="r-in"><span><span class="co"># the individuals of a run of simulate_individuals(), with a sample size for each site</span></span></span>
+<span class="r-in"><span><span class="va">ls</span> <span class="op">&lt;-</span> <span class="fu"><a href="landscape_grid.html">landscape_grid</a></span><span class="op">(</span>side <span class="op">=</span> <span class="fl">2</span>, disp_scale <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">ls</span><span class="op">$</span><span class="va">env</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">40</span>, <span class="fl">45</span>, <span class="fl">55</span>, <span class="fl">60</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">ponds</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>optimum <span class="op">=</span> <span class="fl">50</span>, sigma <span class="op">=</span> <span class="fl">20</span>, r_max <span class="op">=</span> <span class="fl">5</span>, row.names <span class="op">=</span> <span class="st">"sp1"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">run</span> <span class="op">&lt;-</span> <span class="fu"><a href="simulate_individuals.html">simulate_individuals</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">ls</span>, <span class="va">ponds</span>, <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>sp1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">60</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span>, dispersal <span class="op">=</span> <span class="fl">0.05</span>, n_steps <span class="op">=</span> <span class="fl">20</span>,</span></span>
+<span class="r-in"><span>  record_steps <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">20</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  evolution <span class="op">=</span> <span class="fu"><a href="evolution_control.html">evolution_control</a></span><span class="op">(</span>genetic_var <span class="op">=</span> <span class="fl">4</span>, env_var <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  control <span class="op">=</span> <span class="fu"><a href="individual_control.html">individual_control</a></span><span class="op">(</span>selection <span class="op">=</span> <span class="st">"fecundity"</span>, microsites <span class="op">=</span> <span class="fl">60</span>,</span></span>
+<span class="r-in"><span>                               snapshots <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">field</span> <span class="op">&lt;-</span> <span class="fu">sample_individuals</span><span class="op">(</span><span class="va">run</span>, n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">30</span>, <span class="fl">35</span>, <span class="fl">40</span>, <span class="fl">50</span><span class="op">)</span>, source <span class="op">=</span> <span class="st">"snapshot"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">field</span><span class="op">$</span><span class="va">site</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> site1 site2 site3 site4 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    30    35    40    50 </span>
+<span class="r-in"><span><span class="co"># two dates, with the breeding values that the field does not see</span></span></span>
+<span class="r-in"><span><span class="va">dates</span> <span class="op">&lt;-</span> <span class="fu">sample_individuals</span><span class="op">(</span><span class="va">run</span>, n <span class="op">=</span> <span class="fl">20</span>, step <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">20</span><span class="op">)</span>, source <span class="op">=</span> <span class="st">"snapshot"</span>,</span></span>
+<span class="r-in"><span>                            oracle <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">dates</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   step  site species individual abundance    trait oracle_breeding_value</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   10 site1     sp1       2401        60 49.02625              51.44013</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   10 site1     sp1       2403        60 50.59903              48.87633</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3   10 site1     sp1       2407        60 49.84529              50.40915</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4   10 site1     sp1       2408        60 48.13303              49.00075</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5   10 site1     sp1       2409        60 51.51724              50.65217</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6   10 site1     sp1       2413        60 47.57160              47.65074</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   oracle_microsite_env oracle_offspring oracle_recruits oracle_natal_site</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                   40                8               0             site1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                   40                7               0             site1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                   40                7               0             site1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                   40                3               2             site1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5                   40                4               2             site1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6                   40                6               1             site1</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

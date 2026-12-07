@@ -24,10 +24,11 @@ sample_individuals(
   founder_sd = 0,
   monopolization = 0,
   gene_flow = 1,
-  source = c("traits", "evolution"),
+  source = c("traits", "evolution", "snapshot"),
   session_sd = 0,
   visits = 1,
-  session = c("step", "visit")
+  session = c("step", "visit"),
+  oracle = FALSE
 )
 ```
 
@@ -37,6 +38,8 @@ sample_individuals(
 
   An `mc_sim` object from
   [`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md)
+  or
+  [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md)
   (or an `mc_evolving` one from
   [`simulate_evolving_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_evolving_metacommunity.md)).
 
@@ -44,7 +47,12 @@ sample_individuals(
 
   Number of individuals measured in each population, or all of them when
   the population is smaller. One whole number, 1 or more, or `Inf` for
-  all individuals. Ignored when `fraction` is given.
+  all individuals. Ignored when `fraction` is given. With
+  `source = "snapshot"` it can also have one number per site, as in
+  field data with a different sample size in each site: a vector named
+  with the sites, in any order, or without names in the order of the
+  sites; the number of a site holds for each population (species) of
+  that site.
 
 - fraction:
 
@@ -87,14 +95,15 @@ sample_individuals(
 - step:
 
   Recorded step to sample (one or more numbers), as in `record_steps`;
-  `NULL` (the default) uses the abundances at the last step. Several
-  steps simulate collections on several dates: each date is sampled on
-  its own (new individuals, drawn from the populations then), and the
-  result gets a column `step`. The deviations of each population from
-  `population_sd` (and `founder_sd`) are kept across dates, so
-  populations change between dates only through the simulation. For
-  evolving metacommunities, the records keep only the lineages extant at
-  the end, so an earlier date misses species that died out later.
+  `NULL` (the default) uses the abundances at the last step (with
+  `source = "snapshot"`, the last recorded step). Several steps simulate
+  collections on several dates: each date is sampled on its own (new
+  individuals, drawn from the populations then), and the result gets a
+  column `step`. The deviations of each population from `population_sd`
+  (and `founder_sd`) are kept across dates, so populations change
+  between dates only through the simulation. For evolving
+  metacommunities, the records keep only the lineages extant at the end,
+  so an earlier date misses species that died out later.
 
 - env:
 
@@ -144,7 +153,7 @@ sample_individuals(
 
 - source:
 
-  Where population means come from: `"traits"` (the default) builds them
+  Where the individuals come from: `"traits"` (the default) builds them
   from the optimum of each species with the arguments above;
   `"evolution"` takes them from a simulation run with `evolution`
   ([`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md)),
@@ -176,6 +185,28 @@ sample_individuals(
   the trait names in the attribute `"traits"`. `session_sd` shifts each
   trait on its own.
 
+  `"snapshot"` takes the individuals themselves from the snapshots of
+  [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md)
+  run with `record_steps` and `individual_control(snapshots = TRUE)`,
+  instead of drawing new ones around the means of the populations, so
+  that the sample carries the realised covariance among traits, the
+  linkage disequilibrium and the drift of the simulation. At each `step`
+  (one or more recorded steps, each sampled on its own) `n` individuals
+  of each population are drawn without replacement, or each individual
+  is kept with probability `fraction`. A population with fewer
+  individuals than `n` gives all of them: these populations are listed
+  in the attribute `"shortfall"` of the result (a data frame with
+  `step`, `site`, `species`, `asked` and `got`, with no rows when there
+  is none) and one warning is given; `n = Inf` asks for all and gives
+  neither. Each of the `visits` draws its own sample from the same
+  snapshot, so that an individual can be measured in two visits. The
+  trait is the phenotype of the individual, plus a normal error of
+  standard deviation `intraspecific_sd` when this is given (one value or
+  one per trait) and the error of `session_sd`. `local_adaptation`,
+  `population_sd`, `displacement`, `displacement_width`, `env`, `cover`,
+  `founder_sd`, `monopolization` and `gene_flow` must keep their
+  defaults.
+
 - session_sd:
 
   Standard deviation of an error shared by all individuals measured in
@@ -202,6 +233,18 @@ sample_individuals(
   one visit to one site at one step (every species measured then), as
   when each visit to a pond is a field session.
 
+- oracle:
+
+  With `source = "snapshot"`, should the result also have what a field
+  study does not see? `TRUE` adds every other column of the snapshot
+  with the prefix `oracle_`: the breeding value, the plastic part (with
+  plasticity), the environment of the microsite the realised fitness and
+  the natal site of the individual (see the value of
+  [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md)),
+  one column per trait where the snapshot has one (as
+  `oracle_breeding_value_<trait>`). `FALSE` by default; `TRUE` with
+  another `source` is an error.
+
 ## Value
 
 Data frame with one row per individual and the columns `step` (with
@@ -213,6 +256,15 @@ above, after character displacement) and `trait`, and with `founder_sd`
 or `monopolization` also `arrival` (the step at which the population was
 founded), before `trait`. Populations with no individual measured are
 absent.
+
+With `source = "snapshot"`, the columns are `step` and `visit` (as
+above), `site`, `species`, `individual` (the `id` of the individual in
+the snapshot), `abundance` (the number of individuals of its population
+in the snapshot) and `trait` (its phenotype), or, with several traits,
+one column per trait named after its axis, with the trait names in the
+attribute `"traits"`; then the `oracle_` columns with `oracle = TRUE`.
+The attribute `"shortfall"` lists the populations with fewer individuals
+than asked.
 
 ## Details
 
@@ -456,4 +508,37 @@ early <- mono$arrival <= stats::median(mono$arrival)
 c(early = mean(closed[early]), late = mean(closed[!early]))
 #>     early      late 
 #> 0.7385448 0.3317174 
+# the individuals of a run of simulate_individuals(), with a sample size for each site
+ls <- landscape_grid(side = 2, disp_scale = 0.5)
+ls$env <- c(40, 45, 55, 60)
+ponds <- data.frame(optimum = 50, sigma = 20, r_max = 5, row.names = "sp1")
+run <- simulate_individuals(
+  ls, ponds, cbind(sp1 = rep(60, 4)), dispersal = 0.05, n_steps = 20,
+  record_steps = c(10, 20),
+  evolution = evolution_control(genetic_var = 4, env_var = 2),
+  control = individual_control(selection = "fecundity", microsites = 60,
+                               snapshots = TRUE))
+field <- sample_individuals(run, n = c(30, 35, 40, 50), source = "snapshot")
+table(field$site)
+#> 
+#> site1 site2 site3 site4 
+#>    30    35    40    50 
+# two dates, with the breeding values that the field does not see
+dates <- sample_individuals(run, n = 20, step = c(10, 20), source = "snapshot",
+                            oracle = TRUE)
+head(dates)
+#>   step  site species individual abundance    trait oracle_breeding_value
+#> 1   10 site1     sp1       2401        60 49.02625              51.44013
+#> 2   10 site1     sp1       2403        60 50.59903              48.87633
+#> 3   10 site1     sp1       2407        60 49.84529              50.40915
+#> 4   10 site1     sp1       2408        60 48.13303              49.00075
+#> 5   10 site1     sp1       2409        60 51.51724              50.65217
+#> 6   10 site1     sp1       2413        60 47.57160              47.65074
+#>   oracle_microsite_env oracle_offspring oracle_recruits oracle_natal_site
+#> 1                   40                8               0             site1
+#> 2                   40                7               0             site1
+#> 3                   40                7               0             site1
+#> 4                   40                3               2             site1
+#> 5                   40                4               2             site1
+#> 6                   40                6               1             site1
 ```
