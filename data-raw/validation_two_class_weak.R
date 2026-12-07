@@ -47,6 +47,14 @@
 #       is and the result is reported.
 # Everything is reported, failures included.
 #
+# Post hoc analysis, added after W0 to W3 were computed (2026-12-07), declared as such. W2
+# failed: the classes close only part of the gap in cell 1 (1.17 to 1.31 of 1.46), while the
+# distribution recursion (W1) matched the individual engine and showed a within-site genetic
+# variance well above G (0.19 against G = 0.05 in cell 1). P1 asks whether that variance
+# accounts for the rest: the two-class recursion with G replaced by the within-site variance V
+# of site 1 from W1 (K = V / (sigma^2 + E + V) and fitness width sigma^2 + E + V), in the five
+# cells. No criterion; reported as a diagnostic.
+#
 # Run from the root of the package: Rscript data-raw/validation_two_class_weak.R
 # The results are saved in data-raw/validation_two_class_weak.rds.
 
@@ -209,9 +217,21 @@ if (sys.nframe() == 0) {
   }, TRUE)
   w3_decision <- if (sum(stable) == 1) names(stable)[stable] else "unchanged"
 
+  stamp("P1 (post hoc)")
+  p1 <- do.call(rbind, lapply(1:5, function(r) {
+    p <- cell_par(r)
+    V <- w1$var_site1[r]
+    width <- p$s2 + p$E + V
+    # rescale to width 1 so that recursion_1() applies: distances in units of sqrt(width)
+    got <- tc$recursion_1(V / width, p$m, p$D / sqrt(width)) * sqrt(width)
+    data.frame(cell = r, G = p$G, V = V, two_class_V = got, ibm = t3$ibm[r],
+               rel = got / t3$ibm[r] - 1)
+  }))
+  print(p1, digits = 4)
+
   pass <- c(W0 = all(w0$pass), W1 = all(w1$pass), W2 = w2_pass)
   saveRDS(list(w0 = w0, w1 = w1, w2 = w2, w2_ok_J = setNames(ok_J, J_values), w3 = w3,
-               w3_stable = stable, w3_decision = w3_decision, pass = pass,
+               w3_stable = stable, w3_decision = w3_decision, p1 = p1, pass = pass,
                elapsed_minutes = as.numeric(difftime(Sys.time(), t0, units = "mins"))),
           out_file)
   stamp(paste(names(pass), pass, collapse = ", "), "; W3 decision: ", w3_decision)
