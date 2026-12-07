@@ -1,4 +1,4 @@
-# comdynamite (development version)
+# comdynamite 0.16.0
 
 - `simulate_individuals()` gains `canalization`, for canalizing plasticity (#231): a matrix
   of sites x steps of `kappa` from 0 and less than 1 (with several traits, also a list with
