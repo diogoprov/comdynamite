@@ -66,6 +66,64 @@
 # implementing without changing the numbers above; any change to a criterion is a new dated
 # entry below the results.
 #
+# Results (2026-12-07, full run, 6 s on one core, with the code of commit 2b96210d and the
+# criteria of commit 536edba2). No criterion was changed. All of P0 to P6 passed. The script
+# was run in full twice, before and after the commit of the code, with identical results;
+# before them it was run with SNAPSHOT_SMOKE=1 (5 samples in P2, 50 in P4), to check that it
+# runs: P4 (a) and (c) then failed, as expected of 50 samples (ratio 0.981, departure 0.029),
+# and the rest passed.
+# Choices left to the implementation: the fixture of P0 for the code before the option
+# (tests/testthat/fixtures/sample_pre_snapshot.rds) was written by
+# data-raw/sample_pre_snapshot_fixtures.R in an export of commit 6b62360b, with the cases of
+# tests/testthat/helper-sample-snapshot.R. The simulations: 21 sites of an implicit
+# landscape, one species (optimum 50, sigma 20, r_max 5), selection on fecundity with 20 to
+# 400 microsites per site (steps of 19), environment 50 (90 in sites 5, 10 and 15, which
+# are then not always full), dispersal 0.05, G = 4 and E = 2 (two traits: G = [4, 1.5; 1.5,
+# 2], E = diag(2, 1), second axis with optimum 0 and sigma 5), 30 steps, snapshots at steps
+# 10, 20 and 30; seeds 11001 (one trait) and 11002 (two traits). Seeds where the header
+# gives none: 11201 (P2), 11301 (P3), 11402 (P4 c), 11501 (P5). P1 to P4 use the snapshot of
+# step 30; the site of 400 individuals of P4 is site 21, taken from samples of n = 100 of
+# every site. P4 (c): the difference between the mean of the sample covariance matrices and
+# the covariance matrix of the snapshot, divided by the products of the standard deviations
+# of the snapshot. Design: `n = Inf` asks for all and gives no shortfall; the shortfall
+# lists populations present in the snapshot only; within a population the rows keep the
+# order of the snapshot; `oracle = TRUE` carries every column of the snapshot other than
+# the identifier, site, species and phenotype, the realised fitness included.
+# P0: the six cases (sources "traits" and "evolution": one step; steps 6 and 12 with
+#    `fraction`, `min_n` and `cover`; 3 visits with session_sd and session = "visit"; one
+#    step; two steps with 2 visits, session_sd and intraspecific_sd; the same with two
+#    traits; 84 to 420 rows) were identical to the outputs of the code of 6b62360b.
+# P1: sizes of the snapshot 20, 39, 58, ..., 400 (site 15: 138 of 286 microsites); n drawn:
+#    40 36 32 34 30 46 50 37 47 41 46 39 35 39 43 44 40 44 46 44 42. Rows per site equal to
+#    min(n_j, size) at the 21 sites (835 rows), with n unnamed and with n named in shuffled
+#    order; n exceeded the population in site 1 only (asked 40, got 20), which is the only
+#    row of `shortfall`; one warning in each call.
+# P2: 200 samples of steps 10, 20 and 30 with 2 visits (1 002 000 rows): none with an
+#    individual repeated within a site, step and visit. Not a criterion: in all 200 some
+#    individual was measured in both visits of a step.
+# P3: with n equal to the sizes, n = 1000 and n = Inf, with one trait (4262 individuals)
+#    and two (4223), the identifiers, sites and phenotypes of the sample were identical to
+#    those of the snapshot, ordered by identifier (6 of 6).
+# P4, site 21 (400 individuals), n = 100, 2000 samples:
+#    (a) mean sample variance 5.5272 against 5.5500 in the snapshot: ratio 0.9959 (limit 1
+#    +- 0.01).
+#    (b) inclusion counts from 453 to 555 against 500 expected: chi-square 307.8 with 399
+#    degrees of freedom, p = 0.9998 (limit p > 0.001). The counts of a sample without
+#    replacement have variance 2000 x 0.25 x 0.75 = 375, less than the 500 of the test, so
+#    the test is conservative: 307.8 / 399 = 0.77.
+#    (c) two traits (correlation 0.290 in the snapshot): departures on the correlation
+#    scale +0.0011 (variance of axis 1), -0.0016 (variance of axis 2) and -0.00001
+#    (covariance), limit 0.01.
+# P5: 835 rows at each of steps 10, 20 and 30; every identifier was found in the snapshot of
+#    its step with its phenotype and site, and the rows per site were min(n_j, size) at each
+#    step (sizes that changed: site 10, 191, 182, 191; site 15, 185, 139, 138); one
+#    shortfall (site 1) at each step.
+# P6: the 15 calls stopped with their message: x without snapshots; x from
+#    simulate_metacommunity(); step 15; n of length 2; n named with an unknown site; n
+#    named for 3 of the 21 sites; and each of local_adaptation, population_sd,
+#    displacement, displacement_width, env, cover, founder_sd, monopolization and gene_flow
+#    away from its default.
+#
 # Run from the root of the package: Rscript data-raw/validation_sample_snapshots.R
 # The results are saved in data-raw/validation_sample_snapshots.rds.
 #
