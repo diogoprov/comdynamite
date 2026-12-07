@@ -70,3 +70,300 @@
 # The results are saved in data-raw/validation_sample_snapshots.rds.
 #
 # The run code is written with the implementation (the criteria above are what is fixed).
+
+# Settings ----
+smoke <- nzchar(Sys.getenv("SNAPSHOT_SMOKE"))
+out_file <- "data-raw/validation_sample_snapshots.rds"
+fixture_file <- "tests/testthat/fixtures/sample_pre_snapshot.rds"
+n_sites <- 21
+# microsites of each site: with selection on fecundity a site that fits its species is full
+site_sizes <- round(seq(20, 400, length.out = n_sites))
+# sites whose environment is far from the optimum, so that they are not full and their
+# numbers change between the recorded steps (P5)
+poor_sites <- c(5, 10, 15)
+record <- c(10, 20, 30)
+seed_sim <- 11001      # the two simulations
+seed_p1 <- 11101       # n of each site (header) and the draws of P1
+seed_p2 <- 11201
+seed_p3 <- 11301
+seed_p4 <- 11401       # header; P4 (c) uses seed_p4 + 1
+seed_p5 <- 11501
+n_p2 <- 200            # samples of P2 (header)
+n_p4 <- 2000           # samples of P4 (header)
+n_p4_ind <- 100        # individuals per sample in P4 (header)
+
+stamp <- function(...) {
+  message(format(Sys.time(), "%Y-%m-%d %H:%M:%S %Z", tz = "America/Campo_Grande"), " ", ...)
+}
+size <- function(full, tiny) if (smoke) tiny else full
+
+# The simulations: 21 sites, one species, one and two traits ----
+snapshot_sims <- function() {
+  ls <- landscape_implicit(n_sites)
+  ls$env <- rep(50, n_sites)
+  ls$env[poor_sites] <- 90
+  tr <- data.frame(optimum = 50, sigma = 20, r_max = 5, row.names = "sp1")
+  initial <- cbind(sp1 = site_sizes)
+  control <- individual_control(selection = "fecundity", microsites = site_sizes,
+                                snapshots = TRUE)
+  set.seed(seed_sim)
+  one <- simulate_individuals(ls, tr, initial, dispersal = 0.05, n_steps = max(record),
+                              record_steps = record,
+                              evolution = evolution_control(genetic_var = 4, env_var = 2),
+                              control = control)
+  axis2 <- data.frame(optimum = 0, sigma = 5, r_max = 1, row.names = "sp1")
+  set.seed(seed_sim + 1)
+  two <- simulate_individuals(
+    ls, list(axis1 = tr, axis2 = axis2), initial, dispersal = 0.05, n_steps = max(record),
+    record_steps = record, env = data.frame(axis1 = ls$env, axis2 = 0),
+    evolution = evolution_control(genetic_var = matrix(c(4, 1.5, 1.5, 2), 2),
+                                  env_var = diag(c(2, 1))),
+    control = control)
+  list(one = one, two = two, sites = rownames(one$abundance))
+}
+# the number of individuals of each site in the snapshot of a step
+snapshot_sizes <- function(sim, step, sites) {
+  as.vector(table(factor(sim$individuals[[paste0("step", step)]]$site, sites)))
+}
+# a call that gives its value and its warnings
+with_warnings <- function(expr) {
+  warned <- character(0)
+  value <- withCallingHandlers(expr, warning = function(w) {
+    warned <<- c(warned, conditionMessage(w))
+    invokeRestart("muffleWarning")
+  })
+  list(value = value, warnings = warned)
+}
+# the message of the error of a call, NA when it does not stop
+error_of <- function(expr) tryCatch({
+  expr
+  NA_character_
+}, error = function(e) conditionMessage(e))
+
+# P0: the other sources against the code before the option ----
+p0 <- function() {
+  source("tests/testthat/helper-individuals-natal.R", local = TRUE)
+  source("tests/testthat/helper-sample-snapshot.R", local = TRUE)
+  old <- readRDS(fixture_file)
+  cases <- sample_pre_snapshot_cases()
+  same <- vapply(names(cases), function(case) identical(cases[[case]](), old[[case]]),
+                 logical(1))
+  list(same = same, rows = vapply(old, nrow, integer(1)),
+       sources = vapply(names(cases), function(case) sub("_.*", "", case), ""),
+       pass = setequal(names(cases), names(old)) && length(cases) == 6 && all(same))
+}
+
+# P1: the number of individuals of each site ----
+p1 <- function(s) {
+  set.seed(seed_p1)
+  n <- sample(30:50, n_sites, replace = TRUE)
+  sizes <- snapshot_sizes(s$one, max(record), s$sites)
+  expected <- pmin(n, sizes)
+  lacking <- s$sites[n > sizes]
+  check <- function(n_arg) {
+    got <- with_warnings(sample_individuals(s$one, n = n_arg, source = "snapshot"))
+    short <- attr(got$value, "shortfall")
+    rows <- as.vector(table(factor(got$value$site, s$sites)))
+    list(rows = rows, short = short, warnings = got$warnings,
+         pass = identical(rows, as.integer(expected)) &&
+           identical(short$site, lacking) &&
+           identical(as.numeric(short$asked), as.numeric(n[n > sizes])) &&
+           identical(as.numeric(short$got), as.numeric(sizes[n > sizes])) &&
+           all(short$step == max(record)) && length(got$warnings) == 1)
+  }
+  unnamed <- check(n)
+  # the same numbers named with the sites, in another order
+  named <- check(stats::setNames(n, s$sites)[sample(n_sites)])
+  list(n = n, sizes = sizes, expected = expected, lacking = lacking,
+       rows_unnamed = unnamed$rows, rows_named = named$rows,
+       shortfall = unnamed$short, warnings = c(unnamed$warnings, named$warnings),
+       pass_unnamed = unnamed$pass, pass_named = named$pass,
+       pass = unnamed$pass && named$pass && length(lacking) > 0 &&
+         length(lacking) < n_sites)
+}
+
+# P2: no individual twice in a site, step and visit ----
+p2 <- function(s, n) {
+  set.seed(seed_p2)
+  reps <- size(n_p2, 5)
+  repeated <- vapply(seq_len(reps), function(i) {
+    ind <- suppressWarnings(sample_individuals(s$one, n = n, step = record, visits = 2,
+                                               source = "snapshot"))
+    c(within = anyDuplicated(ind[c("step", "visit", "site", "individual")]) > 0,
+      # not a criterion: an individual can be measured in two visits
+      between = anyDuplicated(ind[c("step", "site", "individual")]) > 0,
+      rows = nrow(ind))
+  }, numeric(3))
+  list(samples = reps, with_duplicate = sum(repeated["within", ]),
+       with_repeat_between_visits = sum(repeated["between", ]),
+       rows = sum(repeated["rows", ]), pass = sum(repeated["within", ]) == 0)
+}
+
+# P3: with n of the size of the populations or more, the sample is the snapshot ----
+p3 <- function(s) {
+  set.seed(seed_p3)
+  whole <- function(sim, n, traits) {
+    snap <- sim$individuals[[paste0("step", max(record))]]
+    snap <- snap[order(snap$id), ]
+    ind <- suppressWarnings(sample_individuals(sim, n = n, source = "snapshot"))
+    ind <- ind[order(ind$individual), ]
+    columns <- if (length(traits) == 1) "phenotype" else paste0("phenotype_", traits)
+    identical(ind$individual, snap$id) && identical(ind$site, snap$site) &&
+      identical(unname(as.list(ind[traits])), unname(as.list(snap[columns])))
+  }
+  sizes <- snapshot_sizes(s$one, max(record), s$sites)
+  sizes2 <- snapshot_sizes(s$two, max(record), s$sites)
+  same <- c(one_exact = whole(s$one, sizes, "trait"),
+            one_larger = whole(s$one, 1000, "trait"),
+            one_inf = whole(s$one, Inf, "trait"),
+            two_exact = whole(s$two, sizes2, c("axis1", "axis2")),
+            two_larger = whole(s$two, 1000, c("axis1", "axis2")),
+            two_inf = whole(s$two, Inf, c("axis1", "axis2")))
+  list(same = same, individuals = c(one = sum(sizes), two = sum(sizes2)), pass = all(same))
+}
+
+# P4: unbiased draws from the site of 400 individuals ----
+p4 <- function(s) {
+  reps <- size(n_p4, 50)
+  site <- s$sites[n_sites]
+  draw <- function(sim) {
+    ind <- suppressWarnings(sample_individuals(sim, n = n_p4_ind, source = "snapshot"))
+    ind[ind$site == site, ]
+  }
+  # (a) and (b): one trait
+  snap <- s$one$individuals[[paste0("step", max(record))]]
+  snap <- snap[snap$site == site, ]
+  set.seed(seed_p4)
+  counts <- integer(nrow(snap))
+  variances <- numeric(reps)
+  for (i in seq_len(reps)) {
+    ind <- draw(s$one)
+    stopifnot(nrow(ind) == n_p4_ind)
+    variances[i] <- stats::var(ind$trait)
+    at <- match(ind$individual, snap$id)
+    counts[at] <- counts[at] + 1L
+  }
+  target <- stats::var(snap$phenotype)
+  ratio <- mean(variances) / target
+  # the test of the header: equal expected counts, reps x 100 / 400 per individual
+  test <- stats::chisq.test(counts)
+  # (c): two traits; the departure of the mean covariance matrix from that of the snapshot,
+  # divided by the product of the standard deviations of the snapshot (correlation scale)
+  snap2 <- s$two$individuals[[paste0("step", max(record))]]
+  snap2 <- as.matrix(snap2[snap2$site == site, c("phenotype_axis1", "phenotype_axis2")])
+  set.seed(seed_p4 + 1)
+  total <- matrix(0, 2, 2)
+  for (i in seq_len(reps)) {
+    ind <- draw(s$two)
+    total <- total + stats::cov(as.matrix(ind[c("axis1", "axis2")]))
+  }
+  target2 <- stats::cov(snap2)
+  scale <- sqrt(diag(target2))
+  departure <- unname((total / reps - target2) / outer(scale, scale))
+  list(samples = reps, site = site, population = nrow(snap), n = n_p4_ind,
+       var_snapshot = target, var_mean = mean(variances), var_ratio = ratio,
+       expected_count = reps * n_p4_ind / nrow(snap), count_range = range(counts),
+       chisq = unname(test$statistic), df = unname(test$parameter), p = test$p.value,
+       population_two = nrow(snap2), cov_snapshot = unname(target2),
+       cov_mean = unname(total / reps), cor_snapshot = stats::cov2cor(target2)[1, 2],
+       cov_departure = departure,
+       pass_a = abs(ratio - 1) <= 0.01, pass_b = test$p.value > 0.001,
+       pass_c = max(abs(departure)) <= 0.01,
+       pass = nrow(snap) == 400 && nrow(snap2) == 400 && abs(ratio - 1) <= 0.01 &&
+         test$p.value > 0.001 && max(abs(departure)) <= 0.01)
+}
+
+# P5: several steps ----
+p5 <- function(s, n) {
+  set.seed(seed_p5)
+  ind <- suppressWarnings(sample_individuals(s$one, n = n, step = record,
+                                             source = "snapshot"))
+  by_step <- lapply(record, function(step) {
+    snap <- s$one$individuals[[paste0("step", step)]]
+    d <- ind[ind$step == step, ]
+    at <- match(d$individual, snap$id)
+    sizes <- snapshot_sizes(s$one, step, s$sites)
+    list(sizes = sizes, rows = as.vector(table(factor(d$site, s$sites))),
+         found = !anyNA(at) && identical(d$trait, snap$phenotype[at]) &&
+           identical(d$site, snap$site[at]),
+         sizes_hold = identical(as.vector(table(factor(d$site, s$sites))),
+                                as.integer(pmin(n, sizes))))
+  })
+  names(by_step) <- paste0("step", record)
+  short <- attr(ind, "shortfall")
+  list(rows = vapply(by_step, function(b) sum(b$rows), numeric(1)),
+       sizes = vapply(by_step, function(b) b$sizes, numeric(n_sites)),
+       found = vapply(by_step, function(b) b$found, logical(1)),
+       sizes_hold = vapply(by_step, function(b) b$sizes_hold, logical(1)),
+       shortfall_by_step = table(factor(short$step, record)),
+       steps = sort(unique(ind$step)),
+       pass = identical(sort(unique(ind$step)), record) &&
+         all(vapply(by_step, function(b) b$found && b$sizes_hold, logical(1))))
+}
+
+# P6: errors ----
+p6 <- function(s) {
+  tr <- data.frame(optimum = 50, sigma = 20, r_max = 5, row.names = "sp1")
+  ls <- landscape_implicit(4)
+  set.seed(seed_sim + 2)
+  plain <- simulate_individuals(ls, tr, cbind(sp1 = rep(20, 4)), n_steps = 5,
+                                record_steps = 5,
+                                evolution = evolution_control(genetic_var = 4, env_var = 2),
+                                control = individual_control(selection = "fecundity",
+                                                             microsites = 20))
+  set.seed(seed_sim + 3)
+  other <- simulate_metacommunity(ls, tr, matrix(0.01, dimnames = list("sp1", "sp1")),
+                                  n_steps = 5)
+  snap <- function(...) sample_individuals(s$one, ..., source = "snapshot")
+  messages <- c(
+    no_snapshots = error_of(sample_individuals(plain, source = "snapshot")),
+    not_individuals = error_of(sample_individuals(other, source = "snapshot")),
+    step_without_snapshot = error_of(snap(step = 15)),
+    n_wrong_length = error_of(snap(n = c(30, 40))),
+    n_unknown_sites = error_of(snap(n = stats::setNames(rep(30, n_sites),
+                                                        c(s$sites[-1], "pond")))),
+    n_named_incomplete = error_of(snap(n = stats::setNames(rep(30, 3), s$sites[1:3]))),
+    local_adaptation = error_of(snap(local_adaptation = 0.5)),
+    population_sd = error_of(snap(population_sd = 1)),
+    displacement = error_of(snap(displacement = 1)),
+    displacement_width = error_of(snap(displacement_width = 2)),
+    env = error_of(snap(env = rep(50, n_sites))),
+    cover = error_of(snap(cover = 0.8)),
+    founder_sd = error_of(snap(founder_sd = 1)),
+    monopolization = error_of(snap(monopolization = 0.1)),
+    gene_flow = error_of(snap(gene_flow = 0.5)))
+  expected <- c(no_snapshots = "no snapshots", not_individuals = "simulate_individuals",
+                step_without_snapshot = "no snapshot at step 15",
+                n_wrong_length = "one per site", n_unknown_sites = "not sites",
+                n_named_incomplete = "for each site")
+  expected[setdiff(names(messages), names(expected))] <- "must keep their defaults"
+  stopped <- !is.na(messages) & mapply(grepl, expected[names(messages)], messages,
+                                       MoreArgs = list(fixed = TRUE))
+  list(messages = messages, stopped = stopped, pass = all(stopped))
+}
+
+if (sys.nframe() == 0) {
+  options(comdynamite.cite = FALSE)
+  devtools::load_all(quiet = TRUE)
+  t0 <- Sys.time()
+  stamp(if (smoke) "smoke run" else "full run")
+  s <- snapshot_sims()
+  set.seed(seed_p1)
+  n <- sample(30:50, n_sites, replace = TRUE)
+  tasks <- list(p0 = function() p0(), p1 = function() p1(s), p2 = function() p2(s, n),
+                p3 = function() p3(s), p4 = function() p4(s), p5 = function() p5(s, n),
+                p6 = function() p6(s))
+  res <- lapply(names(tasks), function(name) {
+    out <- tryCatch(tasks[[name]](), error = function(e) list(error = conditionMessage(e),
+                                                              pass = FALSE))
+    stamp(toupper(name), if (isTRUE(out$pass)) " passed" else " FAILED")
+    out
+  })
+  names(res) <- names(tasks)
+  res$minutes <- as.numeric(difftime(Sys.time(), t0, units = "mins"))
+  stamp("done in ", round(res$minutes, 2), " min")
+  if (!smoke) saveRDS(res, out_file)
+  print(res)
+  stamp("all passed: ", all(vapply(res[names(res) != "minutes"], function(r) isTRUE(r$pass),
+                                   logical(1))))
+}

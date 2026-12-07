@@ -20,19 +20,23 @@ sample_individuals(
   founder_sd = 0,
   monopolization = 0,
   gene_flow = 1,
-  source = c("traits", "evolution"),
+  source = c("traits", "evolution", "snapshot"),
   session_sd = 0,
   visits = 1,
-  session = c("step", "visit")
+  session = c("step", "visit"),
+  oracle = FALSE
 )
 }
 \arguments{
-\item{x}{An \code{mc_sim} object from \code{\link[=simulate_metacommunity]{simulate_metacommunity()}} (or an \code{mc_evolving} one from
-\code{\link[=simulate_evolving_metacommunity]{simulate_evolving_metacommunity()}}).}
+\item{x}{An \code{mc_sim} object from \code{\link[=simulate_metacommunity]{simulate_metacommunity()}} or \code{\link[=simulate_individuals]{simulate_individuals()}}
+(or an \code{mc_evolving} one from \code{\link[=simulate_evolving_metacommunity]{simulate_evolving_metacommunity()}}).}
 
 \item{n}{Number of individuals measured in each population, or all of them when the
 population is smaller. One whole number, 1 or more, or \code{Inf} for all individuals.
-Ignored when \code{fraction} is given.}
+Ignored when \code{fraction} is given. With \code{source = "snapshot"} it can also have one number
+per site, as in field data with a different sample size in each site: a vector named
+with the sites, in any order, or without names in the order of the sites; the number of
+a site holds for each population (species) of that site.}
 
 \item{fraction}{Optional probability that each individual is measured, so that the number
 measured in a population is Binomial(abundance, \code{fraction}), proportional to abundance on
@@ -57,7 +61,8 @@ displacement, in units of the trait: one number greater than 0 (\code{Inf} allow
 default, \code{NULL}, is the mean niche breadth (\code{sigma}) of the species.}
 
 \item{step}{Recorded step to sample (one or more numbers), as in \code{record_steps}; \code{NULL} (the
-default) uses the abundances at the last step. Several steps simulate collections on several
+default) uses the abundances at the last step (with \code{source = "snapshot"}, the last
+recorded step). Several steps simulate collections on several
 dates: each date is sampled on its own (new individuals, drawn from the populations then), and
 the result gets a column \code{step}. The deviations of each population from \code{population_sd} (and
 \code{founder_sd}) are kept across dates, so populations change between dates only through the
@@ -94,7 +99,7 @@ and adaptation since arrival, per unit of migrant load: 1 (the default) when eve
 newcomer mixes fully with the residents, 0 for no erosion. One value or one per species.
 Has no effect without \code{founder_sd} or \code{monopolization}.}
 
-\item{source}{Where population means come from: \code{"traits"} (the default) builds them from
+\item{source}{Where the individuals come from: \code{"traits"} (the default) builds them from
 the optimum of each species with the arguments above; \code{"evolution"} takes them from a
 simulation run with \code{evolution} (\code{\link[=evolution_control]{evolution_control()}}), as the genetic mean plus the
 plastic part of each population at the sampled step, and draws individuals around them with
@@ -114,7 +119,25 @@ multivariate normal with covariance \eqn{G + E}{G + E} of their species, and
 \code{intraspecific_sd} takes one value or one per trait; the output then has, for each trait,
 the columns \verb{env_<trait>} and \verb{mean_<trait>} and the trait itself (named after its axis)
 instead of \code{env}, \code{optimum}, \code{population_mean} and \code{trait}, with the trait names in the
-attribute \code{"traits"}. \code{session_sd} shifts each trait on its own.}
+attribute \code{"traits"}. \code{session_sd} shifts each trait on its own.
+
+\code{"snapshot"} takes the individuals themselves from the snapshots of
+\code{\link[=simulate_individuals]{simulate_individuals()}} run with \code{record_steps} and
+\code{individual_control(snapshots = TRUE)}, instead of drawing new ones around the means of
+the populations, so that the sample carries the realised covariance among traits, the
+linkage disequilibrium and the drift of the simulation. At each \code{step} (one or more
+recorded steps, each sampled on its own) \code{n} individuals of each population are drawn
+without replacement, or each individual is kept with probability \code{fraction}. A
+population with fewer individuals than \code{n} gives all of them: these populations are
+listed in the attribute \code{"shortfall"} of the result (a data frame with \code{step}, \code{site},
+\code{species}, \code{asked} and \code{got}, with no rows when there is none) and one warning is given;
+\code{n = Inf} asks for all and gives neither. Each of the \code{visits} draws its own sample
+from the same snapshot, so that an individual can be measured in two visits. The trait
+is the phenotype of the individual, plus a normal error of standard deviation
+\code{intraspecific_sd} when this is given (one value or one per trait) and the error of
+\code{session_sd}. \code{local_adaptation}, \code{population_sd}, \code{displacement},
+\code{displacement_width}, \code{env}, \code{cover}, \code{founder_sd}, \code{monopolization} and \code{gene_flow}
+must keep their defaults.}
 
 \item{session_sd}{Standard deviation of an error shared by all individuals measured in the
 same session, such as a difference between measurers or calibrations; it is added to
@@ -133,6 +156,13 @@ means do not change between visits of the same step, and the result gets a colum
 individuals of a date, at every site; or \code{"visit"}, the individuals of one visit to one
 site at one step (every species measured then), as when each visit to a pond is a field
 session.}
+
+\item{oracle}{With \code{source = "snapshot"}, should the result also have what a field study
+does not see? \code{TRUE} adds every other column of the snapshot with the prefix \code{oracle_}:
+the breeding value, the plastic part (with plasticity), the environment of the microsite
+and the realised fitness of the individual (see the value of \code{\link[=simulate_individuals]{simulate_individuals()}}),
+one column per trait where the snapshot has one (as \verb{oracle_breeding_value_<trait>}).
+\code{FALSE} by default; \code{TRUE} with another \code{source} is an error.}
 }
 \value{
 Data frame with one row per individual and the columns \code{step} (with several steps),
@@ -143,6 +173,13 @@ population, \eqn{m_{ij}}{m_ij} above, after character displacement) and
 \code{trait}, and with \code{founder_sd} or \code{monopolization} also \code{arrival} (the step at which the
 population was founded), before \code{trait}. Populations with no individual measured are
 absent.
+
+With \code{source = "snapshot"}, the columns are \code{step} and \code{visit} (as above), \code{site},
+\code{species}, \code{individual} (the \code{id} of the individual in the snapshot), \code{abundance} (the
+number of individuals of its population in the snapshot) and \code{trait} (its phenotype),
+or, with several traits, one column per trait named after its axis, with the trait names
+in the attribute \code{"traits"}; then the \code{oracle_} columns with \code{oracle = TRUE}. The
+attribute \code{"shortfall"} lists the populations with fewer individuals than asked.
 }
 \description{
 Draws individuals from the populations of a simulated metacommunity and gives each one a
@@ -290,6 +327,22 @@ mono <- sample_individuals(sim2, monopolization = 0.02, intraspecific_sd = 0)
 closed <- (mono$population_mean - mono$optimum) / (mono$env - mono$optimum)
 early <- mono$arrival <= stats::median(mono$arrival)
 c(early = mean(closed[early]), late = mean(closed[!early]))
+# the individuals of a run of simulate_individuals(), with a sample size for each site
+ls <- landscape_grid(side = 2, disp_scale = 0.5)
+ls$env <- c(40, 45, 55, 60)
+ponds <- data.frame(optimum = 50, sigma = 20, r_max = 5, row.names = "sp1")
+run <- simulate_individuals(
+  ls, ponds, cbind(sp1 = rep(60, 4)), dispersal = 0.05, n_steps = 20,
+  record_steps = c(10, 20),
+  evolution = evolution_control(genetic_var = 4, env_var = 2),
+  control = individual_control(selection = "fecundity", microsites = 60,
+                               snapshots = TRUE))
+field <- sample_individuals(run, n = c(30, 35, 40, 50), source = "snapshot")
+table(field$site)
+# two dates, with the breeding values that the field does not see
+dates <- sample_individuals(run, n = 20, step = c(10, 20), source = "snapshot",
+                            oracle = TRUE)
+head(dates)
 \dontshow{\}) # examplesIf}
 }
 \references{
