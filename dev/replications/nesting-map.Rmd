@@ -28,7 +28,7 @@ with the location of every item in its source, is in
 | Cabral, Wiegand & Kreft (2019), BioGEEM | Stage-structured populations, deep time on an island | Out of scope: weak analogue, not run |
 | Hagen et al. (2021), gen3sis | Species as sets of populations, deep time | Out of scope: partial analogue, not run |
 
-![Mechanisms of the seven models and their status in comdynamite. Blank cells are mechanisms that the model does not have. Notice that the options added for the two replications, including the individual-based engine, fill all the gaps of the individual-based models, whereas the stage structure, metabolic constraints and changing landscapes of the deep-time models remain missing.](nesting_map.png)
+![Mechanisms of the seven models and their status in comdynamite. Blank cells are mechanisms that the model does not have. Notice that the options added for the two replications, including the individual-based engine, fill all the gaps of the individual-based models, whereas the stage structure, metabolic constraints and changing landscapes of the deep-time models remain missing.](../../vignettes/articles/nesting_map.png)
 
 ## Thompson et al. (2020)
 
