@@ -85,6 +85,10 @@ test_that("P1: `fraction` and `min_n` work as for the other sources", {
   few <- suppressWarnings(sample_individuals(sim, n = 12, min_n = 10, source = "snapshot"))
   expect_identical(snap_rows(few, sites), c(0L, rep(12L, 5)))
   expect_equal(attr(few, "shortfall")$got, 0)
+  # with no population reaching `min_n` the sample is empty, with the columns of the others
+  none <- suppressWarnings(sample_individuals(sim, n = 12, min_n = 1000, source = "snapshot"))
+  expect_identical(nrow(none), 0L)
+  expect_identical(names(none), names(few))
 })
 
 test_that("P2: no individual is drawn twice in a site, step and visit", {
