@@ -33,6 +33,10 @@ test_that("M0: the new arguments at their defaults draw nothing", {
                           true_trait = FALSE)
   expect_identical(a, b)
   expect_identical(after_a, stats::runif(1))
+  # the default of `session` written out is "step"
+  set.seed(1)
+  expect_identical(sample_individuals(s$one, n = 4, step = c(6, 12), visits = 2,
+                                      session_sd = 0.5, session = c("step", "visit")), a)
   # the true traits are returned without drawing anything, and the measurements are the same
   set.seed(1)
   d <- sample_individuals(s$one, n = 4, step = c(6, 12), visits = 2, session_sd = 0.5,
