@@ -119,11 +119,14 @@
 #'   are better matched to their site but do not grow faster or compete better, so the
 #'   demographic part of the monopolization hypothesis is not simulated.
 #'
-#' @param x An `mc_sim` object from [simulate_metacommunity()] (or an `mc_evolving` one from
-#'   [simulate_evolving_metacommunity()]).
+#' @param x An `mc_sim` object from [simulate_metacommunity()] or [simulate_individuals()]
+#'   (or an `mc_evolving` one from [simulate_evolving_metacommunity()]).
 #' @param n Number of individuals measured in each population, or all of them when the
 #'   population is smaller. One whole number, 1 or more, or `Inf` for all individuals.
-#'   Ignored when `fraction` is given.
+#'   Ignored when `fraction` is given. With `source = "snapshot"` it can also have one number
+#'   per site, as in field data with a different sample size in each site: a vector named
+#'   with the sites, in any order, or without names in the order of the sites; the number of
+#'   a site holds for each population (species) of that site.
 #' @param fraction Optional probability that each individual is measured, so that the number
 #'   measured in a population is Binomial(abundance, `fraction`), proportional to abundance on
 #'   average. One number greater than 0 and up to 1, or `NULL`.
@@ -149,7 +152,8 @@
 #'   displacement, in units of the trait: one number greater than 0 (`Inf` allowed). The
 #'   default, `NULL`, is the mean niche breadth (`sigma`) of the species.
 #' @param step Recorded step to sample (one or more numbers), as in `record_steps`; `NULL` (the
-#'   default) uses the abundances at the last step. Several steps simulate collections on several
+#'   default) uses the abundances at the last step (with `source = "snapshot"`, the last
+#'   recorded step). Several steps simulate collections on several
 #'   dates: each date is sampled on its own (new individuals, drawn from the populations then), and
 #'   the result gets a column `step`. The deviations of each population from `population_sd` (and
 #'   `founder_sd`) are kept across dates, so populations change between dates only through the
@@ -186,7 +190,7 @@
 #'   individuals of a date, at every site; or `"visit"`, the individuals of one visit to one
 #'   site at one step (every species measured then), as when each visit to a pond is a field
 #'   session.
-#' @param source Where population means come from: `"traits"` (the default) builds them from
+#' @param source Where the individuals come from: `"traits"` (the default) builds them from
 #'   the optimum of each species with the arguments above; `"evolution"` takes them from a
 #'   simulation run with `evolution` ([evolution_control()]), as the genetic mean plus the
 #'   plastic part of each population at the sampled step, and draws individuals around them with
@@ -207,6 +211,31 @@
 #'   the columns `env_<trait>` and `mean_<trait>` and the trait itself (named after its axis)
 #'   instead of `env`, `optimum`, `population_mean` and `trait`, with the trait names in the
 #'   attribute `"traits"`. `session_sd` shifts each trait on its own.
+#'
+#'   `"snapshot"` takes the individuals themselves from the snapshots of
+#'   [simulate_individuals()] run with `record_steps` and
+#'   `individual_control(snapshots = TRUE)`, instead of drawing new ones around the means of
+#'   the populations, so that the sample carries the realised covariance among traits, the
+#'   linkage disequilibrium and the drift of the simulation. At each `step` (one or more
+#'   recorded steps, each sampled on its own) `n` individuals of each population are drawn
+#'   without replacement, or each individual is kept with probability `fraction`. A
+#'   population with fewer individuals than `n` gives all of them: these populations are
+#'   listed in the attribute `"shortfall"` of the result (a data frame with `step`, `site`,
+#'   `species`, `asked` and `got`, with no rows when there is none) and one warning is given;
+#'   `n = Inf` asks for all and gives neither. Each of the `visits` draws its own sample
+#'   from the same snapshot, so that an individual can be measured in two visits. The trait
+#'   is the phenotype of the individual, plus a normal error of standard deviation
+#'   `intraspecific_sd` when this is given (one value or one per trait) and the error of
+#'   `session_sd`. `local_adaptation`, `population_sd`, `displacement`,
+#'   `displacement_width`, `env`, `cover`, `founder_sd`, `monopolization` and `gene_flow`
+#'   must keep their defaults.
+#' @param oracle With `source = "snapshot"`, should the result also have what a field study
+#'   does not see? `TRUE` adds every other column of the snapshot with the prefix `oracle_`:
+#'   the breeding value, the plastic part (with plasticity), the environment of the microsite
+#'   the realised fitness and the natal site of the individual (see the value of
+#'   [simulate_individuals()]),
+#'   one column per trait where the snapshot has one (as `oracle_breeding_value_<trait>`).
+#'   `FALSE` by default; `TRUE` with another `source` is an error.
 #' @return Data frame with one row per individual and the columns `step` (with several steps),
 #'   `visit` (with several visits), `site`, `species`,
 #'   `individual` (its number within the population), `abundance` (of the population), `env`
@@ -215,6 +244,13 @@
 #'   `trait`, and with `founder_sd` or `monopolization` also `arrival` (the step at which the
 #'   population was founded), before `trait`. Populations with no individual measured are
 #'   absent.
+#'
+#'   With `source = "snapshot"`, the columns are `step` and `visit` (as above), `site`,
+#'   `species`, `individual` (the `id` of the individual in the snapshot), `abundance` (the
+#'   number of individuals of its population in the snapshot) and `trait` (its phenotype),
+#'   or, with several traits, one column per trait named after its axis, with the trait names
+#'   in the attribute `"traits"`; then the `oracle_` columns with `oracle = TRUE`. The
+#'   attribute `"shortfall"` lists the populations with fewer individuals than asked.
 #' @references Violle, C., Enquist, B. J., McGill, B. J., Jiang, L., Albert, C. H., Hulshof,
 #'   C., Jung, V., & Messier, J. (2012). The return of the variance: intraspecific variability
 #'   in community ecology. *Trends in Ecology & Evolution*, 27, 244--252.
@@ -254,13 +290,30 @@
 #' closed <- (mono$population_mean - mono$optimum) / (mono$env - mono$optimum)
 #' early <- mono$arrival <= stats::median(mono$arrival)
 #' c(early = mean(closed[early]), late = mean(closed[!early]))
+#' # the individuals of a run of simulate_individuals(), with a sample size for each site
+#' ls <- landscape_grid(side = 2, disp_scale = 0.5)
+#' ls$env <- c(40, 45, 55, 60)
+#' ponds <- data.frame(optimum = 50, sigma = 20, r_max = 5, row.names = "sp1")
+#' run <- simulate_individuals(
+#'   ls, ponds, cbind(sp1 = rep(60, 4)), dispersal = 0.05, n_steps = 20,
+#'   record_steps = c(10, 20),
+#'   evolution = evolution_control(genetic_var = 4, env_var = 2),
+#'   control = individual_control(selection = "fecundity", microsites = 60,
+#'                                snapshots = TRUE))
+#' field <- sample_individuals(run, n = c(30, 35, 40, 50), source = "snapshot")
+#' table(field$site)
+#' # two dates, with the breeding values that the field does not see
+#' dates <- sample_individuals(run, n = 20, step = c(10, 20), source = "snapshot",
+#'                             oracle = TRUE)
+#' head(dates)
 #' @export
 sample_individuals <- function(x, n = 10, fraction = NULL, local_adaptation = 0,
                                population_sd = 0, intraspecific_sd = 1, displacement = 0,
                                displacement_width = NULL, step = NULL, env = NULL,
                                cover = NULL, min_n = 1, founder_sd = 0, monopolization = 0,
-                               gene_flow = 1, source = c("traits", "evolution"),
-                               session_sd = 0, visits = 1, session = c("step", "visit")) {
+                               gene_flow = 1, source = c("traits", "evolution", "snapshot"),
+                               session_sd = 0, visits = 1, session = c("step", "visit"),
+                               oracle = FALSE) {
   if (inherits(x, "mc_evolving")) x <- as_metacommunity(x)
   if (!inherits(x, "mc_sim")) {
     stop("sample_individuals(): `x` must be a simulation from simulate_metacommunity()",
@@ -269,11 +322,24 @@ sample_individuals <- function(x, n = 10, fraction = NULL, local_adaptation = 0,
   source <- match.arg(source)
   check_number(session_sd, "session_sd", lower = 0)
   session <- match.arg(session)
+  check_flag(oracle, "oracle")
+  if (oracle && source != "snapshot") {
+    stop("`oracle = TRUE` needs `source = \"snapshot\"`", call. = FALSE)
+  }
   check_sampling_design(visits, n, fraction, cover, min_n, displacement, displacement_width,
-                        step)
+                        step, per_site = source == "snapshot")
+  if (source == "snapshot") {
+    check_individuals_from_snapshot(local_adaptation, population_sd, displacement,
+                                    displacement_width, env, cover, founder_sd,
+                                    monopolization, gene_flow)
+    return(individuals_snapshot_sample(
+      x, n = n, fraction = fraction, step = step, min_n = min_n,
+      extra_sd = if (missing(intraspecific_sd)) 0 else intraspecific_sd, visits = visits,
+      session = session, session_sd = session_sd, oracle = oracle))
+  }
   env <- check_step_env(env, step)
   args <- mget(setdiff(names(formals(sample_individuals)),
-                       c("x", "session_sd", "visits", "session")))
+                       c("x", "session_sd", "visits", "session", "oracle")))
   if (missing(intraspecific_sd)) args$intraspecific_sd <- NULL
   if (length(step) <= 1 && visits == 1) {
     out <- do.call(individuals_at, c(list(x = quote(x)), args))
@@ -286,9 +352,11 @@ sample_individuals <- function(x, n = 10, fraction = NULL, local_adaptation = 0,
 #' the character displacement and the steps sampled
 #' @noRd
 check_sampling_design <- function(visits, n, fraction, cover, min_n, displacement,
-                                  displacement_width, step) {
+                                  displacement_width, step, per_site = FALSE) {
   check_count(visits, "visits")
-  check_sample_size(n)
+  # with `source = "snapshot"`, `n` can have one number per site, checked against the sites
+  # by snapshot_sample_size()
+  if (!per_site) check_sample_size(n)
   check_number(fraction, "fraction", 0, 1, open = c(TRUE, FALSE), null_ok = TRUE)
   check_number(cover, "cover", 0, 1, open = c(TRUE, FALSE), null_ok = TRUE)
   check_count(min_n, "min_n")
@@ -1264,6 +1332,162 @@ measured_rows <- function(measured, n_sites) {
   counts <- as.vector(measured)[occupied]
   list(occupied = occupied, site_of = site_of[by_site], species_of = species_of[by_site],
        counts = counts, rows = rep(seq_along(occupied), counts))
+}
+
+#' stops when an argument of sample_individuals() that builds trait values from the optima of
+#' species, or the environment or the species measured, was given with `source = "snapshot"`
+#' @noRd
+check_individuals_from_snapshot <- function(local_adaptation, population_sd, displacement,
+                                            displacement_width, env, cover, founder_sd,
+                                            monopolization, gene_flow) {
+  given <- any(local_adaptation != 0) || any(population_sd != 0) || any(displacement != 0) ||
+    any(founder_sd != 0) || any(monopolization != 0) || any(gene_flow != 1) ||
+    !is.null(displacement_width) || !is.null(env) || !is.null(cover)
+  if (given) {
+    stop("with `source = \"snapshot\"`, the individuals are those of the simulation: ",
+         "`local_adaptation`, `population_sd`, `displacement`, `displacement_width`, `env`, ",
+         "`cover`, `founder_sd`, `monopolization` and `gene_flow` must keep their defaults",
+         call. = FALSE)
+  }
+  invisible(NULL)
+}
+
+#' the number of individuals asked from each population of each site with
+#' `source = "snapshot"`: `n` is one number, or one per site (named with the sites in any
+#' order, or in their order); returns one number per site, in the order of `sites`
+#' @noRd
+snapshot_sample_size <- function(n, sites) {
+  whole <- is.numeric(n) && length(n) >= 1 && !anyNA(n) &&
+    all(n >= 1 & (n == Inf | n == round(n)))
+  if (!whole) {
+    stop("`n` must be whole numbers, 1 or more (or Inf for all the individuals): one, or ",
+         "one per site", call. = FALSE)
+  }
+  if (length(n) == 1 && is.null(names(n))) return(rep(n, length(sites)))
+  if (is.null(names(n))) {
+    if (length(n) != length(sites)) {
+      stop("`n` needs one number or one per site (", length(sites), "), not ", length(n),
+           call. = FALSE)
+    }
+    return(n)
+  }
+  unknown <- setdiff(names(n), sites)
+  if (length(unknown) > 0) {
+    stop("`n` has names that are not sites of `x`: ", toString(unknown), call. = FALSE)
+  }
+  if (length(n) != length(sites) || !all(sites %in% names(n))) {
+    stop("`n` with names needs one number for each site (", length(sites), "), once",
+         call. = FALSE)
+  }
+  unname(n[sites])
+}
+
+#' the steps to sample with `source = "snapshot"` (the last recorded one when `step` is
+#' NULL), after checking that `x` is from simulate_individuals() and kept the individuals of
+#' each of them
+#' @noRd
+snapshot_sample_steps <- function(x, step) {
+  if (!inherits(x$control, "individual_control")) {
+    stop("`source = \"snapshot\"` needs a simulation from simulate_individuals()",
+         call. = FALSE)
+  }
+  if (length(x$individuals) == 0) {
+    stop("`x` has no snapshots: run simulate_individuals() with `record_steps` and ",
+         "`individual_control(snapshots = TRUE)`", call. = FALSE)
+  }
+  if (is.null(step)) step <- x$record_steps[length(x$record_steps)]
+  absent <- !vapply(step, step_label, "") %in% names(x$individuals)
+  if (any(absent)) {
+    stop("`x` has no snapshot at step ", toString(step[absent]), ": the recorded steps are ",
+         toString(x$record_steps), call. = FALSE)
+  }
+  step
+}
+
+#' individuals drawn from the snapshots of simulate_individuals() (`source = "snapshot"`):
+#' at each step and visit, `n` individuals of each population (one number per site) without
+#' replacement, or each with probability `fraction`; the phenotypes are those of the
+#' snapshot, plus an error of standard deviation `extra_sd` (one value or one per trait) and
+#' the shift of the session. The populations that had fewer individuals than asked are in the
+#' attribute "shortfall"
+#' @noRd
+individuals_snapshot_sample <- function(x, n, fraction, step, min_n, extra_sd, visits,
+                                        session, session_sd, oracle) {
+  step <- snapshot_sample_steps(x, step)
+  sites <- rownames(x$abundance)
+  species <- colnames(x$abundance)
+  asked <- snapshot_sample_size(n, sites)
+  first <- x$individuals[[step_label(step[1])]]
+  # one trait: `phenotype`, returned as `trait`; several: `phenotype_<axis>`, as the axes
+  several <- !"phenotype" %in% names(first)
+  axes <- if (several) sub("^phenotype_", "", grep("^phenotype_", names(first), value = TRUE))
+  traits <- if (several) axes else "trait"
+  if (!is.numeric(extra_sd) || !length(extra_sd) %in% c(1, length(traits)) ||
+      anyNA(extra_sd) || any(extra_sd < 0 | is.infinite(extra_sd))) {
+    stop("`intraspecific_sd` needs one value or one per trait (", length(traits),
+         "), finite and not negative", call. = FALSE)
+  }
+  extra_sd <- rep_len(extra_sd, length(traits))
+  samples <- list()
+  dates <- list()
+  short <- list()
+  for (i in seq_along(step)) {
+    snap <- x$individuals[[step_label(step[i])]]
+    values <- snap[if (several) paste0("phenotype_", axes) else "phenotype"]
+    hidden <- setdiff(names(snap), c("id", "site", "species", names(values)))
+    # populations in the order of the other sources: by site, then species
+    pop <- (match(snap$site, sites) - 1L) * length(species) + match(snap$species, species)
+    present <- sort(unique(pop))
+    members <- split(seq_len(nrow(snap)), factor(pop, present))
+    size <- lengths(members, use.names = FALSE)
+    site_of <- (present - 1L) %/% length(species) + 1L
+    want <- asked[site_of]
+    for (v in seq_len(visits)) {
+      take <- if (is.null(fraction)) pmin(size, want) else {
+        stats::rbinom(length(size), size, fraction)
+      }
+      take[take < min_n] <- 0
+      rows <- unlist(lapply(which(take > 0), function(p) {
+        sort(members[[p]][sample.int(size[p], take[p])])
+      }), use.names = FALSE)
+      if (is.null(rows)) rows <- integer(0)
+      d <- data.frame(site = snap$site[rows], species = snap$species[rows],
+                      individual = snap$id[rows],
+                      abundance = rep(size, take), stringsAsFactors = FALSE)
+      for (a in seq_along(traits)) {
+        z <- values[[a]][rows]
+        # an error of measurement, drawn only when asked
+        if (extra_sd[a] > 0) z <- z + stats::rnorm(length(rows), 0, extra_sd[a])
+        d[[traits[a]]] <- z
+      }
+      # what the field does not see: every other column of the snapshot
+      if (oracle) for (h in hidden) d[[paste0("oracle_", h)]] <- snap[[h]][rows]
+      if (visits > 1) d <- cbind(visit = rep(v, nrow(d)), d)
+      if (length(step) > 1) d <- cbind(step = rep(step[i], nrow(d)), d)
+      samples[[length(samples) + 1L]] <- d
+      dates[[length(samples)]] <- rep(i, nrow(d))
+    }
+    # without `fraction` the numbers are the same in every visit
+    lacking <- if (is.null(fraction)) which(is.finite(want) & want > size) else integer(0)
+    short[[i]] <- data.frame(
+      step = rep(step[i], length(lacking)), site = sites[site_of[lacking]],
+      species = species[present[lacking] - (site_of[lacking] - 1L) * length(species)],
+      asked = want[lacking], got = take[lacking], stringsAsFactors = FALSE)
+  }
+  date <- unlist(dates)
+  out <- do.call(rbind, samples)
+  rownames(out) <- NULL
+  if (several) attr(out, "traits") <- axes
+  visit <- if (visits > 1) out$visit else 1
+  out <- session_shift(out, session_sd,
+                       if (session == "visit") paste(date, out$site, visit) else date)
+  short <- do.call(rbind, short)
+  attr(out, "shortfall") <- short
+  if (nrow(short) > 0) {
+    warning("sample_individuals(): ", nrow(short), " population(s) had fewer individuals ",
+            "than `n` and gave all of them; see the attribute \"shortfall\"", call. = FALSE)
+  }
+  out
 }
 
 #' the first columns of the table of individuals (site, species, number of the individual in
