@@ -1,17 +1,25 @@
-# Esqueleto da versão 2 do manuscrito: artigo vitrine (JBI, Methods and Tools)
+# Esqueleto da versão 2 do manuscrito: artigo vitrine (JBI, Methods)
 
-Preparado em 2026-12-07, sobre o pacote na 0.16.0 (DOI 10.5281/zenodo.24947836), e revisto
-na mesma data depois da sua orientação:
+Preparado em 2026-12-07, sobre o pacote na 0.16.0 (DOI 10.5281/zenodo.24947836). Segue três
+orientações suas:
 
-- manter a introdução atual, com os gaps e o pacote entre o gen3sis e os IBMs;
-- mostrar do que o pacote é capaz com um ou dois exemplos de simulação;
-- centrar o artigo na integração dos modelos com ABC, que é a grande novidade;
-- tirar do texto principal as validações e replicações.
+- **Introdução:** o esquema atual, com os gaps e o pacote entre o gen3sis e os IBMs.
+- **Exemplos:** um ou dois, com simulações, e foco na integração dos modelos com ABC.
+- **Validações e replicações:** fora do texto principal.
 
-O modelo de referência é o artigo do herodotools na própria JBI (@Nakamura_2023). Não consegui
-ler o texto completo: o acesso é pago, e nem a Wiley nem o Consensus o serviram. Por isso a
-estrutura abaixo segue o formato usual de artigo de pacote, não a do herodotools. Se quiser
-espelhar as seções dele, me passe o PDF.
+O exemplo 2 usa o `anurans`, como você aprovou.
+
+A estrutura segue a do artigo do herodotools na própria JBI (@Nakamura_2023), que li no PDF:
+
+- abstract estruturado;
+- introdução de cerca de 1200 palavras, com uma Fig. 1 conceitual que mostra as abordagens
+  separadas e a integração que o pacote oferece;
+- Materials and Methods aberto por uma descrição geral do pacote (cerca de 1650 palavras, com
+  a Table 1 das funções e uma figura esquemática), seguida de subseções curtas por
+  funcionalidade (130 a 390 palavras cada) e dos métodos de um estudo de caso;
+- Results só do estudo de caso (cerca de 300 palavras, uma figura de mapas);
+- Discussion de cerca de 1650 palavras;
+- 3 figuras e 1 tabela, sem seção de validação.
 
 **Como usar.**
 - Cada bloco `[P#]` é um parágrafo a escrever. Os tópicos dizem o que o parágrafo precisa
@@ -20,314 +28,334 @@ espelhar as seções dele, me passe o PDF.
   ainda não estão no `.bib` e precisam ser conferidas antes de entrar.
 - `(texto atual: P#)` aponta o parágrafo de `paper/_body.qmd` que pode ser reaproveitado.
 
-**Orçamento** (limite de 6000 palavras): introdução ≈ 700; o pacote ≈ 1400; exemplo 1
-≈ 1500; exemplo 2 ≈ 900; discussão ≈ 1100; total ≈ 5600. Isso deixa folga para as legendas.
+**Orçamento** (limite de 6000): introdução ≈ 900; métodos ≈ 2500; resultados ≈ 900;
+discussão ≈ 1200; total ≈ 5500, com folga para as legendas.
 
 ---
 
-## Introduction (≈ 700): mantém o esquema atual
+## Abstract (estruturado, como o do herodotools)
 
-**[P1] Processos de montagem.** (texto atual: P1) Arquétipos de metacomunidade, processos em
-várias escalas (@leibold2004metacommunity; @leibold2018metacommunity; @Thompson_2020).
+- **Aim:** simular metacomunidades eco-evolutivas em tempo ecológico e inferir os processos
+  a partir dos padrões.
+- **Location:** aplicação geral; exemplo com lagoas urbanas no Brasil.
+- **Taxon:** qualquer; exemplo com anuros.
+- **Methods:** o fluxo simular → observar → resumir → inferir; um caso com verdade conhecida e
+  um caso empírico.
+- **Results:** o que dados de comunidade recuperam (G, intensidade da deriva, dispersão e
+  competição, mas não Ne); a escolha de modelo e o desajuste filogenético nos anuros.
+- **Main conclusions:** desenho do estudo antes da coleta; o pacote como plataforma.
+
+---
+
+## 1 Introduction (≈ 900)
+
+**[P1] Processos de montagem.** (texto atual: P1) @leibold2004metacommunity;
+@leibold2018metacommunity; @Thompson_2020.
 
 **[P2] Duas tradições.** (texto atual: P2)
 - IBMs com loci, uma pergunta por vez (@Urban_2009; @Leibold_2019).
-- Modelos de tempo profundo, com paisagens que mudam (@Hagen_2021; @Cabral_2019).
+- Modelos de tempo profundo, em paisagens que mudam (@Hagen_2021; @Cabral_2019).
 
-**[P3] A lacuna.** (texto atual: P3) Falta um modelo entre os dois:
-- muitas espécies, com populações que se adaptam, derivam, trocam genes e especiam, dentro da
-  dinâmica ecológica e em tempo ecológico;
-- rápido o bastante para ser repetido milhares de vezes;
-- **acoplado à inferência a partir de padrões**, que é o gancho para o ABC.
+**[P3] A terceira peça que falta: a inferência.**
+- Modelos estatísticos de comunidade (@ovaskainen2017community) e ABC com modelos neutros ou
+  de nicho (ecolottery, @munoz2018ecolottery; MESS, @overcast2021unified) ligam modelo e
+  dados.
+- Esses modelos não deixam os nichos evoluírem dentro da metacomunidade.
+- ⚖ D1: afirmar isso só depois de uma busca; até lá, com escopo restrito.
 
-Pacotes de ABC em comunidades já existem (ecolottery, @munoz2018ecolottery; MESS,
-@overcast2021unified), mas, no que se sabe, sem evolução de traços dentro da metacomunidade.
-⚖ D1: confirmar essa afirmação com uma busca antes de escrevê-la (memória: "no 'the first'
-without a systematic search"). Enquadramento: framework modular, no sentido de
-@cabral2017mechanistic.
+**[P4] A lacuna.** (texto atual: P3) Falta um modelo:
+- entre os dois, em tempo ecológico, com muitas espécies que se adaptam, derivam, trocam genes
+  e especiam;
+- rápido o bastante para milhares de repetições;
+- acoplado à inferência.
 
-**[P4] Objetivo.** (texto atual: P4, mudar o miolo) Apresentar o pacote e o fluxo de trabalho
-que vai da simulação à inferência:
-- (i) simular cenários eco-evolutivos;
-- (ii) observá-los como num estudo de campo;
-- (iii) resumi-los com as mesmas estatísticas dos dados;
-- (iv) inferir processos e parâmetros por ABC, sabendo antes o que o desenho do estudo
-  permite recuperar.
+Enquadramento: framework modular, no sentido de @cabral2017mechanistic.
 
-Anunciar os dois exemplos.
+**Fig. 1 (nova, conceitual, como a Fig. 1 do herodotools).** Quatro painéis:
+- (a) IBMs: poucas espécies, genética detalhada, sem inferência;
+- (b) tempo profundo: paisagens que mudam, especiação, escala de milhões de anos;
+- (c) inferência em comunidades: dados e modelo ligados, mas nichos fixos;
+- (d) comdynamite: populações com genética quantitativa em tempo ecológico, com a ponte para o
+  ABC.
+
+**[P5] Objetivo.** (texto atual: P4, refeito)
+- Apresentar o pacote e o fluxo da simulação à inferência.
+- Mostrar dois casos:
+  - um com verdade conhecida, para perguntar o que dados de comunidade dizem sobre a evolução;
+  - um empírico, com os anuros de 40 lagoas urbanas.
 
 ---
 
-## The package (≈ 1400)
+## 2 Materials and Methods
 
-### Workflow
+### 2.1 General description of comdynamite (≈ 800)
 
-**[P5] Visão geral.** Quatro etapas, cada uma com suas funções, todas trocando o objeto
-`mc_sim`:
+**[P6] O que é o pacote.** R, licença MIT, CRAN ou GitHub, versão citada; padrões rOpenSci
+(srr, pkgcheck), em uma frase.
+
+**[P7] O fluxo.** Quatro etapas, todas trocando o objeto `mc_sim`:
 
 | Etapa | Funções |
 |:--|:--|
 | simular | `simulate_metacommunity()`, `simulate_evolving_metacommunity()`, `simulate_individuals()` |
 | observar | `observe_detection()`, `sample_individuals()` |
 | resumir | `summary_stats()`, `population_stats()` |
-| inferir | `abc_table()`, `abc_choose()`, `abc_fit()`, `abc_calibrate()`, `abc_sequential()`, `abc_ppc()`, `abc_recovery()`, `abc_cv()` |
+| inferir | `abc_table()`, `abc_recovery()`, `abc_choose()`, `abc_fit()`, `abc_calibrate()`, `abc_sequential()`, `abc_ppc()`, `abc_cv()` |
 
-**Fig. 1 (nova): diagrama do fluxo.** As quatro etapas, com as funções em cada caixa. Indicar
-que a saída das simulações é lida também pelas funções de análise do pacote: comunidade,
-filogenia e herodotools (`as_herodotools()`).
+A saída é lida também pelas funções de análise do pacote: comunidade, filogenia e
+`as_herodotools()`.
 
-**Table 1.** Componentes e funções. Usar a versão atualizada da tabela (no histórico deste
-arquivo, commit 5499343c), mas organizada pelas quatro etapas do fluxo.
+**Fig. 2 (nova, esquemática, como a Fig. 2 do herodotools).** O fluxo, com as funções em cada
+etapa.
 
-### Simulating (≈ 600)
+**Table 1.** Funções principais, agrupadas pelas quatro etapas. Usar o conteúdo da tabela
+atualizada que está no histórico deste arquivo (commit 5499343c), reorganizado.
 
-**[P6] Motor de populações.** (texto atual: P5) Base @Thompson_2020 e mcomsimr
-(@Thompson_mcomsimr): crescimento pelo ajuste ao nicho, competição, dispersão, deriva.
-
-**[P7] Genética quantitativa.** (texto atual: P16, equação L33–35, P20–P22)
-- Seleção G(Ω + P)⁻¹d e deriva G/Ne (@Lande_1976; @Lande_1979); uma ou várias características.
-- Variância genética constante, ou construída por mutação e erodida por deriva e seleção
-  (`mutation_var`, `variance_selection`, inclusive `"sexual"`), ou poucos loci (`loci`).
-- Manter curto; os detalhes ficam no site.
-
-**[P8] Especiação e tempo.** (texto atual: P26–P28, condensados)
-- Quatro modos de especiação, com especiação prolongada.
-- Ambientes que derivam, aquecem, pulsam ou têm ciclo sazonal; dispersão que varia no tempo,
-  agora também com especiação; redes de rios (uma frase, ⚖ D3).
-
-**[P9] Motor individual.** Uma ou duas frases:
-- `simulate_individuals()` roda o mesmo cenário com indivíduos, loci e reprodução sexuada, e
-  devolve o mesmo objeto;
-- serve para checar a aproximação por populações num regime de interesse;
-- não especia (conferido no código e no help).
-
-⚖ D2: deixar só isso, ou nem isso. Minha recomendação é manter as duas frases. Sem elas, o
-leitor que conhece os IBMs pergunta logo pela validade da aproximação.
-
-### Observing and summarising (≈ 300)
-
-**[P10] Observar como no campo.**
-- `observe_detection()`: detecção imperfeita.
-- `sample_individuals()`: indivíduos medidos por população, com visitas, sessões e erro de
-  medida (0.16.0); do motor individual, os próprios indivíduos (`source = "snapshot"`).
-
-**[P11] Estatísticas.**
-- `summary_stats()`: diversidade em várias escalas, decaimento com a distância, traço e
-  ambiente, estrutura filogenética (com `niche_k` e `niche_dist_cor`).
-- `population_stats()`: variação entre e dentro de populações, divergência tipo QST e mudança
-  entre censos (`temporal_step`).
-- Ponto a destacar: as estatísticas são as mesmas para simulação e dados.
-
-### Inferring (≈ 500): a parte central
-
-**[P12] ABC com random forests.** (texto atual: P29)
-- Tabela de referência com `abc_table()`.
-- Escolha de modelo (@Pudlo_2016) e estimação (@Raynal_2019).
-- Por que random forests: lidam com muitas estatísticas correlacionadas, sem escolher
-  tolerância.
-
-**[P13] Antes dos dados: o que o desenho permite recuperar.**
-- `abc_recovery()`: pseudo-observações com verdade conhecida.
-- `abc_cv()`: validação cruzada no espaço.
-- O argumento do artigo: rodar a recuperação no desenho do estudo antes de interpretar
-  parâmetros (hoje está nas limitações, P72; aqui vira recomendação de uso).
-
-**[P14] Depois dos dados: calibrar, refinar, checar.**
-- `abc_calibrate()`: intervalos recalibrados em simulações fora do ajuste
-  [CITAR: Rodrigues et al. 2018; conferir no help de `abc_calibrate()`].
-- `abc_sequential()`: rodadas que estreitam um prior largo em torno de uma observação
-  [CITAR: Dinh et al. 2025; conferir no help de `abc_sequential()`].
-- `abc_ppc()`: ajuste em estatísticas deixadas de fora.
-
-### Validation (≈ 100)
-
-**[P15] Uma frase ou duas, sem resultados no texto.**
-- O motor foi checado contra expectativas analíticas e pela replicação de modelos publicados
+**[P8] Validação.** Uma ou duas frases:
+- o motor foi checado contra expectativas analíticas e pela replicação de modelos publicados
   (@Thompson_2020; @Hajian_2026; @Urban_2009; @Leibold_2019; McPeek et al. 2024
-  [CITAR: doi 10.1098/rstb.2023.0126]), com critérios fixados antes de rodar.
-- Os resultados ficam numa Tabela S1 e nos artigos do site.
-- ⚖ D4: Table 2 atual e nesting map para o Supporting Information, ou só links. Minha
-  recomendação: Tabela S1 curta, porque o revisor vai perguntar.
+  [CITAR: doi 10.1098/rstb.2023.0126]), com critérios fixados antes de rodar;
+- os resultados ficam na Tabela S1 e nos artigos do site.
+- ⚖ D2: Tabela S1 no SI, ou só links. O herodotools não tem validação no texto; recomendo a
+  Tabela S1, porque um simulador recebe essa pergunta do revisor.
+
+### 2.2 Simulating eco-evolutionary metacommunities (≈ 450)
+
+**[P9] Dinâmica.** (texto atual: P5) @Thompson_2020 e mcomsimr (@Thompson_mcomsimr):
+crescimento pelo ajuste ao nicho, competição, dispersão, deriva.
+
+**[P10] Genética quantitativa.** (texto atual: P16, equação, P20–P22, condensados)
+- Seleção G(Ω + P)⁻¹d e deriva G/Ne (@Lande_1976; @Lande_1979); uma ou várias
+  características.
+- Variância constante, construída por mutação e erodida por deriva e seleção, ou loci.
+
+**[P11] Especiação, tempo e indivíduos.**
+- Especiação em quatro modos, com especiação prolongada (texto atual: P26–P27, em uma frase).
+- Ambiente e dispersão que mudam no tempo (texto atual: P28, sem a restrição sobre
+  especiação).
+- `simulate_individuals()` roda o mesmo cenário com indivíduos, loci e reprodução sexuada,
+  para checar a aproximação por populações; não especia.
+
+⚖ D3: incluir a ilustração atual de amplitude e resgate (texto atual: P62–P63, Fig. 4) como
+exemplo curto desta subseção? O herodotools mostra exemplos de brinquedo nas subseções.
+Custa cerca de 300 palavras e uma figura (seria a quinta). Recomendação: uma frase com
+remissão ao artigo do site, sem a figura.
+
+### 2.3 Observing and summarising (≈ 250)
+
+**[P12] Observar como no campo.**
+- Detecção imperfeita (`observe_detection()`).
+- Indivíduos medidos por população, com visitas, sessões e erro de medida
+  (`sample_individuals()`).
+
+**[P13] As mesmas estatísticas para simulações e dados.**
+- `summary_stats()`: diversidade em várias escalas, decaimento com a distância, traço e
+  ambiente, estrutura filogenética.
+- `population_stats()`: variação entre e dentro de populações e mudança entre censos.
+
+### 2.4 Inference by ABC (≈ 450)
+
+**[P14] ABC com random forests.** (texto atual: P29)
+- Escolha de modelo (@Pudlo_2016) e estimação (@Raynal_2019).
+- Sem tolerância nem distância a escolher.
+
+**[P15] Recuperar antes de inferir.**
+- `abc_recovery()` e `abc_cv()`: o que o desenho permite estimar antes de olhar os dados.
+- O argumento do artigo (texto atual: P72, que vira recomendação de uso).
+
+**[P16] Calibrar, refinar, checar.**
+- `abc_calibrate()` [CITAR: Rodrigues et al. 2018; conferir no help].
+- `abc_sequential()` [CITAR: Dinh et al. 2025; conferir no help].
+- `abc_ppc()` em estatísticas deixadas de fora; `abc_diagnose()`.
+
+### 2.5 Case study 1: what can community data tell about evolution? (≈ 350)
+
+**[P17] Desenho.** (texto atual: P32)
+- Oito espécies, grade 10 × 10, ambiente estático ou com aquecimento.
+- Seis parâmetros com prior uniforme: log G, emigração, σ, Ne/N, competição, V_E.
+- Três visões dos dados: só abundâncias; mais o traço médio por espécie; mais as médias por
+  população.
+- 10.200 corridas por ambiente; 200 pseudo-observações.
+- Critério fixado antes: R² ≥ 0,5 e cobertura de 90% entre 85 e 95%.
+
+**[P18] Variações.**
+- Reparametrização G/(Ne/N) (`data-raw/abc_g_ne.R`).
+- Estatísticas de indivíduos (`population_stats()`; `data-raw/abc_identifiability.R`).
+- Calibração e rodadas sequenciais (`data-raw/abc_recalibration.R`, `abc_sequential.R`).
+- **Conferir se usam o mesmo cenário do P17.** Se não usam, descrever cada uma em uma frase
+  como desenho próprio.
+
+### 2.6 Case study 2: anurans of 40 urban ponds (≈ 350)
+
+Fonte: `vignette("abc")` e `data-raw/abc_anurans.R`. Números conferidos em
+`vignettes/abc.rds`. Os dados são do trabalho de campo de L. B. C. Menezes (capítulo 1;
+`?anurans`): ver ⚖ D5 antes de escrever.
+
+**[P19] Dados.**
+- 40 lagoas em duas cidades brasileiras (Campo Grande e São José dos Campos), cerca de 900 km
+  uma da outra, tratadas como duas metacomunidades com os mesmos parâmetros.
+- Hidrologia e cobertura urbana em 500 m como ambiente.
+- Pool regional de cada cidade: anuros de água lêntica registrados no GBIF na ecorregião e a
+  até 200 km das lagoas (download com DOI 10.15468/dl.g4gz8u; `?anurans`).
+- Os pools são bem maiores que as espécies encontradas, então o modelo precisa explicar quem
+  chega e persiste.
+
+**[P20] Modelo e ABC.**
+- Seis parâmetros: dispersão, escala do kernel, competição filogenética (`inter_max`), largura
+  de nicho, sinal filogenético do nicho (`lambda`), tolerância à cobertura urbana (`q_tol`).
+- 10.000 corridas; 200 pseudo-observações; 500 árvores.
+- Modelo alternativo sem competição (`inter_max = 0`).
+- Ajuste checado com `abc_diagnose()`, `abc_ppc()` (estatísticas filogenéticas deixadas de
+  fora) e validação cruzada em blocos espaciais (`abc_cv()`).
+
+**⚖ D4: este caso não tem evolução.** O modelo dos anuros tem nicho fixo; o eco-evolutivo
+fica só no caso 1. Opções:
+- (a) manter assim: o caso 2 mostra o fluxo de ABC com dados reais, e o caso 1 mostra a
+  evolução;
+- (b) acrescentar um terceiro modelo com nicho que evolui (G constante ou `mutation_var`) ao
+  `data-raw/abc_anurans.R` e escolher entre os três. Isso é análise nova: uma tabela de
+  referência a mais, da ordem de minutos a horas, e eu confirmaria o plano com você antes.
+  Sem dados de traços, a recuperação de G deve ser fraca (no texto atual, R² 0,26 com Brie),
+  e isso também é um resultado.
+- Recomendação: (b), se o artigo quer mostrar a integração eco-evolutiva com ABC nos dados.
 
 ---
 
-## Example 1. What can community data tell about evolution? (≈ 1500)
+## 3 Results (≈ 900)
 
-Simulação com verdade conhecida: mostra o simulador e, em seguida, o ABC sobre a própria
-simulação. Junta a ilustração atual (P62–P63, Fig. 4) e a recuperação de G (P32, P60).
+### 3.1 Case study 1 (≈ 500)
 
-**[P16] Cenário.** (texto atual: P62) Uma espécie num gradiente 20 × 20, nicho de largura 12:
-- carga de adaptação conforme a emigração: 0,002, 0,51 e 0,66;
-- carga assimétrica: 0,80 acima da média, 0,26 abaixo;
-- populações sumidouro numa ponta;
-- amplitude de 336 para 386 sítios.
-
-Mostra o que o simulador produz e liga com biogeografia (nicho observado ≠ nicho da
-espécie).
-
-**[P17] Aquecimento e resgate.** (texto atual: P63) Com aquecimento de 0,15 por passo:
-- G = 0 e 1: colapso para 17% e 23% dos sítios;
-- G = 4: resgate (82% → 98%);
-- G = 16: mantém todos os sítios;
-- 33% dos sítios fora da amplitude potencial ancestral, contra 3%.
-
-São corridas únicas e ilustram mecanismos. **Fig. 2** = Fig. 4 atual.
-
-⚖ D5: os dois parágrafos acima custam cerca de 450 palavras. Se faltar espaço, manter só o
-aquecimento, que conversa com a pergunta do ABC.
-
-**[P18] A pergunta inversa.** Dado um levantamento, dá para recuperar G, a deriva e a
-dispersão? (texto atual: P32)
-- Oito espécies, grade 10 × 10, seis parâmetros com prior uniforme.
-- Ambiente estático ou com aquecimento.
-- Três visões dos dados: só abundâncias; mais o traço médio por espécie; mais as médias por
-  população.
-- Critério fixado antes: R² ≥ 0,5 e cobertura de 90% entre 85 e 95%.
-
-**[P19] O que se recupera.** (texto atual: P60)
+**[P21] O que se recupera.** (texto atual: P60)
 - Só com abundâncias: log G com R² 0,71 (estático) e 0,63 (aquecimento).
 - Com o traço médio: 0,95 e 0,93.
 - Dispersão e competição: R² ≥ 0,91. Largura de nicho: 0,54–0,69.
 - Ne e V_E não se recuperam (R² ≤ 0,45).
-- Ressalvas do texto atual: ótimos ancestrais conhecidos (limite superior); só o modelo
-  verdadeiro foi testado.
+- Ressalvas: ótimos ancestrais conhecidos (limite superior); só o modelo verdadeiro foi
+  testado.
 
-**[P20] Reparametrizar: perguntar pela intensidade da deriva, não por Ne.**
-(`data-raw/abc_g_ne.R`, conferido no `.rds`)
+**[P22] Perguntar pela intensidade da deriva.** (`abc_g_ne.rds`, conferido)
 - G/(Ne/N): R² 0,92–0,96.
 - Resposta à seleção: 0,89–0,94.
-- Ne/N sozinho: 0,29–0,61; o Ne/N calculado das estimativas nunca foi melhor.
-- Ressalva: com mutação, V_m/Ne teve 0,76–0,88.
-- Mensagem de uso: escolher parâmetros que os dados informam.
+- Ne/N: 0,29–0,61.
+- Com mutação, V_m/Ne: 0,76–0,88.
 
-**[P21] O que um desenho de campo acrescenta.** (`population_stats()`;
-`data-raw/abc_identifiability.R`, `abc_temporal_drift.R`)
-- Medir indivíduos torna V_E recuperável: R² 0,72–0,96, contra 0,15–0,45.
+**[P23] O que medir no campo.**
+- V_E passa a ser recuperável com indivíduos medidos: R² 0,72–0,96, contra 0,15–0,45.
 - Ne/N passa de 0,08–0,33 para 0,34–0,61.
 - Mais populações amostradas vale mais que mais indivíduos por população.
-- Dez censos seguidos sobem o R² de Ne/N em no máximo 0,07.
-- Isso é o guia de amostragem do `vignette("abc")`.
-- **Fig. 3 (nova):** R² por parâmetro e por visão dos dados. Precisa ser feita a partir dos
-  `.rds`.
+- Dez censos sobem o R² de Ne/N em no máximo 0,07.
 
-**[P22] Calibrar e refinar.** (`data-raw/abc_recalibration.R`, `abc_sequential.R`,
-`abc_sequential_diagnostics.R`)
-- `abc_calibrate()`: cobertura dentro de 2 EP em 15 de 20 casos, contra 2 de 20; intervalos
-  até 30% mais estreitos; ressalva dos 87% com uma estatística e folhas pequenas.
-- `abc_sequential()`: intervalos 27% mais estreitos para dispersão e 19% para largura de
-  nicho; não estreita parâmetros pouco informados; cobertura 0,85 com poucas simulações
-  efetivas.
-- Conferir se esses testes usaram o mesmo cenário do P18. Se não usaram, apresentar como
-  estudos à parte, com remissão aos scripts.
+**[P24] Calibração e rodadas sequenciais.**
+- Cobertura dentro de 2 EP em 15 de 20 casos (contra 2 de 20); intervalos até 30% mais
+  estreitos.
+- Rodadas sequenciais: intervalos 27% mais estreitos para dispersão e 19% para largura de
+  nicho; cobertura 0,85 com poucas simulações efetivas.
 
----
+**Fig. 3 (nova).** R² e cobertura por parâmetro e por visão dos dados. Precisa ser feita a
+partir dos `.rds`.
 
-## Example 2. An empirical metacommunity (≈ 900)
+### 3.2 Case study 2 (≈ 400)
 
-⚖ D6: qual conjunto de dados.
-- **(a) Brie, 135 lagoas, 11 espécies** (@Jeliazkov_2014; @Jeliazkov_2020): o que o texto
-  atual usa (P34, P67).
-- **(b) `anurans`, 40 lagoas urbanas**: o dataset do pacote, com pool regional citável pelo
-  GBIF (10.15468/dl.g4gz8u). Tem a análise mais completa no `vignette("abc")`: escolha de
-  modelo, posterior, ajuste, validação cruzada no espaço e planejamento de estudo de campo.
-  Tem também os testes de explicações alternativas (`seed_mean`, filtro conservado na
-  filogenia).
+**[P25] Recuperação.** (`abc.rds`)
+- Competição (`inter_max`): R² 0,94.
+- Dispersão: 0,73. Tolerância urbana: 0,69. Largura de nicho: 0,59.
+- Escala do kernel: 0,24. `lambda`: 0,00.
+- Cobertura de 90% entre 0,91 e 0,95.
+- `lambda` não se aprende com incidência em 40 lagoas.
 
-Recomendação: (b). É o exemplo que mostra o fluxo inteiro e que o leitor pode rodar com
-dados que vêm no pacote. A desvantagem é que os números precisam ser tirados do vignette e
-conferidos, e o texto atual de (a) não se aproveita.
+**[P26] Escolha de modelo e posterior.**
+- Erro fora da amostra de 0,5%.
+- 491 de 500 árvores votam na competição filogenética; probabilidade posterior > 0,99.
+- Medianas e intervalos de 90%:
+  - `inter_max`: 0,57 (0,35–0,95);
+  - log dispersão: −1,05 (−3,55 a −0,62);
+  - tolerância: 0,31 (0,04–0,81).
 
-Estrutura (vale para os dois):
+**[P27] Ajuste.**
+- O MPD padronizado observado fica abaixo do simulado nas duas cidades: Campo Grande −0,76
+  contra mediana 1,02 (p 0,000); São José dos Campos −0,23 contra 1,47 (p 0,028).
+- O MNTD padronizado se ajusta.
+- Validação cruzada: o MPD foi rejeitado em 3 de 4 blocos; decaimento e composição-ambiente
+  em 2 de 4.
+- Testes posteriores (`data-raw/abc_colonisation.R`, `abc_conserved_filter.R`):
+  - filtro conservado na filogenia não remove o desajuste;
+  - colonização limitada (`seed_mean`) reduz o desajuste e a estimativa de competição, sem
+    removê-los.
+- Ressalva do próprio vignette: a análise ilustra funções, não testa hipóteses sobre esses
+  anuros (detecção não modelada).
 
-**[P23] Dados e modelos concorrentes.**
-- Neutro, nicho fixo e nicho que evolui; com ou sem competição (em (b)).
-- Priors compartilhados; detecção imperfeita.
-
-**[P24] Antes dos dados.** Confusão entre modelos e recuperação nas pseudo-observações.
-- Em (a): neutro quase nunca confundido (<1%); nicho fixo e nicho que evolui confundidos em
-  30% e 42%; G não recuperado (R² 0,26).
-
-**[P25] Escolha de modelo e posterior.**
-- Em (a): nicho fixo com probabilidade posterior de 0,64; emigração por volta de 0,002 por
-  passo.
-
-**[P26] Ajuste e o que ele sugere.**
-- Em (a): 12 de 13 estatísticas reproduzidas; o decaimento com a distância não (p 0,02 e
-  0,08). Isso sugere um processo espacial que o gradiente não captura.
-- Em (b): incluir também o desajuste do MPD padronizado e os dois testes posteriores.
-
-**[P27] O que o exemplo mostra.** Um único levantamento rejeita a neutralidade, mas não diz
-se os nichos evoluem, como a recuperação já antecipava. Isso fecha o argumento de P13.
+**Fig. 4 (nova).** Posteriores contra os priors e checagem preditiva do MPD. Pode fundir com a
+Fig. 3 para ficar em quatro figuras.
 
 ---
 
-## Discussion (≈ 1100)
+## 4 Discussion (≈ 1200)
 
-**[P28] O que o pacote permite.** Do cenário à inferência no mesmo objeto. Comparar com:
-- ecolottery (@munoz2018ecolottery) e MESS (@overcast2021unified): ABC em comunidades, sem
-  evolução de traços;
+**[P28] O que o pacote acrescenta.** Do cenário à inferência no mesmo objeto. Comparar com:
+- ecolottery (@munoz2018ecolottery) e MESS (@overcast2021unified): ABC sem evolução de traços;
 - gen3sis (@Hagen_2021): tempo profundo;
-- HMSC (@ovaskainen2017community): modelo estatístico, não mecanístico;
-- herodotools (@Nakamura_2023): história biogeográfica a partir de filogenias, que o
-  comdynamite alimenta.
+- HMSC (@ovaskainen2017community): modelo estatístico;
+- herodotools (@Nakamura_2023): complementar, porque o comdynamite gera os dados que ele lê.
 
-Escopo restrito, sem "the first".
+Escopo restrito.
 
-**[P29] Consequência para biogeografia.** (texto atual: P70) O nicho observado na amplitude
-não é o nicho da espécie (sumidouros, adaptação local); simulação com verdade conhecida para
-testar métodos de distribuição.
+**[P29] Desenho antes da coleta.** Os dois casos mostram a mesma coisa:
+- recuperar antes de interpretar;
+- G/Ne em vez de Ne;
+- muitas populações com poucos indivíduos;
+- `lambda` não se aprende com incidência em poucas lagoas.
 
-**[P30] Desenho antes da coleta.** Recomendação prática que sai dos dois exemplos:
-- rodar `abc_recovery()` no desenho do estudo antes de interpretar parâmetros;
-- medir indivíduos em muitas populações;
-- perguntar por G/Ne, não por Ne.
+**[P30] Consequência para biogeografia.** (texto atual: P70) Nicho observado ≠ nicho da
+espécie; verdade conhecida para testar métodos de distribuição.
 
-**[P31] Limitações.** (texto atual: P72, revisado)
-- tempo ecológico em paisagens estáticas (deixa o tempo profundo para gen3sis e BioGEEM,
-  @Cabral_2019);
-- o motor de populações aproxima a genética. Uma frase: ele reproduziu as assinaturas
-  qualitativas dos IBMs, mas a persistência no modelo de Leibold só com o motor individual
-  (remissão à Tabela S1);
-- identificabilidade depende do desenho;
-- os exemplos testam só o modelo verdadeiro (o problema de especificação errada fica em
-  aberto);
-- a ilustração usa corridas únicas.
+**[P31] O desajuste como informação.** O desajuste do MPD nos anuros apontou hipóteses
+(colonização, filtro conservado) que a simulação testou; o uso iterativo do fluxo.
 
-**[P32] Síntese e perspectivas.** (texto atual: P73)
+**[P32] Limitações.**
+- Tempo ecológico em paisagens estáticas (gen3sis; BioGEEM, @Cabral_2019).
+- O motor de populações aproxima a genética: uma frase sobre as replicações, com remissão à
+  Tabela S1.
+- A identificabilidade depende do desenho.
+- Os casos testam só o modelo verdadeiro (especificação errada em aberto).
+
+**[P33] Síntese.**
 
 ---
 
-## Supporting Information (proposta)
+## Supporting Information
 
-- **Tabela S1:** a Table 2 atual, atualizada com os dois motores (conteúdo no commit 5499343c
-  deste arquivo).
-- **Fig. S1:** nesting map (`vignettes/articles/nesting_map.png`, já atualizado no pacote).
-- Links para os artigos do site, um por replicação.
+- **Tabela S1:** validações e replicações, com os dois motores (conteúdo no commit 5499343c).
+- **Fig. S1:** nesting map.
+- Links para os artigos do site.
 
 ## Statements e metadados
 
-- `_data.qmd`: citar a 0.16.0 (DOI 10.5281/zenodo.24947836).
-- `_ai.qmd` (AIdIT): refletir o uso real. Texto em inglês seu; a IA fez o mapa, o esqueleto,
-  a conferência de números, as simulações e os artigos do pacote.
-- Figuras a fazer em `paper/figures.R`: Fig. 1 (fluxo), Fig. 3 (recuperação por visão dos
-  dados); Fig. 2 = Fig. 4 atual. A Fig. 3 atual (replicações) sai do texto.
+- `_data.qmd`: 0.16.0 (DOI 10.5281/zenodo.24947836), ou a versão seguinte se a D4 (b) mudar
+  `data-raw/abc_anurans.R`.
+- AIdIT: refletir o uso real (texto seu; a IA fez o mapa, o esqueleto, a conferência de
+  números, as simulações e os artigos do pacote).
+- Figuras a fazer em `paper/figures.R`:
+  - Fig. 1 (conceitual): sai da Fig. 1 atual (modelo);
+  - Fig. 2 (fluxo);
+  - Fig. 3 (recuperação no caso 1);
+  - Fig. 4 (anuros).
+  - Saem do texto a Fig. 3 atual (replicações) e a Fig. 4 atual (amplitude e resgate).
 
 ## Decisões em aberto
 
 | | Decisão | Recomendação |
 |:--|:--|:--|
-| D1 | Afirmar que nenhum pacote de ABC em comunidades tem evolução de traços | Só depois de uma busca sistemática; senão, escopo restrito |
-| D2 | Motor individual no texto | Duas frases em P9 |
-| D3 | Redes de rios | Uma frase em P8, ou fora |
-| D4 | Validação e replicações | Tabela S1 e nesting map no SI; uma ou duas frases no texto |
-| D5 | Tamanho da parte de simulação do exemplo 1 | Manter o aquecimento; cortar a carga assimétrica se faltar espaço |
-| D6 | Dados do exemplo 2 | `anurans` (dataset do pacote, fluxo completo no vignette) |
+| D1 | Afirmar que pacotes de ABC em comunidades não têm evolução de traços | Só depois de uma busca sistemática |
+| D2 | Validação no texto | Duas frases e Tabela S1 |
+| D3 | Ilustração de amplitude e resgate | Uma frase com remissão, sem figura |
+| D4 | Modelo com nicho que evolui no caso dos anuros | Acrescentar (análise nova; confirmo o plano antes) |
+| D5 | Os dados do `anurans` vêm do trabalho de campo de L. B. C. Menezes para o capítulo 1 de uma dissertação de mestrado (Menezes, Severgnini & Provete, não publicado; `?anurans`). Pela memória do projeto, deve ser o capítulo do Leandro que vai para a Ecol Lett, com depósito no Zenodo 10.5281/zenodo.24432187; confirmar. Usá-los como caso de estudo num artigo de autoria única pede o acordo dos coautores e cuidado para não antecipar resultados do capítulo | Falar com o Leandro antes; citar o depósito no Zenodo; decidir com ele crédito ou coautoria |
+| ~~D6~~ | ~~Dados do exemplo 2~~ | `anurans` (decidido em 2026-12-07) |
 
 ## Fora do texto
 
 - Replicações em detalhe.
-- Blocos I e K (trófico, dormência, Guariento, `trait_change()`, `wright()`, urbanização,
-  gradientes de seleção, PROCEED).
+- Blocos I e K.
 - Piloto de NPE, canalização, `natal_site`.
-- Blocos espaciais em `abc_cv()`, que deram resultado negativo.
+- Blocos espaciais em `abc_cv()`.
 - Trabalho para a rOpenSci.
