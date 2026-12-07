@@ -1,5 +1,12 @@
 # comdynamite (development version)
 
+- `vignette("abc")` has a new section, "Can the data tell whether niches evolve?", from
+  `data-raw/abc_anurans_evolution.R`: four models crossing phylogenetic competition with fixed
+  or evolving niches (`evolution_control()`, constant `G`) were fitted to the anurans. With
+  incidence in 40 ponds, fixed and evolving niches are confused in 36% of the simulations, `G`
+  is poorly recovered (R² 0.29), no model reaches a posterior probability of 0.75, and evolving
+  niches do not remove the misfit of the standardised MPD.
+
 - `simulate_metacommunity()` accepts `recruitment = "lottery"` with several traits (a list
   of `traits`, one per niche axis, with `evolution`), which stopped with an error before.
   Each step of the lottery with one trait has its multivariate analogue: the adults that

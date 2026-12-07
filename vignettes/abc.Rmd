@@ -394,8 +394,8 @@ before the run. The answer to the question in the title is no:
 
 ```{r evolution}
 evo <- readRDS("abc_evolution.rds")
-evo$recovery[evo$recovery$parameter == "log_G", ]
-evo$choice_niche$error
+print(evo$recovery[evo$recovery$parameter == "log_G", ], digits = 2)
+round(evo$choice_niche$error, 3)
 evo$choice_all$confusion
 print(evo$chosen_all, digits = 2)
 ```

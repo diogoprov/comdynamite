@@ -899,6 +899,20 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    traço 1,045, forma 0,008; LM3 (mortalidade 0,5, contra rodadas de um trait) traço 1,023,
    forma 0,033; LM4 (desenho de V7, 1%) fusão a ≤ 0,03% de d* e `"two_class"` a ≤ 0,04% da
    recursão, o T2 original de 2zu.
+2zza. **ABC dos anuros com nichos que evoluem, feito em 2026-12-07** (pedido para o caso 2 do
+   esqueleto v2 do manuscrito, decisão D4; `data-raw/abc_anurans_evolution.R`; hipóteses H-E1 a
+   H-E4 commitadas antes de rodar, 7de87b9d). Quatro modelos, competição (sim/não) × nicho (fixo
+   ou evoluindo por `evolution_control(genetic_var = G, env_var = 4)`, log10 G ~ U(-1, 2,5));
+   10.000 corridas por modelo, 200 pseudo-observações, 500 árvores, 94 min em 16 núcleos. As
+   quatro falham. H-E1 (erro da escolha entre nicho fixo e que evolui ≤ 0,20): 0,36. H-E2 (log10
+   G com R² ≥ 0,5 e cobertura 0,85 a 0,95): R² 0,29, cobertura 0,92. H-E3 (um dos quatro modelos
+   com probabilidade ≥ 0,75 nos dados): o maior é competição com nicho que evolui, 0,59;
+   indefinido. H-E4 (MPD com p ≥ 0,05 nas duas cidades sob nicho que evolui): 0,000 e 0,008.
+   Competição contra ausência de competição segue fácil (os erros entre os quatro modelos são
+   quase todos entre nicho fixo e que evolui). inter_max 0,53 (0,30 a 0,75), contra 0,57 (0,35 a
+   0,95) com nicho fixo; diferença post hoc sem critério: log dispersão −3,19 (−3,93 a −1,15)
+   contra −1,05. Interpretação: incidência em 40 lagoas, com estas estatísticas, não informa sobre
+   a evolução do nicho. Seção nova na vignette("abc") e D4 do `paper/esqueleto-v2.md` atualizados.
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças
