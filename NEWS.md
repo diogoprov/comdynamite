@@ -1,5 +1,24 @@
 # comdynamite (development version)
 
+- `simulate_individuals()` gains `canalization`, for canalizing plasticity (#231): a matrix
+  of sites x steps of `kappa` from 0 and less than 1 (with several traits, also a list with
+  one matrix per axis or an array of sites x steps x axes, as `omega_scale`). The phenotype
+  of an individual that develops in site j at step t is pulled towards the environment of
+  the site, `z = theta_jt + (1 - kappa_jt) (a + plastic + epsilon - theta_jt)`, so that the
+  phenotypic variance expressed within a site is `(1 - kappa)^2 (V_A + V_E)` and can depend
+  on the habitat without selection, drift or a scaled environmental variance. The
+  canalized phenotype is the one that selection sees in both life cycles and both kinds of
+  recruitment, and the one in the snapshots and in `phenotype` of `evolution`; the
+  breeding values are not changed, so that the response to selection falls with `kappa`.
+  The site and step of development follow `plasticity` of `individual_control()`
+  (`"developmental"`, and without plasticity: settlement; `"natal"`: the site of the
+  mother at birth; `"labile"`: the site at each step). `plastic` stays the plastic part
+  before canalization, and `maladaptation()`, `trait_change()` and `sample_individuals()`
+  from the population means do not see the canalization. No random draw is added or moved:
+  `NULL` (the default) and a matrix of zeros give the same results as before for a seed.
+  The criteria of the validation were fixed before implementing
+  (`data-raw/validation_canalization.R`).
+
 - The snapshots of `simulate_individuals()` (`snapshots = TRUE` of `individual_control()`)
   gain a last column, `natal_site`: the site in which the individual was born, that of its
   mother (with selection on survival, of her microsite; with selection on fecundity, hers

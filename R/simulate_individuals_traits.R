@@ -232,9 +232,11 @@ individuals_row_groups <- function(x) {
 #' of sites x steps, or one per axis of the niche as a list named with the axes or an array
 #' of sites x steps x axes. Returns NULL or a list with `at()`, the factors of a step (one
 #' per site or, with several axes, a matrix of sites x axes), `dynamic` (do they change over
-#' the steps of the run?) and the `value` given
+#' the steps of the run?) and the `value` given. `name` is the argument and `check` the
+#' function that checks each matrix: `canalization` is read in the same way
 #' @noRd
-individuals_omega_scale <- function(omega_scale, niche, m, n_steps) {
+individuals_omega_scale <- function(omega_scale, niche, m, n_steps, name = "omega_scale",
+                                    check = individuals_scale_matrix) {
   if (is.null(omega_scale)) return(NULL)
   q <- niche$q
   value <- omega_scale
@@ -245,7 +247,7 @@ individuals_omega_scale <- function(omega_scale, niche, m, n_steps) {
     }), named)
   }
   if (is.matrix(omega_scale)) {
-    x <- individuals_scale_matrix(omega_scale, "omega_scale", m, n_steps)
+    x <- check(omega_scale, name, m, n_steps)
     dynamic <- individuals_scale_dynamic(x, n_steps)
     # one matrix with several axes: the same factor on every axis
     at <- if (niche$several) function(step) matrix(x[, step], m, q) else {
@@ -254,20 +256,20 @@ individuals_omega_scale <- function(omega_scale, niche, m, n_steps) {
     return(list(at = at, dynamic = dynamic, value = value))
   }
   if (!is.list(omega_scale) || is.data.frame(omega_scale) || length(omega_scale) != q) {
-    stop("`omega_scale` must be `NULL`, a matrix of sites x steps or one such matrix per ",
+    stop("`", name, "` must be `NULL`, a matrix of sites x steps or one such matrix per ",
          "axis of the niche (", q, "), as a list named with the axes or an array of sites x ",
          "steps x axes", call. = FALSE)
   }
   if (niche$several && (!is.null(names(omega_scale)) || is.list(value))) {
     # a list is matched to the axes by its names; an array without names follows their order
     if (is.null(names(omega_scale)) || !setequal(names(omega_scale), niche$axes)) {
-      stop("the matrices of `omega_scale` must be named with the axes of the niche: ",
+      stop("the matrices of `", name, "` must be named with the axes of the niche: ",
            toString(niche$axes), call. = FALSE)
     }
     omega_scale <- omega_scale[niche$axes]
   }
   x <- lapply(seq_len(q), function(a) {
-    individuals_scale_matrix(omega_scale[[a]], "omega_scale", m, n_steps)
+    check(omega_scale[[a]], name, m, n_steps)
   })
   dynamic <- any(vapply(x, individuals_scale_dynamic, logical(1), n_steps = n_steps))
   at <- if (niche$several) {
@@ -290,6 +292,30 @@ individuals_scale_matrix <- function(x, name, m, n_steps) {
     stop("`", name, "` must hold finite factors greater than 0, without NA", call. = FALSE)
   }
   unname(x)
+}
+
+#' the matrix `x` of `canalization` of simulate_individuals(), without names: stops unless
+#' it is a numeric matrix of sites x steps of finite numbers from 0 and less than 1
+#' @noRd
+individuals_canalization_matrix <- function(x, name, m, n_steps) {
+  if (!is.matrix(x) || !is.numeric(x) || nrow(x) != m || ncol(x) < n_steps) {
+    stop("`", name, "` needs numeric matrices with one row per site (", m, ") and at least ",
+         "`n_steps` (", n_steps, ") columns", call. = FALSE)
+  }
+  if (anyNA(x) || !all(is.finite(x)) || any(x < 0 | x >= 1)) {
+    stop("`", name, "` must hold finite numbers from 0 and less than 1, without NA",
+         call. = FALSE)
+  }
+  unname(x)
+}
+
+#' the canalization of simulate_individuals() (`canalization`; NULL for none), read as
+#' `omega_scale` is: `at()` gives kappa of a step, one per site or, with several axes, a
+#' matrix of sites x axes
+#' @noRd
+individuals_canalization <- function(canalization, niche, m, n_steps) {
+  individuals_omega_scale(canalization, niche, m, n_steps, name = "canalization",
+                          check = individuals_canalization_matrix)
 }
 
 #' do the factors of the matrix `x` (sites x steps) change over the `n_steps` of the run?
