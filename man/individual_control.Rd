@@ -15,7 +15,7 @@ individual_control(
   omega = NULL,
   snapshots = FALSE,
   plasticity = c("developmental", "labile", "natal"),
-  recruitment = c("lottery", "viability")
+  recruitment = c("lottery", "viability", "soft_viability")
 )
 }
 \arguments{
@@ -38,9 +38,12 @@ a step are removed at random at its start. See the section Selection, environmen
 variance and microsites by site and step of \code{\link[=simulate_individuals]{simulate_individuals()}}.}
 
 \item{capacity}{With \code{selection = "survival"}, the number of individuals \eqn{K}{K} at
-which the births of a site stop: one number greater than 0. With fewer \code{microsites}
-than \code{capacity}, births never stop and the microsites limit the site; with \code{Inf}, the
-birth rate per individual is constant.}
+which the births of a site stop: numbers greater than 0, as one value for all sites, a
+vector with one per site, or a matrix with one row per site and at least as many
+columns as steps, for a capacity that changes in time (read as \code{microsites} is). With
+fewer \code{microsites} than \code{capacity}, births never stop and the microsites limit the
+site; with \code{Inf}, the birth rate per individual is constant. The same value everywhere
+gives the run of that one number.}
 
 \item{birth}{With \code{selection = "survival"}, the birth rate \eqn{b}{b} per individual and
 step in an empty site: one finite number greater than 0.}
@@ -79,8 +82,14 @@ by a lottery among their offspring; or \code{"viability"}, on the survival of th
 every adult leaves a Poisson number of offspring with mean \code{r_max}, each offspring
 survives with probability \eqn{f(z, E)}{f(z, E)} in the site it reached, and the
 lottery is among the survivors, so that the individuals of a snapshot have been selected
-in their own generation. With \code{selection = "survival"}, \code{"viability"} stops. See the
-section Selection on fecundity of \code{\link[=simulate_individuals]{simulate_individuals()}}.}
+in their own generation; or \code{"soft_viability"}, on who recruits: every adult leaves a
+Poisson number of offspring with mean \code{r_max}, and the microsites of a site are filled
+by a draw without replacement among all the offspring that reached it, weighted by
+\eqn{f(z, E)}{f(z, E)}, so that a site recruits the smaller of its offspring and its
+microsites whatever their phenotypes (soft selection), where \code{"viability"} leaves
+microsites empty when few offspring survive (hard selection). With
+\code{selection = "survival"}, \code{"viability"} and \code{"soft_viability"} stop. See the section
+Selection on fecundity of \code{\link[=simulate_individuals]{simulate_individuals()}}.}
 }
 \value{
 A list of class \code{individual_control} with the settings, to pass as \code{control}.
@@ -95,6 +104,9 @@ values are inherited, and the demography of a site. The defaults of \code{select
 individual_control()
 individual_control(selection = "fecundity", inheritance = "clonal", microsites = 100)
 individual_control(selection = "fecundity", recruitment = "viability")
+individual_control(selection = "fecundity", recruitment = "soft_viability")
+# a capacity for each of three sites
+individual_control(capacity = c(100, 200, 400))
 }
 \references{
 Leibold, M. A., Urban, M. C., De Meester, L., Klausmeier, C. A., & Vanoverbeke, J.

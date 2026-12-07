@@ -141,7 +141,7 @@ realised fitness over the next time step: with selection on survival, \code{surv
 of which it is the mother that settle in that step); with selection on fecundity,
 \code{offspring} (its Poisson number of offspring) and \code{recruits} (those of them that win a
 microsite, before disturbance; with \code{recruitment = "viability"}, those that survive
-and win one). The fitness is \code{NA} at the last step. The last column,
+and win one; with \code{"soft_viability"}, those drawn for one). The fitness is \code{NA} at the last step. The last column,
 \code{natal_site}, is the site in which the individual was born: that of its mother (with
 selection on survival, of her microsite; with selection on fecundity, hers at
 reproduction, before the dispersal of the offspring), and its own for a founder, so
@@ -312,6 +312,28 @@ a site are made in a uniformly random order, in batches, until its microsites ar
 this is the same lottery among all the survivors, and spares making offspring that could
 not recruit. A site that is not filled makes all its offspring, so that a run takes longer
 than with the lottery when few offspring survive.
+
+\strong{Soft viability selection.} With \code{recruitment = "soft_viability"}, reproduction,
+dispersal and the development of the offspring are those of \code{"viability"}, but no
+offspring dies before the lottery: the \code{microsites} of a site are filled by a draw
+without replacement among all the offspring that reached it, each draw taking one of
+those left with probability proportional to its fitness \eqn{f(z, E_j)}{f(z, E_j)}. A
+site therefore recruits the smaller of its number of offspring and its microsites,
+whatever their phenotypes, and selection only changes who recruits: selection is soft,
+and a maladapted site stays full. This is the weighted lottery set aside above: the
+recruits are distributed as the offspring weighted by \eqn{f}{f} when there are many
+offspring for each microsite, and selection weakens as that number falls, down to none
+when all the offspring recruit, so that its strength depends on \code{r_max} and on the
+microsites. All the offspring are made, in one draw of ranks: an offspring with fitness
+\eqn{f}{f} has the key \eqn{X / f}{X / f}, with \eqn{X}{X} a standard exponential
+deviate, and the offspring with the smallest keys of a site recruit, which is that
+weighted draw without replacement (Efraimidis & Spirakis 2006). An offspring whose
+fitness is 0 (a phenotype so far from the optimum that \eqn{f}{f} underflows) recruits
+only when the offspring of positive fitness do not fill the site, those of fitness 0
+being then taken with equal probabilities, so that the count of recruits holds. The
+fathers, the snapshots and the factors by site and step are those of \code{"viability"}; in
+the snapshots, \code{recruits} are the offspring of an individual that were drawn for a
+microsite.
 }
 
 \section{Inheritance}{
@@ -381,7 +403,8 @@ factors multiply the breadths \eqn{D}{D} of \eqn{\Omega = D R D}{Omega = D R D}.
 with \code{sigma = Inf} stays without selection whatever its factor. The factor is that of the
 site and step in which the fitness is evaluated: the survival of a step with selection on
 survival, the fecundity of the adults of a step with the lottery, and the survival of the
-offspring in the site they reached with \code{recruitment = "viability"}. A constant factor
+offspring in the site they reached with \code{recruitment = "viability"} (their weight in
+the draw for the microsites with \code{"soft_viability"}). A constant factor
 \eqn{s}{s} gives the run of \code{sigma} times \eqn{s}{s} in \code{traits}, to the last bit. The
 \code{traits} of the output keep \code{sigma} as given, so that \code{\link[=maladaptation]{maladaptation()}} and
 \code{\link[=trait_change]{trait_change()}} do not read the factors.
@@ -392,8 +415,8 @@ offspring in the site they reached with \code{recruitment = "viability"}. A cons
 whole matrix \eqn{E}{E} is multiplied by \eqn{s_{jt}^2}{s_jt^2}). The deviation is drawn
 once, with the factor of the site and step of settlement, and kept for life: the
 microsite an offspring takes with selection on survival, the site in which it recruits
-with selection on fecundity (with \code{recruitment = "viability"}, the site in which it
-develops, before it is selected). The founders have the factors of step 1. The random
+with selection on fecundity (with \code{recruitment = "viability"} or \code{"soft_viability"}, the
+site in which it develops, before it is selected). The founders have the factors of step 1. The random
 draws are those of the run without the factors: with the same seed and no selection, the
 breeding values are the same.
 
@@ -405,8 +428,11 @@ its residents, the residents in excess are removed at the start of the step, bef
 disturbance and survival, drawn at random whatever their phenotype, and counted in the
 \code{deaths} of \code{demography}. The microsites that close are then empty ones, drawn at random,
 and those that open when the number rises again are drawn among the closed ones, each
-with the environment it had (\code{microsite_sd}). \code{capacity}, at which births stop, is one
-number for all sites. \code{initial} is checked against the microsites of step 1.
+with the environment it had (\code{microsite_sd}). \code{capacity}, at which births stop, is given
+in the same three ways, as numbers greater than 0: the contribution of the survivors of
+site \eqn{j}{j} to the births of a step is \eqn{1 - N_j / K}{1 - N_j / K} with the
+capacity of that site at that step. A capacity by site or step is kept in \code{capacity} of
+the output. \code{initial} is checked against the microsites of step 1.
 }
 
 \section{Plasticity}{
@@ -425,7 +451,8 @@ life. After a change of the environment, the individuals that were already there
 the phenotype of the environment in which they developed. With selection on fecundity,
 a recruit develops in the environment of the step of its lottery and reproduces in that
 of the next step; with \code{recruitment = "viability"}, it survives or not with the
-phenotype of that development.
+phenotype of that development, which with \code{"soft_viability"} gives its weight in the
+draw for the microsites.
 \item \code{"labile"}: the plastic part is computed again at each step from the environment of that
 step, as in the population engine, where the plastic response is immediate and
 reversible.
@@ -435,8 +462,8 @@ whose larvae develop in the natal site and disperse as juveniles: \eqn{e}{e} is 
 environment of the site of the mother at the step of reproduction with selection on
 fecundity, and that of the microsite of the mother at the step of the birth with
 selection on survival. An immigrant then carries the plastic phenotype of its origin.
-With \code{recruitment = "viability"}, an offspring is selected in the site it reached with
-the plastic part of its natal site. The founders have the plastic part of their own
+With \code{recruitment = "viability"} or \code{"soft_viability"}, an offspring is selected in
+the site it reached with the plastic part of its natal site. The founders have the plastic part of their own
 site (microsite) at the first step, as with \code{"developmental"}. No random draw is added
 or moved: for a seed, the run differs from that of \code{"developmental"} only through the
 plastic parts of the immigrants (with selection on survival, also through the
@@ -489,8 +516,8 @@ The site and step \eqn{j, t}{j, t} are those of development, which follow \code{
 of \code{\link[=individual_control]{individual_control()}}, and the target and \eqn{\kappa}{kappa} are then kept for
 life except with \code{"labile"}: with \code{"developmental"}, and without plasticity, the site in
 which the individual settles at the step in which it settles (the first step for the
-founders; with \code{recruitment = "viability"}, the site the offspring reached, where it is
-selected with that phenotype); with \code{"natal"}, the site of its mother at the step of its
+founders; with \code{recruitment = "viability"} or \code{"soft_viability"}, the site the offspring
+reached, where it is selected with that phenotype); with \code{"natal"}, the site of its mother at the step of its
 birth; with \code{"labile"}, its site at each step, so that the phenotype follows the
 environment and \eqn{\kappa}{kappa} of the step. With selection on survival the target
 is the environment of the site, without the deviation of the microsite
@@ -627,6 +654,9 @@ priority effects in an evolving metacommunity. \emph{Proceedings of the Royal So
 
 Bulmer, M. G. (1971). The effect of selection on genetic variability. \emph{The American
 Naturalist}, 105, 201--211. \doi{10.1086/282718}
+
+Efraimidis, P. S., & Spirakis, P. G. (2006). Weighted random sampling with a reservoir.
+\emph{Information Processing Letters}, 97, 181--185. \doi{10.1016/j.ipl.2005.11.003}
 
 Lande, R., & Arnold, S. J. (1983). The measurement of selection on correlated characters.
 \emph{Evolution}, 37, 1210--1226. \doi{10.1111/j.1558-5646.1983.tb00236.x}

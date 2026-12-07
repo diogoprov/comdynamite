@@ -149,6 +149,28 @@
 #' not recruit. A site that is not filled makes all its offspring, so that a run takes longer
 #' than with the lottery when few offspring survive.
 #'
+#' **Soft viability selection.** With `recruitment = "soft_viability"`, reproduction,
+#' dispersal and the development of the offspring are those of `"viability"`, but no
+#' offspring dies before the lottery: the `microsites` of a site are filled by a draw
+#' without replacement among all the offspring that reached it, each draw taking one of
+#' those left with probability proportional to its fitness \eqn{f(z, E_j)}{f(z, E_j)}. A
+#' site therefore recruits the smaller of its number of offspring and its microsites,
+#' whatever their phenotypes, and selection only changes who recruits: selection is soft,
+#' and a maladapted site stays full. This is the weighted lottery set aside above: the
+#' recruits are distributed as the offspring weighted by \eqn{f}{f} when there are many
+#' offspring for each microsite, and selection weakens as that number falls, down to none
+#' when all the offspring recruit, so that its strength depends on `r_max` and on the
+#' microsites. All the offspring are made, in one draw of ranks: an offspring with fitness
+#' \eqn{f}{f} has the key \eqn{X / f}{X / f}, with \eqn{X}{X} a standard exponential
+#' deviate, and the offspring with the smallest keys of a site recruit, which is that
+#' weighted draw without replacement (Efraimidis & Spirakis 2006). An offspring whose
+#' fitness is 0 (a phenotype so far from the optimum that \eqn{f}{f} underflows) recruits
+#' only when the offspring of positive fitness do not fill the site, those of fitness 0
+#' being then taken with equal probabilities, so that the count of recruits holds. The
+#' fathers, the snapshots and the factors by site and step are those of `"viability"`; in
+#' the snapshots, `recruits` are the offspring of an individual that were drawn for a
+#' microsite.
+#'
 #' @section Inheritance:
 #' The genetic settings come from [evolution_control()]. Without `loci`, the model is
 #' infinitesimal: founders have the optimum of their species plus a deviation from
@@ -211,7 +233,8 @@
 #' with `sigma = Inf` stays without selection whatever its factor. The factor is that of the
 #' site and step in which the fitness is evaluated: the survival of a step with selection on
 #' survival, the fecundity of the adults of a step with the lottery, and the survival of the
-#' offspring in the site they reached with `recruitment = "viability"`. A constant factor
+#' offspring in the site they reached with `recruitment = "viability"` (their weight in
+#' the draw for the microsites with `"soft_viability"`). A constant factor
 #' \eqn{s}{s} gives the run of `sigma` times \eqn{s}{s} in `traits`, to the last bit. The
 #' `traits` of the output keep `sigma` as given, so that [maladaptation()] and
 #' [trait_change()] do not read the factors.
@@ -222,8 +245,8 @@
 #' whole matrix \eqn{E}{E} is multiplied by \eqn{s_{jt}^2}{s_jt^2}). The deviation is drawn
 #' once, with the factor of the site and step of settlement, and kept for life: the
 #' microsite an offspring takes with selection on survival, the site in which it recruits
-#' with selection on fecundity (with `recruitment = "viability"`, the site in which it
-#' develops, before it is selected). The founders have the factors of step 1. The random
+#' with selection on fecundity (with `recruitment = "viability"` or `"soft_viability"`, the
+#' site in which it develops, before it is selected). The founders have the factors of step 1. The random
 #' draws are those of the run without the factors: with the same seed and no selection, the
 #' breeding values are the same.
 #'
@@ -235,8 +258,11 @@
 #' disturbance and survival, drawn at random whatever their phenotype, and counted in the
 #' `deaths` of `demography`. The microsites that close are then empty ones, drawn at random,
 #' and those that open when the number rises again are drawn among the closed ones, each
-#' with the environment it had (`microsite_sd`). `capacity`, at which births stop, is one
-#' number for all sites. `initial` is checked against the microsites of step 1.
+#' with the environment it had (`microsite_sd`). `capacity`, at which births stop, is given
+#' in the same three ways, as numbers greater than 0: the contribution of the survivors of
+#' site \eqn{j}{j} to the births of a step is \eqn{1 - N_j / K}{1 - N_j / K} with the
+#' capacity of that site at that step. A capacity by site or step is kept in `capacity` of
+#' the output. `initial` is checked against the microsites of step 1.
 #'
 #' @section Plasticity:
 #' With `plasticity` in [evolution_control()], the phenotype has a plastic part
@@ -253,7 +279,8 @@
 #'   the phenotype of the environment in which they developed. With selection on fecundity,
 #'   a recruit develops in the environment of the step of its lottery and reproduces in that
 #'   of the next step; with `recruitment = "viability"`, it survives or not with the
-#'   phenotype of that development.
+#'   phenotype of that development, which with `"soft_viability"` gives its weight in the
+#'   draw for the microsites.
 #' * `"labile"`: the plastic part is computed again at each step from the environment of that
 #'   step, as in the population engine, where the plastic response is immediate and
 #'   reversible.
@@ -263,8 +290,8 @@
 #'   environment of the site of the mother at the step of reproduction with selection on
 #'   fecundity, and that of the microsite of the mother at the step of the birth with
 #'   selection on survival. An immigrant then carries the plastic phenotype of its origin.
-#'   With `recruitment = "viability"`, an offspring is selected in the site it reached with
-#'   the plastic part of its natal site. The founders have the plastic part of their own
+#'   With `recruitment = "viability"` or `"soft_viability"`, an offspring is selected in
+#'   the site it reached with the plastic part of its natal site. The founders have the plastic part of their own
 #'   site (microsite) at the first step, as with `"developmental"`. No random draw is added
 #'   or moved: for a seed, the run differs from that of `"developmental"` only through the
 #'   plastic parts of the immigrants (with selection on survival, also through the
@@ -314,8 +341,8 @@
 #' of [individual_control()], and the target and \eqn{\kappa}{kappa} are then kept for
 #' life except with `"labile"`: with `"developmental"`, and without plasticity, the site in
 #' which the individual settles at the step in which it settles (the first step for the
-#' founders; with `recruitment = "viability"`, the site the offspring reached, where it is
-#' selected with that phenotype); with `"natal"`, the site of its mother at the step of its
+#' founders; with `recruitment = "viability"` or `"soft_viability"`, the site the offspring
+#' reached, where it is selected with that phenotype); with `"natal"`, the site of its mother at the step of its
 #' birth; with `"labile"`, its site at each step, so that the phenotype follows the
 #' environment and \eqn{\kappa}{kappa} of the step. With selection on survival the target
 #' is the environment of the site, without the deviation of the microsite
@@ -498,7 +525,7 @@
 #'     of which it is the mother that settle in that step); with selection on fecundity,
 #'     `offspring` (its Poisson number of offspring) and `recruits` (those of them that win a
 #'     microsite, before disturbance; with `recruitment = "viability"`, those that survive
-#'     and win one). The fitness is `NA` at the last step. The last column,
+#'     and win one; with `"soft_viability"`, those drawn for one). The fitness is `NA` at the last step. The last column,
 #'     `natal_site`, is the site in which the individual was born: that of its mother (with
 #'     selection on survival, of her microsite; with selection on fecundity, hers at
 #'     reproduction, before the dispersal of the offspring), and its own for a founder, so
@@ -522,6 +549,9 @@
 #'
 #'   Bulmer, M. G. (1971). The effect of selection on genetic variability. *The American
 #'   Naturalist*, 105, 201--211. \doi{10.1086/282718}
+#'
+#'   Efraimidis, P. S., & Spirakis, P. G. (2006). Weighted random sampling with a reservoir.
+#'   *Information Processing Letters*, 97, 181--185. \doi{10.1016/j.ipl.2005.11.003}
 #'
 #'   Lande, R., & Arnold, S. J. (1983). The measurement of selection on correlated characters.
 #'   *Evolution*, 37, 1210--1226. \doi{10.1111/j.1558-5646.1983.tb00236.x}
@@ -605,9 +635,12 @@ simulate_individuals <- function(landscape, traits, initial, dispersal = 0.01, n
 #'   a step are removed at random at its start. See the section Selection, environmental
 #'   variance and microsites by site and step of [simulate_individuals()].
 #' @param capacity With `selection = "survival"`, the number of individuals \eqn{K}{K} at
-#'   which the births of a site stop: one number greater than 0. With fewer `microsites`
-#'   than `capacity`, births never stop and the microsites limit the site; with `Inf`, the
-#'   birth rate per individual is constant.
+#'   which the births of a site stop: numbers greater than 0, as one value for all sites, a
+#'   vector with one per site, or a matrix with one row per site and at least as many
+#'   columns as steps, for a capacity that changes in time (read as `microsites` is). With
+#'   fewer `microsites` than `capacity`, births never stop and the microsites limit the
+#'   site; with `Inf`, the birth rate per individual is constant. The same value everywhere
+#'   gives the run of that one number.
 #' @param birth With `selection = "survival"`, the birth rate \eqn{b}{b} per individual and
 #'   step in an empty site: one finite number greater than 0.
 #' @param mortality With `selection = "survival"`, the probability \eqn{d}{d} that an
@@ -639,8 +672,14 @@ simulate_individuals <- function(landscape, traits, initial, dispersal = 0.01, n
 #'   every adult leaves a Poisson number of offspring with mean `r_max`, each offspring
 #'   survives with probability \eqn{f(z, E)}{f(z, E)} in the site it reached, and the
 #'   lottery is among the survivors, so that the individuals of a snapshot have been selected
-#'   in their own generation. With `selection = "survival"`, `"viability"` stops. See the
-#'   section Selection on fecundity of [simulate_individuals()].
+#'   in their own generation; or `"soft_viability"`, on who recruits: every adult leaves a
+#'   Poisson number of offspring with mean `r_max`, and the microsites of a site are filled
+#'   by a draw without replacement among all the offspring that reached it, weighted by
+#'   \eqn{f(z, E)}{f(z, E)}, so that a site recruits the smaller of its offspring and its
+#'   microsites whatever their phenotypes (soft selection), where `"viability"` leaves
+#'   microsites empty when few offspring survive (hard selection). With
+#'   `selection = "survival"`, `"viability"` and `"soft_viability"` stop. See the section
+#'   Selection on fecundity of [simulate_individuals()].
 #' @return A list of class `individual_control` with the settings, to pass as `control`.
 #' @references Leibold, M. A., Urban, M. C., De Meester, L., Klausmeier, C. A., & Vanoverbeke, J.
 #'   (2019). Regional neutrality evolves through local adaptive niche evolution.
@@ -651,20 +690,24 @@ simulate_individuals <- function(landscape, traits, initial, dispersal = 0.01, n
 #' individual_control()
 #' individual_control(selection = "fecundity", inheritance = "clonal", microsites = 100)
 #' individual_control(selection = "fecundity", recruitment = "viability")
+#' individual_control(selection = "fecundity", recruitment = "soft_viability")
+#' # a capacity for each of three sites
+#' individual_control(capacity = c(100, 200, 400))
 #' @export
 individual_control <- function(selection = c("survival", "fecundity"),
                                inheritance = c("sexual", "clonal"), microsites = 600,
                                capacity = 400, birth = 2, mortality = 0.1, microsite_sd = 0,
                                omega = NULL, snapshots = FALSE,
                                plasticity = c("developmental", "labile", "natal"),
-                               recruitment = c("lottery", "viability")) {
+                               recruitment = c("lottery", "viability", "soft_viability")) {
   selection <- match.arg(selection)
   inheritance <- match.arg(inheritance)
   plasticity <- match.arg(plasticity)
   recruitment <- match.arg(recruitment)
-  if (recruitment == "viability" && selection != "fecundity") {
-    stop("`recruitment = \"viability\"` needs `selection = \"fecundity\"`: with selection on ",
-         "survival, viability selection already acts at every step", call. = FALSE)
+  if (recruitment != "lottery" && selection != "fecundity") {
+    stop("`recruitment = \"", recruitment, "\"` needs `selection = \"fecundity\"`: with ",
+         "selection on survival, viability selection already acts at every step",
+         call. = FALSE)
   }
   if (!is.numeric(microsites) || !length(microsites) || anyNA(microsites) ||
       !all(is.finite(microsites)) || any(microsites < 1) ||
@@ -680,7 +723,23 @@ individual_control <- function(selection = c("survival", "fecundity"),
   shape <- if (is.matrix(microsites)) dim(microsites)
   microsites <- as.integer(microsites)
   dim(microsites) <- shape
-  check_number(capacity, "capacity", lower = 0, open = c(TRUE, FALSE), finite = FALSE)
+  if (is.numeric(capacity) && length(capacity) > 1) {
+    # one per site or a matrix of sites x steps, as `microsites`; `Inf` is allowed
+    if (anyNA(capacity) || any(capacity <= 0)) {
+      stop("`capacity` must be numbers greater than 0: one value, one per site or a matrix ",
+           "of sites x steps", call. = FALSE)
+    }
+    if (!is.matrix(capacity) && length(dim(capacity)) > 1) {
+      stop("`capacity` must be one value, a vector with one per site or a matrix of sites x ",
+           "steps", call. = FALSE)
+    }
+    # numbers without names, a matrix of sites x steps keeping its shape
+    shape <- if (is.matrix(capacity)) dim(capacity)
+    capacity <- as.numeric(capacity)
+    dim(capacity) <- shape
+  } else {
+    check_number(capacity, "capacity", lower = 0, open = c(TRUE, FALSE), finite = FALSE)
+  }
   check_number(birth, "birth", lower = 0, open = c(TRUE, FALSE))
   check_number(mortality, "mortality", lower = 0, upper = 1, open = c(FALSE, TRUE))
   check_number(microsite_sd, "microsite_sd", lower = 0)
@@ -704,13 +763,19 @@ print.individual_control <- function(x, ...) {
   cat("<individual_control> selection on", x$selection, "|", x$inheritance, "inheritance |",
       paste(microsites, collapse = " to "), "microsites per site\n")
   if (x$selection == "survival") {
-    cat("capacity =", format(x$capacity), "| birth =", format(x$birth), "| mortality =",
+    # one capacity, or its range over the sites (and steps)
+    cat("capacity =", paste(format(unique(range(x$capacity))), collapse = " to "),
+        "| birth =", format(x$birth), "| mortality =",
         format(x$mortality), "| SD among microsites =", format(x$microsite_sd), "\n")
   }
   if (!is.null(x$omega)) cat("omega =", format(x$omega), "\n")
   # a control saved before `recruitment` existed has none: the lottery
   if (identical(x$recruitment, "viability")) {
     cat("viability selection at recruitment: neutral fecundity, survival of the offspring\n")
+  }
+  if (identical(x$recruitment, "soft_viability")) {
+    cat("soft viability selection at recruitment: neutral fecundity, microsites filled by ",
+        "a draw weighted by the fitness of the offspring\n", sep = "")
   }
   invisible(x)
 }
@@ -767,6 +832,7 @@ individuals_inputs <- function(landscape, traits, initial, dispersal, n_steps, r
   initial <- mc_initial(initial, NULL, sites, species)
   dimnames(initial) <- list(sites, species)
   cap <- individuals_microsites(control$microsites, m, n_steps)
+  capacity <- individuals_capacity(control$capacity, m, n_steps)
   over <- which(rowSums(initial) > cap$at(1))
   if (length(over)) {
     stop("`initial` has more individuals in a site than its `microsites` (",
@@ -799,8 +865,8 @@ individuals_inputs <- function(landscape, traits, initial, dispersal, n_steps, r
        by_species = length(unique(as.numeric(dispersal))) > 1 || !is.null(pool_from),
        pool_from = pool_from, kernel = kernel, n_steps = n_steps, record_steps = record_steps,
        step_names = if (length(record_steps)) step_label(record_steps) else character(0),
-       disturbance = disturbance, gen = gen, cap = cap, omega = omega, env_var = env_var,
-       canal = canal, control = control)
+       disturbance = disturbance, gen = gen, cap = cap, capacity = capacity, omega = omega,
+       env_var = env_var, canal = canal, control = control)
 }
 
 #' the traits of simulate_individuals() as a data frame, checked: finite optima, niche
@@ -1100,7 +1166,10 @@ individuals_survival <- function(st) {
   cap_slots <- caps$max
   resize <- caps$dynamic
   n_slots <- sum(cap_slots)
-  capacity <- ctl$capacity
+  # the capacity of the sites at the step: the one number given, so that the arithmetic of
+  # such a run is the one it always had, or one per site
+  capacity <- if (st$capacity$uniform) ctl$capacity else st$capacity$at(1)
+  capacity_dynamic <- st$capacity$dynamic
   birth <- ctl$birth
   base <- 1 - ctl$mortality
   with_loci <- gen$n_loci > 0L
@@ -1234,6 +1303,7 @@ individuals_survival <- function(st) {
     }
     if (ev_on) ev <- st$env_var$at(step)
     if (omega_dynamic) om <- st$omega$at(step)
+    if (capacity_dynamic) capacity <- st$capacity$at(step)
     # 1. disturbance
     p_hit <- if (by_step) st$disturbance[, step] else st$disturbance
     if (any(p_hit > 0)) {
@@ -1436,6 +1506,9 @@ individuals_fecundity <- function(st) {
   # viability selection at recruitment: neutral fecundity, then survival of each offspring
   # in the site it reached; every random draw of the lottery mode keeps its place otherwise
   viability <- individuals_viability(st$control)
+  # soft viability selection: neutral fecundity too, but every offspring is made and the
+  # microsites are filled by a draw weighted by the fitness of the offspring
+  soft <- individuals_soft_viability(st$control)
   # the share of the offspring of each site that survived at the last step, which sizes the
   # batches of offspring made at the next (1 at the start: the first batch is `cap`)
   if (viability) survived <- rep(1, m)
@@ -1519,7 +1592,7 @@ individuals_fecundity <- function(st) {
     if (n > 0) {
       # 1. reproduction: fecundity follows the phenotype, or is neutral when selection acts
       # on the survival of the offspring
-      w <- if (viability) r_max[sp] else {
+      w <- if (viability || soft) r_max[sp] else {
         r_max[sp] * gen$fit(phenotype(), take(env, patch), sp, om, patch)
       }
       born <- stats::rpois(n, w)
@@ -1645,6 +1718,56 @@ individuals_fecundity <- function(st) {
         new_patch <- dest[winner]
         new_z <- take(bind(kept_z), pick)
         if (plastic_on) new_pl <- take(bind(kept_pl), pick)
+      } else if (soft) {
+        # 3. soft viability. Every offspring develops in the site it reached, as with
+        # "viability", and the microsites of a site are filled by a draw without replacement
+        # among all its offspring, weighted by their fitness f(z, E): the successive draws
+        # of the weighted lottery are those of the smallest keys X / f, with X exponential
+        # (Efraimidis & Spirakis 2006), so that one sort serves all sites. A site recruits
+        # the smaller of its offspring and its microsites, whatever their phenotypes
+        present <- tabulate(dest, m)
+        c_sp <- sp[parent]
+        c_father <- if (sexual) {
+          # fathers: uniform draw within the population (site and species) of the mother,
+          # since fecundity is neutral; the mother can be drawn
+          g <- (patch - 1L) * k + sp
+          og <- order(g)
+          size <- tabulate(g, m * k)
+          g_off <- cumsum(size) - size
+          gm <- g[parent]
+          og[g_off[gm] + as.integer(stats::runif(n_off) * size[gm]) + 1L]
+        }
+        cand <- individuals_offspring(gen, a, geno, parent, c_father, c_sp)
+        c_z <- cand$a + gen$dev(c_sp, if (ev_on) ev[dest])
+        c_env <- take(env, dest)
+        # with natal plasticity the offspring developed in the site of its mother, and
+        # competes in the site it reached with that plastic part
+        if (plastic_on) {
+          c_pl <- gen$plastic(if (natal) take(env, patch[parent]) else c_env, c_sp)
+        }
+        c_u <- if (plastic_on) c_z + c_pl else c_z
+        # canalized in the site it reached or, with natal plasticity, in that of its mother
+        if (canal_on) {
+          c_site <- if (natal) patch[parent] else dest
+          c_u <- canal_keep(c_site) * c_u + canal_shift(c_site)
+        }
+        c_fit <- gen$fit(c_u, c_env, c_sp, om, dest)
+        # an offspring of fitness 0 (a phenotype so far from the optimum that f underflows)
+        # has an infinite key: it recruits only when the offspring of positive fitness of
+        # its site do not fill the microsites, and those of fitness 0 are then taken in the
+        # random order of their X, so that the microsites are filled all the same
+        draw <- -log(stats::runif(n_off))
+        ord <- order(dest, draw / c_fit, draw)
+        rank <- seq_len(n_off) - rep.int(cumsum(present) - present, present)
+        winner <- ord[rank <= rep.int(cap, present)]
+        mother <- parent[winner]
+        n_new <- length(winner)
+        new_sp <- c_sp[winner]
+        new_a <- take(cand$a, winner)
+        new_geno <- if (with_loci) cand$geno[winner, , drop = FALSE]
+        new_patch <- dest[winner]
+        new_z <- take(c_z, winner)
+        if (plastic_on) new_pl <- take(c_pl, winner)
       } else {
         # 3. lottery: the offspring of each site in random order, the first `cap` recruit
         ord <- order(dest + stats::runif(n_off))
@@ -1756,6 +1879,13 @@ individuals_fecundity <- function(st) {
 #' @noRd
 individuals_viability <- function(control) identical(control$recruitment, "viability")
 
+#' does the `control` of simulate_individuals() ask for soft viability selection at
+#' recruitment (a draw for the microsites weighted by the fitness of the offspring)?
+#' @noRd
+individuals_soft_viability <- function(control) {
+  identical(control$recruitment, "soft_viability")
+}
+
 #' the `mc_sim` object of simulate_individuals() from its inputs `st` and the individuals at
 #' the end and the records of a life cycle (`run`)
 #' @noRd
@@ -1815,7 +1945,9 @@ individuals_output_sim <- function(st, rec, state) {
             traits = if (niche$several) niche$trait_list else st$traits, alpha = NULL,
             dispersal = st$dispersal, extirpation = 0, disturbance = st$disturbance,
             pool = NULL, tree = st$tree,
-            recruitment = if (individuals_viability(ctl)) "viability" else "lottery",
+            recruitment = if (individuals_viability(ctl)) {
+              "viability"
+            } else if (individuals_soft_viability(ctl)) "soft_viability" else "lottery",
             microsites = ctl$microsites, mortality = if (survival) ctl$mortality else 1,
             control = ctl)
   # the factors of the sites and steps, kept only when given, so that a run without them
@@ -1823,5 +1955,8 @@ individuals_output_sim <- function(st, rec, state) {
   if (!is.null(st$omega)) out$omega_scale <- st$omega$value
   if (!is.null(st$env_var)) out$env_var_scale <- st$env_var$value
   if (!is.null(st$canal)) out$canalization <- st$canal$value
+  # the capacity by site (and step) of a run with selection on survival; one number is in
+  # `control` only, as it always was
+  if (survival && !st$capacity$uniform) out$capacity <- ctl$capacity
   structure(out, class = "mc_sim")
 }
