@@ -383,6 +383,48 @@ it rests on few pairs of ponds within half a city, so these misses may be noise,
 also mean that a single exponential kernel for both cities is too simple a description of
 space.
 
+## Can the data tell whether niches evolve?
+
+The niches above are fixed. In a second analysis
+([`data-raw/abc_anurans_evolution.R`](https://github.com/diogoprov/comdynamite/blob/main/data-raw/abc_anurans_evolution.R)),
+the optimum of each population evolved by `evolution_control(genetic_var = G, env_var = 4)`,
+with `log10 G` drawn from U(-1, 2.5) and the other priors unchanged, and four models crossed
+competition (present or absent) with the niche (fixed or evolving). The hypotheses were fixed
+before the run. The answer to the question in the title is no:
+
+```{r evolution}
+evo <- readRDS("abc_evolution.rds")
+evo$recovery[evo$recovery$parameter == "log_G", ]
+evo$choice_niche$error
+evo$choice_all$confusion
+print(evo$chosen_all, digits = 2)
+```
+
+```{r evolution-values, include = FALSE}
+g <- evo$recovery[evo$recovery$parameter == "log_G", ]
+post <- evo$posterior
+im <- post[post$parameter == "inter_max", ]
+```
+
+`log10 G` is poorly recovered (R² `r round(g$r2, 2)`), and when one of the two competition
+models is true, the forest picks the wrong niche model in `r round(100 * evo$choice_niche$error)`%
+of the simulations. Among the four models, the errors are almost all between fixed and
+evolving niches; competition and its absence are still told apart. For the observed data, no
+model reaches a posterior probability of 0.75 (the largest is
+`r round(max(evo$chosen_all$probability), 2)`, for competition with evolving niches).
+Evolution does not remove the misfit of the phylogenetic structure either:
+
+```{r evolution-ppc}
+print(evo$ppc_phylo, digits = 2)
+```
+
+Under evolving niches, the estimate of competition, `r round(im$estimate, 2)`
+(`r round(im$low, 2)` to `r round(im$high, 2)`), is close to that with fixed niches. Incidence
+in 40 ponds summarised by these statistics is thus not informative about the evolution of the
+niche; recovery and model choice show this before any inference, and the samples of
+individuals in the article on sampling designs linked below are what would make `G`
+recoverable.
+
 ## What this example shows
 
 The workflow ran from a simulator to checks of the fit, and each step said something the

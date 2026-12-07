@@ -208,16 +208,37 @@ Fonte: `vignette("abc")` e `data-raw/abc_anurans.R`. Números conferidos em
 - Ajuste checado com `abc_diagnose()`, `abc_ppc()` (estatísticas filogenéticas deixadas de
   fora) e validação cruzada em blocos espaciais (`abc_cv()`).
 
-**⚖ D4: este caso não tem evolução.** O modelo dos anuros tem nicho fixo; o eco-evolutivo
-fica só no caso 1. Opções:
-- (a) manter assim: o caso 2 mostra o fluxo de ABC com dados reais, e o caso 1 mostra a
-  evolução;
-- (b) acrescentar um terceiro modelo com nicho que evolui (G constante ou `mutation_var`) ao
-  `data-raw/abc_anurans.R` e escolher entre os três. Isso é análise nova: uma tabela de
-  referência a mais, da ordem de minutos a horas, e eu confirmaria o plano com você antes.
-  Sem dados de traços, a recuperação de G deve ser fraca (no texto atual, R² 0,26 com Brie),
-  e isso também é um resultado.
-- Recomendação: (b), se o artigo quer mostrar a integração eco-evolutiva com ABC nos dados.
+**⚖ D4: nicho que evolui nos anuros, rodado em 2026-12-07** (`data-raw/abc_anurans_evolution.R`,
+`data-raw/abc_anurans_evolution.rds`; hipóteses fixadas antes no commit 7de87b9d; roadmap 2zza;
+seção nova na vignette("abc")).
+- Desenho: quatro modelos, competição (sim/não) × nicho (fixo/evolui); o que evolui usa
+  `evolution_control(genetic_var = G, env_var = 4)`, log10 G ~ U(-1; 2,5); demais priors da
+  vignette; 10.000 corridas por modelo, 200 pseudo-observações, 500 árvores (94 min em 16 núcleos).
+- As quatro hipóteses falharam:
+  - H-E1 (nicho fixo × que evolui distinguível, erro ≤ 0,20): erro out-of-bag 0,36;
+  - H-E2 (G recuperável: R² ≥ 0,5 e cobertura 0,85–0,95): R² 0,29, cobertura 0,92;
+  - H-E3 (algum modelo com probabilidade ≥ 0,75 nos dados): o maior é competição com nicho que
+    evolui, 0,59 (271 de 500 árvores; 218 para competição com nicho fixo);
+  - H-E4 (evolução remove o desajuste do MPD, p ≥ 0,05 nas duas cidades): p = 0,000 em Campo
+    Grande e 0,008 em São José dos Campos; MNTD segue ajustado (0,42 e 0,60).
+- O que se mantém: competição × ausência de competição segue fácil (quase todos os erros entre os
+  quatro modelos são entre nicho fixo e que evolui; erro entre os dois grupos ≈ 0,6%, calculado da
+  matriz de confusão). inter_max com nicho que evolui: 0,53 (0,30–0,75), contra 0,57 (0,35–0,95)
+  com nicho fixo. Recuperação dos outros parâmetros parecida com a da vignette (inter_max 0,94,
+  dispersão 0,72, q_tol 0,60).
+- Diferença post hoc, sem critério: log dispersão cai para −3,19 (−3,93 a −1,15), contra −1,05
+  (−3,55 a −0,62) com nicho fixo.
+- Leitura: incidência em 40 lagoas, com estas estatísticas, não informa sobre a evolução do nicho;
+  a recuperação e a escolha de modelo mostram isso antes da inferência. Para recuperar G são
+  precisos traços ou amostras de indivíduos (o caso 1 mostra R² 0,95 com o traço médio).
+- Opções para o artigo (decisão sua):
+  - (a) usar como está: o caso 2 mostra o fluxo de ABC dizendo o que os dados não respondem (o
+    erro da escolha de modelo como análise de poder antes do ajuste), e o caso 1 mostra o que
+    traços acrescentam; o contraste entre os dois casos vira o argumento do P31/P32;
+  - (b) deixar o caso 2 só com nicho fixo e citar esta análise numa frase ou no SI;
+  - (c) não usar.
+- Recomendação: (a). É o resultado honesto e mostra o uso do pacote para desenhar estudos, sem
+  afirmar o que os dados não sustentam.
 
 ---
 
@@ -348,7 +369,7 @@ espécie; verdade conhecida para testar métodos de distribuição.
 | D1 | Afirmar que pacotes de ABC em comunidades não têm evolução de traços | Só depois de uma busca sistemática |
 | D2 | Validação no texto | Duas frases e Tabela S1 |
 | D3 | Ilustração de amplitude e resgate | Uma frase com remissão, sem figura |
-| D4 | Modelo com nicho que evolui no caso dos anuros | Acrescentar (análise nova; confirmo o plano antes) |
+| D4 | Modelo com nicho que evolui no caso dos anuros | Rodado: H-E1 a H-E4 falham (incidência não informa G). Usar como resultado do caso 2, opção (a) |
 | D5 | Os dados do `anurans` vêm do trabalho de campo de L. B. C. Menezes para o capítulo 1 de uma dissertação de mestrado (Menezes, Severgnini & Provete, não publicado; `?anurans`). Pela memória do projeto, deve ser o capítulo do Leandro que vai para a Ecol Lett, com depósito no Zenodo 10.5281/zenodo.24432187; confirmar. Usá-los como caso de estudo num artigo de autoria única pede o acordo dos coautores e cuidado para não antecipar resultados do capítulo | Falar com o Leandro antes; citar o depósito no Zenodo; decidir com ele crédito ou coautoria |
 | ~~D6~~ | ~~Dados do exemplo 2~~ | `anurans` (decidido em 2026-12-07) |
 
