@@ -4,34 +4,21 @@ pkgdown_sha: ~
 articles:
   abc: abc.html
   articles/analysing-clades: analysing-clades.html
-  branch-rates: branch-rates.html
   comdynamite: comdynamite.html
-  articles/correlated-traits: correlated-traits.html
   articles/defence-gradient: defence-gradient.html
-  articles/dispersal-disturbance: dispersal-disturbance.html
   evaluating-methods: evaluating-methods.html
-  articles/herodotools: herodotools.html
-  articles/nesting-map: nesting-map.html
-  phylogenetic-structure: phylogenetic-structure.html
+  articles/evolution-ecological-time: evolution-ecological-time.html
+  articles/landscapes-time: landscapes-time.html
   articles/preparing-data: preparing-data.html
-  articles/quantitative-genetics: quantitative-genetics.html
-  articles/rates-assembly: rates-assembly.html
-  articles/replication-disturbance: replication-disturbance.html
-  articles/replication-leibold: replication-leibold.html
-  articles/replication-livingston: replication-livingston.html
-  articles/replication-mcpeek: replication-mcpeek.html
-  articles/replication-urban: replication-urban.html
+  articles/replication-appendix: replication-appendix.html
+  articles/replication: replication.html
   articles/river-persistence: river-persistence.html
-  articles/selection-gradients: selection-gradients.html
+  articles/sampling-individuals: sampling-individuals.html
   articles/trait-gradient: trait-gradient.html
+  articles/traits-tree: traits-tree.html
   articles/urban-gradient: urban-gradient.html
-  articles/validation-gradient: validation-gradient.html
-  articles/validation-individuals: validation-individuals.html
-  articles/validation: validation.html
-  articles/watching-assembly: watching-assembly.html
   articles/whole-tree: whole-tree.html
-  articles/wright: wright.html
-last_built: 2026-12-07T22:32Z
+last_built: 2026-12-07T22:54Z
 urls:
   reference: https://provetelab.org/comdynamite/reference
   article: https://provetelab.org/comdynamite/articles

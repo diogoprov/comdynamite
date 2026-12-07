@@ -18,7 +18,7 @@ others: processes are switched on as options (evolution, speciation,
 disturbance, lottery recruitment, overlapping generations), in the
 spirit of the flexible mechanistic models called for by Cabral, Valente
 & Hartig (2017). The [nesting
-map](https://provetelab.org/comdynamite/articles/nesting-map.html) shows
+map](https://provetelab.org/comdynamite/articles/replication.html) shows
 which settings approximate six published models, which of their
 mechanisms are missing, and what happened when we tried to reproduce the
 results of Urban & De Meester (2009) and Leibold et al. (2019).
@@ -49,9 +49,9 @@ papers each help page cites.
 |----|----|----|
 | Dynamics with growth, competition and dispersal, as in Thompson et al. (2020) | [`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md) | [Get started](https://provetelab.org/comdynamite/articles/comdynamite.html) |
 | Static communities along gradients | [`simulate_static()`](https://provetelab.org/comdynamite/reference/simulate_static.md), [`simulate_logistic()`](https://provetelab.org/comdynamite/reference/simulate_logistic.md) | [Testing the whole tree](https://provetelab.org/comdynamite/articles/whole-tree.html) |
-| Assembly by rules, without dynamics, as in Kraft et al. (2007) | [`assemble_community()`](https://provetelab.org/comdynamite/reference/assemble_community.md) | [Watching assembly](https://provetelab.org/comdynamite/articles/watching-assembly.html) |
+| Assembly by rules, without dynamics, as in Kraft et al. (2007) | [`assemble_community()`](https://provetelab.org/comdynamite/reference/assemble_community.md) | [Landscapes, dispersal and time](https://provetelab.org/comdynamite/articles/landscapes-time.html#watching-assembly) |
 | Traits with phylogenetic signal or under Ornstein-Uhlenbeck regimes | [`species_traits()`](https://provetelab.org/comdynamite/reference/species_traits.md), [`trait_ou()`](https://provetelab.org/comdynamite/reference/trait_ou.md) | [Get started](https://provetelab.org/comdynamite/articles/comdynamite.html) |
-| Local adaptation, migration load and evolutionary rescue, with one or several traits | [`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md), [`genetic_matrices()`](https://provetelab.org/comdynamite/reference/genetic_matrices.md), [`maladaptation()`](https://provetelab.org/comdynamite/reference/maladaptation.md) | [Quantitative genetics in the metacommunity](https://provetelab.org/comdynamite/articles/quantitative-genetics.html) |
+| Local adaptation, migration load and evolutionary rescue, with one or several traits | [`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md), [`genetic_matrices()`](https://provetelab.org/comdynamite/reference/genetic_matrices.md), [`maladaptation()`](https://provetelab.org/comdynamite/reference/maladaptation.md) | [Evolution in ecological time](https://provetelab.org/comdynamite/articles/evolution-ecological-time.html) |
 | Speciation inside the metacommunity, with the full and reconstructed trees | [`simulate_evolving_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_evolving_metacommunity.md), [`speciation_control()`](https://provetelab.org/comdynamite/reference/speciation_control.md) |  |
 | Individuals sampled from simulated populations, and tests of drift | [`sample_individuals()`](https://provetelab.org/comdynamite/reference/sample_individuals.md), [`drift_test()`](https://provetelab.org/comdynamite/reference/drift_test.md) |  |
 | Does a method work? Type I error and power by simulation | all of the above | [Evaluating methods](https://provetelab.org/comdynamite/articles/evaluating-methods.html) |

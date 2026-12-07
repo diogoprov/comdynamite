@@ -62,8 +62,8 @@ needs both permutations to reject. With 13 species, permutations of
 species have little power, so nothing passes it here. Permuting sites
 alone tests whether a predictor matters for that contrast, whether or
 not that comes from phylogeny. The figures below use sites, as this
-recovers most of the results of the article, and should be read with
-that limit in mind.
+recovers most of the results of the article, and should be interpreted
+with that limit in mind.
 
 [`plot_node_test()`](https://provetelab.org/comdynamite/reference/plot_node_test.md)
 places the results on the tree, as in Figure 3 of the article.
@@ -134,7 +134,8 @@ rejected 45.1% of the tests of a node at the 5% level, and permutations
 from
 [`torus_permutations()`](https://provetelab.org/comdynamite/reference/torus_permutations.md),
 given in `site_permutations`, rejected 4.8%. The events in the figures
-above used free permutations, so they should be read with this in mind.
+above used free permutations, so they should be interpreted with this in
+mind.
 
 A torus does not fit real landscapes, which have edges.
 [`patch_permutations()`](https://provetelab.org/comdynamite/reference/patch_permutations.md)
@@ -348,20 +349,20 @@ partition <- trait_partition(comm, vectors, x, y, n_perm = 199)
 #> Please cite these papers together with comdynamite (citation("comdynamite")).
 #> This message is shown once per session; options(comdynamite.cite = FALSE) turns it off.
 partition
-#> <mc_trait_partition> mean component, 0.559 of the total variation
+#> <mc_trait_partition> mean component, 0.476 of the total variation
 #> permutations: 199 free of sites, 199 of species; smallest possible p: 0.005
 #>   fraction     r2 r2_adjusted r2_component statistic p_site p_species p_max
-#> 1      abc 0.4392      0.3991        0.785    0.4392  0.005     0.005 0.005
-#> 2       ab 0.2613      0.2358        0.467    0.2613  0.005     0.005 0.005
-#> 3       bc 0.2607      0.2352        0.466    0.2607  0.005     0.005 0.005
-#> 4        a 0.1784      0.1639        0.319    0.5975  0.005     0.005 0.005
-#> 5        b 0.0828      0.0719        0.148    0.0828     NA        NA    NA
-#> 6        c 0.1779      0.1633        0.318    0.5967  0.005     0.005 0.005
-#> 7        d 0.5608      0.6009        0.215        NA     NA        NA    NA
+#> 1      abc 0.3754       0.331        0.789    0.3754  0.005     0.005 0.005
+#> 2       ab 0.2076       0.180        0.436    0.2076  0.005     0.005 0.005
+#> 3       bc 0.2348       0.208        0.493    0.2348  0.005     0.005 0.005
+#> 4        a 0.1405       0.122        0.295    0.5828  0.005     0.005 0.005
+#> 5        b 0.0671       0.058        0.141    0.0671     NA        NA    NA
+#> 6        c 0.1678       0.150        0.352    0.6251  0.005     0.005 0.005
+#> 7        d 0.6246       0.669        0.211        NA     NA        NA    NA
 round(partition$semipartial, 2)
 #>        trait1 trait2
-#> env1     0.52  -0.29
-#> space1  -0.24   0.55
+#> env1     0.50  -0.17
+#> space1  -0.27   0.51
 ```
 
 ``` r
@@ -375,6 +376,30 @@ fraction.](analysing-clades_files/figure-html/unnamed-chunk-14-1.png)
 
 The test of each trait against each predictor is a different question,
 for which ter Braak (2019) is the reference.
+
+## Validation
+
+The three functions of this article,
+[`phylo_vector()`](https://provetelab.org/comdynamite/reference/phylo_vector.md),
+[`trait_partition()`](https://provetelab.org/comdynamite/reference/trait_partition.md),
+and
+[`node_test()`](https://provetelab.org/comdynamite/reference/node_test.md),
+are translations of the MATLAB code of Leibold et al. (2010) and
+Peres-Neto et al. (2012), and were checked against it. Run in Octave,
+the original code and the package agreed to within 1e-13. In simulations
+that follow those of Peres-Neto et al. (2012), the global test of
+[`phylo_vector()`](https://provetelab.org/comdynamite/reference/phylo_vector.md)
+rejected a true null hypothesis at rates of 0.040 to 0.051 with the
+larger p-value, and its power was 0.877 to 0.941, against 0.880 to 0.948
+in the article. The tests of fractions `a` and `c` of
+[`trait_partition()`](https://provetelab.org/comdynamite/reference/trait_partition.md)
+were replaced, because the original ones never rejected a fraction when
+the other set of predictors acted alone. The joint permutation of
+Leibold et al. (2010) is valid only when neither environment nor
+phylogeny acts, so
+[`node_test()`](https://provetelab.org/comdynamite/reference/node_test.md)
+reports it apart. The tables are in the [technical
+appendix](https://provetelab.org/comdynamite/articles/replication-appendix.html#clade-methods).
 
 ## References
 

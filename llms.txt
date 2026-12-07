@@ -18,7 +18,7 @@ others: processes are switched on as options (evolution, speciation,
 disturbance, lottery recruitment, overlapping generations), in the
 spirit of the flexible mechanistic models called for by Cabral, Valente
 & Hartig (2017). The [nesting
-map](https://provetelab.org/comdynamite/articles/nesting-map.html) shows
+map](https://provetelab.org/comdynamite/articles/replication.html) shows
 which settings approximate six published models, which of their
 mechanisms are missing, and what happened when we tried to reproduce the
 results of Urban & De Meester (2009) and Leibold et al. (2019).
@@ -49,9 +49,9 @@ papers each help page cites.
 |----|----|----|
 | Dynamics with growth, competition and dispersal, as in Thompson et al. (2020) | [`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md) | [Get started](https://provetelab.org/comdynamite/articles/comdynamite.html) |
 | Static communities along gradients | [`simulate_static()`](https://provetelab.org/comdynamite/reference/simulate_static.md), [`simulate_logistic()`](https://provetelab.org/comdynamite/reference/simulate_logistic.md) | [Testing the whole tree](https://provetelab.org/comdynamite/articles/whole-tree.html) |
-| Assembly by rules, without dynamics, as in Kraft et al. (2007) | [`assemble_community()`](https://provetelab.org/comdynamite/reference/assemble_community.md) | [Watching assembly](https://provetelab.org/comdynamite/articles/watching-assembly.html) |
+| Assembly by rules, without dynamics, as in Kraft et al. (2007) | [`assemble_community()`](https://provetelab.org/comdynamite/reference/assemble_community.md) | [Landscapes, dispersal and time](https://provetelab.org/comdynamite/articles/landscapes-time.html#watching-assembly) |
 | Traits with phylogenetic signal or under Ornstein-Uhlenbeck regimes | [`species_traits()`](https://provetelab.org/comdynamite/reference/species_traits.md), [`trait_ou()`](https://provetelab.org/comdynamite/reference/trait_ou.md) | [Get started](https://provetelab.org/comdynamite/articles/comdynamite.html) |
-| Local adaptation, migration load and evolutionary rescue, with one or several traits | [`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md), [`genetic_matrices()`](https://provetelab.org/comdynamite/reference/genetic_matrices.md), [`maladaptation()`](https://provetelab.org/comdynamite/reference/maladaptation.md) | [Quantitative genetics in the metacommunity](https://provetelab.org/comdynamite/articles/quantitative-genetics.html) |
+| Local adaptation, migration load and evolutionary rescue, with one or several traits | [`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md), [`genetic_matrices()`](https://provetelab.org/comdynamite/reference/genetic_matrices.md), [`maladaptation()`](https://provetelab.org/comdynamite/reference/maladaptation.md) | [Evolution in ecological time](https://provetelab.org/comdynamite/articles/evolution-ecological-time.html) |
 | Speciation inside the metacommunity, with the full and reconstructed trees | [`simulate_evolving_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_evolving_metacommunity.md), [`speciation_control()`](https://provetelab.org/comdynamite/reference/speciation_control.md) |  |
 | Individuals sampled from simulated populations, and tests of drift | [`sample_individuals()`](https://provetelab.org/comdynamite/reference/sample_individuals.md), [`drift_test()`](https://provetelab.org/comdynamite/reference/drift_test.md) |  |
 | Does a method work? Type I error and power by simulation | all of the above | [Evaluating methods](https://provetelab.org/comdynamite/articles/evaluating-methods.html) |
@@ -771,7 +771,14 @@ Colonisation and local extinction along the tree (DAMOCLES).
 
 # Articles
 
-### Analysing data
+### Get started
+
+- [Getting started with
+  comdynamite](https://provetelab.org/comdynamite/articles/comdynamite.md):
+
+### Analyse data
+
+Tests of phylogenetic and trait structure in observed metacommunities.
 
 - [Preparing your
   data](https://provetelab.org/comdynamite/articles/preparing-data.md):
@@ -784,56 +791,37 @@ Colonisation and local extinction along the tree (DAMOCLES).
 - [Inference by ABC with random
   forests](https://provetelab.org/comdynamite/articles/abc.md):
 
-### Simulating data
+### Simulate
 
-- [Getting started with
-  comdynamite](https://provetelab.org/comdynamite/articles/comdynamite.md):
-- [Dispersal, niche conservatism and phylogenetic community
-  structure](https://provetelab.org/comdynamite/articles/phylogenetic-structure.md):
+Landscapes, traits, evolution and sampling in simulated metacommunities.
+
+- [Landscapes, dispersal and
+  time](https://provetelab.org/comdynamite/articles/landscapes-time.md):
+- [Trait evolution along the
+  tree](https://provetelab.org/comdynamite/articles/traits-tree.md):
+- [Evolution in ecological
+  time](https://provetelab.org/comdynamite/articles/evolution-ecological-time.md):
+- [Sampling individuals: selection and the
+  wright](https://provetelab.org/comdynamite/articles/sampling-individuals.md):
 - [Evaluating a method with simulated
   metacommunities](https://provetelab.org/comdynamite/articles/evaluating-methods.md):
-- [Rates of trait evolution that vary among
-  branches](https://provetelab.org/comdynamite/articles/branch-rates.md):
-- [Does metacommunity assembly leave a trace in branch
-  rates?](https://provetelab.org/comdynamite/articles/rates-assembly.md):
-- [Correlated traits and assembly in trait
-  space](https://provetelab.org/comdynamite/articles/correlated-traits.md):
-- [Watching a metacommunity
-  assemble](https://provetelab.org/comdynamite/articles/watching-assembly.md):
-- [Dispersal and disturbance through
-  time](https://provetelab.org/comdynamite/articles/dispersal-disturbance.md):
+
+### Case studies
+
+Complete studies built with the package.
+
 - [Persistence in river networks under a flood
   pulse](https://provetelab.org/comdynamite/articles/river-persistence.md):
 - [Defence along a gradient of resource
   supply](https://provetelab.org/comdynamite/articles/defence-gradient.md):
 - [Evolution along a gradient of
   urbanisation](https://provetelab.org/comdynamite/articles/urban-gradient.md):
-- [Measuring selection on simulated
-  individuals](https://provetelab.org/comdynamite/articles/selection-gradients.md):
-- [What the wright can and cannot
-  tell](https://provetelab.org/comdynamite/articles/wright.md):
-- [Quantitative genetics in the
-  metacommunity](https://provetelab.org/comdynamite/articles/quantitative-genetics.md):
 
 ### Validation
 
-- [Nesting
-  map](https://provetelab.org/comdynamite/articles/nesting-map.md):
-- [Validating the model of Thompson et al.
-  (2020)](https://provetelab.org/comdynamite/articles/validation.md):
-- [Validating the methods of Leibold et al. (2010) and Peres-Neto et al.
-  (2012)](https://provetelab.org/comdynamite/articles/validation-gradient.md):
-- [Plasticity and several traits in the individual-based
-  engine](https://provetelab.org/comdynamite/articles/validation-individuals.md):
-- [Replicating Leibold et al.
-  (2019)](https://provetelab.org/comdynamite/articles/replication-leibold.md):
-- [Replicating Urban & De Meester
-  (2009)](https://provetelab.org/comdynamite/articles/replication-urban.md):
-- [Replicating Hajian-Forooshani & Chase
-  (2026)](https://provetelab.org/comdynamite/articles/replication-disturbance.md):
-- [Replicating Livingston et al.
-  (2017)](https://provetelab.org/comdynamite/articles/replication-livingston.md):
-- [Habitat selection and the evolution of
-  dispersal](https://provetelab.org/comdynamite/articles/replication-mcpeek.md):
-- [Known biogeographic histories for
-  Herodotools](https://provetelab.org/comdynamite/articles/herodotools.md):
+Tests of the engines against analytical results and published models.
+
+- [Validation and replication of published
+  models](https://provetelab.org/comdynamite/articles/replication.md):
+- [Technical appendix: validation and
+  replication](https://provetelab.org/comdynamite/articles/replication-appendix.md):

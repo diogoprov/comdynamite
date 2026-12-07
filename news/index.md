@@ -2,6 +2,19 @@
 
 ## comdynamite (development version)
 
+- The articles of the website were reorganised from 29 pages into 16, in
+  five menus (Get started, Analyse data, Simulate, Case studies,
+  Validation). The six replications of published models and the
+  validation of the methods of Leibold et al. (2010) and Peres-Neto et
+  al. (2012) are now one synthesis (`replication`) and one technical
+  appendix (`replication-appendix`); the full original articles are kept
+  in `dev/replications/`. Pages on related topics were merged
+  (`landscapes-time`, `traits-tree`, `evolution-ecological-time`,
+  `sampling-individuals`), and `branch-rates` and
+  `phylogenetic-structure` are no longer CRAN vignettes. Old URLs
+  redirect to the new sections. The animation of the defence-gradient
+  article was replaced by static panels.
+
 - [`maladaptation()`](https://provetelab.org/comdynamite/reference/maladaptation.md),
   [`trait_change()`](https://provetelab.org/comdynamite/reference/trait_change.md)
   and
@@ -3014,9 +3027,7 @@
   [`trait_partition()`](https://provetelab.org/comdynamite/reference/trait_partition.md),
   in interactive sessions.
 - Examples, README and vignettes use trees of treeshapesim, in Suggests.
-  The results of
-  [`vignette("phylogenetic-structure")`](https://provetelab.org/comdynamite/articles/phylogenetic-structure.md)
-  and
+  The results of `vignette("phylogenetic-structure")` and
   [`vignette("evaluating-methods")`](https://provetelab.org/comdynamite/articles/evaluating-methods.md)
   were run again.
 - The help of functions adapted from the MATLAB code of the supplements
@@ -3178,10 +3189,9 @@ Checks of data:
   [`paint_regimes()`](https://provetelab.org/comdynamite/reference/paint_regimes.md)
   to assign regimes to clades.
 
-- New vignettes:
-  [`vignette("phylogenetic-structure")`](https://provetelab.org/comdynamite/articles/phylogenetic-structure.md),
-  on how dispersal, niche conservatism and competition shape
-  phylogenetic community structure, and
+- New vignettes: `vignette("phylogenetic-structure")`, on how dispersal,
+  niche conservatism and competition shape phylogenetic community
+  structure, and
   [`vignette("evaluating-methods")`](https://provetelab.org/comdynamite/articles/evaluating-methods.md),
   on type I error and power with simulations.
 

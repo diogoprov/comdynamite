@@ -43,39 +43,28 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Analysing data</h6></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Analyse data</h6></li>
     <li><a class="dropdown-item" href="articles/preparing-data.html">Preparing your data</a></li>
     <li><a class="dropdown-item" href="articles/analysing-clades.html">Analysing clades and traits in a metacommunity</a></li>
     <li><a class="dropdown-item" href="articles/whole-tree.html">Testing the whole tree</a></li>
     <li><a class="dropdown-item" href="articles/trait-gradient.html">Trait-gradient analysis</a></li>
     <li><a class="dropdown-item" href="articles/abc.html">Inference by ABC with random forests</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Simulating data</h6></li>
-    <li><a class="dropdown-item" href="articles/phylogenetic-structure.html">Dispersal, niche conservatism and phylogenetic community structure</a></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Simulate</h6></li>
+    <li><a class="dropdown-item" href="articles/landscapes-time.html">Landscapes, dispersal and time</a></li>
+    <li><a class="dropdown-item" href="articles/traits-tree.html">Trait evolution along the tree</a></li>
+    <li><a class="dropdown-item" href="articles/evolution-ecological-time.html">Evolution in ecological time</a></li>
+    <li><a class="dropdown-item" href="articles/sampling-individuals.html">Sampling individuals: selection and the wright</a></li>
     <li><a class="dropdown-item" href="articles/evaluating-methods.html">Evaluating a method with simulated metacommunities</a></li>
-    <li><a class="dropdown-item" href="articles/branch-rates.html">Rates of trait evolution that vary among branches</a></li>
-    <li><a class="dropdown-item" href="articles/rates-assembly.html">Does metacommunity assembly leave a trace in branch rates?</a></li>
-    <li><a class="dropdown-item" href="articles/correlated-traits.html">Correlated traits and assembly in trait space</a></li>
-    <li><a class="dropdown-item" href="articles/watching-assembly.html">Watching a metacommunity assemble</a></li>
-    <li><a class="dropdown-item" href="articles/dispersal-disturbance.html">Dispersal and disturbance through time</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Case studies</h6></li>
     <li><a class="dropdown-item" href="articles/river-persistence.html">Persistence in river networks under a flood pulse</a></li>
     <li><a class="dropdown-item" href="articles/defence-gradient.html">Defence along a gradient of resource supply</a></li>
     <li><a class="dropdown-item" href="articles/urban-gradient.html">Evolution along a gradient of urbanisation</a></li>
-    <li><a class="dropdown-item" href="articles/selection-gradients.html">Measuring selection on simulated individuals</a></li>
-    <li><a class="dropdown-item" href="articles/wright.html">What the wright can and cannot tell</a></li>
-    <li><a class="dropdown-item" href="articles/quantitative-genetics.html">Quantitative genetics in the metacommunity</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Validation</h6></li>
-    <li><a class="dropdown-item" href="articles/nesting-map.html">Nesting map</a></li>
-    <li><a class="dropdown-item" href="articles/validation.html">Validating the model of Thompson et al. (2020)</a></li>
-    <li><a class="dropdown-item" href="articles/validation-gradient.html">Validating the methods of Leibold et al. (2010) and Peres-Neto et al. (2012)</a></li>
-    <li><a class="dropdown-item" href="articles/validation-individuals.html">Plasticity and several traits in the individual-based engine</a></li>
-    <li><a class="dropdown-item" href="articles/replication-leibold.html">Replicating Leibold et al. (2019)</a></li>
-    <li><a class="dropdown-item" href="articles/replication-urban.html">Replicating Urban &amp; De Meester (2009)</a></li>
-    <li><a class="dropdown-item" href="articles/replication-disturbance.html">Replicating Hajian-Forooshani &amp; Chase (2026)</a></li>
-    <li><a class="dropdown-item" href="articles/replication-livingston.html">Replicating Livingston et al. (2017)</a></li>
-    <li><a class="dropdown-item" href="articles/replication-mcpeek.html">Habitat selection and the evolution of dispersal</a></li>
-    <li><a class="dropdown-item" href="articles/herodotools.html">Known biogeographic histories for Herodotools</a></li>
+    <li><a class="dropdown-item" href="articles/replication.html">Validation and replication of published models</a></li>
+    <li><a class="dropdown-item" href="articles/replication-appendix.html">Technical appendix: validation and replication</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
@@ -101,7 +90,7 @@
 
 <p>Methods that link traits, phylogenies, biogeography and metacommunities in R, to analyse data and to simulate it.</p>
 <p>The simulations work at the level of populations in ecological time: abundances in every site grow, compete and disperse, and, when asked, each population carries the genetic means of one or more traits that evolve by selection and drift under quantitative genetics (Lande 1979), with a covariance matrix <em>G</em> per species. Lineages can split into new species inside the metacommunity, so the same run gives communities, trait distributions of individuals and the true phylogeny. Because the truth is known, the analysis functions of the package can be tested on these simulations before they are applied to field data.</p>
-<p>comdynamite is a modular framework rather than a model that contains the others: processes are switched on as options (evolution, speciation, disturbance, lottery recruitment, overlapping generations), in the spirit of the flexible mechanistic models called for by Cabral, Valente &amp; Hartig (2017). The <a href="https://provetelab.org/comdynamite/articles/nesting-map.html">nesting map</a> shows which settings approximate six published models, which of their mechanisms are missing, and what happened when we tried to reproduce the results of Urban &amp; De Meester (2009) and Leibold et al. (2019).</p>
+<p>comdynamite is a modular framework rather than a model that contains the others: processes are switched on as options (evolution, speciation, disturbance, lottery recruitment, overlapping generations), in the spirit of the flexible mechanistic models called for by Cabral, Valente &amp; Hartig (2017). The <a href="https://provetelab.org/comdynamite/articles/replication.html">nesting map</a> shows which settings approximate six published models, which of their mechanisms are missing, and what happened when we tried to reproduce the results of Urban &amp; De Meester (2009) and Leibold et al. (2019).</p>
 <p>The package is written for community ecologists, biogeographers and evolutionary biologists who analyse species composition, traits and phylogenies across sites, and for methodologists who want to check, by simulation, whether a method recovers a known process. It assumes familiarity with R and with the methods it implements, whose original papers each help page cites.</p>
 <div class="section level2">
 <h2 id="what-do-you-want-to-do">What do you want to do?<a class="anchor" aria-label="anchor" href="#what-do-you-want-to-do"></a>
@@ -187,7 +176,7 @@
 <tr>
 <td>Assembly by rules, without dynamics, as in Kraft et al. (2007)</td>
 <td><code><a href="reference/assemble_community.html">assemble_community()</a></code></td>
-<td><a href="https://provetelab.org/comdynamite/articles/watching-assembly.html">Watching assembly</a></td>
+<td><a href="https://provetelab.org/comdynamite/articles/landscapes-time.html#watching-assembly">Landscapes, dispersal and time</a></td>
 </tr>
 <tr>
 <td>Traits with phylogenetic signal or under Ornstein-Uhlenbeck regimes</td>
@@ -201,7 +190,7 @@
 <td>
 <code><a href="reference/evolution_control.html">evolution_control()</a></code>, <code><a href="reference/genetic_matrices.html">genetic_matrices()</a></code>, <code><a href="reference/maladaptation.html">maladaptation()</a></code>
 </td>
-<td><a href="https://provetelab.org/comdynamite/articles/quantitative-genetics.html">Quantitative genetics in the metacommunity</a></td>
+<td><a href="https://provetelab.org/comdynamite/articles/evolution-ecological-time.html">Evolution in ecological time</a></td>
 </tr>
 <tr>
 <td>Speciation inside the metacommunity, with the full and reconstructed trees</td>
