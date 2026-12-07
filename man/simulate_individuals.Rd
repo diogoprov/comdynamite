@@ -112,7 +112,12 @@ its individuals (\eqn{n - 1}{n - 1} in the denominator; \code{genetic_variance} 
 \code{variance_history}; \code{NA} for fewer than two individuals), the mean phenotype
 (\code{phenotype}; with \code{canalization}, the canalized one), the mean plastic part
 (\code{plastic}, zero without plasticity; with it,
-also \code{plastic_history} at \code{record_steps}), the environment (\code{environment},
+also \code{plastic_history} at \code{record_steps}), with \code{canalization} the mean
+canalization offset (\code{canalized}, and \code{canalized_history} at \code{record_steps}, with the
+dimensions of \code{plastic} and \code{plastic_history}) and the mean of \eqn{(1 -
+    \kappa)^2}{(1 - kappa)^2} of the individuals of each population (\code{canalized_keep2}
+and \code{canalized_keep2_history}; see the section Canalization; these four elements are
+absent from a run without \code{canalization}), the environment (\code{environment},
 \code{environment_history} and \code{since_change}, which follow \code{env_time}, and \code{reference},
 which with plasticity is \eqn{E_0}{E0}) and the \code{settings};
 with \code{loci}, also \code{allele_frequency}, an array of sites x species x loci with the
@@ -500,10 +505,29 @@ draw is added or moved: with the same seed and no selection, the breeding values
 those of the run without \code{canalization}, and a matrix of zeros gives that run to the
 last bit. In the snapshots, \code{plastic} remains the plastic part \eqn{b (e - E_0)}{b (e -
 E0)} before canalization, as do \code{plastic} and \code{plastic_history} of \code{evolution}.
-\code{\link[=maladaptation]{maladaptation()}}, \code{\link[=trait_change]{trait_change()}} and \code{\link[=sample_individuals]{sample_individuals()}} from the means of the
-populations take the phenotype as the breeding value plus the plastic part, and so do
-not see the canalization: the canalized phenotypes are in the snapshots
-(\code{source = "snapshot"} of \code{\link[=sample_individuals]{sample_individuals()}}) and in \code{phenotype} of \code{evolution}.
+
+The functions that read the means of the populations see the canalization as a
+non-heritable part of the phenotype, next to the plastic part. Without the environmental
+deviation, the canalized phenotype of an individual is its breeding value, plus its
+plastic part, plus the canalization offset \eqn{\kappa (\theta - a - b (e -
+E_0))}{kappa (theta - a - b (e - E0))}, with \eqn{\kappa}{kappa} and
+\eqn{\theta}{theta} those of the site and step in which it developed. \code{canalized} of
+\code{evolution} is the mean of this offset over the individuals of each population, so that
+the mean genetic value plus the mean plastic part plus \code{canalized} is the mean of
+\eqn{(1 - \kappa) (a + b (e - E_0)) + \kappa \theta}{(1 - kappa) (a + b (e - E0)) +
+kappa theta}, and \code{canalized_keep2} is the mean of \eqn{(1 - \kappa)^2}{(1 - kappa)^2},
+the share of the variance around the mean that is expressed. \code{\link[=maladaptation]{maladaptation()}} takes the
+phenotype as the sum of the three parts and its phenotypic variance times
+\code{canalized_keep2}; \code{\link[=trait_change]{trait_change()}} counts the offset in its plastic (non-heritable)
+part; and \code{\link[=sample_individuals]{sample_individuals()}} from the means of the populations draws the individuals
+around the canalized mean with the expressed variance. With several traits the offset
+and the share are those of each axis, and the covariance between two traits is
+multiplied by the square root of the product of their shares. The share is exact for
+the variance among individuals with the same \eqn{\kappa}{kappa} and target; in a
+population whose individuals developed in different sites or steps, the variance of the
+offsets among them is not counted. The individual phenotypes, with their environmental
+deviations, are in the snapshots (\code{source = "snapshot"} of \code{\link[=sample_individuals]{sample_individuals()}}) and
+their mean in \code{phenotype} of \code{evolution}.
 }
 
 \section{Several traits}{

@@ -112,7 +112,11 @@ for a species of several lineages, the variance among them in the site; with
 \code{mutation_var} or \code{loci} in \code{\link[=evolution_control]{evolution_control()}}, the genetic variance of each
 population at the last step takes the place of \code{genetic_var}, and with \code{loci} only the
 last step can be sampled), so that
-the T-statistics of \code{\link[=tstats]{tstats()}} reflect the variation that evolved. \code{intraspecific_sd},
+the T-statistics of \code{\link[=tstats]{tstats()}} reflect the variation that evolved. For a simulation of
+individuals with \code{canalization}, the mean also has the canalization offset of the
+population and the variance is the one expressed, times the mean of \eqn{(1 -
+  \kappa)^2}{(1 - kappa)^2} of its individuals (see the section Canalization of
+\code{\link[=simulate_individuals]{simulate_individuals()}}). \code{intraspecific_sd},
 when given, then adds variation such as measurement error, and \code{local_adaptation},
 \code{population_sd}, \code{displacement}, \code{founder_sd}, \code{monopolization} and \code{env} must keep their
 defaults (\code{env} is the environment at the sampled step). At a \code{step} before the last, the

@@ -85,7 +85,11 @@ mean plus the plastic part, \eqn{z_j = g_j + b_j (E - E_0)}{z_j = g_j + b_j (E -
 each the sum of a genetic part (\code{genetic}, \code{cov_genetic}, from \eqn{\Delta g_j}{dg_j}) and a
 plastic part (\code{plastic}, \code{cov_plastic}, from the change in the plastic part). Without
 genetic means (a data frame without \code{genetic}), these parts are \code{NA}. Sites empty at
-either step give \code{NA}.
+either step give \code{NA}. For a simulation of individuals with canalization
+(\code{canalization} of \code{\link[=simulate_individuals]{simulate_individuals()}}), the phenotype is the mean canalized one
+and the plastic part is the whole non-heritable part: the plastic part plus the
+canalization offset of the population, so that the genetic and plastic parts still add
+up to \code{within} and \code{covariance}.
 
 In a simulation, the phenotype of a population is its genetic mean plus its plastic
 response to the environment of the site at that step, as in its growth; the \code{phenotype}
@@ -110,7 +114,10 @@ components, so that \code{genetic}, \code{plastic} and \code{environment} add up
 \eqn{G + V_E}{G + VE} of the settings, so that \eqn{X}{X} depends on the trait only through
 its mean (the "population mean assumption" of Ellner et al. 2011); with \code{mutation_var},
 \code{loci} or \code{variance_selection}, where the variance of each population changes, the
-partition ignores that change. It needs a simulation with one evolving trait and a table
+partition ignores that change. With the canalization of \code{\link[=simulate_individuals]{simulate_individuals()}}, the
+plastic component is that of the plastic part plus the canalization offset, and the
+partition likewise ignores the change of the expressed variance. It needs a simulation
+with one evolving trait and a table
 of traits with \code{sigma} and \code{r_max}.
 }
 \examples{
