@@ -1,6 +1,6 @@
 # Changelog
 
-## comdynamite (development version)
+## comdynamite 0.16.0
 
 - [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md)
   gains `canalization`, for canalizing plasticity
