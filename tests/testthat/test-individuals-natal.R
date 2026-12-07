@@ -66,8 +66,11 @@ test_that("N0: developmental and labile plasticity give the runs of the engine b
   old <- readRDS(test_path("fixtures", "individuals_pre_natal.rds"))
   cases <- individuals_pre_natal_cases()
   expect_setequal(names(cases), names(old))
+  # the fixture was written on macOS: other platforms (libm) can differ in the last digit of
+  # the plastic parts and phenotypes, so the comparison allows 1e-10; the run is the same
   for (case in names(cases)) {
-    expect_identical(individuals_v0_strip(cases[[case]]()), old[[case]], info = case)
+    expect_equal(individuals_v0_strip(cases[[case]]()), old[[case]], tolerance = 1e-10,
+                 info = case)
   }
 })
 
