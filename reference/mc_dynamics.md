@@ -166,8 +166,10 @@ mc_dynamics(
   among the offspring present there (local and immigrant), so that
   emigration costs the site of origin little while offspring outnumber
   the vacancies. Competition is through the shared microsites, so
-  `alpha` is not used. One trait at most with `evolution`; not available
-  in
+  `alpha` is not used. With `evolution`, one trait or several (a list of
+  `traits`), with `steps_per_generation = 1`: drift acts on the
+  survivors and on the recruits, which are samples of the adults and of
+  the offspring. Not available in
   [`simulate_evolving_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_evolving_metacommunity.md).
 
 - microsites:

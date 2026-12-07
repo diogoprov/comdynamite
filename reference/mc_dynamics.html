@@ -210,7 +210,9 @@ recruits); offspring emigrate with probability <code>dispersal</code>; and the m
 by the survivors in each site are filled by a draw without replacement among the offspring
 present there (local and immigrant), so that emigration costs the site of origin little
 while offspring outnumber the vacancies. Competition is through the shared microsites, so
-<code>alpha</code> is not used. One trait at most with <code>evolution</code>; not available in
+<code>alpha</code> is not used. With <code>evolution</code>, one trait or several (a list of <code>traits</code>), with
+<code>steps_per_generation = 1</code>: drift acts on the survivors and on the recruits, which are
+samples of the adults and of the offspring. Not available in
 <code><a href="simulate_evolving_metacommunity.html">simulate_evolving_metacommunity()</a></code>.</p></dd>
 
 
