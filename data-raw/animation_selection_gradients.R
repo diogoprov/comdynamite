@@ -1,9 +1,8 @@
-# Figure and animation for the article "Measuring selection on simulated individuals", from
+# Figures for the article "Measuring selection on simulated individuals", from
 # data-raw/selection_gradients.rds (run data-raw/selection_gradients.R first). Run from the
-# package root; needs ggplot2, gganimate and gifski. Writes
-# vignettes/articles/selection_power.png and selection_recovery.gif.
+# package root; needs ggplot2 and patchwork. Writes
+# vignettes/articles/selection_power.png, selection_recovery.png and selection_design.png.
 library(ggplot2)
-library(gganimate)
 res <- readRDS("data-raw/selection_gradients.rds")
 est <- res$estimates[res$estimates$mean_fitness >= 0.5, ]
 base_theme <- theme_minimal(base_size = 12) +
@@ -28,25 +27,26 @@ fig <- ggplot(long, aes(n, power, colour = gradient)) +
   base_theme
 ggsave("vignettes/articles/selection_power.png", fig, width = 8, height = 4.6, dpi = 110)
 
-# Animation: estimated against true gradients, one frame per number of individuals
+# Figure: estimated against true gradients, one panel per number of individuals. Static
+# panels replace an animation with one frame per sample size, because the point is to compare
+# the clouds side by side, not to watch them change.
 set.seed(1)
 pick <- do.call(rbind, lapply(split(est, est$n), function(d) d[sample(nrow(d), 600), ]))
-frames <- rbind(data.frame(n = pick$n, gradient = "Linear (beta)", true = pick$beta,
-                           estimate = pick$beta_hat),
-                data.frame(n = pick$n, gradient = "Quadratic (gamma)", true = pick$gamma,
-                           estimate = pick$gamma_hat))
-frames$frame <- factor(paste(frames$n, "individuals per population"),
-                       paste(sort(unique(frames$n)), "individuals per population"))
-anim <- ggplot(frames, aes(true, estimate)) +
-  geom_abline(slope = 1, intercept = 0, colour = "grey40", linetype = "dashed") +
-  geom_point(alpha = 0.35, size = 1.3, colour = "#0072B2") +
-  facet_wrap(~gradient, scales = "free") +
-  labs(title = "{current_frame}", x = "True gradient (standardised)",
-       y = "Estimated gradient", subtitle = "600 populations per frame; dashed line: 1:1") +
-  base_theme +
-  transition_manual(frame)
-animate(anim, nframes = nlevels(frames$frame), fps = 1, width = 900, height = 450, res = 96,
-        renderer = gifski_renderer("vignettes/articles/selection_recovery.gif", loop = TRUE))
+pick$n_lab <- factor(paste(pick$n, "individuals"), paste(sort(unique(pick$n)), "individuals"))
+recovery_panel <- function(true, estimate, title) {
+  ggplot(pick, aes(.data[[true]], .data[[estimate]])) +
+    geom_abline(slope = 1, intercept = 0, colour = "grey40", linetype = "dashed") +
+    geom_point(alpha = 0.3, size = 0.8, colour = "#0072B2") +
+    facet_wrap(~n_lab, nrow = 1) +
+    labs(title = title, x = "True gradient (standardised)", y = "Estimated gradient") +
+    base_theme +
+    theme(plot.title = element_text(size = 12))
+}
+fig_recovery <- patchwork::wrap_plots(recovery_panel("beta", "beta_hat", "Linear (beta)"),
+                                      recovery_panel("gamma", "gamma_hat", "Quadratic (gamma)"),
+                                      ncol = 1)
+ggsave("vignettes/articles/selection_recovery.png", fig_recovery, width = 10, height = 6.4,
+       dpi = 110)
 
 # Figure: power and error of the slope of beta on the gradient for a fixed budget of 2000
 # individuals (data-raw/selection_design.R)

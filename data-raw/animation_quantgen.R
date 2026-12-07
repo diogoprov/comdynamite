@@ -268,19 +268,35 @@ dominant <- do.call(rbind, Map(function(sim, label) {
 nearest <- sp[apply(abs(outer(land4$env, five$optimum, "-")), 1, which.min)]
 envmap <- merge(data.frame(xy4, species = nearest, panel = "best ancestral match"),
                 data.frame(step = frames), by = NULL)
-dominant <- rbind(envmap[, names(dominant)], dominant)
-dominant$panel <- factor(dominant$panel, c("best ancestral match", labels))
 colours <- stats::setNames(viridisLite::viridis(5, option = "turbo", begin = 0.1, end = 0.9),
                            sp)
-p <- ggplot(dominant, aes(x, y, fill = species)) +
+# Static maps at four steps replace an animation: with G = 16 the dominant species of each site
+# changed at every frame, so the animation flickered without showing a trend. The best ancestral
+# match does not change and is shown once.
+snap4 <- c(250, 1000, 2500, 5000)
+dom_snap <- dominant[dominant$step %in% snap4, ]
+dom_snap$when <- factor(paste("Step", dom_snap$step), paste("Step", snap4))
+dom_snap$panel <- factor(dom_snap$panel, labels)
+fill4 <- scale_fill_manual(values = colours, na.value = "grey85", drop = FALSE,
+                           name = "Dominant species (ordered by ancestral optimum)")
+best_map <- ggplot(transform(envmap[envmap$step == snap4[1], ],
+                             species = factor(species, sp)), aes(x, y, fill = species)) +
   geom_raster() +
-  scale_fill_manual(values = colours, na.value = "grey85") +
-  facet_wrap(~panel, nrow = 1) +
+  fill4 +
   coord_equal() +
-  labs(title = "Step {current_frame}", fill = "Dominant species (ordered by ancestral optimum)") +
+  labs(title = "Best ancestral match") +
   map_theme +
-  transition_manual(step)
-animate_plot(p, length(frames), 900, 360, "quantgen_monopolization.gif")
+  theme(plot.title = element_text(size = 11)) +
+  guides(fill = "none")
+dom_maps <- ggplot(transform(dom_snap, species = factor(species, sp)), aes(x, y, fill = species)) +
+  geom_raster() +
+  fill4 +
+  facet_grid(panel ~ when) +
+  coord_equal() +
+  map_theme +
+  guides(fill = guide_legend(title.position = "top", nrow = 1))
+p <- patchwork::wrap_plots(best_map, dom_maps, widths = c(1, 4))
+save_plot(p, "quantgen_monopolization_maps.png", width = 10, height = 4.4)
 
 trends <- do.call(rbind, Map(function(sim, label) {
   do.call(rbind, lapply(seq_along(frames), function(i) {
