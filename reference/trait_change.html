@@ -179,7 +179,11 @@ mean plus the plastic part, \(z_j = g_j + b_j (E - E_0)\),
 each the sum of a genetic part (<code>genetic</code>, <code>cov_genetic</code>, from \(\Delta g_j\)) and a
 plastic part (<code>plastic</code>, <code>cov_plastic</code>, from the change in the plastic part). Without
 genetic means (a data frame without <code>genetic</code>), these parts are <code>NA</code>. Sites empty at
-either step give <code>NA</code>.</p>
+either step give <code>NA</code>. For a simulation of individuals with canalization
+(<code>canalization</code> of <code><a href="simulate_individuals.html">simulate_individuals()</a></code>), the phenotype is the mean canalized one
+and the plastic part is the whole non-heritable part: the plastic part plus the
+canalization offset of the population, so that the genetic and plastic parts still add
+up to <code>within</code> and <code>covariance</code>.</p>
 <p>In a simulation, the phenotype of a population is its genetic mean plus its plastic
 response to the environment of the site at that step, as in its growth; the <code>phenotype</code>
 recorded by <code><a href="simulate_metacommunity.html">simulate_metacommunity()</a></code> after dispersal, which mixes in immigrants still
@@ -202,7 +206,10 @@ components, so that <code>genetic</code>, <code>plastic</code> and <code>environ
 \(G + V_E\) of the settings, so that \(X\) depends on the trait only through
 its mean (the "population mean assumption" of Ellner et al. 2011); with <code>mutation_var</code>,
 <code>loci</code> or <code>variance_selection</code>, where the variance of each population changes, the
-partition ignores that change. It needs a simulation with one evolving trait and a table
+partition ignores that change. With the canalization of <code><a href="simulate_individuals.html">simulate_individuals()</a></code>, the
+plastic component is that of the plastic part plus the canalization offset, and the
+partition likewise ignores the change of the expressed variance. It needs a simulation
+with one evolving trait and a table
 of traits with <code>sigma</code> and <code>r_max</code>.</p>
     </div>
     <div class="section level2">

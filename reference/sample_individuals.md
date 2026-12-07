@@ -171,14 +171,18 @@ sample_individuals(
   place of `genetic_var`, and with `loci` only the last step can be
   sampled), so that the T-statistics of
   [`tstats()`](https://provetelab.org/comdynamite/reference/tstats.md)
-  reflect the variation that evolved. `intraspecific_sd`, when given,
-  then adds variation such as measurement error, and `local_adaptation`,
-  `population_sd`, `displacement`, `founder_sd`, `monopolization` and
-  `env` must keep their defaults (`env` is the environment at the
-  sampled step). At a `step` before the last, the simulation needs
-  `record_steps` with that step, which keep the genetic means (and, for
-  evolving metacommunities, of the lineages extant at the end). Evolving
-  metacommunities from
+  reflect the variation that evolved. For a simulation of individuals
+  with `canalization`, the mean also has the canalization offset of the
+  population and the variance is the one expressed, times the mean of
+  \\(1 - \kappa)^2\\ of its individuals (see the section Canalization of
+  [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md)).
+  `intraspecific_sd`, when given, then adds variation such as
+  measurement error, and `local_adaptation`, `population_sd`,
+  `displacement`, `founder_sd`, `monopolization` and `env` must keep
+  their defaults (`env` is the environment at the sampled step). At a
+  `step` before the last, the simulation needs `record_steps` with that
+  step, which keep the genetic means (and, for evolving metacommunities,
+  of the lineages extant at the end). Evolving metacommunities from
   [`simulate_evolving_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_evolving_metacommunity.md)
   are accepted too. With several evolving traits (one per niche axis),
   individuals are drawn from a multivariate normal with covariance \\G +

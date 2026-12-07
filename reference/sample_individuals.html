@@ -225,7 +225,11 @@ for a species of several lineages, the variance among them in the site; with
 <code>mutation_var</code> or <code>loci</code> in <code><a href="evolution_control.html">evolution_control()</a></code>, the genetic variance of each
 population at the last step takes the place of <code>genetic_var</code>, and with <code>loci</code> only the
 last step can be sampled), so that
-the T-statistics of <code><a href="tstats.html">tstats()</a></code> reflect the variation that evolved. <code>intraspecific_sd</code>,
+the T-statistics of <code><a href="tstats.html">tstats()</a></code> reflect the variation that evolved. For a simulation of
+individuals with <code>canalization</code>, the mean also has the canalization offset of the
+population and the variance is the one expressed, times the mean of \((1 -
+  \kappa)^2\) of its individuals (see the section Canalization of
+<code><a href="simulate_individuals.html">simulate_individuals()</a></code>). <code>intraspecific_sd</code>,
 when given, then adds variation such as measurement error, and <code>local_adaptation</code>,
 <code>population_sd</code>, <code>displacement</code>, <code>founder_sd</code>, <code>monopolization</code> and <code>env</code> must keep their
 defaults (<code>env</code> is the environment at the sampled step). At a <code>step</code> before the last, the

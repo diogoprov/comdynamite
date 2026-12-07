@@ -180,12 +180,17 @@ a list with `abundance` (sites x species at the last step), `history`
   fewer than two individuals), the mean phenotype (`phenotype`; with
   `canalization`, the canalized one), the mean plastic part (`plastic`,
   zero without plasticity; with it, also `plastic_history` at
-  `record_steps`), the environment (`environment`, `environment_history`
-  and `since_change`, which follow `env_time`, and `reference`, which
-  with plasticity is \\E_0\\) and the `settings`; with `loci`, also
-  `allele_frequency`, an array of sites x species x loci with the
-  frequency of allele 1 in each population at the last step. `NA` where
-  a population is absent;
+  `record_steps`), with `canalization` the mean canalization offset
+  (`canalized`, and `canalized_history` at `record_steps`, with the
+  dimensions of `plastic` and `plastic_history`) and the mean of \\(1 -
+  \kappa)^2\\ of the individuals of each population (`canalized_keep2`
+  and `canalized_keep2_history`; see the section Canalization; these
+  four elements are absent from a run without `canalization`), the
+  environment (`environment`, `environment_history` and `since_change`,
+  which follow `env_time`, and `reference`, which with plasticity is
+  \\E_0\\) and the `settings`; with `loci`, also `allele_frequency`, an
+  array of sites x species x loci with the frequency of allele 1 in each
+  population at the last step. `NA` where a population is absent;
 
 - `demography`: a matrix with one row per recorded step and the sums,
   over the steps since the previous record, of the number of `steps`,
@@ -658,15 +663,36 @@ seed and no selection, the breeding values are those of the run without
 `canalization`, and a matrix of zeros gives that run to the last bit. In
 the snapshots, `plastic` remains the plastic part \\b (e - E_0)\\ before
 canalization, as do `plastic` and `plastic_history` of `evolution`.
-[`maladaptation()`](https://provetelab.org/comdynamite/reference/maladaptation.md),
+
+The functions that read the means of the populations see the
+canalization as a non-heritable part of the phenotype, next to the
+plastic part. Without the environmental deviation, the canalized
+phenotype of an individual is its breeding value, plus its plastic part,
+plus the canalization offset \\\kappa (\theta - a - b (e - E_0))\\, with
+\\\kappa\\ and \\\theta\\ those of the site and step in which it
+developed. `canalized` of `evolution` is the mean of this offset over
+the individuals of each population, so that the mean genetic value plus
+the mean plastic part plus `canalized` is the mean of \\(1 - \kappa)
+(a + b (e - E_0)) + \kappa \theta\\, and `canalized_keep2` is the mean
+of \\(1 - \kappa)^2\\, the share of the variance around the mean that is
+expressed.
+[`maladaptation()`](https://provetelab.org/comdynamite/reference/maladaptation.md)
+takes the phenotype as the sum of the three parts and its phenotypic
+variance times `canalized_keep2`;
 [`trait_change()`](https://provetelab.org/comdynamite/reference/trait_change.md)
-and
+counts the offset in its plastic (non-heritable) part; and
 [`sample_individuals()`](https://provetelab.org/comdynamite/reference/sample_individuals.md)
-from the means of the populations take the phenotype as the breeding
-value plus the plastic part, and so do not see the canalization: the
-canalized phenotypes are in the snapshots (`source = "snapshot"` of
+from the means of the populations draws the individuals around the
+canalized mean with the expressed variance. With several traits the
+offset and the share are those of each axis, and the covariance between
+two traits is multiplied by the square root of the product of their
+shares. The share is exact for the variance among individuals with the
+same \\\kappa\\ and target; in a population whose individuals developed
+in different sites or steps, the variance of the offsets among them is
+not counted. The individual phenotypes, with their environmental
+deviations, are in the snapshots (`source = "snapshot"` of
 [`sample_individuals()`](https://provetelab.org/comdynamite/reference/sample_individuals.md))
-and in `phenotype` of `evolution`.
+and their mean in `phenotype` of `evolution`.
 
 ## Several traits
 

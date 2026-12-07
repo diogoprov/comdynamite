@@ -113,7 +113,13 @@ g_j + b_j (E - E_0)\\, `within` and `covariance` are each the sum of a
 genetic part (`genetic`, `cov_genetic`, from \\\Delta g_j\\) and a
 plastic part (`plastic`, `cov_plastic`, from the change in the plastic
 part). Without genetic means (a data frame without `genetic`), these
-parts are `NA`. Sites empty at either step give `NA`.
+parts are `NA`. Sites empty at either step give `NA`. For a simulation
+of individuals with canalization (`canalization` of
+[`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md)),
+the phenotype is the mean canalized one and the plastic part is the
+whole non-heritable part: the plastic part plus the canalization offset
+of the population, so that the genetic and plastic parts still add up to
+`within` and `covariance`.
 
 In a simulation, the phenotype of a population is its genetic mean plus
 its plastic response to the environment of the site at that step, as in
@@ -143,9 +149,13 @@ that `genetic`, `plastic` and `environment` add up to the change in
 settings, so that \\X\\ depends on the trait only through its mean (the
 "population mean assumption" of Ellner et al. 2011); with
 `mutation_var`, `loci` or `variance_selection`, where the variance of
-each population changes, the partition ignores that change. It needs a
-simulation with one evolving trait and a table of traits with `sigma`
-and `r_max`.
+each population changes, the partition ignores that change. With the
+canalization of
+[`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md),
+the plastic component is that of the plastic part plus the canalization
+offset, and the partition likewise ignores the change of the expressed
+variance. It needs a simulation with one evolving trait and a table of
+traits with `sigma` and `r_max`.
 
 ## References
 

@@ -125,6 +125,13 @@ deviation but no load. For evolving metacommunities
 several lineages: its phenotype is their mean weighted by abundance and \(P\) adds the
 variance among them, so the load is that of a single Gaussian population with that mean and
 variance, an approximation of the mean load of the lineages.</p>
+<p>For a simulation of individuals with canalization (<code>canalization</code> of
+<code><a href="simulate_individuals.html">simulate_individuals()</a></code>), the phenotype of a population also has its canalization
+offset, the mean over its individuals of \(\kappa (\theta - a - b (e - E_0))\), so that \(\bar p\) is the mean canalized phenotype
+without the environmental deviations, and \(P\) is the variance that is expressed:
+the one used without canalization times the mean of \((1 - \kappa)^2\) of the individuals of the population. With several traits, the variance of
+each trait is multiplied by the mean of its axis and the covariance between two traits
+by the square root of the product of their means.</p>
 <p>With an environment that changes in steps (<code>env_time</code>, for example annual series of urban
 cover or <code><a href="env_pulse.html">env_pulse()</a></code>), <code>since_change</code> gives the time each population has had to respond to
 the last change. The decay of the load with this time separates a lag of genetic adaptation
