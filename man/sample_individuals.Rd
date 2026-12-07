@@ -24,7 +24,11 @@ sample_individuals(
   session_sd = 0,
   visits = 1,
   session = c("step", "visit"),
-  oracle = FALSE
+  oracle = FALSE,
+  measurement_var = 0,
+  measurement_icc = NULL,
+  replicates = 1,
+  true_trait = FALSE
 )
 }
 \arguments{
@@ -135,7 +139,9 @@ listed in the attribute \code{"shortfall"} of the result (a data frame with \cod
 from the same snapshot, so that an individual can be measured in two visits. The trait
 is the phenotype of the individual, plus a normal error of standard deviation
 \code{intraspecific_sd} when this is given (one value or one per trait) and the error of
-\code{session_sd}. \code{local_adaptation}, \code{population_sd}, \code{displacement},
+\code{session_sd}; for a measurement error with replicates or a repeatability, use
+\code{measurement_var} or \code{measurement_icc} instead (the error of \code{intraspecific_sd} is
+drawn once per individual and counts as part of its true trait). \code{local_adaptation}, \code{population_sd}, \code{displacement},
 \code{displacement_width}, \code{env}, \code{cover}, \code{founder_sd}, \code{monopolization} and \code{gene_flow}
 must keep their defaults.}
 
@@ -153,16 +159,47 @@ means do not change between visits of the same step, and the result gets a colum
 \code{visit}. 1 (the default) for one. One whole number, 1 or more.}
 
 \item{session}{What shares the error of \code{session_sd}: \code{"step"} (the default), all the
-individuals of a date, at every site; or \code{"visit"}, the individuals of one visit to one
+individuals of a date, at every site; \code{"visit"}, the individuals of one visit to one
 site at one step (every species measured then), as when each visit to a pond is a field
-session.}
+session; or a vector of session labels, one per site (named with the sites in any
+order, or unnamed in their order), as when each group of ponds is measured by one
+observer or on one day: the sites with the same label then share one shift per date
+(\code{step}) and trait, in every visit of that date, and get another at each date.}
 
 \item{oracle}{With \code{source = "snapshot"}, should the result also have what a field study
 does not see? \code{TRUE} adds every other column of the snapshot with the prefix \code{oracle_}:
 the breeding value, the plastic part (with plasticity), the environment of the microsite
 and the realised fitness of the individual (see the value of \code{\link[=simulate_individuals]{simulate_individuals()}}),
 one column per trait where the snapshot has one (as \verb{oracle_breeding_value_<trait>}).
-\code{FALSE} by default; \code{TRUE} with another \code{source} is an error.}
+It also adds the true traits (see \code{true_trait}). \code{FALSE} by default; \code{TRUE} with
+another \code{source} is an error.}
+
+\item{measurement_var}{Variance of the measurement error: an independent normal error
+added to each measurement (each row), after the error of \code{session_sd}. One value or one
+per trait, finite and not negative; 0 (the default) for none. \code{intraspecific_sd} is not
+a measurement error here: its variation belongs to the individual, is shared by its
+\code{replicates} and is part of the true trait.}
+
+\item{measurement_icc}{Repeatability of the measurements, as an alternative to
+\code{measurement_var} (giving both is an error): one value or one per trait, greater than 0
+and up to 1. The error variance of trait \eqn{k} is then
+\eqn{P_k (1 - r_k) / r_k}{P_k (1 - r_k) / r_k}, with \eqn{r_k} the repeatability and
+\eqn{P_k} the variance of the true trait within populations (a species in a site at a
+date), pooled over the populations of the call (all dates and visits) and estimated
+from the individuals sampled, before any error; the variances used are in the attribute
+\code{"measurement_var"} of the result. It needs a population with two or more individuals.
+\code{NULL} (the default) for none.}
+
+\item{replicates}{Number of measurements of each individual. With more than 1, each
+individual gets that many consecutive rows, numbered in a column \code{replicate}, which
+share the true trait and the error of \code{session_sd} and have independent measurement
+errors (without \code{measurement_var} or \code{measurement_icc} they are equal). One whole
+number, 1 (the default) or more.}
+
+\item{true_trait}{Should the result also have the true value of each trait, before the
+error of \code{session_sd} and the measurement error? \code{TRUE} adds a column \verb{true_<trait>} for
+each trait (\code{true_trait} with one trait); \code{oracle = TRUE} adds them too. \code{FALSE} by
+default.}
 }
 \value{
 Data frame with one row per individual and the columns \code{step} (with several steps),
@@ -180,6 +217,13 @@ number of individuals of its population in the snapshot) and \code{trait} (its p
 or, with several traits, one column per trait named after its axis, with the trait names
 in the attribute \code{"traits"}; then the \code{oracle_} columns with \code{oracle = TRUE}. The
 attribute \code{"shortfall"} lists the populations with fewer individuals than asked.
+
+For every source, \code{replicates} above 1 adds a column \code{replicate} after \code{individual}
+(and one row per measurement), and \code{true_trait = TRUE} (or \code{oracle = TRUE}) adds the
+columns \verb{true_<trait>} at the end. The trait columns then hold the measurements: the
+true trait, plus the error of the session, plus the measurement error, drawn in this
+order. With \code{measurement_icc}, the attribute \code{"measurement_var"} has the error variance
+of each trait.
 }
 \description{
 Draws individuals from the populations of a simulated metacommunity and gives each one a

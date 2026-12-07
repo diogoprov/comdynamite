@@ -187,9 +187,35 @@
 #'   means do not change between visits of the same step, and the result gets a column
 #'   `visit`. 1 (the default) for one. One whole number, 1 or more.
 #' @param session What shares the error of `session_sd`: `"step"` (the default), all the
-#'   individuals of a date, at every site; or `"visit"`, the individuals of one visit to one
+#'   individuals of a date, at every site; `"visit"`, the individuals of one visit to one
 #'   site at one step (every species measured then), as when each visit to a pond is a field
-#'   session.
+#'   session; or a vector of session labels, one per site (named with the sites in any
+#'   order, or unnamed in their order), as when each group of ponds is measured by one
+#'   observer or on one day: the sites with the same label then share one shift per date
+#'   (`step`) and trait, in every visit of that date, and get another at each date.
+#' @param measurement_var Variance of the measurement error: an independent normal error
+#'   added to each measurement (each row), after the error of `session_sd`. One value or one
+#'   per trait, finite and not negative; 0 (the default) for none. `intraspecific_sd` is not
+#'   a measurement error here: its variation belongs to the individual, is shared by its
+#'   `replicates` and is part of the true trait.
+#' @param measurement_icc Repeatability of the measurements, as an alternative to
+#'   `measurement_var` (giving both is an error): one value or one per trait, greater than 0
+#'   and up to 1. The error variance of trait \eqn{k} is then
+#'   \eqn{P_k (1 - r_k) / r_k}{P_k (1 - r_k) / r_k}, with \eqn{r_k} the repeatability and
+#'   \eqn{P_k} the variance of the true trait within populations (a species in a site at a
+#'   date), pooled over the populations of the call (all dates and visits) and estimated
+#'   from the individuals sampled, before any error; the variances used are in the attribute
+#'   `"measurement_var"` of the result. It needs a population with two or more individuals.
+#'   `NULL` (the default) for none.
+#' @param replicates Number of measurements of each individual. With more than 1, each
+#'   individual gets that many consecutive rows, numbered in a column `replicate`, which
+#'   share the true trait and the error of `session_sd` and have independent measurement
+#'   errors (without `measurement_var` or `measurement_icc` they are equal). One whole
+#'   number, 1 (the default) or more.
+#' @param true_trait Should the result also have the true value of each trait, before the
+#'   error of `session_sd` and the measurement error? `TRUE` adds a column `true_<trait>` for
+#'   each trait (`true_trait` with one trait); `oracle = TRUE` adds them too. `FALSE` by
+#'   default.
 #' @param source Where the individuals come from: `"traits"` (the default) builds them from
 #'   the optimum of each species with the arguments above; `"evolution"` takes them from a
 #'   simulation run with `evolution` ([evolution_control()]), as the genetic mean plus the
@@ -226,7 +252,9 @@
 #'   from the same snapshot, so that an individual can be measured in two visits. The trait
 #'   is the phenotype of the individual, plus a normal error of standard deviation
 #'   `intraspecific_sd` when this is given (one value or one per trait) and the error of
-#'   `session_sd`. `local_adaptation`, `population_sd`, `displacement`,
+#'   `session_sd`; for a measurement error with replicates or a repeatability, use
+#'   `measurement_var` or `measurement_icc` instead (the error of `intraspecific_sd` is
+#'   drawn once per individual and counts as part of its true trait). `local_adaptation`, `population_sd`, `displacement`,
 #'   `displacement_width`, `env`, `cover`, `founder_sd`, `monopolization` and `gene_flow`
 #'   must keep their defaults.
 #' @param oracle With `source = "snapshot"`, should the result also have what a field study
@@ -234,7 +262,8 @@
 #'   the breeding value, the plastic part (with plasticity), the environment of the microsite
 #'   and the realised fitness of the individual (see the value of [simulate_individuals()]),
 #'   one column per trait where the snapshot has one (as `oracle_breeding_value_<trait>`).
-#'   `FALSE` by default; `TRUE` with another `source` is an error.
+#'   It also adds the true traits (see `true_trait`). `FALSE` by default; `TRUE` with
+#'   another `source` is an error.
 #' @return Data frame with one row per individual and the columns `step` (with several steps),
 #'   `visit` (with several visits), `site`, `species`,
 #'   `individual` (its number within the population), `abundance` (of the population), `env`
@@ -250,6 +279,13 @@
 #'   or, with several traits, one column per trait named after its axis, with the trait names
 #'   in the attribute `"traits"`; then the `oracle_` columns with `oracle = TRUE`. The
 #'   attribute `"shortfall"` lists the populations with fewer individuals than asked.
+#'
+#'   For every source, `replicates` above 1 adds a column `replicate` after `individual`
+#'   (and one row per measurement), and `true_trait = TRUE` (or `oracle = TRUE`) adds the
+#'   columns `true_<trait>` at the end. The trait columns then hold the measurements: the
+#'   true trait, plus the error of the session, plus the measurement error, drawn in this
+#'   order. With `measurement_icc`, the attribute `"measurement_var"` has the error variance
+#'   of each trait.
 #' @references Violle, C., Enquist, B. J., McGill, B. J., Jiang, L., Albert, C. H., Hulshof,
 #'   C., Jung, V., & Messier, J. (2012). The return of the variance: intraspecific variability
 #'   in community ecology. *Trends in Ecology & Evolution*, 27, 244--252.
@@ -312,7 +348,8 @@ sample_individuals <- function(x, n = 10, fraction = NULL, local_adaptation = 0,
                                cover = NULL, min_n = 1, founder_sd = 0, monopolization = 0,
                                gene_flow = 1, source = c("traits", "evolution", "snapshot"),
                                session_sd = 0, visits = 1, session = c("step", "visit"),
-                               oracle = FALSE) {
+                               oracle = FALSE, measurement_var = 0, measurement_icc = NULL,
+                               replicates = 1, true_trait = FALSE) {
   if (inherits(x, "mc_evolving")) x <- as_metacommunity(x)
   if (!inherits(x, "mc_sim")) {
     stop("sample_individuals(): `x` must be a simulation from simulate_metacommunity()",
@@ -320,11 +357,16 @@ sample_individuals <- function(x, n = 10, fraction = NULL, local_adaptation = 0,
   }
   source <- match.arg(source)
   check_number(session_sd, "session_sd", lower = 0)
-  session <- match.arg(session)
+  session <- if (missing(session)) list(type = "step") else {
+    sampling_sessions(session, rownames(x$abundance))
+  }
   check_flag(oracle, "oracle")
   if (oracle && source != "snapshot") {
     stop("`oracle = TRUE` needs `source = \"snapshot\"`", call. = FALSE)
   }
+  check_flag(true_trait, "true_trait")
+  measurement <- check_measurement(measurement_var, measurement_icc, replicates,
+                                   true_trait || oracle)
   check_sampling_design(visits, n, fraction, cover, min_n, displacement, displacement_width,
                         step, per_site = source == "snapshot")
   if (source == "snapshot") {
@@ -334,17 +376,147 @@ sample_individuals <- function(x, n = 10, fraction = NULL, local_adaptation = 0,
     return(individuals_snapshot_sample(
       x, n = n, fraction = fraction, step = step, min_n = min_n,
       extra_sd = if (missing(intraspecific_sd)) 0 else intraspecific_sd, visits = visits,
-      session = session, session_sd = session_sd, oracle = oracle))
+      session = session, session_sd = session_sd, oracle = oracle,
+      measurement = measurement))
   }
   env <- check_step_env(env, step)
   args <- mget(setdiff(names(formals(sample_individuals)),
-                       c("x", "session_sd", "visits", "session", "oracle")))
+                       c("x", "session_sd", "visits", "session", "oracle", "measurement_var",
+                         "measurement_icc", "replicates", "true_trait")))
   if (missing(intraspecific_sd)) args$intraspecific_sd <- NULL
   if (length(step) <= 1 && visits == 1) {
     out <- do.call(individuals_at, c(list(x = quote(x)), args))
-    return(session_shift(out, session_sd, if (session == "visit") out$site else 1))
+    return(measure_individuals(out, 1, 1, session, session_sd, measurement))
   }
-  sample_occasions(x, args, step, env, visits, session, session_sd)
+  sample_occasions(x, args, step, env, visits, session, session_sd, measurement)
+}
+
+#' what shares the error of `session_sd`: "step" or "visit", or a vector of session labels,
+#' one per site (named with the sites in any order, or in their order); returns a list with
+#' `type` ("step", "visit" or "group") and, for "group", `groups`, the label of each site
+#' (a character vector named with the sites)
+#' @noRd
+sampling_sessions <- function(session, sites) {
+  # the default written out is "step", as before
+  if (identical(session, c("step", "visit"))) return(list(type = "step"))
+  if (is.character(session) && length(session) == 1 && is.null(names(session))) {
+    return(list(type = match.arg(session, c("step", "visit"))))
+  }
+  if (is.factor(session)) session <- stats::setNames(as.character(session), names(session))
+  if (!(is.character(session) || is.numeric(session)) || anyNA(session)) {
+    stop("`session` must be \"step\", \"visit\" or a vector of session labels (without ",
+         "NA), one per site", call. = FALSE)
+  }
+  if (is.null(names(session))) {
+    if (length(session) != length(sites)) {
+      stop("`session` as a vector needs one label per site (", length(sites), "), not ",
+           length(session), call. = FALSE)
+    }
+    names(session) <- sites
+  }
+  unknown <- setdiff(names(session), sites)
+  if (length(unknown) > 0) {
+    stop("`session` has names that are not sites of `x`: ", toString(unknown),
+         call. = FALSE)
+  }
+  if (length(session) != length(sites) || !all(sites %in% names(session))) {
+    stop("`session` with names needs one label for each site (", length(sites), "), once",
+         call. = FALSE)
+  }
+  groups <- session[sites]
+  list(type = "group", groups = stats::setNames(as.character(groups), sites))
+}
+
+#' checks `measurement_var`, `measurement_icc` and `replicates` of sample_individuals() (the
+#' number of values per trait is checked by measure_individuals(), which knows the traits);
+#' returns them in a list, with `true_trait`
+#' @noRd
+check_measurement <- function(measurement_var, measurement_icc, replicates, true_trait) {
+  var_ok <- is.numeric(measurement_var) && length(measurement_var) >= 1 &&
+    !anyNA(measurement_var) && all(measurement_var >= 0 & is.finite(measurement_var))
+  if (!var_ok) {
+    stop("`measurement_var` must be variances, finite and not negative: one value or one ",
+         "per trait", call. = FALSE)
+  }
+  if (!is.null(measurement_icc)) {
+    if (any(measurement_var != 0)) {
+      stop("give `measurement_var` or `measurement_icc`, not both", call. = FALSE)
+    }
+    icc_ok <- is.numeric(measurement_icc) && length(measurement_icc) >= 1 &&
+      !anyNA(measurement_icc) && all(measurement_icc > 0 & measurement_icc <= 1)
+    if (!icc_ok) {
+      stop("`measurement_icc` must be repeatabilities greater than 0 and up to 1: one ",
+           "value or one per trait", call. = FALSE)
+    }
+  }
+  check_count(replicates, "replicates")
+  list(var = measurement_var, icc = measurement_icc, replicates = replicates,
+       true_trait = true_trait)
+}
+
+#' the measurement of the individuals of `out` (all the dates and visits of a call): the
+#' shift shared by the individuals of each session (session_shift()), then the replicates
+#' of each individual and an independent error of each measurement, with the variance of
+#' `measurement_var` or that implied by `measurement_icc`, and the columns of the true
+#' traits. `date` is the index of the step of each row; `session` comes from
+#' sampling_sessions() and `m` from check_measurement(). With the defaults of `m` nothing is
+#' drawn or changed beyond the shift
+#' @noRd
+measure_individuals <- function(out, date, visits, session, session_sd, m) {
+  traits <- attr(out, "traits") %||% "trait"
+  q <- length(traits)
+  per_trait <- function(v, name) {
+    if (!length(v) %in% c(1, q)) {
+      stop("`", name, "` needs one value or one per trait (", q, "), not ", length(v),
+           call. = FALSE)
+    }
+    rep_len(v, q)
+  }
+  error_var <- per_trait(m$var, "measurement_var")
+  icc <- if (!is.null(m$icc)) per_trait(m$icc, "measurement_icc")
+  date <- rep_len(date, nrow(out))
+  visit <- if (visits > 1) out$visit else 1
+  key <- switch(session$type, step = date, visit = paste(date, out$site, visit),
+                group = paste(date, session$groups[out$site]))
+  truth <- if (m$true_trait || !is.null(icc)) unclass(out[traits])
+  out <- session_shift(out, session_sd, key)
+  if (!is.null(icc)) {
+    # the variance of the true trait within populations (a species in a site at a date),
+    # pooled over the populations of the call
+    pop <- paste(date, out$site, out$species)
+    pop <- match(pop, unique(pop))
+    df <- length(pop) - max(pop, 0)
+    if (df < 1) {
+      stop("`measurement_icc` needs a population with 2 or more individuals measured, for ",
+           "the variance within populations", call. = FALSE)
+    }
+    within <- vapply(truth, function(z) {
+      sum((z - group_mean(z, pop, max(pop))[pop])^2) / df
+    }, numeric(1))
+    error_var <- within * (1 - icc) / icc
+  }
+  kept <- attributes(out)[setdiff(names(attributes(out)), c("names", "row.names", "class"))]
+  rows <- seq_len(nrow(out))
+  if (m$replicates > 1) {
+    rows <- rep(rows, each = m$replicates)
+    at <- match("individual", names(out))
+    out <- cbind(out[rows, seq_len(at), drop = FALSE],
+                 replicate = rep(seq_len(m$replicates), length.out = length(rows)),
+                 out[rows, -seq_len(at), drop = FALSE])
+    rownames(out) <- NULL
+  }
+  for (a in seq_len(q)) {
+    # drawn only when asked, after the shifts of the sessions
+    if (error_var[a] > 0) {
+      out[[traits[a]]] <- out[[traits[a]]] + stats::rnorm(nrow(out), 0, sqrt(error_var[a]))
+    }
+  }
+  if (m$true_trait) {
+    for (a in seq_len(q)) out[[paste0("true_", traits[a])]] <- truth[[a]][rows]
+  }
+  for (name in names(kept)) attr(out, name) <- kept[[name]]
+  if (!is.null(icc)) attr(out, "measurement_var") <- stats::setNames(error_var, traits)
+  out
 }
 
 #' checks the arguments of sample_individuals() that say how many individuals are measured,
@@ -388,7 +560,7 @@ check_step_env <- function(env, step) {
 #' each population (of `population_sd` and `founder_sd`) kept across them, and a shift shared
 #' by the individuals of each session; `args` are the arguments of individuals_at()
 #' @noRd
-sample_occasions <- function(x, args, step, env, visits, session, session_sd) {
+sample_occasions <- function(x, args, step, env, visits, session, session_sd, measurement) {
   dims <- dim(x$abundance)
   args$draws <- list(population = matrix(stats::rnorm(prod(dims)), dims[1]),
                      founder = matrix(stats::rnorm(prod(dims)), dims[1]))
@@ -411,8 +583,7 @@ sample_occasions <- function(x, args, step, env, visits, session, session_sd) {
   out <- do.call(rbind, samples)
   attr(out, "traits") <- traits
   rownames(out) <- NULL
-  visit <- if (visits > 1) out$visit else 1
-  session_shift(out, session_sd, if (session == "visit") paste(date, out$site, visit) else date)
+  measure_individuals(out, date, visits, session, session_sd, measurement)
 }
 
 #' adds to the traits a deviation of standard deviation `sd` shared by the individuals with the
@@ -1411,7 +1582,7 @@ snapshot_sample_steps <- function(x, step) {
 #' attribute "shortfall"
 #' @noRd
 individuals_snapshot_sample <- function(x, n, fraction, step, min_n, extra_sd, visits,
-                                        session, session_sd, oracle) {
+                                        session, session_sd, oracle, measurement) {
   step <- snapshot_sample_steps(x, step)
   sites <- rownames(x$abundance)
   species <- colnames(x$abundance)
@@ -1477,9 +1648,7 @@ individuals_snapshot_sample <- function(x, n, fraction, step, min_n, extra_sd, v
   out <- do.call(rbind, samples)
   rownames(out) <- NULL
   if (several) attr(out, "traits") <- axes
-  visit <- if (visits > 1) out$visit else 1
-  out <- session_shift(out, session_sd,
-                       if (session == "visit") paste(date, out$site, visit) else date)
+  out <- measure_individuals(out, date, visits, session, session_sd, measurement)
   short <- do.call(rbind, short)
   attr(out, "shortfall") <- short
   if (nrow(short) > 0) {

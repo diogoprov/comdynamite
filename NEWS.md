@@ -1,5 +1,23 @@
 # comdynamite (development version)
 
+- `sample_individuals()` gains measurement error and measurement sessions by groups of
+  sites, for every source (#233). `measurement_var` (one value or one per trait) is the
+  variance of an independent normal error added to each measurement; `measurement_icc`
+  gives it as a repeatability instead, the error variance of a trait being
+  `P (1 - icc) / icc`, with `P` the variance of the true trait within populations, pooled
+  over the populations of the call (the variances used are in the attribute
+  `"measurement_var"`). `replicates` measures each individual several times (rows numbered
+  in a column `replicate`, with the same true trait and session error and independent
+  measurement errors), so that the repeatability can be estimated from a simulated sample
+  as from field data. `session` also takes a vector of session labels, one per site (named
+  with the sites, or in their order): the sites with the same label share one error of
+  `session_sd` per date and trait, as when each group of ponds is measured by one observer.
+  `true_trait = TRUE` (and `oracle = TRUE` with `source = "snapshot"`) adds the true value
+  of each trait, before the session and measurement errors, in columns `true_<trait>`. The
+  measurement error is drawn after the session error, and with the defaults samples are the
+  same as before for a seed. The criteria of the validation were fixed before implementing
+  (`data-raw/validation_measurement.R`).
+
 - `sample_individuals()` gains `source = "snapshot"`, which takes the individuals themselves
   from the snapshots of `simulate_individuals()` (run with `record_steps` and
   `individual_control(snapshots = TRUE)`) instead of drawing new ones around the means and
