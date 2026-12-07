@@ -28,9 +28,10 @@ with
 and the checks of those settings against quantitative-genetic
 expectations and against the population engine.
 
-The first part uses animations of single runs. Each panel is one run on
-one landscape, so the figures illustrate the mechanisms rather than
-estimate their size; comparisons that matter need replicates, as in
+The first part uses animations and maps of single runs. Each panel is
+one run on one landscape, so the figures illustrate the mechanisms
+rather than estimate their size; comparisons that matter need
+replicates, as in
 [`vignette("evaluating-methods")`](https://provetelab.org/comdynamite/articles/evaluating-methods.md).
 The complete script, which uses ggplot2, gganimate, and gifski, is
 [`data-raw/animation_quantgen.R`](https://github.com/diogoprov/comdynamite/blob/main/data-raw/animation_quantgen.R),
@@ -260,14 +261,21 @@ and little dispersal (0.002). Without evolution, the dominant species of
 optimum was closest to the site; with G = 16, it was 21%, about what
 five species would give by chance.
 
-![Maps of the dominant species in each site over 5000 steps, with and
-without evolution. The first panel shows, for each site, the species
-whose ancestral optimum is closest to its
-environment.](quantgen_monopolization.gif)
+![Maps of the dominant species in each site at four steps, without
+evolution (G = 0) and with it (G = 16). The map on the left shows, for
+each site, the species whose ancestral optimum is closest to its
+environment. Notice that without evolution the map keeps the pattern of
+the best ancestral match, whereas with evolution the dominant species of
+each site no longer follows the environment and changes from one step to
+the next.](quantgen_monopolization_maps.png)
 
-Maps of the dominant species in each site over 5000 steps, with and
-without evolution. The first panel shows, for each site, the species
-whose ancestral optimum is closest to its environment.
+Maps of the dominant species in each site at four steps, without
+evolution (G = 0) and with it (G = 16). The map on the left shows, for
+each site, the species whose ancestral optimum is closest to its
+environment. Notice that without evolution the map keeps the pattern of
+the best ancestral match, whereas with evolution the dominant species of
+each site no longer follows the environment and changes from one step to
+the next.
 
 ![Correlation across sites between the environment and the ancestral
 optimum of the dominant species, between the environment and the evolved

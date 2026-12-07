@@ -117,17 +117,20 @@ Isolation still raised extirpation (U3): in the most urban ponds, the
 share of populations lost during urbanisation rose from 0.37 to 0.41.
 The two results are compatible, since the populations that remain in an
 isolated pond are better adapted, but fewer immigrants also rescue fewer
-populations that decline. The animation shows the lag load of each pond
-in one replicate, before, during and after the ramp.
+populations that decline. The maps show the lag load of each pond in one
+replicate, before, during and after the ramp.
 
-![Lag load of each pond (colour) in one replicate, from just before the
-ramp of urbanisation until the end of the run, with emigration unchanged
-or reduced in urban ponds. Point size is the urban cover of the
-pond.](urban_ponds.gif)
+![Lag load of each pond (colour) in one replicate, before the ramp of
+urbanisation, halfway through it, at its end, and at the end of the run,
+with emigration unchanged or reduced in urban ponds. Point size is the
+urban cover of the pond. Notice that the load rises during the ramp in
+the most urban ponds.](urban_ponds.png)
 
-Lag load of each pond (colour) in one replicate, from just before the
-ramp of urbanisation until the end of the run, with emigration unchanged
-or reduced in urban ponds. Point size is the urban cover of the pond.
+Lag load of each pond (colour) in one replicate, before the ramp of
+urbanisation, halfway through it, at its end, and at the end of the run,
+with emigration unchanged or reduced in urban ponds. Point size is the
+urban cover of the pond. Notice that the load rises during the ramp in
+the most urban ponds.
 
 ## How fast does the trait evolve?
 

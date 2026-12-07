@@ -112,11 +112,11 @@ engine, <code><a href="../reference/simulate_individuals.html">simulate_individu
 <code><a href="../reference/individual_control.html">individual_control()</a></code>, and the checks of those settings
 against quantitative-genetic expectations and against the population
 engine.</p>
-<p>The first part uses animations of single runs. Each panel is one run
-on one landscape, so the figures illustrate the mechanisms rather than
-estimate their size; comparisons that matter need replicates, as in
-<code><a href="../articles/evaluating-methods.html">vignette("evaluating-methods")</a></code>. The complete script, which
-uses ggplot2, gganimate, and gifski, is <a href="https://github.com/diogoprov/comdynamite/blob/main/data-raw/animation_quantgen.R" class="external-link"><code>data-raw/animation_quantgen.R</code></a>,
+<p>The first part uses animations and maps of single runs. Each panel is
+one run on one landscape, so the figures illustrate the mechanisms
+rather than estimate their size; comparisons that matter need
+replicates, as in <code><a href="../articles/evaluating-methods.html">vignette("evaluating-methods")</a></code>. The
+complete script, which uses ggplot2, gganimate, and gifski, is <a href="https://github.com/diogoprov/comdynamite/blob/main/data-raw/animation_quantgen.R" class="external-link"><code>data-raw/animation_quantgen.R</code></a>,
 and it takes about a minute.</p>
 <div class="section level2">
 <h2 id="quantitative-genetics">The model in brief<a class="anchor" aria-label="anchor" href="#quantitative-genetics"></a>
@@ -320,10 +320,13 @@ and little dispersal (0.002). Without evolution, the dominant species of
 optimum was closest to the site; with <span class="math inline">G =
 16</span>, it was 21%, about what five species would give by chance.</p>
 <div class="float">
-<img src="quantgen_monopolization.gif" alt="Maps of the dominant species in each site over 5000 steps, with and without evolution. The first panel shows, for each site, the species whose ancestral optimum is closest to its environment."><div class="figcaption">Maps of the dominant species in each site over
-5000 steps, with and without evolution. The first panel shows, for each
-site, the species whose ancestral optimum is closest to its
-environment.</div>
+<img src="quantgen_monopolization_maps.png" alt="Maps of the dominant species in each site at four steps, without evolution (G = 0) and with it (G = 16). The map on the left shows, for each site, the species whose ancestral optimum is closest to its environment. Notice that without evolution the map keeps the pattern of the best ancestral match, whereas with evolution the dominant species of each site no longer follows the environment and changes from one step to the next."><div class="figcaption">Maps of the dominant species in each site at
+four steps, without evolution (G = 0) and with it (G = 16). The map on
+the left shows, for each site, the species whose ancestral optimum is
+closest to its environment. Notice that without evolution the map keeps
+the pattern of the best ancestral match, whereas with evolution the
+dominant species of each site no longer follows the environment and
+changes from one step to the next.</div>
 </div>
 <div class="float">
 <img src="quantgen_monopolization.png" alt="Correlation across sites between the environment and the ancestral optimum of the dominant species, between the environment and the evolved optimum of the populations present, and standard deviation of the regional mean optima of the five species."><div class="figcaption">Correlation across sites between the environment

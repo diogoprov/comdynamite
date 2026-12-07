@@ -70,14 +70,14 @@ and well calibrated for these populations, as expected for normal
 phenotypes.
 
 ![Estimated against true gradients for 600 populations, for each number
-of individuals measured per population. Notice that the cloud around the
-1:1 line narrows for the linear gradient, whereas the quadratic one
-remains dominated by noise.](selection_recovery.gif)
+of individuals measured per population (columns). Notice that the cloud
+around the 1:1 line narrows for the linear gradient, whereas the
+quadratic one remains dominated by noise.](selection_recovery.png)
 
 Estimated against true gradients for 600 populations, for each number of
-individuals measured per population. Notice that the cloud around the
-1:1 line narrows for the linear gradient, whereas the quadratic one
-remains dominated by noise.
+individuals measured per population (columns). Notice that the cloud
+around the 1:1 line narrows for the linear gradient, whereas the
+quadratic one remains dominated by noise.
 
 ### How many individuals to measure
 
@@ -428,16 +428,18 @@ and landscapes. Notice that plasticity keeps its association at every
 rate of emigration, whereas local adaptation loses it.
 
 ![Mean phenotype of each site under local selection and under plasticity
-as emigration rises, on a landscape whose environment changes from site
-to site (kernel scale 1). Values are standardised within each panel.
-Notice that the selected phenotype stops mirroring the environment at
-high emigration, whereas the plastic one does not.](wright_maps.gif)
+for six rates of emigration (columns), on a landscape whose environment
+changes from site to site (kernel scale 1). Values are standardised
+within each panel, and the environment is shown on the left. Notice that
+the selected phenotype stops mirroring the environment at high
+emigration, whereas the plastic one does not.](wright_maps.png)
 
 Mean phenotype of each site under local selection and under plasticity
-as emigration rises, on a landscape whose environment changes from site
-to site (kernel scale 1). Values are standardised within each panel.
-Notice that the selected phenotype stops mirroring the environment at
-high emigration, whereas the plastic one does not.
+for six rates of emigration (columns), on a landscape whose environment
+changes from site to site (kernel scale 1). Values are standardised
+within each panel, and the environment is shown on the left. Notice that
+the selected phenotype stops mirroring the environment at high
+emigration, whereas the plastic one does not.
 
 ### Summary of the wright study
 
