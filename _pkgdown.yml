@@ -20,6 +20,7 @@ reference:
   - logistic_gradients
   - mc_dynamics
   - evolution_control
+  - loci_effects_for_G
   - trophic_control
   - dormancy_control
   - dispersal_lineages
