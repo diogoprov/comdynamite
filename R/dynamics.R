@@ -143,7 +143,9 @@
 #'   by the survivors in each site are filled by a draw without replacement among the offspring
 #'   present there (local and immigrant), so that emigration costs the site of origin little
 #'   while offspring outnumber the vacancies. Competition is through the shared microsites, so
-#'   `alpha` is not used. One trait at most with `evolution`; not available in
+#'   `alpha` is not used. With `evolution`, one trait or several (a list of `traits`), with
+#'   `steps_per_generation = 1`: drift acts on the survivors and on the recruits, which are
+#'   samples of the adults and of the offspring. Not available in
 #'   [simulate_evolving_metacommunity()].
 #' @param microsites With `recruitment = "lottery"`, the number of microsites of each site (one
 #'   value or one per site), whole numbers, 1 or more. `initial` must fit in them; seeds take vacant
@@ -959,12 +961,10 @@ mc_check_evolution_state <- function(ev, lottery, disp_matrix, immigration) {
 #' stops when the evolutionary state `ev` cannot go with recruitment by lottery
 #' @noRd
 mc_check_lottery_evolution <- function(ev) {
-  if (!is.null(ev) && !isTRUE(ev$mv) && ev$per != 1) {
+  # with one trait or several
+  if (!is.null(ev) && ev$per != 1) {
     stop("with `recruitment = \"lottery\"`, keep `steps_per_generation = 1`: overlapping ",
          "generations come from `mortality`", call. = FALSE)
-  }
-  if (isTRUE(ev$mv)) {
-    stop("`recruitment = \"lottery\"` is not yet available with several traits", call. = FALSE)
   }
   invisible(ev)
 }
@@ -1303,7 +1303,12 @@ mc_step_reproduce <- function(st) {
       # extra sampling variance and cells without drift for populations founded this step
       extra_v <- matrix(0, m, k)
       no_drift <- matrix(FALSE, m, k)
-      if (!is.null(ev)) {
+      if (isTRUE(ev$mv)) {
+        # several traits: the variance among the sources of founders is kept by trait, and
+        # the survivors, a sample of the adults, drift with the covariances of G
+        extra_v <- array(0, c(m, k, ev$q))
+        z_surv <- mv_survive(ev, za, surv, n, alive)
+      } else if (!is.null(ev)) {
         z_surv <- za
         if (isTRUE(ev$dyn)) g_surv <- ga
         if (isTRUE(ev$sexual)) d_surv <- da
@@ -1348,8 +1353,9 @@ mc_step_reproduce <- function(st) {
 mc_step_select <- function(st) {
   eval(quote({
     if (isTRUE(ev$mv)) {
+      # with a lottery, drift acts on the survivors and on the recruits
       za <- mv_select(ev, za, pa, e_now, n, alive,
-                      classes = if (isTRUE(ev$two_class)) classes)
+                      classes = if (isTRUE(ev$two_class)) classes, drift = !lottery)
       # the classes end at selection
       if (isTRUE(ev$two_class)) imm_share[, alive] <- 0
       pa <- mv_phenotype(ev, za, e_now, alive)
@@ -1478,9 +1484,17 @@ mc_step_gene_flow <- function(st) {
   if (isTRUE(st$ev$mv)) {
     eval(quote({
       flowed <- mv_flow(ev, za, pa, n - em + em_to, em_to, imm, disp_matrix, alive,
-                        sel = if (isTRUE(ev$imm_sel) && !is.null(disp_matrix)) sel)
+                        sel = if (isTRUE(ev$imm_sel) && !is.null(disp_matrix)) sel,
+                        lottery = lottery)
       za <- flowed$za
       pa <- flowed$pa
+      if (lottery && any(flowed$founded)) {
+        # with a lottery, founders are sampled once, when they recruit
+        for (a in seq_len(ev$q)) {
+          extra_v[, , a][flowed$founded] <- flowed$between[, , a][flowed$founded]
+        }
+        no_drift[flowed$founded] <- !ev$founder
+      }
       if (isTRUE(ev$two_class)) {
         imm_share[, alive] <- flowed$share
         imm_z[, alive, ] <- flowed$zi
@@ -1594,7 +1608,9 @@ mc_step_recruit <- function(st) {
     }
     imm[!from_imm] <- 0L
     n_new <- surv + rec
-    if (isTRUE(ev$loci_on)) {
+    if (isTRUE(ev$mv)) {
+      mc_recruit_traits_mv(environment())
+    } else if (isTRUE(ev$loci_on)) {
       loci_step_recruit(environment())
     } else if (!is.null(ev)) {
       if (isTRUE(ev$two_class)) za_pool <- za
@@ -1660,6 +1676,34 @@ mc_recruit_traits <- function(st) {
     }
     za[!has] <- NA_real_
     pa <- za + sweep(matrix(e_now - ev$ref, m, k), 2, ev$b[alive], "*")
+  }), st)
+  invisible(st)
+}
+
+#' genetic means after a lottery with several traits, as mc_recruit_traits() and
+#' mc_recruit_classes() do with one: the means of survivors and recruits weighted by their
+#' numbers, with the drift of the recruits, which the immigrants among them share; changes
+#' `za`, `pa` and the classes of immigrant_selection = "two_class" in the state `st`
+#' @noRd
+mc_recruit_traits_mv <- function(st) {
+  eval(quote({
+    recruited <- mv_recruit(ev, za, z_surv, surv, rec, extra_v, no_drift, alive)
+    za <- recruited$za
+    pa <- mv_phenotype(ev, za, e_now, alive)
+    if (isTRUE(ev$two_class)) {
+      # the immigrants among the recruits keep the share that they had among the offspring
+      # and take the drift of the recruits; the adults that survive count as residents
+      q_rec <- imm_share[, alive, drop = FALSE]
+      two <- q_rec > 0 & rec > 0
+      if (any(two)) {
+        zi_rec <- imm_z[, alive, , drop = FALSE]
+        for (a in seq_len(ev$q)) {
+          zi_rec[, , a][two] <- (zi_rec[, , a] + recruited$drift[, , a])[two]
+        }
+        imm_z[, alive, ] <- zi_rec
+      }
+      imm_share[, alive] <- ifelse(two, q_rec * rec / pmax(n_new, 1), 0)
+    }
   }), st)
   invisible(st)
 }
