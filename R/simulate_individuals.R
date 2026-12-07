@@ -287,6 +287,54 @@
 #' individuals of each population, and `plastic_history` keeps the mean plastic part at the
 #' recorded steps, which [maladaptation()] and [trait_change()] read.
 #'
+#' @section Canalization:
+#' Plasticity moves the mean phenotype of a site but leaves the variation that is expressed
+#' as it is. With `canalization`, development is buffered: the phenotype of an individual
+#' that develops in site \eqn{j}{j} at step \eqn{t}{t} is pulled towards the target
+#' \eqn{\theta_{jt}}{theta_jt}, the environment of the site on that axis (the optimum of the
+#' fitness function there),
+#' \deqn{z = \theta_{jt} + (1 - \kappa_{jt}) (a + b (e - E_0) + \epsilon -
+#' \theta_{jt}),}{z = theta_jt + (1 - kappa_jt) (a + b (e - E0) + eps - theta_jt),}
+#' with \eqn{\kappa_{jt}}{kappa_jt} from 0 (none, the model without it) to less than 1,
+#' given by site and step as `omega_scale` is. This \eqn{z}{z} is the phenotype that
+#' selection sees in every life cycle (survival, fecundity and the weights of the fathers,
+#' viability of the offspring) and the one recorded in the snapshots and in `phenotype` of
+#' `evolution`. The deviations from the target, genetic and environmental, shrink by
+#' \eqn{1 - \kappa}{1 - kappa}: the phenotypic variance expressed within a site is
+#' \eqn{(1 - \kappa)^2 (V_A + V_E)}{(1 - kappa)^2 (VA + VE)}, and a displacement of the mean
+#' from the target shrinks by the same factor. The breeding value is not changed, so that
+#' the response to selection falls because less genetic variance is expressed: for
+#' individuals canalized towards their mean breeding value and then selected by a Gaussian
+#' fitness of width \eqn{\omega}{omega} whose optimum is at a distance \eqn{D}{D} from it,
+#' the mean breeding value changes by \eqn{(1 - \kappa) G D / (\omega^2 + (1 - \kappa)^2
+#' P)}{(1 - kappa) G D / (omega^2 + (1 - kappa)^2 P)} in a generation, with \eqn{P = G +
+#' V_E}{P = G + VE}.
+#'
+#' The site and step \eqn{j, t}{j, t} are those of development, which follow `plasticity`
+#' of [individual_control()], and the target and \eqn{\kappa}{kappa} are then kept for
+#' life except with `"labile"`: with `"developmental"`, and without plasticity, the site in
+#' which the individual settles at the step in which it settles (the first step for the
+#' founders; with `recruitment = "viability"`, the site the offspring reached, where it is
+#' selected with that phenotype); with `"natal"`, the site of its mother at the step of its
+#' birth; with `"labile"`, its site at each step, so that the phenotype follows the
+#' environment and \eqn{\kappa}{kappa} of the step. With selection on survival the target
+#' is the environment of the site, without the deviation of the microsite
+#' (`microsite_sd`), which the plastic part does follow. After a change of the environment,
+#' an individual canalized during development keeps the target of the environment in which
+#' it developed, which is then not the optimum.
+#'
+#' With several traits, one matrix applies to every axis, and a list with one matrix per
+#' axis, named with the axes (or an array of sites x steps x axes), gives each axis its
+#' \eqn{\kappa}{kappa}; each trait is pulled towards the environment of its axis. No random
+#' draw is added or moved: with the same seed and no selection, the breeding values are
+#' those of the run without `canalization`, and a matrix of zeros gives that run to the
+#' last bit. In the snapshots, `plastic` remains the plastic part \eqn{b (e - E_0)}{b (e -
+#' E0)} before canalization, as do `plastic` and `plastic_history` of `evolution`.
+#' [maladaptation()], [trait_change()] and [sample_individuals()] from the means of the
+#' populations take the phenotype as the breeding value plus the plastic part, and so do
+#' not see the canalization: the canalized phenotypes are in the snapshots
+#' (`source = "snapshot"` of [sample_individuals()]) and in `phenotype` of `evolution`.
+#'
 #' @section Several traits:
 #' With a niche of several axes (a list of `traits`, one per axis, and an `env` with one
 #' column per axis, as in [simulate_metacommunity()]), every individual has one trait per
@@ -383,16 +431,25 @@
 #'   `n_steps` columns, of finite numbers greater than 0. An individual that settles in a
 #'   site at a step has the environmental variance `env_var` times the square of the factor.
 #'   `NULL` (the default) for none. See the same section.
+#' @param canalization Optional canalization of the phenotype by site and step
+#'   (\eqn{\kappa}{kappa}): a numeric matrix with one row per site and at least `n_steps`
+#'   columns, of numbers from 0 and less than 1, the share of the deviation of the phenotype
+#'   from the environment of the site that development removes. With several axes, one
+#'   matrix for every axis, or a list with one matrix per axis, named with the axes (or an
+#'   array of sites x steps x axes). `NULL` (the default) for none. See the section
+#'   Canalization.
 #' @return An `mc_sim` object, as from [simulate_metacommunity()]: a list with `abundance`
 #'   (sites x species at the last step), `history` (sites x species x recorded steps, or `NULL`
 #'   without `record_steps`), `record_steps`, `n_steps`, the `landscape`, `traits`, `dispersal`,
-#'   `disturbance` and `control` used, the `microsites` as given, `omega_scale` and
-#'   `env_var_scale` when they were given, `tree` when the traits carry one, and
+#'   `disturbance` and `control` used, the `microsites` as given, `omega_scale`,
+#'   `env_var_scale` and `canalization` when they were given, `tree` when the traits carry
+#'   one, and
 #'   * `evolution`: a list with the mean breeding value of each population at the last step
 #'     (`genetic`) and at `record_steps` (`history`), the variance of the breeding values among
 #'     its individuals (\eqn{n - 1}{n - 1} in the denominator; `genetic_variance` and
 #'     `variance_history`; `NA` for fewer than two individuals), the mean phenotype
-#'     (`phenotype`), the mean plastic part (`plastic`, zero without plasticity; with it,
+#'     (`phenotype`; with `canalization`, the canalized one), the mean plastic part
+#'     (`plastic`, zero without plasticity; with it,
 #'     also `plastic_history` at `record_steps`), the environment (`environment`,
 #'     `environment_history` and `since_change`, which follow `env_time`, and `reference`,
 #'     which with plasticity is \eqn{E_0}{E0}) and the `settings`;
@@ -408,7 +465,8 @@
 #'     `record_steps`;
 #'   * `individuals`: with `snapshots = TRUE`, a list with one data frame per recorded step,
 #'     one row per individual, with its `id` (an integer that no other individual of the run
-#'     takes), `site`, `species`, `breeding_value`, `phenotype` and `microsite_env` (the
+#'     takes), `site`, `species`, `breeding_value`, `phenotype` (with `canalization`, the
+#'     canalized phenotype, which selection sees) and `microsite_env` (the
 #'     environment of its microsite; with selection on fecundity, that of its site), with
 #'     plasticity also `plastic` (its plastic part), and its
 #'     realised fitness over the next time step: with selection on survival, `survived`
@@ -490,11 +548,11 @@ simulate_individuals <- function(landscape, traits, initial, dispersal = 0.01, n
                                  record_steps = NULL, disturbance = 0, evolution = NULL,
                                  control = individual_control(), pool_from = NULL,
                                  env = NULL, env_time = NULL, omega_scale = NULL,
-                                 env_var_scale = NULL) {
+                                 env_var_scale = NULL, canalization = NULL) {
   cite_method("simulate_individuals")
   st <- individuals_inputs(landscape, traits, initial, dispersal, n_steps, record_steps,
                            disturbance, evolution, control, pool_from, env, env_time,
-                           omega_scale, env_var_scale)
+                           omega_scale, env_var_scale, canalization)
   run <- if (control$selection == "survival") individuals_survival(st) else
     individuals_fecundity(st)
   individuals_output(st, run)
@@ -638,7 +696,8 @@ print.individual_control <- function(x, ...) {
 #' @noRd
 individuals_inputs <- function(landscape, traits, initial, dispersal, n_steps, record_steps,
                                disturbance, evolution, control, pool_from = NULL, env = NULL,
-                               env_time = NULL, omega_scale = NULL, env_var_scale = NULL) {
+                               env_time = NULL, omega_scale = NULL, env_var_scale = NULL,
+                               canalization = NULL) {
   if (!inherits(landscape, "mc_landscape")) {
     stop("`landscape` must be an `mc_landscape` object, such as one from ",
          "`landscape_implicit()` or `landscape_grid()`", call. = FALSE)
@@ -701,6 +760,7 @@ individuals_inputs <- function(landscape, traits, initial, dispersal, n_steps, r
   }
   omega <- individuals_omega_scale(omega_scale, niche, m, n_steps)
   env_var <- individuals_env_var_scale(env_var_scale, m, n_steps)
+  canal <- individuals_canalization(canalization, niche, m, n_steps)
   kernel <- landscape$dispersal
   if (is.null(kernel)) {
     kernel <- matrix(1 / max(m - 1, 1), m, m)
@@ -716,7 +776,7 @@ individuals_inputs <- function(landscape, traits, initial, dispersal, n_steps, r
        pool_from = pool_from, kernel = kernel, n_steps = n_steps, record_steps = record_steps,
        step_names = if (length(record_steps)) step_label(record_steps) else character(0),
        disturbance = disturbance, gen = gen, cap = cap, omega = omega, env_var = env_var,
-       control = control)
+       canal = canal, control = control)
 }
 
 #' the traits of simulate_individuals() as a data frame, checked: finite optima, niche
@@ -1050,6 +1110,15 @@ individuals_survival <- function(st) {
   omega_dynamic <- isTRUE(st$omega$dynamic)
   ev_on <- !is.null(st$env_var)
   if (ev_on) ev <- st$env_var$at(1)
+  # canalization: kappa of the sites at the step (`kap`) and their environment (`site_env`),
+  # the target; each individual keeps the share 1 - kappa of its phenotype (`ck`) and the
+  # shift kappa x target (`cs`) of the site and step in which it developed
+  canal_on <- !is.null(st$canal)
+  canal_dynamic <- isTRUE(st$canal$dynamic)
+  if (canal_on) {
+    kap <- st$canal$at(1)
+    site_env <- st$env_at(1)
+  }
 
   # the environment of each microsite is drawn once
   slot_patch <- rep.int(patches, cap_slots)
@@ -1080,7 +1149,20 @@ individuals_survival <- function(st) {
   if (plastic_on) {
     pl <- put(gen$blank(n_slots), f_slot, gen$plastic(take(slot_env, f_slot), sp[f_slot]))
   }
-  phenotype <- function(i) if (plastic_on) take(z, i) + take(pl, i) else take(z, i)
+  # canalization of the individuals that develop in the sites `site` at the step
+  canal_keep <- function(site) 1 - take(kap, site)
+  canal_shift <- function(site) take(kap, site) * take(site_env, site)
+  if (canal_on) {
+    ck <- put(gen$blank(n_slots), f_slot, canal_keep(slot_patch[f_slot]))
+    cs <- put(gen$blank(n_slots), f_slot, canal_shift(slot_patch[f_slot]))
+  }
+  # the phenotype that selection sees and that is recorded: with canalization,
+  # theta + (1 - kappa) (u - theta) for u = a + plastic + eps, written (1 - kappa) u +
+  # kappa theta so that kappa = 0 gives u to the last bit
+  phenotype <- function(i) {
+    u <- if (plastic_on) take(z, i) + take(pl, i) else take(z, i)
+    if (canal_on) take(ck, i) * u + take(cs, i) else u
+  }
   survive <- function(i) base * fit(phenotype(i), take(slot_env, i), sp[i], om, slot_patch[i])
   surv[f_slot] <- survive(f_slot)
 
@@ -1131,8 +1213,19 @@ individuals_survival <- function(st) {
       slot_env <- take(st$env_at(step), slot_patch) + slot_dev
       if (labile) pl <- put(pl, occ, gen$plastic(take(slot_env, occ), sp[occ]))
     }
-    # a width that changes in time changes the survival probability as the environment does
-    if (dynamic || omega_dynamic) surv[occ] <- survive(occ)
+    if (canal_on) {
+      # kappa and the target of the step: those of the recruits of the step and, with labile
+      # plasticity, of every individual
+      if (canal_dynamic) kap <- st$canal$at(step)
+      if (dynamic) site_env <- st$env_at(step)
+      if (labile && (dynamic || canal_dynamic)) {
+        ck <- put(ck, occ, canal_keep(slot_patch[occ]))
+        cs <- put(cs, occ, canal_shift(slot_patch[occ]))
+      }
+    }
+    # a width that changes in time changes the survival probability as the environment does,
+    # and so does the canalization of a labile phenotype
+    if (dynamic || omega_dynamic || (labile && canal_dynamic)) surv[occ] <- survive(occ)
     keep <- stats::runif(length(occ)) < surv[occ]
     sp[occ[!keep]] <- 0L
     alive <- occ[keep]
@@ -1221,6 +1314,13 @@ individuals_survival <- function(st) {
           born_in <- if (natal) mother else slot
           pl <- put(pl, slot, gen$plastic(take(slot_env, born_in), new_sp))
         }
+        # canalized in the site in which it settles or, with natal plasticity, in that of
+        # its mother
+        if (canal_on) {
+          grown_in <- slot_patch[if (natal) mother else slot]
+          ck <- put(ck, slot, canal_keep(grown_in))
+          cs <- put(cs, slot, canal_shift(grown_in))
+        }
         surv[slot] <- survive(slot)
         if (snap) {
           if (!is.null(snap_slot)) fit_offspring <- tabulate(mother, n_slots)[snap_slot]
@@ -1287,6 +1387,10 @@ individuals_fecundity <- function(st) {
   omega_dynamic <- isTRUE(st$omega$dynamic)
   ev_on <- !is.null(st$env_var)
   ev <- if (ev_on) st$env_var$at(1)
+  # canalization: kappa of the sites at the step (`kap`); the target is their environment
+  canal_on <- !is.null(st$canal)
+  canal_dynamic <- isTRUE(st$canal$dynamic)
+  if (canal_on) kap <- st$canal$at(1)
   with_loci <- gen$n_loci > 0L
   sexual <- gen$inheritance == "sexual"
   # viability selection at recruitment: neutral fecundity, then survival of each offspring
@@ -1319,7 +1423,21 @@ individuals_fecundity <- function(st) {
   # the environmental deviation is drawn with the factor of the site and step of settlement
   z <- a + gen$dev(sp, if (ev_on) ev[patch])
   pl <- if (plastic_on) gen$plastic(take(env, patch), sp)
-  phenotype <- function() if (plastic_on) z + pl else z
+  # canalization: an individual that develops in the site `site` keeps the share 1 - kappa
+  # of its phenotype (`ck`) and has the shift kappa x target (`cs`) of that site at the step
+  canal_keep <- function(site) 1 - take(kap, site)
+  canal_shift <- function(site) take(kap, site) * take(env, site)
+  if (canal_on) {
+    ck <- canal_keep(patch)
+    cs <- canal_shift(patch)
+  }
+  # the phenotype that selection sees and that is recorded: with canalization,
+  # theta + (1 - kappa) (u - theta) for u = a + plastic + eps, written (1 - kappa) u +
+  # kappa theta so that kappa = 0 gives u to the last bit
+  phenotype <- function() {
+    u <- if (plastic_on) z + pl else z
+    if (canal_on) ck * u + cs else u
+  }
 
   rec <- individuals_recorder(st, c("steps", "individuals", "occupied", "adults", "offspring",
                                     "recruits", "immigrants", "extinctions"))
@@ -1349,6 +1467,15 @@ individuals_fecundity <- function(st) {
       env <- st$env_at(step)
       if (labile) pl <- gen$plastic(take(env, patch), sp)
     }
+    if (canal_on) {
+      # kappa of the step: that of the recruits of the step and, with labile plasticity, of
+      # the adults, whose canalization follows the environment and kappa of their site
+      if (canal_dynamic) kap <- st$canal$at(step)
+      if (labile && (dynamic || canal_dynamic)) {
+        ck <- canal_keep(patch)
+        cs <- canal_shift(patch)
+      }
+    }
     if (n > 0) {
       # 1. reproduction: fecundity follows the phenotype, or is neutral when selection acts
       # on the survival of the offspring
@@ -1363,6 +1490,7 @@ individuals_fecundity <- function(st) {
       patch <- sp <- none
       a <- z <- gen$blank(0L)
       if (plastic_on) pl <- gen$blank(0L)
+      if (canal_on) ck <- cs <- gen$blank(0L)
       if (with_loci) geno <- geno[none, , drop = FALSE]
       if (snap) id <- natal_patch <- none
     } else {
@@ -1443,7 +1571,13 @@ individuals_fecundity <- function(st) {
           if (plastic_on) {
             c_pl <- gen$plastic(if (natal) take(env, patch[mum]) else c_env, c_sp)
           }
-          c_fit <- gen$fit(if (plastic_on) c_z + c_pl else c_z, c_env, c_sp, om, c_dest)
+          c_u <- if (plastic_on) c_z + c_pl else c_z
+          # canalized in the site it reached or, with natal plasticity, in that of its mother
+          if (canal_on) {
+            c_site <- if (natal) patch[mum] else c_dest
+            c_u <- canal_keep(c_site) * c_u + canal_shift(c_site)
+          }
+          c_fit <- gen$fit(c_u, c_env, c_sp, om, c_dest)
           alive <- which(stats::runif(length(idx)) < c_fit)
           got <- got + tabulate(dest[idx[alive]], m)
           kept[[round]] <- idx[alive]
@@ -1504,6 +1638,14 @@ individuals_fecundity <- function(st) {
           new_pl <- gen$plastic(take(env, if (natal) patch[mother] else new_patch), new_sp)
         }
       }
+      # the canalization of a recruit: that of the site in which it developed at this step,
+      # its own or, with natal plasticity, that of its mother (with viability, the one with
+      # which it survived)
+      if (canal_on) {
+        grown_in <- if (natal) patch[mother] else new_patch
+        new_ck <- canal_keep(grown_in)
+        new_cs <- canal_shift(grown_in)
+      }
       if (snap) {
         fit_recruits <- tabulate(mother, n)
         new_id <- next_id + seq_len(n_new)
@@ -1522,6 +1664,10 @@ individuals_fecundity <- function(st) {
         new_a <- take(new_a, keep)
         new_z <- take(new_z, keep)
         if (plastic_on) new_pl <- take(new_pl, keep)
+        if (canal_on) {
+          new_ck <- take(new_ck, keep)
+          new_cs <- take(new_cs, keep)
+        }
         if (with_loci) new_geno <- new_geno[keep, , drop = FALSE]
         if (snap) {
           new_id <- new_id[keep]
@@ -1538,6 +1684,10 @@ individuals_fecundity <- function(st) {
       a <- new_a
       z <- new_z
       if (plastic_on) pl <- new_pl
+      if (canal_on) {
+        ck <- new_ck
+        cs <- new_cs
+      }
     }
     acc[["steps"]] <- acc[["steps"]] + 1
     acc[["individuals"]] <- acc[["individuals"]] + length(patch)
@@ -1629,5 +1779,6 @@ individuals_output_sim <- function(st, rec, state) {
   # has the elements it had before they existed
   if (!is.null(st$omega)) out$omega_scale <- st$omega$value
   if (!is.null(st$env_var)) out$env_var_scale <- st$env_var$value
+  if (!is.null(st$canal)) out$canalization <- st$canal$value
   structure(out, class = "mc_sim")
 }

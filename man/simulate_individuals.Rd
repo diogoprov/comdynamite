@@ -18,7 +18,8 @@ simulate_individuals(
   env = NULL,
   env_time = NULL,
   omega_scale = NULL,
-  env_var_scale = NULL
+  env_var_scale = NULL,
+  canalization = NULL
 )
 }
 \arguments{
@@ -88,19 +89,29 @@ deviation by site and step: a numeric matrix with one row per site and at least
 \code{n_steps} columns, of finite numbers greater than 0. An individual that settles in a
 site at a step has the environmental variance \code{env_var} times the square of the factor.
 \code{NULL} (the default) for none. See the same section.}
+
+\item{canalization}{Optional canalization of the phenotype by site and step
+(\eqn{\kappa}{kappa}): a numeric matrix with one row per site and at least \code{n_steps}
+columns, of numbers from 0 and less than 1, the share of the deviation of the phenotype
+from the environment of the site that development removes. With several axes, one
+matrix for every axis, or a list with one matrix per axis, named with the axes (or an
+array of sites x steps x axes). \code{NULL} (the default) for none. See the section
+Canalization.}
 }
 \value{
 An \code{mc_sim} object, as from \code{\link[=simulate_metacommunity]{simulate_metacommunity()}}: a list with \code{abundance}
 (sites x species at the last step), \code{history} (sites x species x recorded steps, or \code{NULL}
 without \code{record_steps}), \code{record_steps}, \code{n_steps}, the \code{landscape}, \code{traits}, \code{dispersal},
-\code{disturbance} and \code{control} used, the \code{microsites} as given, \code{omega_scale} and
-\code{env_var_scale} when they were given, \code{tree} when the traits carry one, and
+\code{disturbance} and \code{control} used, the \code{microsites} as given, \code{omega_scale},
+\code{env_var_scale} and \code{canalization} when they were given, \code{tree} when the traits carry
+one, and
 \itemize{
 \item \code{evolution}: a list with the mean breeding value of each population at the last step
 (\code{genetic}) and at \code{record_steps} (\code{history}), the variance of the breeding values among
 its individuals (\eqn{n - 1}{n - 1} in the denominator; \code{genetic_variance} and
 \code{variance_history}; \code{NA} for fewer than two individuals), the mean phenotype
-(\code{phenotype}), the mean plastic part (\code{plastic}, zero without plasticity; with it,
+(\code{phenotype}; with \code{canalization}, the canalized one), the mean plastic part
+(\code{plastic}, zero without plasticity; with it,
 also \code{plastic_history} at \code{record_steps}), the environment (\code{environment},
 \code{environment_history} and \code{since_change}, which follow \code{env_time}, and \code{reference},
 which with plasticity is \eqn{E_0}{E0}) and the \code{settings};
@@ -116,7 +127,8 @@ and \code{deaths}; with selection on fecundity, also \code{offspring}. \code{NUL
 \code{record_steps};
 \item \code{individuals}: with \code{snapshots = TRUE}, a list with one data frame per recorded step,
 one row per individual, with its \code{id} (an integer that no other individual of the run
-takes), \code{site}, \code{species}, \code{breeding_value}, \code{phenotype} and \code{microsite_env} (the
+takes), \code{site}, \code{species}, \code{breeding_value}, \code{phenotype} (with \code{canalization}, the
+canalized phenotype, which selection sees) and \code{microsite_env} (the
 environment of its microsite; with selection on fecundity, that of its site), with
 plasticity also \code{plastic} (its plastic part), and its
 realised fitness over the next time step: with selection on survival, \code{survived}
@@ -442,6 +454,56 @@ In the output, \code{genetic}, \code{plastic} and \code{phenotype} of \code{evol
 the means of the breeding values, of the plastic parts and of the phenotypes of the
 individuals of each population, and \code{plastic_history} keeps the mean plastic part at the
 recorded steps, which \code{\link[=maladaptation]{maladaptation()}} and \code{\link[=trait_change]{trait_change()}} read.
+}
+
+\section{Canalization}{
+
+Plasticity moves the mean phenotype of a site but leaves the variation that is expressed
+as it is. With \code{canalization}, development is buffered: the phenotype of an individual
+that develops in site \eqn{j}{j} at step \eqn{t}{t} is pulled towards the target
+\eqn{\theta_{jt}}{theta_jt}, the environment of the site on that axis (the optimum of the
+fitness function there),
+\deqn{z = \theta_{jt} + (1 - \kappa_{jt}) (a + b (e - E_0) + \epsilon -
+\theta_{jt}),}{z = theta_jt + (1 - kappa_jt) (a + b (e - E0) + eps - theta_jt),}
+with \eqn{\kappa_{jt}}{kappa_jt} from 0 (none, the model without it) to less than 1,
+given by site and step as \code{omega_scale} is. This \eqn{z}{z} is the phenotype that
+selection sees in every life cycle (survival, fecundity and the weights of the fathers,
+viability of the offspring) and the one recorded in the snapshots and in \code{phenotype} of
+\code{evolution}. The deviations from the target, genetic and environmental, shrink by
+\eqn{1 - \kappa}{1 - kappa}: the phenotypic variance expressed within a site is
+\eqn{(1 - \kappa)^2 (V_A + V_E)}{(1 - kappa)^2 (VA + VE)}, and a displacement of the mean
+from the target shrinks by the same factor. The breeding value is not changed, so that
+the response to selection falls because less genetic variance is expressed: for
+individuals canalized towards their mean breeding value and then selected by a Gaussian
+fitness of width \eqn{\omega}{omega} whose optimum is at a distance \eqn{D}{D} from it,
+the mean breeding value changes by \eqn{(1 - \kappa) G D / (\omega^2 + (1 - \kappa)^2
+P)}{(1 - kappa) G D / (omega^2 + (1 - kappa)^2 P)} in a generation, with \eqn{P = G +
+V_E}{P = G + VE}.
+
+The site and step \eqn{j, t}{j, t} are those of development, which follow \code{plasticity}
+of \code{\link[=individual_control]{individual_control()}}, and the target and \eqn{\kappa}{kappa} are then kept for
+life except with \code{"labile"}: with \code{"developmental"}, and without plasticity, the site in
+which the individual settles at the step in which it settles (the first step for the
+founders; with \code{recruitment = "viability"}, the site the offspring reached, where it is
+selected with that phenotype); with \code{"natal"}, the site of its mother at the step of its
+birth; with \code{"labile"}, its site at each step, so that the phenotype follows the
+environment and \eqn{\kappa}{kappa} of the step. With selection on survival the target
+is the environment of the site, without the deviation of the microsite
+(\code{microsite_sd}), which the plastic part does follow. After a change of the environment,
+an individual canalized during development keeps the target of the environment in which
+it developed, which is then not the optimum.
+
+With several traits, one matrix applies to every axis, and a list with one matrix per
+axis, named with the axes (or an array of sites x steps x axes), gives each axis its
+\eqn{\kappa}{kappa}; each trait is pulled towards the environment of its axis. No random
+draw is added or moved: with the same seed and no selection, the breeding values are
+those of the run without \code{canalization}, and a matrix of zeros gives that run to the
+last bit. In the snapshots, \code{plastic} remains the plastic part \eqn{b (e - E_0)}{b (e -
+E0)} before canalization, as do \code{plastic} and \code{plastic_history} of \code{evolution}.
+\code{\link[=maladaptation]{maladaptation()}}, \code{\link[=trait_change]{trait_change()}} and \code{\link[=sample_individuals]{sample_individuals()}} from the means of the
+populations take the phenotype as the breeding value plus the plastic part, and so do
+not see the canalization: the canalized phenotypes are in the snapshots
+(\code{source = "snapshot"} of \code{\link[=sample_individuals]{sample_individuals()}}) and in \code{phenotype} of \code{evolution}.
 }
 
 \section{Several traits}{
