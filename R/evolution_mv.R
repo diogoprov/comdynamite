@@ -255,9 +255,10 @@ mv_growth <- function(ev, pa, e, cols) {
 
 #' selection and drift in the populations present after reproduction (n > 0); with `classes`
 #' (immigrant_selection = "two_class"), the populations that hold residents and immigrants
-#' take the mean of mv_class_mean() in place of the response of their merged mean
+#' take the mean of mv_class_mean() in place of the response of their merged mean; without
+#' `drift` (a lottery, where it acts on survivors and recruits) no deviate is drawn
 #' @noRd
-mv_select <- function(ev, za, pa, e, n, cols, classes = NULL) {
+mv_select <- function(ev, za, pa, e, n, cols, classes = NULL, drift = TRUE) {
   for (i in seq_along(cols)) {
     j <- cols[i]
     live <- n[, i] > 0
@@ -272,7 +273,7 @@ mv_select <- function(ev, za, pa, e, n, cols, classes = NULL) {
         z[two, ] <- mv_class_mean(ev, j, classes, i, which(live)[two], e, z[two, , drop = FALSE])
       }
     }
-    if (is.finite(ev$nu)) {
+    if (drift && is.finite(ev$nu)) {
       noise <- matrix(stats::rnorm(sum(live) * ev$q), sum(live)) %*% t(ev$L[[j]])
       z <- z + noise * sqrt(1 / (ev$per * ev$nu * n[live, i]))
     }
@@ -410,9 +411,11 @@ mv_immigrants_selected <- function(ev, em, za, pa, e, disp_matrix, cols) {
 
 #' gene flow: residents and immigrants mixed by their numbers, immigrants with the means of
 #' their sources (or, with `sel` from mv_immigrants_selected(), of the immigrants that survive);
-#' populations without residents are founded by a sample of their immigrants
+#' populations without residents are founded by a sample of their immigrants, or, with a
+#' `lottery`, take the mean of their immigrants: they are sampled when they recruit, with
+#' the variance among their sources (`between`) in the cells `founded`
 #' @noRd
-mv_flow <- function(ev, za, pa, n, em, imm, disp_matrix, cols, sel = NULL) {
+mv_flow <- function(ev, za, pa, n, em, imm, disp_matrix, cols, sel = NULL, lottery = FALSE) {
   imm <- imm + matrix(0L, nrow(n), ncol(n))
   res <- n - em
   zi <- between <- p_imm <- za
@@ -439,11 +442,63 @@ mv_flow <- function(ev, za, pa, n, em, imm, disp_matrix, cols, sel = NULL) {
   }
   founded <- res == 0 & imm > 0
   if (any(founded)) {
-    za <- mv_found(ev, za, zi, imm, founded, cols, between)
+    if (lottery) {
+      for (a in seq_len(ev$q)) za[, , a][founded] <- zi[, , a][founded]
+    } else {
+      za <- mv_found(ev, za, zi, imm, founded, cols, between)
+    }
     for (a in seq_len(ev$q)) pa[, , a][founded] <- p_imm[, , a][founded]
   }
   # the share and the means of the immigrants, for immigrant_selection = "two_class"
-  list(za = za, pa = pa, zi = zi, share = ifelse(both, 1 - w_res, 0))
+  list(za = za, pa = pa, zi = zi, share = ifelse(both, 1 - w_res, 0), founded = founded,
+       between = between)
+}
+
+#' genetic means of the adults that survive a step of a lottery (`surv` of `n`, sites x
+#' species): a sample of the adults, so that their mean drifts by N(0, G x / nu), with
+#' x = 1 / surv - 1 / n; no deviate is drawn without drift (ne_ratio = Inf)
+#' @noRd
+mv_survive <- function(ev, z, surv, n, cols) {
+  if (!is.finite(ev$nu)) return(z)
+  x <- ifelse(surv > 0 & surv < n, 1 / pmax(surv, 1) - 1 / pmax(n, 1), 0)
+  for (i in seq_along(cols)) {
+    j <- cols[i]
+    rows <- which(x[, i] > 0)
+    if (!length(rows) || ev$fixed[j]) next
+    noise <- matrix(stats::rnorm(length(rows) * ev$q), length(rows)) %*% t(ev$L[[j]])
+    z[rows, i, ] <- matrix(z[rows, i, ], length(rows)) + noise * sqrt(x[rows, i] / ev$nu)
+  }
+  z
+}
+
+#' genetic means after the recruitment of a lottery: the `rec` recruits are a sample of the
+#' offspring with means `za`, so that their mean drifts by N(0, (G + diag(extra)) / (nu rec)),
+#' where `extra` (sites x species x traits) is the variance among the sources of founders;
+#' no deviate is drawn in the cells `no_drift` or without drift (ne_ratio = Inf). Returns
+#' the means of survivors (`z_surv`, `surv` of them) and recruits weighted by their numbers
+#' (`za`, NA where no one is left) and the deviates of the recruits (`drift`, 0 without one)
+#' @noRd
+mv_recruit <- function(ev, za, z_surv, surv, rec, extra, no_drift, cols) {
+  drift <- array(0, dim(za))
+  for (i in seq_along(cols)) {
+    j <- cols[i]
+    rows <- which(rec[, i] > 0 & !no_drift[, i])
+    # species without genetic variance keep the mean of the pool
+    if (!is.finite(ev$nu) || !length(rows) || ev$fixed[j]) next
+    draw <- matrix(stats::rnorm(length(rows) * ev$q), length(rows)) %*% t(ev$L[[j]])
+    v <- matrix(extra[rows, i, ], length(rows))
+    if (any(v > 0)) {
+      draw <- draw + matrix(stats::rnorm(length(rows) * ev$q), length(rows)) * sqrt(v)
+    }
+    drift[rows, i, ] <- draw / sqrt(ev$nu * rec[rows, i])
+  }
+  n_new <- surv + rec
+  for (a in seq_len(ev$q)) {
+    zs <- ifelse(surv > 0, z_surv[, , a], 0)
+    zr <- ifelse(rec > 0, za[, , a] + drift[, , a], 0)
+    za[, , a] <- ifelse(n_new > 0, (surv * zs + rec * zr) / n_new, NA_real_)
+  }
+  list(za = za, drift = drift)
 }
 
 #' Genetic and environmental covariance matrices for several traits
