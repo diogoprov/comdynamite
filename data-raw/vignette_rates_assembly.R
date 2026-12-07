@@ -1,8 +1,8 @@
-# Summaries for the article vignettes/articles/rates-assembly.Rmd, from the precomputed results
+# Summaries for the article dev/articles-archive/rates-assembly.Rmd (removed from the site), from the precomputed results
 # of the validation, bridge and Januario experiments (no new simulation).
 #
 #   Rscript data-raw/vignette_rates_assembly.R
-# Writes vignettes/articles/rates-assembly.rds.
+# Writes dev/articles-archive/rates-assembly.rds.
 
 # 1. identifiability of branch rates (data-raw/validation_rates.R, validation_bamm.R)
 v <- readRDS("data-raw/validation_rates.rds")
@@ -83,5 +83,5 @@ out <- list(rrphylo = rrphylo, bamm = bamm, turnover = turnover, collapsed = col
             n_metacommunities = nrow(per_sim), h_rmse = h_rmse, power_c = power_c,
             power_c_design = power_c_design, tstats = tstats, narrow = narrow,
             bootstrap = bootstrap, januario = januario, essim = essim)
-saveRDS(out, "vignettes/articles/rates-assembly.rds")
+saveRDS(out, "dev/articles-archive/rates-assembly.rds")
 str(out, max.level = 1)

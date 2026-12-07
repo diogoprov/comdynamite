@@ -64,7 +64,7 @@ space, which rose from 15.8% to 40.7% (Fig. 1). Adding resting cysts with
 counted as presences in the experiment, raised the share of the predator to 18.4% but did not
 rescue C3. We recorded this as a failed replication.
 
-![Variation partitioning of the prey counts without disturbance (weeks 4–6, mean over landscapes), with the presence of *Didinium* in the model (full) and without it (partial). Notice that in the observed landscapes and with a low dispersal of the predator the variation of *Didinium* is lost when it is left out, whereas with the dispersal of round 2 it is taken up by space.](livingston_partition.png)
+![Variation partitioning of the prey counts without disturbance (weeks 4–6, mean over landscapes), with the presence of *Didinium* in the model (full) and without it (partial). Notice that in the observed landscapes and with a low dispersal of the predator the variation of *Didinium* is lost when it is left out, whereas with the dispersal of round 2 it is taken up by space.](../../vignettes/articles/livingston_partition.png)
 
 ## Why: the predator spread too easily
 
@@ -88,7 +88,7 @@ imperfect detection of *Didinium* in the sample did not help: it reproduced the 
 colonisations of isolated patches seen in the data (3%), but diluted the fraction of the
 predator, and with a detection probability of 0.7 the simulation failed C1.
 
-![Presence of *Didinium* on the grid from week 3 to week 6 without disturbance, in one observed landscape and in one simulated landscape with the dispersal of the predator of round 2 (0.1) and of the post hoc analysis (0.02). Notice that with the higher dispersal the predator fills blocks of neighbouring patches, whereas in the observed landscape and with the lower dispersal it stays scattered.](livingston_spread.gif)
+![Presence of *Didinium* on the grid from week 3 to week 6 without disturbance, in one observed landscape and in one simulated landscape with the dispersal of the predator of round 2 (0.1) and of the post hoc analysis (0.02). Notice that with the higher dispersal the predator fills blocks of neighbouring patches, whereas in the observed landscape and with the lower dispersal it stays scattered.](figures/livingston_spread.gif)
 
 The engine assumed that a weekly transfer of medium moves the same fraction of every species.
 A plausible reading of the result, which we did not test, is that *Didinium* was rare within

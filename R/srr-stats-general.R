@@ -45,8 +45,8 @@
 #'   `validation_pcps.R` (PCPS), `validation_herodotools.R` (Herodotools),
 #'   `validation_mvtraits.R` (mvMORPH), `validation_rates.R` (RRphylo, phytools, motmot,
 #'   corHMM) and `validation_bamm.R` (BAMM). `benchmark_dynamics.R` times
-#'   `simulate_metacommunity()`. The article vignettes/articles/validation.Rmd reports the
-#'   comparison with mcomsimr.
+#'   `simulate_metacommunity()`. The section on Thompson et al. (2020) of the article
+#'   vignettes/articles/replication-appendix.Rmd reports the comparison with mcomsimr.
 #' @srrstats {G2.0} Scalar arguments are checked for length one by `check_count()`,
 #'   `check_number()`, `check_flag()` and `check_string()` (R/checks.R), called at the top of
 #'   the exported functions; data inputs are checked for matching dimensions by `check_env()`,
