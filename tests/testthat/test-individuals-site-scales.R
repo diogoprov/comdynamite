@@ -153,6 +153,29 @@ test_that("`omega_scale` in time: a narrow width from a step on lowers the varia
   expect_lt(v["site2", "step8"], 0.3)
 })
 
+test_that("`omega_scale` in time on survival: the survival follows the width of each step", {
+  ls <- landscape_implicit(2)
+  ls$env <- c(0, 0)
+  traits <- data.frame(optimum = 0, sigma = 3, r_max = 5, row.names = "sp1")
+  initial <- matrix(300, 2, 1, dimnames = list(NULL, "sp1"))
+  # site 2 has a tenth of the width from step 6 on: survival culls the extreme phenotypes
+  om <- cbind(matrix(1, 2, 5), matrix(c(1, 0.1), 2, 15))
+  run <- function(omega_scale) {
+    set.seed(4)
+    simulate_individuals(
+      ls, traits, initial, dispersal = 0, n_steps = 20, record_steps = c(5, 20),
+      evolution = evolution_control(genetic_var = 1, env_var = 1), omega_scale = omega_scale,
+      control = individual_control(microsites = 400, capacity = 300, mortality = 0.3,
+                                   snapshots = TRUE))
+  }
+  sim <- run(om)
+  v <- vapply(sim$individuals, function(d) tapply(d$phenotype, d$site, stats::var),
+              numeric(2))
+  expect_gt(v["site2", "step5"], 1.2)
+  expect_gt(v["site1", "step20"], 1.2)
+  expect_lt(v["site2", "step20"], 0.3)
+})
+
 test_that("`env_var_scale` multiplies the deviations and leaves the breeding values", {
   cs <- sc_case()
   s <- c(0.5, 1, 1.5, 2, 0.5, 1, 1.5, 2, 3)
