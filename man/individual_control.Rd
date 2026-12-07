@@ -14,7 +14,8 @@ individual_control(
   microsite_sd = 0,
   omega = NULL,
   snapshots = FALSE,
-  plasticity = c("developmental", "labile")
+  plasticity = c("developmental", "labile"),
+  recruitment = c("lottery", "viability")
 )
 }
 \arguments{
@@ -65,6 +66,15 @@ memory.}
 \code{\link[=evolution_control]{evolution_control()}}: \code{"developmental"} (the default), from the environment at the step
 in which the individual settles, fixed for life, or \code{"labile"}, from the environment of
 each step. See the section Plasticity of \code{\link[=simulate_individuals]{simulate_individuals()}}.}
+
+\item{recruitment}{With \code{selection = "fecundity"}, the stage at which selection acts:
+\code{"lottery"} (the default), on the fecundity of the adults, the microsites being filled
+by a lottery among their offspring; or \code{"viability"}, on the survival of the offspring:
+every adult leaves a Poisson number of offspring with mean \code{r_max}, each offspring
+survives with probability \eqn{f(z, E)}{f(z, E)} in the site it reached, and the
+lottery is among the survivors, so that the individuals of a snapshot have been selected
+in their own generation. With \code{selection = "survival"}, \code{"viability"} stops. See the
+section Selection on fecundity of \code{\link[=simulate_individuals]{simulate_individuals()}}.}
 }
 \value{
 A list of class \code{individual_control} with the settings, to pass as \code{control}.
@@ -78,6 +88,7 @@ values are inherited, and the demography of a site. The defaults of \code{select
 \examples{
 individual_control()
 individual_control(selection = "fecundity", inheritance = "clonal", microsites = 100)
+individual_control(selection = "fecundity", recruitment = "viability")
 }
 \references{
 Leibold, M. A., Urban, M. C., De Meester, L., Klausmeier, C. A., & Vanoverbeke, J.
