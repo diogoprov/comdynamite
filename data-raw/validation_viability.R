@@ -80,6 +80,47 @@
 # elements, landscape construction) may be fixed while implementing without changing the
 # numbers above; any change to a criterion is a new dated entry below the results.
 #
+# Results (2026-12-06, single full run, 9 s on 8 cores, with the code of commit 34b1d524 and
+# the criteria of commit b47a80fe; before it the script was run with VIABILITY_SMOKE=1 only,
+# to check that it runs). No criterion was changed and the plumbing of the script needed no
+# change. All of V0 to V3 passed.
+# V0: the eight cases were identical to the fixtures of main, and the run with an explicit
+#    `recruitment = "lottery"` was identical to the run without it.
+# V1 (variance against P w^2 / (P + w^2), limit 2%; mean against the expected mean, in units
+#    of sqrt(P), limit 0.01), by cell:
+#    1 (w^2 = 2, e = 0): variance 1.0015 against 1 (+0.15%), mean 0.0014 against 0 (+0.0010),
+#      706401 recruits;
+#    2 (8, 0): variance 1.5968 against 1.6 (-0.20%), mean 0.0023 against 0 (+0.0016), 892836;
+#    3 (50, 0): variance 1.9116 against 1.9231 (-0.60%), mean -0.0027 against 0 (-0.0019),
+#      981598;
+#    4 (2, 1): variance 0.9994 against 1 (-0.06%), mean 0.7049 against 0.7071 (-0.0016),
+#      549890;
+#    5 (8, 1): variance 1.6010 against 1.6 (+0.06%), mean 0.2801 against 0.2828 (-0.0019),
+#      807111.
+# V1b (cell 4, 2000 microsites, every deme full: 100000 recruits): variance 0.9942 against 1
+#    (-0.58%), mean 0.7112 against 0.7071 (+0.0029).
+# V1c (cell 4, developmental plasticity 0.5; the 25 demes at e, 332308 recruits): variance
+#    0.9980 against 1 (-0.20%), mean 1.0637 against 1.0607 (+0.0022).
+# V2 (654899 recruits): S = [1.0854, 0.1719; 0.1719, 1.9490] against
+#    P* = [1.0868, 0.1710; 0.1710, 1.9465]; the largest |S_ij - P*_ij| / sqrt(P*_ii P*_jj) was
+#    0.0013 (limit 0.02). Means (0.2484, -0.1744) against (0.2527, -0.1735): -0.0041 and
+#    -0.0007 in units of sqrt(P*_ii) (limit 0.01).
+# V3 (limit 3% in every comparison), by w^2:
+#    2: V* = 0.8229, P = 1.8229. (a) lottery: breeding variance 0.8226 (-0.04%), phenotypic
+#       variance 1.8226 (-0.02%). (b) viability: breeding variance 0.6462 against 0.6458
+#       (+0.06%), phenotypic variance 0.9540 against 0.9537 (+0.03%). (c) ratio 0.5234
+#       against 0.5232 (+0.05%).
+#    8: V* = 0.9155, P = 1.9155. (a) 0.9137 (-0.20%) and 1.9127 (-0.14%). (b) 0.8317 against
+#       0.8310 (+0.09%) and 1.5463 against 1.5454 (+0.06%). (c) 0.8084 against 0.8068
+#       (+0.20%).
+#    50: V* = 0.9815, P = 1.9815. (a) 0.9805 (-0.10%) and 1.9798 (-0.08%). (b) 0.9638 against
+#       0.9629 (+0.09%) and 1.9059 against 1.9059 (-0.00%). (c) 0.9627 against 0.9619
+#       (+0.08%).
+# The mean of V1b (+0.0029 sqrt(P)) is the comparison closest to its limit (0.01). With
+# 100000 recruits of variance 1, the standard error of that mean is at least
+# sqrt(1 / 100000) = 0.0022 sqrt(P) (more with clonal sibs among the recruits; not computed),
+# so the difference is of the size of the sampling noise.
+#
 # Run from the root of the package: Rscript data-raw/validation_viability.R
 # The results are saved in data-raw/validation_viability.rds.
 
