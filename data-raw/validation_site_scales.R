@@ -86,6 +86,65 @@
 # while implementing without changing the numbers above; any change to a criterion is a new
 # dated entry below the results.
 #
+# Results (2026-12-07, full run, 7 s on 8 cores, with the code of commit 317e2338 and the
+# criteria of commit ca61aa2d). No criterion was changed. All of S0 to S3 passed. The
+# script was run in full twice: once before the merge of the viability in batches (commit
+# 32d34592 of #228), when every criterion also passed, and once after it, which is the run
+# reported and saved; the merge changes the random draws of the viability runs only (S1
+# viability, S1b, S1c), and the other numbers were the same in both. Before each, the script
+# was run with SITE_SCALES_SMOKE=1, to check that it runs (with those sizes the tolerances
+# are not expected to hold).
+# Choices left to the implementation: the matrix of microsites goes in `microsites` of
+# individual_control(), whose dimensions are checked in simulate_individuals(), as `omega`
+# is; on survival the removal comes at the start of the step, before disturbance; S0 (b)
+# and (c) compare the outputs without `control` and `microsites` (and `omega_scale`,
+# `env_var_scale` and, in (c), `traits`), which hold the settings as given; where the
+# header gives no value: r_max 5 (S1, S2) and 4 (S3, as V6), 400 founders per site in S1d,
+# 1500 in S2c, birth 2 and mortality 0.1 in S2c (the defaults).
+# S0: (a) the eight cases were identical to the fixtures. (b) In the three modes (survival,
+#    lottery, viability; 5 sites, 20 steps, snapshots), the runs with omega_scale of ones,
+#    env_var_scale of ones, microsites as rep(n, m) and as matrix(n, m, n_steps) were
+#    identical to the run with the defaults. (c) In the three modes, omega_scale = 0.5 was
+#    identical to sigma * 0.5 in `traits`, and different from the run without it.
+# S1 (limit 3%), by w^2, mean of the two demes:
+#    lottery, breeding variance against V*: 2: 0.8244 against 0.8229 (+0.18%); 8: 0.9136
+#      against 0.9155 (-0.21%); 50: 0.9794 against 0.9815 (-0.21%). (The phenotypic
+#      variances, without a criterion: 1.8255, 1.9145 and 1.9784 against P = 1.8229, 1.9155
+#      and 1.9815.)
+#    viability, breeding variance against V* - V*^2 / (P + w^2) and phenotypic variance
+#      against P w^2 / (P + w^2): 2: 0.6457 against 0.6458 (-0.01%) and 0.9539 against
+#      0.9537 (+0.03%); 8: 0.8307 against 0.8310 (-0.03%) and 1.5473 against 1.5454
+#      (+0.12%); 50: 0.9633 against 0.9629 (+0.04%) and 1.9071 against 1.9059 (+0.06%).
+# S1b (limit 3%): axis 1, breeding and phenotypic variance: 2: 0.6458 (+0.00%) and 0.9532
+#    (-0.05%); 8: 0.8285 (-0.30%) and 1.5450 (-0.03%); 50: 0.9615 (-0.15%) and 1.9037
+#    (-0.12%). Axis 2 (sigma = Inf, factor 0.5), breeding variance against 1: 0.9993, 1.0029
+#    and 0.9980 in the demes of w^2 = 2, 8 and 50 (-0.07%, +0.29%, -0.20%).
+# S1c (limit 3%): breeding variance 0.9615 against 0.9629 over steps 101-150 (-0.15%) and
+#    0.6443 against 0.6458 over steps 251-400 (-0.22%).
+# S1d: over steps 501-1000 the site with w^2 = 2 had breeding variance 0.553 and phenotypic
+#    variance 0.715, the site with w^2 = 50 had 0.825 and 1.540: lower in the narrow site,
+#    as required. Mean numbers of individuals at the recorded steps: 439 and 422.
+# S2 (limit 3% of s^2 E), for s = 0.5, 1, 1.5, 2: (a) var(phenotype) - var(breeding value)
+#    was 0.2521, 1.0044, 2.2426 and 3.9865 against 0.25, 1, 2.25 and 4 (+0.82%, +0.44%,
+#    -0.33%, -0.34%). (b) The largest |mean(cov(Z)_ij - cov(A)_ij) - s^2 E_ij| was 0.0108
+#    s^2 sqrt(E_ii E_jj) (limit 0.03; s = 0.5, the covariance: -0.0519 against -0.05).
+#    (c) Survival: 0.2540, 0.9929, 2.2874 and 3.9691 (+1.60%, -0.71%, +1.66%, -0.77%), the
+#    comparison closest to its limit in this script. (d) In the runs of (a) and (c), the
+#    identifiers, sites and breeding values of every snapshot were identical to those of
+#    the run without env_var_scale and the same seed.
+# S3 (limit 10%): (a) G_50 / G_0 was 0.0796 against 0.0769 for N = 10 (+3.4%), 0.3579
+#    against 0.3642 for N = 25 (-1.7%) and 0.6003 against 0.6050 for N = 50 (-0.8%);
+#    against (1 - 1 / (2N))^51, which counts the draw of the founders: +8.9%, +0.3% and
+#    +0.2%. Every deme held its N individuals at the end. (b) 0.2129 against 0.2158 (-1.3%);
+#    with the draw of the founders (one more factor of 1 - 1/100), -0.4%. Every deme held 50
+#    individuals at step 25 and 10 at step 50.
+# The +8.9% of N = 10 against the expectation with the founders was looked at, since V6 had
+# -1.4% there with 4000 demes: 16 more runs of the design of (a) with other seeds (901 to
+# 916; not saved) gave a mean of -1.2% for N = 10, with a standard deviation among runs of
+# 3.6% (the standard error within a run, from the 600 demes, is 2.9%), and 16 runs with one
+# number of microsites (10; 600 demes) gave +0.9% and 3.0%. The run of seed 8301 is thus
+# about 2.5 standard deviations high, and vectors of microsites show no bias.
+#
 # Run from the root of the package: Rscript data-raw/validation_site_scales.R
 # The results are saved in data-raw/validation_site_scales.rds.
 #
