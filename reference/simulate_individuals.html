@@ -109,7 +109,9 @@ fate of the individuals rather than from equations for the mean. The output has 
 <span>  control <span class="op">=</span> <span class="fu"><a href="individual_control.html">individual_control</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  pool_from <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  env <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  env_time <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  env_time <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  omega_scale <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  env_var_scale <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -134,7 +136,8 @@ frame per axis, also from <code><a href="niche_correlation.html">niche_correlati
 <dt id="arg-initial">initial<a class="anchor" aria-label="anchor" href="#arg-initial"></a></dt>
 <dd><p>Matrix (sites x species) with the whole number of individuals of each species
 in each site at the start, with species names in its columns; no site may hold more
-individuals than <code>microsites</code>. There are no seeds from outside: species absent from
+individuals than its <code>microsites</code> at the first step. There are no seeds from outside:
+species absent from
 <code>initial</code> never appear.</p></dd>
 
 
@@ -193,13 +196,31 @@ axes, a list with one such matrix per column of <code>env</code> (or an array of
 axes). <code>NULL</code> (the default) for an environment constant in time. See the section
 Environment in time.</p></dd>
 
+
+<dt id="arg-omega-scale">omega_scale<a class="anchor" aria-label="anchor" href="#arg-omega-scale"></a></dt>
+<dd><p>Optional factors on the width of the fitness function by site and
+step: a numeric matrix with one row per site and at least <code>n_steps</code> columns, of finite
+numbers greater than 0, which multiply <code>sigma</code> (or <code>omega</code>) at that site and step. With
+several axes, one matrix for every axis, or a list with one matrix per axis, named with
+the axes (or an array of sites x steps x axes). <code>NULL</code> (the default) for none. See the
+section Selection, environmental variance and microsites by site and step.</p></dd>
+
+
+<dt id="arg-env-var-scale">env_var_scale<a class="anchor" aria-label="anchor" href="#arg-env-var-scale"></a></dt>
+<dd><p>Optional factors on the standard deviation of the environmental
+deviation by site and step: a numeric matrix with one row per site and at least
+<code>n_steps</code> columns, of finite numbers greater than 0. An individual that settles in a
+site at a step has the environmental variance <code>env_var</code> times the square of the factor.
+<code>NULL</code> (the default) for none. See the same section.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An <code>mc_sim</code> object, as from <code><a href="simulate_metacommunity.html">simulate_metacommunity()</a></code>: a list with <code>abundance</code>
 (sites x species at the last step), <code>history</code> (sites x species x recorded steps, or <code>NULL</code>
 without <code>record_steps</code>), <code>record_steps</code>, <code>n_steps</code>, the <code>landscape</code>, <code>traits</code>, <code>dispersal</code>,
-<code>disturbance</code> and <code>control</code> used, <code>tree</code> when the traits carry one, and</p><ul><li><p><code>evolution</code>: a list with the mean breeding value of each population at the last step
+<code>disturbance</code> and <code>control</code> used, the <code>microsites</code> as given, <code>omega_scale</code> and
+<code>env_var_scale</code> when they were given, <code>tree</code> when the traits carry one, and</p><ul><li><p><code>evolution</code>: a list with the mean breeding value of each population at the last step
 (<code>genetic</code>) and at <code>record_steps</code> (<code>history</code>), the variance of the breeding values among
 its individuals (\(n - 1\) in the denominator; <code>genetic_variance</code> and
 <code>variance_history</code>; <code>NA</code> for fewer than two individuals), the mean phenotype
@@ -416,6 +437,48 @@ steps, and <code>env</code> gives the environment of the sites in place of that 
 one column per axis of the niche. With <code>env_time</code>, the environment of step 1 is its first
 column. In the output, <code>environment</code>, <code>environment_history</code> and <code>since_change</code> of
 <code>evolution</code> follow the environment of each step.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="selection-environmental-variance-and-microsites-by-site-and-step">Selection, environmental variance and microsites by site and step<a class="anchor" aria-label="anchor" href="#selection-environmental-variance-and-microsites-by-site-and-step"></a></h2>
+
+
+<p>By default the width of the fitness function, the environmental variance and the number
+of microsites are the same in every site and step. Three settings let them depend on the
+habitat, each as a matrix with one row per site and at least <code>n_steps</code> columns, as
+<code>env_time</code> and <code>disturbance</code>.</p>
+<p><code>omega_scale</code> multiplies the width of the fitness function: at site \(j\) and step
+\(t\) the width is \(\sigma s_{jt}\), with \(\sigma\) of the
+species (or <code>omega</code> of <code><a href="individual_control.html">individual_control()</a></code>). With several traits, one matrix applies
+to every axis, and a list with one matrix per axis, named with the axes (or an array of
+sites x steps x axes), gives each axis its factors; with <code><a href="niche_correlation.html">niche_correlation()</a></code>, the
+factors multiply the breadths \(D\) of \(\Omega = D R D\). An axis
+with <code>sigma = Inf</code> stays without selection whatever its factor. The factor is that of the
+site and step in which the fitness is evaluated: the survival of a step with selection on
+survival, the fecundity of the adults of a step with the lottery, and the survival of the
+offspring in the site they reached with <code>recruitment = "viability"</code>. A constant factor
+\(s\) gives the run of <code>sigma</code> times \(s\) in <code>traits</code>, to the last bit. The
+<code>traits</code> of the output keep <code>sigma</code> as given, so that <code><a href="maladaptation.html">maladaptation()</a></code> and
+<code><a href="trait_change.html">trait_change()</a></code> do not read the factors.</p>
+<p><code>env_var_scale</code> multiplies the standard deviation of the environmental deviation
+\(\epsilon\): an individual that settles in site \(j\) at step \(t\) has
+\(\epsilon \sim N(0, s_{jt}^2 V_E)\) (with several traits, the
+whole matrix \(E\) is multiplied by \(s_{jt}^2\)). The deviation is drawn
+once, with the factor of the site and step of settlement, and kept for life: the
+microsite an offspring takes with selection on survival, the site in which it recruits
+with selection on fecundity (with <code>recruitment = "viability"</code>, the site in which it
+develops, before it is selected). The founders have the factors of step 1. The random
+draws are those of the run without the factors: with the same seed and no selection, the
+breeding values are the same.</p>
+<p><code>microsites</code> of <code><a href="individual_control.html">individual_control()</a></code> takes one number, one per site, or a matrix of
+sites x steps. With selection on fecundity, the lottery of step \(t\) fills the
+microsites of each site at that step. With selection on survival, the microsites of a
+step are those open to settlement in it; when those of a site fall below the number of
+its residents, the residents in excess are removed at the start of the step, before
+disturbance and survival, drawn at random whatever their phenotype, and counted in the
+<code>deaths</code> of <code>demography</code>. The microsites that close are then empty ones, drawn at random,
+and those that open when the number rises again are drawn among the closed ones, each
+with the environment it had (<code>microsite_sd</code>). <code>capacity</code>, at which births stop, is one
+number for all sites. <code>initial</code> is checked against the microsites of step 1.</p>
     </div>
     <div class="section level2">
     <h2 id="plasticity">Plasticity<a class="anchor" aria-label="anchor" href="#plasticity"></a></h2>

@@ -2,6 +2,36 @@
 
 ## comdynamite (development version)
 
+- [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md)
+  gains `omega_scale` and `env_var_scale`, and `microsites` of
+  [`individual_control()`](https://provetelab.org/comdynamite/reference/individual_control.md)
+  takes one number per site or a matrix of sites x steps, so that the
+  strength of stabilizing selection, the non-heritable variance and the
+  local population size (and so drift) can depend on the habitat
+  ([\#225](https://github.com/diogoprov/comdynamite/issues/225),
+  [\#226](https://github.com/diogoprov/comdynamite/issues/226),
+  [\#227](https://github.com/diogoprov/comdynamite/issues/227)). Each
+  follows the sites x steps pattern of `env_time` and `disturbance`.
+  `omega_scale` multiplies the width of the Gaussian fitness function
+  (`sigma`, or `omega`) at each site and step, wherever the fitness is
+  evaluated: the survival probability, the fecundity of the lottery and
+  the viability of `recruitment = "viability"`; with several traits it
+  is one matrix for every axis or a list with one per axis, and an axis
+  with `sigma = Inf` stays unselected. `env_var_scale` multiplies the
+  standard deviation of the environmental deviation, drawn once with the
+  factor of the site and step in which the individual settles
+  (`E_j = s_j^2 E`, the whole matrix with several traits), with the same
+  random draws as without it. With microsites per site, the lottery of a
+  step fills the microsites of each site at that step; with selection on
+  survival, the residents in excess of the microsites of a site are
+  removed at random at the start of the step, before disturbance and
+  survival, and counted as deaths. `initial` is checked against the
+  microsites of the first step. The defaults (`NULL`, one number of
+  microsites) give the same results as before for a seed, as do factors
+  of 1, and a constant `omega_scale` gives the run of `sigma` times it.
+  The criteria of the validation were fixed before implementing
+  (`data-raw/validation_site_scales.R`).
+
 - [`individual_control()`](https://provetelab.org/comdynamite/reference/individual_control.md)
   gains `recruitment` for
   [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md)

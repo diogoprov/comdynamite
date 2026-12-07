@@ -48,7 +48,13 @@ individual_control(
 - microsites:
 
   Number of microsites of each site, the most individuals it can hold:
-  one whole number, 1 or more.
+  whole numbers of 1 or more, as one value for all sites, a vector with
+  one per site, or a matrix with one row per site and at least as many
+  columns as steps, for microsites that change in time. With
+  `selection = "survival"`, residents in excess of the microsites of a
+  step are removed at random at its start. See the section Selection,
+  environmental variance and microsites by site and step of
+  [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md).
 
 - capacity:
 

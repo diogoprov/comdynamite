@@ -120,8 +120,12 @@ explicit <code>loci</code>, her whole genotype (see the section Inheritance of
 
 
 <dt id="arg-microsites">microsites<a class="anchor" aria-label="anchor" href="#arg-microsites"></a></dt>
-<dd><p>Number of microsites of each site, the most individuals it can hold: one
-whole number, 1 or more.</p></dd>
+<dd><p>Number of microsites of each site, the most individuals it can hold:
+whole numbers of 1 or more, as one value for all sites, a vector with one per site, or a
+matrix with one row per site and at least as many columns as steps, for microsites that
+change in time. With <code>selection = "survival"</code>, residents in excess of the microsites of
+a step are removed at random at its start. See the section Selection, environmental
+variance and microsites by site and step of <code><a href="simulate_individuals.html">simulate_individuals()</a></code>.</p></dd>
 
 
 <dt id="arg-capacity">capacity<a class="anchor" aria-label="anchor" href="#arg-capacity"></a></dt>

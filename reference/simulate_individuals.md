@@ -29,7 +29,9 @@ simulate_individuals(
   control = individual_control(),
   pool_from = NULL,
   env = NULL,
-  env_time = NULL
+  env_time = NULL,
+  omega_scale = NULL,
+  env_var_scale = NULL
 )
 ```
 
@@ -62,8 +64,9 @@ simulate_individuals(
 
   Matrix (sites x species) with the whole number of individuals of each
   species in each site at the start, with species names in its columns;
-  no site may hold more individuals than `microsites`. There are no
-  seeds from outside: species absent from `initial` never appear.
+  no site may hold more individuals than its `microsites` at the first
+  step. There are no seeds from outside: species absent from `initial`
+  never appear.
 
 - dispersal:
 
@@ -128,6 +131,26 @@ simulate_individuals(
   (or an array of sites x steps x axes). `NULL` (the default) for an
   environment constant in time. See the section Environment in time.
 
+- omega_scale:
+
+  Optional factors on the width of the fitness function by site and
+  step: a numeric matrix with one row per site and at least `n_steps`
+  columns, of finite numbers greater than 0, which multiply `sigma` (or
+  `omega`) at that site and step. With several axes, one matrix for
+  every axis, or a list with one matrix per axis, named with the axes
+  (or an array of sites x steps x axes). `NULL` (the default) for none.
+  See the section Selection, environmental variance and microsites by
+  site and step.
+
+- env_var_scale:
+
+  Optional factors on the standard deviation of the environmental
+  deviation by site and step: a numeric matrix with one row per site and
+  at least `n_steps` columns, of finite numbers greater than 0. An
+  individual that settles in a site at a step has the environmental
+  variance `env_var` times the square of the factor. `NULL` (the
+  default) for none. See the same section.
+
 ## Value
 
 An `mc_sim` object, as from
@@ -135,7 +158,9 @@ An `mc_sim` object, as from
 a list with `abundance` (sites x species at the last step), `history`
 (sites x species x recorded steps, or `NULL` without `record_steps`),
 `record_steps`, `n_steps`, the `landscape`, `traits`, `dispersal`,
-`disturbance` and `control` used, `tree` when the traits carry one, and
+`disturbance` and `control` used, the `microsites` as given,
+`omega_scale` and `env_var_scale` when they were given, `tree` when the
+traits carry one, and
 
 - `evolution`: a list with the mean breeding value of each population at
   the last step (`genetic`) and at `record_steps` (`history`), the
@@ -438,6 +463,62 @@ landscape, with one column per axis of the niche. With `env_time`, the
 environment of step 1 is its first column. In the output, `environment`,
 `environment_history` and `since_change` of `evolution` follow the
 environment of each step.
+
+## Selection, environmental variance and microsites by site and step
+
+By default the width of the fitness function, the environmental variance
+and the number of microsites are the same in every site and step. Three
+settings let them depend on the habitat, each as a matrix with one row
+per site and at least `n_steps` columns, as `env_time` and
+`disturbance`.
+
+`omega_scale` multiplies the width of the fitness function: at site
+\\j\\ and step \\t\\ the width is \\\sigma s\_{jt}\\, with \\\sigma\\ of
+the species (or `omega` of
+[`individual_control()`](https://provetelab.org/comdynamite/reference/individual_control.md)).
+With several traits, one matrix applies to every axis, and a list with
+one matrix per axis, named with the axes (or an array of sites x steps x
+axes), gives each axis its factors; with
+[`niche_correlation()`](https://provetelab.org/comdynamite/reference/niche_correlation.md),
+the factors multiply the breadths \\D\\ of \\\Omega = D R D\\. An axis
+with `sigma = Inf` stays without selection whatever its factor. The
+factor is that of the site and step in which the fitness is evaluated:
+the survival of a step with selection on survival, the fecundity of the
+adults of a step with the lottery, and the survival of the offspring in
+the site they reached with `recruitment = "viability"`. A constant
+factor \\s\\ gives the run of `sigma` times \\s\\ in `traits`, to the
+last bit. The `traits` of the output keep `sigma` as given, so that
+[`maladaptation()`](https://provetelab.org/comdynamite/reference/maladaptation.md)
+and
+[`trait_change()`](https://provetelab.org/comdynamite/reference/trait_change.md)
+do not read the factors.
+
+`env_var_scale` multiplies the standard deviation of the environmental
+deviation \\\epsilon\\: an individual that settles in site \\j\\ at step
+\\t\\ has \\\epsilon \sim N(0, s\_{jt}^2 V_E)\\ (with several traits,
+the whole matrix \\E\\ is multiplied by \\s\_{jt}^2\\). The deviation is
+drawn once, with the factor of the site and step of settlement, and kept
+for life: the microsite an offspring takes with selection on survival,
+the site in which it recruits with selection on fecundity (with
+`recruitment = "viability"`, the site in which it develops, before it is
+selected). The founders have the factors of step 1. The random draws are
+those of the run without the factors: with the same seed and no
+selection, the breeding values are the same.
+
+`microsites` of
+[`individual_control()`](https://provetelab.org/comdynamite/reference/individual_control.md)
+takes one number, one per site, or a matrix of sites x steps. With
+selection on fecundity, the lottery of step \\t\\ fills the microsites
+of each site at that step. With selection on survival, the microsites of
+a step are those open to settlement in it; when those of a site fall
+below the number of its residents, the residents in excess are removed
+at the start of the step, before disturbance and survival, drawn at
+random whatever their phenotype, and counted in the `deaths` of
+`demography`. The microsites that close are then empty ones, drawn at
+random, and those that open when the number rises again are drawn among
+the closed ones, each with the environment it had (`microsite_sd`).
+`capacity`, at which births stop, is one number for all sites. `initial`
+is checked against the microsites of step 1.
 
 ## Plasticity
 
