@@ -560,10 +560,72 @@ individuals_evolution_mv <- function(st, run) {
   # the mean plastic part of each population, which with plasticity during development is not
   # the response to the environment of the step
   if (gen$plastic_on) evolution["plastic_history"] <- list(if (recorded) rec$plastic)
+  evolution <- c(evolution, individuals_canalized_fields(st, run))
   if (gen$n_loci > 0L) {
     evolution$allele_frequency <- individuals_frequencies(st, run$patch, run$sp, run$geno)
   }
   list(evolution = evolution, abundance = pop$n)
+}
+
+#' the part of the phenotype that canalization adds to the breeding value and the plastic
+#' part, by population (sites x species, or sites x species x traits; NA where absent), from
+#' the site (`patch`), species (`sp`), breeding value (`a`) and plastic part (`pl`, or NULL)
+#' of each individual and the share `ck` = 1 - kappa and shift `cs` = kappa x target of its
+#' site and step of development. The canalized phenotype without the environmental deviation
+#' is ck (a + pl) + cs, so that `offset` is the mean of (ck - 1) (a + pl) + cs, non-heritable
+#' as the plastic part is, and `keep2` the mean of ck^2, the factor by which the variance
+#' expressed around the mean shrinks. Zero and one, to the last bit, with kappa = 0
+#' @noRd
+individuals_canalized <- function(st, patch, sp, a, pl, ck, cs) {
+  mv <- st$gen$mv
+  q <- if (mv) st$gen$q else 1L
+  mk <- st$m * st$k
+  g <- (sp - 1L) * st$m + patch
+  n <- tabulate(g, mk)
+  at <- which(n > 0L)
+  u <- if (is.null(pl)) a else a + pl
+  mean_of <- function(x) {
+    out <- matrix(NA_real_, mk, q)
+    if (length(at)) out[at, ] <- rowsum(x, g) / n[at]
+    out
+  }
+  shape <- function(v) {
+    if (!mv) return(matrix(v, st$m, st$k, dimnames = st$labels))
+    array(v, c(st$m, st$k, q), dimnames = c(st$labels, list(st$gen$axes)))
+  }
+  list(offset = shape(mean_of((ck - 1) * u + cs)), keep2 = shape(mean_of(ck^2)))
+}
+
+#' the elements that a run of simulate_individuals() with `canalization` adds to its
+#' `evolution` (none without it, so that such a run keeps the elements it had): the mean
+#' canalization offset of each population and the mean of (1 - kappa)^2, at the last step
+#' and at the recorded steps (see individuals_canalized())
+#' @noRd
+individuals_canalized_fields <- function(st, run) {
+  if (is.null(st$canal)) return(NULL)
+  recorded <- length(st$record_steps) > 0
+  end <- individuals_canalized(st, run$patch, run$sp, run$a, run$pl, run$ck, run$cs)
+  list(canalized = end$offset, canalized_history = if (recorded) run$rec$canalized,
+       canalized_keep2 = end$keep2,
+       canalized_keep2_history = if (recorded) run$rec$keep2)
+}
+
+#' does the evolutionary state `ev` carry the canalization offset of each population
+#' (`canalized`, from simulate_individuals() with `canalization`)?
+#' @noRd
+canalized_recorded <- function(ev) "canalized" %in% names(ev)
+
+#' the element `name` of the evolutionary state `ev` at the recorded step `label`, from its
+#' history `<name>_history` (sites x species x steps, or with several traits sites x species
+#' x traits x steps), as the matrix or array of one step
+#' @noRd
+canalized_at <- function(ev, name, label) {
+  h <- ev[[paste0(name, "_history")]]
+  if (length(dim(h)) == 3) {
+    return(matrix(h[, , label], dim(h)[1], dimnames = dimnames(h)[1:2]))
+  }
+  p <- h[, , , label, drop = FALSE]
+  array(p, dim(p)[1:3], dimnames(p)[1:3])
 }
 
 #' does the evolutionary state `ev` of a simulation carry the mean plastic part of each
