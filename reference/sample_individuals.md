@@ -28,7 +28,11 @@ sample_individuals(
   session_sd = 0,
   visits = 1,
   session = c("step", "visit"),
-  oracle = FALSE
+  oracle = FALSE,
+  measurement_var = 0,
+  measurement_icc = NULL,
+  replicates = 1,
+  true_trait = FALSE
 )
 ```
 
@@ -202,10 +206,13 @@ sample_individuals(
   snapshot, so that an individual can be measured in two visits. The
   trait is the phenotype of the individual, plus a normal error of
   standard deviation `intraspecific_sd` when this is given (one value or
-  one per trait) and the error of `session_sd`. `local_adaptation`,
-  `population_sd`, `displacement`, `displacement_width`, `env`, `cover`,
-  `founder_sd`, `monopolization` and `gene_flow` must keep their
-  defaults.
+  one per trait) and the error of `session_sd`; for a measurement error
+  with replicates or a repeatability, use `measurement_var` or
+  `measurement_icc` instead (the error of `intraspecific_sd` is drawn
+  once per individual and counts as part of its true trait).
+  `local_adaptation`, `population_sd`, `displacement`,
+  `displacement_width`, `env`, `cover`, `founder_sd`, `monopolization`
+  and `gene_flow` must keep their defaults.
 
 - session_sd:
 
@@ -229,9 +236,14 @@ sample_individuals(
 - session:
 
   What shares the error of `session_sd`: `"step"` (the default), all the
-  individuals of a date, at every site; or `"visit"`, the individuals of
+  individuals of a date, at every site; `"visit"`, the individuals of
   one visit to one site at one step (every species measured then), as
-  when each visit to a pond is a field session.
+  when each visit to a pond is a field session; or a vector of session
+  labels, one per site (named with the sites in any order, or unnamed in
+  their order), as when each group of ponds is measured by one observer
+  or on one day: the sites with the same label then share one shift per
+  date (`step`) and trait, in every visit of that date, and get another
+  at each date.
 
 - oracle:
 
@@ -242,8 +254,47 @@ sample_individuals(
   the natal site of the individual (see the value of
   [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md)),
   one column per trait where the snapshot has one (as
-  `oracle_breeding_value_<trait>`). `FALSE` by default; `TRUE` with
-  another `source` is an error.
+  `oracle_breeding_value_<trait>`). It also adds the true traits (see
+  `true_trait`). `FALSE` by default; `TRUE` with another `source` is an
+  error.
+
+- measurement_var:
+
+  Variance of the measurement error: an independent normal error added
+  to each measurement (each row), after the error of `session_sd`. One
+  value or one per trait, finite and not negative; 0 (the default) for
+  none. `intraspecific_sd` is not a measurement error here: its
+  variation belongs to the individual, is shared by its `replicates` and
+  is part of the true trait.
+
+- measurement_icc:
+
+  Repeatability of the measurements, as an alternative to
+  `measurement_var` (giving both is an error): one value or one per
+  trait, greater than 0 and up to 1. The error variance of trait \\k\\
+  is then \\P_k (1 - r_k) / r_k\\, with \\r_k\\ the repeatability and
+  \\P_k\\ the variance of the true trait within populations (a species
+  in a site at a date), pooled over the populations of the call (all
+  dates and visits) and estimated from the individuals sampled, before
+  any error; the variances used are in the attribute `"measurement_var"`
+  of the result. It needs a population with two or more individuals.
+  `NULL` (the default) for none.
+
+- replicates:
+
+  Number of measurements of each individual. With more than 1, each
+  individual gets that many consecutive rows, numbered in a column
+  `replicate`, which share the true trait and the error of `session_sd`
+  and have independent measurement errors (without `measurement_var` or
+  `measurement_icc` they are equal). One whole number, 1 (the default)
+  or more.
+
+- true_trait:
+
+  Should the result also have the true value of each trait, before the
+  error of `session_sd` and the measurement error? `TRUE` adds a column
+  `true_<trait>` for each trait (`true_trait` with one trait);
+  `oracle = TRUE` adds them too. `FALSE` by default.
 
 ## Value
 
@@ -265,6 +316,14 @@ one column per trait named after its axis, with the trait names in the
 attribute `"traits"`; then the `oracle_` columns with `oracle = TRUE`.
 The attribute `"shortfall"` lists the populations with fewer individuals
 than asked.
+
+For every source, `replicates` above 1 adds a column `replicate` after
+`individual` (and one row per measurement), and `true_trait = TRUE` (or
+`oracle = TRUE`) adds the columns `true_<trait>` at the end. The trait
+columns then hold the measurements: the true trait, plus the error of
+the session, plus the measurement error, drawn in this order. With
+`measurement_icc`, the attribute `"measurement_var"` has the error
+variance of each trait.
 
 ## Details
 
@@ -541,4 +600,11 @@ head(dates)
 #> 4                   40                3               2             site1
 #> 5                   40                4               2             site1
 #> 6                   40                6               1             site1
+#>   true_trait
+#> 1   49.02625
+#> 2   50.59903
+#> 3   49.84529
+#> 4   48.13303
+#> 5   51.51724
+#> 6   47.57160
 ```

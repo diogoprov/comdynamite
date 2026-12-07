@@ -111,7 +111,8 @@ fate of the individuals rather than from equations for the mean. The output has 
 <span>  env <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  env_time <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  omega_scale <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  env_var_scale <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  env_var_scale <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  canalization <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -213,18 +214,30 @@ deviation by site and step: a numeric matrix with one row per site and at least
 site at a step has the environmental variance <code>env_var</code> times the square of the factor.
 <code>NULL</code> (the default) for none. See the same section.</p></dd>
 
+
+<dt id="arg-canalization">canalization<a class="anchor" aria-label="anchor" href="#arg-canalization"></a></dt>
+<dd><p>Optional canalization of the phenotype by site and step
+(\(\kappa\)): a numeric matrix with one row per site and at least <code>n_steps</code>
+columns, of numbers from 0 and less than 1, the share of the deviation of the phenotype
+from the environment of the site that development removes. With several axes, one
+matrix for every axis, or a list with one matrix per axis, named with the axes (or an
+array of sites x steps x axes). <code>NULL</code> (the default) for none. See the section
+Canalization.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An <code>mc_sim</code> object, as from <code><a href="simulate_metacommunity.html">simulate_metacommunity()</a></code>: a list with <code>abundance</code>
 (sites x species at the last step), <code>history</code> (sites x species x recorded steps, or <code>NULL</code>
 without <code>record_steps</code>), <code>record_steps</code>, <code>n_steps</code>, the <code>landscape</code>, <code>traits</code>, <code>dispersal</code>,
-<code>disturbance</code> and <code>control</code> used, the <code>microsites</code> as given, <code>omega_scale</code> and
-<code>env_var_scale</code> when they were given, <code>tree</code> when the traits carry one, and</p><ul><li><p><code>evolution</code>: a list with the mean breeding value of each population at the last step
+<code>disturbance</code> and <code>control</code> used, the <code>microsites</code> as given, <code>omega_scale</code>,
+<code>env_var_scale</code> and <code>canalization</code> when they were given, <code>tree</code> when the traits carry
+one, and</p><ul><li><p><code>evolution</code>: a list with the mean breeding value of each population at the last step
 (<code>genetic</code>) and at <code>record_steps</code> (<code>history</code>), the variance of the breeding values among
 its individuals (\(n - 1\) in the denominator; <code>genetic_variance</code> and
 <code>variance_history</code>; <code>NA</code> for fewer than two individuals), the mean phenotype
-(<code>phenotype</code>), the mean plastic part (<code>plastic</code>, zero without plasticity; with it,
+(<code>phenotype</code>; with <code>canalization</code>, the canalized one), the mean plastic part
+(<code>plastic</code>, zero without plasticity; with it,
 also <code>plastic_history</code> at <code>record_steps</code>), the environment (<code>environment</code>,
 <code>environment_history</code> and <code>since_change</code>, which follow <code>env_time</code>, and <code>reference</code>,
 which with plasticity is \(E_0\)) and the <code>settings</code>;
@@ -240,7 +253,8 @@ and <code>deaths</code>; with selection on fecundity, also <code>offspring</code
 <code>record_steps</code>;</p></li>
 <li><p><code>individuals</code>: with <code>snapshots = TRUE</code>, a list with one data frame per recorded step,
 one row per individual, with its <code>id</code> (an integer that no other individual of the run
-takes), <code>site</code>, <code>species</code>, <code>breeding_value</code>, <code>phenotype</code> and <code>microsite_env</code> (the
+takes), <code>site</code>, <code>species</code>, <code>breeding_value</code>, <code>phenotype</code> (with <code>canalization</code>, the
+canalized phenotype, which selection sees) and <code>microsite_env</code> (the
 environment of its microsite; with selection on fecundity, that of its site), with
 plasticity also <code>plastic</code> (its plastic part), and its
 realised fitness over the next time step: with selection on survival, <code>survived</code>
@@ -533,6 +547,54 @@ connectivity and environment, therefore differ between the settings.</p>
 the means of the breeding values, of the plastic parts and of the phenotypes of the
 individuals of each population, and <code>plastic_history</code> keeps the mean plastic part at the
 recorded steps, which <code><a href="maladaptation.html">maladaptation()</a></code> and <code><a href="trait_change.html">trait_change()</a></code> read.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="canalization">Canalization<a class="anchor" aria-label="anchor" href="#canalization"></a></h2>
+
+
+<p>Plasticity moves the mean phenotype of a site but leaves the variation that is expressed
+as it is. With <code>canalization</code>, development is buffered: the phenotype of an individual
+that develops in site \(j\) at step \(t\) is pulled towards the target
+\(\theta_{jt}\), the environment of the site on that axis (the optimum of the
+fitness function there),
+$$z = \theta_{jt} + (1 - \kappa_{jt}) (a + b (e - E_0) + \epsilon -
+\theta_{jt}),$$
+with \(\kappa_{jt}\) from 0 (none, the model without it) to less than 1,
+given by site and step as <code>omega_scale</code> is. This \(z\) is the phenotype that
+selection sees in every life cycle (survival, fecundity and the weights of the fathers,
+viability of the offspring) and the one recorded in the snapshots and in <code>phenotype</code> of
+<code>evolution</code>. The deviations from the target, genetic and environmental, shrink by
+\(1 - \kappa\): the phenotypic variance expressed within a site is
+\((1 - \kappa)^2 (V_A + V_E)\), and a displacement of the mean
+from the target shrinks by the same factor. The breeding value is not changed, so that
+the response to selection falls because less genetic variance is expressed: for
+individuals canalized towards their mean breeding value and then selected by a Gaussian
+fitness of width \(\omega\) whose optimum is at a distance \(D\) from it,
+the mean breeding value changes by \((1 - \kappa) G D / (\omega^2 + (1 - \kappa)^2
+P)\) in a generation, with \(P = G +
+V_E\).</p>
+<p>The site and step \(j, t\) are those of development, which follow <code>plasticity</code>
+of <code><a href="individual_control.html">individual_control()</a></code>, and the target and \(\kappa\) are then kept for
+life except with <code>"labile"</code>: with <code>"developmental"</code>, and without plasticity, the site in
+which the individual settles at the step in which it settles (the first step for the
+founders; with <code>recruitment = "viability"</code>, the site the offspring reached, where it is
+selected with that phenotype); with <code>"natal"</code>, the site of its mother at the step of its
+birth; with <code>"labile"</code>, its site at each step, so that the phenotype follows the
+environment and \(\kappa\) of the step. With selection on survival the target
+is the environment of the site, without the deviation of the microsite
+(<code>microsite_sd</code>), which the plastic part does follow. After a change of the environment,
+an individual canalized during development keeps the target of the environment in which
+it developed, which is then not the optimum.</p>
+<p>With several traits, one matrix applies to every axis, and a list with one matrix per
+axis, named with the axes (or an array of sites x steps x axes), gives each axis its
+\(\kappa\); each trait is pulled towards the environment of its axis. No random
+draw is added or moved: with the same seed and no selection, the breeding values are
+those of the run without <code>canalization</code>, and a matrix of zeros gives that run to the
+last bit. In the snapshots, <code>plastic</code> remains the plastic part \(b (e - E_0)\) before canalization, as do <code>plastic</code> and <code>plastic_history</code> of <code>evolution</code>.
+<code><a href="maladaptation.html">maladaptation()</a></code>, <code><a href="trait_change.html">trait_change()</a></code> and <code><a href="sample_individuals.html">sample_individuals()</a></code> from the means of the
+populations take the phenotype as the breeding value plus the plastic part, and so do
+not see the canalization: the canalized phenotypes are in the snapshots
+(<code>source = "snapshot"</code> of <code><a href="sample_individuals.html">sample_individuals()</a></code>) and in <code>phenotype</code> of <code>evolution</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="several-traits">Several traits<a class="anchor" aria-label="anchor" href="#several-traits"></a></h2>

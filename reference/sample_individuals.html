@@ -102,7 +102,11 @@ T-statistics of Violle et al. (2012) (<code><a href="tstats.html">tstats()</a></
 <span>  session_sd <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  visits <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  session <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"step"</span>, <span class="st">"visit"</span><span class="op">)</span>,</span>
-<span>  oracle <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  oracle <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  measurement_var <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  measurement_icc <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  replicates <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  true_trait <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -247,7 +251,9 @@ listed in the attribute <code>"shortfall"</code> of the result (a data frame wit
 from the same snapshot, so that an individual can be measured in two visits. The trait
 is the phenotype of the individual, plus a normal error of standard deviation
 <code>intraspecific_sd</code> when this is given (one value or one per trait) and the error of
-<code>session_sd</code>. <code>local_adaptation</code>, <code>population_sd</code>, <code>displacement</code>,
+<code>session_sd</code>; for a measurement error with replicates or a repeatability, use
+<code>measurement_var</code> or <code>measurement_icc</code> instead (the error of <code>intraspecific_sd</code> is
+drawn once per individual and counts as part of its true trait). <code>local_adaptation</code>, <code>population_sd</code>, <code>displacement</code>,
 <code>displacement_width</code>, <code>env</code>, <code>cover</code>, <code>founder_sd</code>, <code>monopolization</code> and <code>gene_flow</code>
 must keep their defaults.</p></dd>
 
@@ -271,9 +277,12 @@ means do not change between visits of the same step, and the result gets a colum
 
 <dt id="arg-session">session<a class="anchor" aria-label="anchor" href="#arg-session"></a></dt>
 <dd><p>What shares the error of <code>session_sd</code>: <code>"step"</code> (the default), all the
-individuals of a date, at every site; or <code>"visit"</code>, the individuals of one visit to one
+individuals of a date, at every site; <code>"visit"</code>, the individuals of one visit to one
 site at one step (every species measured then), as when each visit to a pond is a field
-session.</p></dd>
+session; or a vector of session labels, one per site (named with the sites in any
+order, or unnamed in their order), as when each group of ponds is measured by one
+observer or on one day: the sites with the same label then share one shift per date
+(<code>step</code>) and trait, in every visit of that date, and get another at each date.</p></dd>
 
 
 <dt id="arg-oracle">oracle<a class="anchor" aria-label="anchor" href="#arg-oracle"></a></dt>
@@ -283,7 +292,43 @@ the breeding value, the plastic part (with plasticity), the environment of the m
 the realised fitness and the natal site of the individual (see the value of
 <code><a href="simulate_individuals.html">simulate_individuals()</a></code>),
 one column per trait where the snapshot has one (as <code>oracle_breeding_value_&lt;trait&gt;</code>).
-<code>FALSE</code> by default; <code>TRUE</code> with another <code>source</code> is an error.</p></dd>
+It also adds the true traits (see <code>true_trait</code>). <code>FALSE</code> by default; <code>TRUE</code> with
+another <code>source</code> is an error.</p></dd>
+
+
+<dt id="arg-measurement-var">measurement_var<a class="anchor" aria-label="anchor" href="#arg-measurement-var"></a></dt>
+<dd><p>Variance of the measurement error: an independent normal error
+added to each measurement (each row), after the error of <code>session_sd</code>. One value or one
+per trait, finite and not negative; 0 (the default) for none. <code>intraspecific_sd</code> is not
+a measurement error here: its variation belongs to the individual, is shared by its
+<code>replicates</code> and is part of the true trait.</p></dd>
+
+
+<dt id="arg-measurement-icc">measurement_icc<a class="anchor" aria-label="anchor" href="#arg-measurement-icc"></a></dt>
+<dd><p>Repeatability of the measurements, as an alternative to
+<code>measurement_var</code> (giving both is an error): one value or one per trait, greater than 0
+and up to 1. The error variance of trait \(k\) is then
+\(P_k (1 - r_k) / r_k\), with \(r_k\) the repeatability and
+\(P_k\) the variance of the true trait within populations (a species in a site at a
+date), pooled over the populations of the call (all dates and visits) and estimated
+from the individuals sampled, before any error; the variances used are in the attribute
+<code>"measurement_var"</code> of the result. It needs a population with two or more individuals.
+<code>NULL</code> (the default) for none.</p></dd>
+
+
+<dt id="arg-replicates">replicates<a class="anchor" aria-label="anchor" href="#arg-replicates"></a></dt>
+<dd><p>Number of measurements of each individual. With more than 1, each
+individual gets that many consecutive rows, numbered in a column <code>replicate</code>, which
+share the true trait and the error of <code>session_sd</code> and have independent measurement
+errors (without <code>measurement_var</code> or <code>measurement_icc</code> they are equal). One whole
+number, 1 (the default) or more.</p></dd>
+
+
+<dt id="arg-true-trait">true_trait<a class="anchor" aria-label="anchor" href="#arg-true-trait"></a></dt>
+<dd><p>Should the result also have the true value of each trait, before the
+error of <code>session_sd</code> and the measurement error? <code>TRUE</code> adds a column <code>true_&lt;trait&gt;</code> for
+each trait (<code>true_trait</code> with one trait); <code>oracle = TRUE</code> adds them too. <code>FALSE</code> by
+default.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -302,6 +347,12 @@ number of individuals of its population in the snapshot) and <code>trait</code> 
 or, with several traits, one column per trait named after its axis, with the trait names
 in the attribute <code>"traits"</code>; then the <code>oracle_</code> columns with <code>oracle = TRUE</code>. The
 attribute <code>"shortfall"</code> lists the populations with fewer individuals than asked.</p>
+<p>For every source, <code>replicates</code> above 1 adds a column <code>replicate</code> after <code>individual</code>
+(and one row per measurement), and <code>true_trait = TRUE</code> (or <code>oracle = TRUE</code>) adds the
+columns <code>true_&lt;trait&gt;</code> at the end. The trait columns then hold the measurements: the
+true trait, plus the error of the session, plus the measurement error, drawn in this
+order. With <code>measurement_icc</code>, the attribute <code>"measurement_var"</code> has the error variance
+of each trait.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -523,6 +574,13 @@ perspectives on monopolization and priority effects. <em>Trends in Ecology &amp;
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4                   40                3               2             site1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5                   40                4               2             site1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6                   40                6               1             site1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   true_trait</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   49.02625</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   50.59903</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3   49.84529</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4   48.13303</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5   51.51724</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6   47.57160</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

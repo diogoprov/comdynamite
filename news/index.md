@@ -2,6 +2,36 @@
 
 ## comdynamite (development version)
 
+- [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md)
+  gains `canalization`, for canalizing plasticity
+  ([\#231](https://github.com/diogoprov/comdynamite/issues/231)): a
+  matrix of sites x steps of `kappa` from 0 and less than 1 (with
+  several traits, also a list with one matrix per axis or an array of
+  sites x steps x axes, as `omega_scale`). The phenotype of an
+  individual that develops in site j at step t is pulled towards the
+  environment of the site,
+  `z = theta_jt + (1 - kappa_jt) (a + plastic + epsilon - theta_jt)`, so
+  that the phenotypic variance expressed within a site is
+  `(1 - kappa)^2 (V_A + V_E)` and can depend on the habitat without
+  selection, drift or a scaled environmental variance. The canalized
+  phenotype is the one that selection sees in both life cycles and both
+  kinds of recruitment, and the one in the snapshots and in `phenotype`
+  of `evolution`; the breeding values are not changed, so that the
+  response to selection falls with `kappa`. The site and step of
+  development follow `plasticity` of
+  [`individual_control()`](https://provetelab.org/comdynamite/reference/individual_control.md)
+  (`"developmental"`, and without plasticity: settlement; `"natal"`: the
+  site of the mother at birth; `"labile"`: the site at each step).
+  `plastic` stays the plastic part before canalization, and
+  [`maladaptation()`](https://provetelab.org/comdynamite/reference/maladaptation.md),
+  [`trait_change()`](https://provetelab.org/comdynamite/reference/trait_change.md)
+  and
+  [`sample_individuals()`](https://provetelab.org/comdynamite/reference/sample_individuals.md)
+  from the population means do not see the canalization. No random draw
+  is added or moved: `NULL` (the default) and a matrix of zeros give the
+  same results as before for a seed. The criteria of the validation were
+  fixed before implementing (`data-raw/validation_canalization.R`).
+
 - The snapshots of
   [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md)
   (`snapshots = TRUE` of
@@ -30,6 +60,31 @@
   founder frequency `p`, built without random numbers, with effects that
   sum to zero on each trait. The criteria of the validation of both were
   fixed before implementing (`data-raw/validation_natal_site.R`).
+
+- [`sample_individuals()`](https://provetelab.org/comdynamite/reference/sample_individuals.md)
+  gains measurement error and measurement sessions by groups of sites,
+  for every source
+  ([\#233](https://github.com/diogoprov/comdynamite/issues/233)).
+  `measurement_var` (one value or one per trait) is the variance of an
+  independent normal error added to each measurement; `measurement_icc`
+  gives it as a repeatability instead, the error variance of a trait
+  being `P (1 - icc) / icc`, with `P` the variance of the true trait
+  within populations, pooled over the populations of the call (the
+  variances used are in the attribute `"measurement_var"`). `replicates`
+  measures each individual several times (rows numbered in a column
+  `replicate`, with the same true trait and session error and
+  independent measurement errors), so that the repeatability can be
+  estimated from a simulated sample as from field data. `session` also
+  takes a vector of session labels, one per site (named with the sites,
+  or in their order): the sites with the same label share one error of
+  `session_sd` per date and trait, as when each group of ponds is
+  measured by one observer. `true_trait = TRUE` (and `oracle = TRUE`
+  with `source = "snapshot"`) adds the true value of each trait, before
+  the session and measurement errors, in columns `true_<trait>`. The
+  measurement error is drawn after the session error, and with the
+  defaults samples are the same as before for a seed. The criteria of
+  the validation were fixed before implementing
+  (`data-raw/validation_measurement.R`).
 
 - [`sample_individuals()`](https://provetelab.org/comdynamite/reference/sample_individuals.md)
   gains `source = "snapshot"`, which takes the individuals themselves

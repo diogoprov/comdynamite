@@ -31,7 +31,8 @@ simulate_individuals(
   env = NULL,
   env_time = NULL,
   omega_scale = NULL,
-  env_var_scale = NULL
+  env_var_scale = NULL,
+  canalization = NULL
 )
 ```
 
@@ -151,6 +152,16 @@ simulate_individuals(
   variance `env_var` times the square of the factor. `NULL` (the
   default) for none. See the same section.
 
+- canalization:
+
+  Optional canalization of the phenotype by site and step (\\\kappa\\):
+  a numeric matrix with one row per site and at least `n_steps` columns,
+  of numbers from 0 and less than 1, the share of the deviation of the
+  phenotype from the environment of the site that development removes.
+  With several axes, one matrix for every axis, or a list with one
+  matrix per axis, named with the axes (or an array of sites x steps x
+  axes). `NULL` (the default) for none. See the section Canalization.
+
 ## Value
 
 An `mc_sim` object, as from
@@ -159,21 +170,22 @@ a list with `abundance` (sites x species at the last step), `history`
 (sites x species x recorded steps, or `NULL` without `record_steps`),
 `record_steps`, `n_steps`, the `landscape`, `traits`, `dispersal`,
 `disturbance` and `control` used, the `microsites` as given,
-`omega_scale` and `env_var_scale` when they were given, `tree` when the
-traits carry one, and
+`omega_scale`, `env_var_scale` and `canalization` when they were given,
+`tree` when the traits carry one, and
 
 - `evolution`: a list with the mean breeding value of each population at
   the last step (`genetic`) and at `record_steps` (`history`), the
   variance of the breeding values among its individuals (\\n - 1\\ in
   the denominator; `genetic_variance` and `variance_history`; `NA` for
-  fewer than two individuals), the mean phenotype (`phenotype`), the
-  mean plastic part (`plastic`, zero without plasticity; with it, also
-  `plastic_history` at `record_steps`), the environment (`environment`,
-  `environment_history` and `since_change`, which follow `env_time`, and
-  `reference`, which with plasticity is \\E_0\\) and the `settings`;
-  with `loci`, also `allele_frequency`, an array of sites x species x
-  loci with the frequency of allele 1 in each population at the last
-  step. `NA` where a population is absent;
+  fewer than two individuals), the mean phenotype (`phenotype`; with
+  `canalization`, the canalized one), the mean plastic part (`plastic`,
+  zero without plasticity; with it, also `plastic_history` at
+  `record_steps`), the environment (`environment`, `environment_history`
+  and `since_change`, which follow `env_time`, and `reference`, which
+  with plasticity is \\E_0\\) and the `settings`; with `loci`, also
+  `allele_frequency`, an array of sites x species x loci with the
+  frequency of allele 1 in each population at the last step. `NA` where
+  a population is absent;
 
 - `demography`: a matrix with one row per recorded step and the sums,
   over the steps since the previous record, of the number of `steps`,
@@ -187,8 +199,9 @@ traits carry one, and
 - `individuals`: with `snapshots = TRUE`, a list with one data frame per
   recorded step, one row per individual, with its `id` (an integer that
   no other individual of the run takes), `site`, `species`,
-  `breeding_value`, `phenotype` and `microsite_env` (the environment of
-  its microsite; with selection on fecundity, that of its site), with
+  `breeding_value`, `phenotype` (with `canalization`, the canalized
+  phenotype, which selection sees) and `microsite_env` (the environment
+  of its microsite; with selection on fecundity, that of its site), with
   plasticity also `plastic` (its plastic part), and its realised fitness
   over the next time step: with selection on survival, `survived`
   (`TRUE` if it is alive after the survival of that step) and
@@ -595,6 +608,65 @@ keeps the mean plastic part at the recorded steps, which
 and
 [`trait_change()`](https://provetelab.org/comdynamite/reference/trait_change.md)
 read.
+
+## Canalization
+
+Plasticity moves the mean phenotype of a site but leaves the variation
+that is expressed as it is. With `canalization`, development is
+buffered: the phenotype of an individual that develops in site \\j\\ at
+step \\t\\ is pulled towards the target \\\theta\_{jt}\\, the
+environment of the site on that axis (the optimum of the fitness
+function there), \$\$z = \theta\_{jt} + (1 - \kappa\_{jt}) (a + b (e -
+E_0) + \epsilon - \theta\_{jt}),\$\$ with \\\kappa\_{jt}\\ from 0 (none,
+the model without it) to less than 1, given by site and step as
+`omega_scale` is. This \\z\\ is the phenotype that selection sees in
+every life cycle (survival, fecundity and the weights of the fathers,
+viability of the offspring) and the one recorded in the snapshots and in
+`phenotype` of `evolution`. The deviations from the target, genetic and
+environmental, shrink by \\1 - \kappa\\: the phenotypic variance
+expressed within a site is \\(1 - \kappa)^2 (V_A + V_E)\\, and a
+displacement of the mean from the target shrinks by the same factor. The
+breeding value is not changed, so that the response to selection falls
+because less genetic variance is expressed: for individuals canalized
+towards their mean breeding value and then selected by a Gaussian
+fitness of width \\\omega\\ whose optimum is at a distance \\D\\ from
+it, the mean breeding value changes by \\(1 - \kappa) G D / (\omega^2 +
+(1 - \kappa)^2 P)\\ in a generation, with \\P = G + V_E\\.
+
+The site and step \\j, t\\ are those of development, which follow
+`plasticity` of
+[`individual_control()`](https://provetelab.org/comdynamite/reference/individual_control.md),
+and the target and \\\kappa\\ are then kept for life except with
+`"labile"`: with `"developmental"`, and without plasticity, the site in
+which the individual settles at the step in which it settles (the first
+step for the founders; with `recruitment = "viability"`, the site the
+offspring reached, where it is selected with that phenotype); with
+`"natal"`, the site of its mother at the step of its birth; with
+`"labile"`, its site at each step, so that the phenotype follows the
+environment and \\\kappa\\ of the step. With selection on survival the
+target is the environment of the site, without the deviation of the
+microsite (`microsite_sd`), which the plastic part does follow. After a
+change of the environment, an individual canalized during development
+keeps the target of the environment in which it developed, which is then
+not the optimum.
+
+With several traits, one matrix applies to every axis, and a list with
+one matrix per axis, named with the axes (or an array of sites x steps x
+axes), gives each axis its \\\kappa\\; each trait is pulled towards the
+environment of its axis. No random draw is added or moved: with the same
+seed and no selection, the breeding values are those of the run without
+`canalization`, and a matrix of zeros gives that run to the last bit. In
+the snapshots, `plastic` remains the plastic part \\b (e - E_0)\\ before
+canalization, as do `plastic` and `plastic_history` of `evolution`.
+[`maladaptation()`](https://provetelab.org/comdynamite/reference/maladaptation.md),
+[`trait_change()`](https://provetelab.org/comdynamite/reference/trait_change.md)
+and
+[`sample_individuals()`](https://provetelab.org/comdynamite/reference/sample_individuals.md)
+from the means of the populations take the phenotype as the breeding
+value plus the plastic part, and so do not see the canalization: the
+canalized phenotypes are in the snapshots (`source = "snapshot"` of
+[`sample_individuals()`](https://provetelab.org/comdynamite/reference/sample_individuals.md))
+and in `phenotype` of `evolution`.
 
 ## Several traits
 
