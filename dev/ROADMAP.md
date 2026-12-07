@@ -20,10 +20,8 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    (i) *Canalização nas funções de médias:* feito em 2026-12-07 (2zw, PR #244);
    `maladaptation()`, `trait_change()` e `sample_individuals()` das médias somam o offset de
    canalização à parte não herdável e escalam a variância por (1 − κ)².
-   (ii) *Loteria com vários traits no motor de populações.* `recruitment = "lottery"` ainda
-   recusa vários traits (`mc_check_lottery_evolution()`); foi o que obrigou a emenda de T2 em
-   2zu. Com ela, as comparações com o motor individual (que é sempre de microsítios) ficam com
-   a mesma demografia em um e vários traits.
+   (ii) *Loteria com vários traits no motor de populações:* feito em 2026-12-07 (2zx);
+   cada passo da loteria tem o análogo multivariado, e o T2 original de 2zu passa.
    (iii) *`capacity` por sítio e seleção de viabilidade soft no motor individual:* feito em
    2026-12-07 (2zy); `capacity` aceita valores por sítio e passo, e
    `recruitment = "soft_viability"` preenche os microsítios por sorteio ponderado pela fitness.
@@ -889,6 +887,18 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    sem resíduo, carga) passam. Implementado por subagente Fable, revisado. Limite: a variância
    expressa ignora a variância dos offsets entre indivíduos com κ ou θ diferentes (natal,
    imigrantes canalizados em outro ambiente).
+2zx. **Motor de populações: loteria com vários traits, feito em 2026-12-07** (item 00 (ii);
+   `data-raw/validation_lottery_mv.R`; critérios LM0 a LM4 commitados antes, 7feac5de).
+   Análogos multivariados de cada passo da loteria de um trait: deriva dos sobreviventes
+   N(0, G x/ν), sem deriva na seleção, fundadores sorteados uma vez no recrutamento, deriva dos
+   recrutas e média ponderada de sobreviventes e recrutas, classes de `"two_class"` depois da
+   loteria; `steps_per_generation` ≠ 1 continua erro, agora também com vários traits.
+   Implementado por subagente Fable, revisado. LM0 (um trait com loteria e vários traits com
+   Beverton-Holt idênticos, teste do pacote) passa; LM1 (dois traits reduzidos a um, 1e-12)
+   abundâncias idênticas, médias a 2,2e-16; LM2 (deriva, mortalidade 1, 10%; forma 0,1)
+   traço 1,045, forma 0,008; LM3 (mortalidade 0,5, contra rodadas de um trait) traço 1,023,
+   forma 0,033; LM4 (desenho de V7, 1%) fusão a ≤ 0,03% de d* e `"two_class"` a ≤ 0,04% da
+   recursão, o T2 original de 2zu.
 2zy. **Motor individual: `capacity` por sítio e viabilidade soft, feito em 2026-12-07** (item
    00 (iii)). (a) `capacity` de `individual_control()` aceita um valor, um por sítio ou matriz
    sítios × passos, lido como `microsites`; com seleção na sobrevivência o termo de densidade

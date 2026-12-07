@@ -18,6 +18,21 @@
   `"viability"` give the same runs as before. The criteria of the validation are in
   `data-raw/validation_individuals_capacity_soft.R`.
 
+- `simulate_metacommunity()` accepts `recruitment = "lottery"` with several traits (a list
+  of `traits`, one per niche axis, with `evolution`), which stopped with an error before.
+  Each step of the lottery with one trait has its multivariate analogue: the adults that
+  survive are a sample of the adults and their means drift by `N(0, G x / ne_ratio)`, with
+  `x = 1 / survivors - 1 / adults`; selection acts on the offspring without drift; the
+  recruits are a sample of the offspring and their means drift by
+  `N(0, G / (ne_ratio recruits))`; populations founded by immigrants are sampled once, when
+  they recruit, with the variance among their sources added by trait; and the new means are
+  those of survivors and recruits weighted by their numbers.
+  `immigrant_selection = "two_class"` is available with it. As with one trait,
+  `steps_per_generation` must be 1 with a lottery (overlapping generations come from
+  `mortality`), and `mutation_var` remains unavailable with several traits. Runs with one
+  trait, and runs with several traits and Beverton-Holt recruitment, give the same results
+  as before.
+
 - The articles of the website were reorganised from 29 pages into 16, in five menus (Get
   started, Analyse data, Simulate, Case studies, Validation). The six replications of
   published models and the validation of the methods of Leibold et al. (2010) and Peres-Neto
