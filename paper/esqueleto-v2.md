@@ -216,7 +216,7 @@ seção nova na vignette("abc")).
   vignette; 10.000 corridas por modelo, 200 pseudo-observações, 500 árvores (94 min em 16 núcleos).
 - As quatro hipóteses falharam:
   - H-E1 (nicho fixo × que evolui distinguível, erro ≤ 0,20): erro out-of-bag 0,36;
-  - H-E2 (G recuperável: R² ≥ 0,5 e cobertura 0,85–0,95): R² 0,29, cobertura 0,92;
+  - H-E2 (G recuperável: R² ≥ 0,5 e cobertura 0,85–0,95): R² 0,29, cobertura 0,91;
   - H-E3 (algum modelo com probabilidade ≥ 0,75 nos dados): o maior é competição com nicho que
     evolui, 0,59 (271 de 500 árvores; 218 para competição com nicho fixo);
   - H-E4 (evolução remove o desajuste do MPD, p ≥ 0,05 nas duas cidades): p = 0,000 em Campo

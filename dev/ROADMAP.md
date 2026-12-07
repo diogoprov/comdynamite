@@ -905,7 +905,7 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    ou evoluindo por `evolution_control(genetic_var = G, env_var = 4)`, log10 G ~ U(-1, 2,5));
    10.000 corridas por modelo, 200 pseudo-observações, 500 árvores, 94 min em 16 núcleos. As
    quatro falham. H-E1 (erro da escolha entre nicho fixo e que evolui ≤ 0,20): 0,36. H-E2 (log10
-   G com R² ≥ 0,5 e cobertura 0,85 a 0,95): R² 0,29, cobertura 0,92. H-E3 (um dos quatro modelos
+   G com R² ≥ 0,5 e cobertura 0,85 a 0,95): R² 0,29, cobertura 0,91. H-E3 (um dos quatro modelos
    com probabilidade ≥ 0,75 nos dados): o maior é competição com nicho que evolui, 0,59;
    indefinido. H-E4 (MPD com p ≥ 0,05 nas duas cidades sob nicho que evolui): 0,000 e 0,008.
    Competição contra ausência de competição segue fácil (os erros entre os quatro modelos são
