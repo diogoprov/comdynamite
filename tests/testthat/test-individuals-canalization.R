@@ -41,8 +41,11 @@ cz_torus <- function(mode, two = FALSE, seed = 11, ...) {
                                   plasticity = c(0.3, 0.1)),
     control = cz_modes[[mode]](), ...)
 }
+# without what only a run with `canalization` has: the matrix itself and the offset and
+# share of the variance of each population in `evolution` (test-canalization-means.R)
 cz_strip <- function(sim) {
   sim <- unclass(sim)
+  sim$evolution <- sim$evolution[!startsWith(names(sim$evolution), "canalized")]
   sim[setdiff(names(sim), "canalization")]
 }
 # isolated or connected demes without selection or variance: every breeding value is the

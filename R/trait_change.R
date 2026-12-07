@@ -32,7 +32,11 @@
 #' each the sum of a genetic part (`genetic`, `cov_genetic`, from \eqn{\Delta g_j}{dg_j}) and a
 #' plastic part (`plastic`, `cov_plastic`, from the change in the plastic part). Without
 #' genetic means (a data frame without `genetic`), these parts are `NA`. Sites empty at
-#' either step give `NA`.
+#' either step give `NA`. For a simulation of individuals with canalization
+#' (`canalization` of [simulate_individuals()]), the phenotype is the mean canalized one
+#' and the plastic part is the whole non-heritable part: the plastic part plus the
+#' canalization offset of the population, so that the genetic and plastic parts still add
+#' up to `within` and `covariance`.
 #'
 #' In a simulation, the phenotype of a population is its genetic mean plus its plastic
 #' response to the environment of the site at that step, as in its growth; the `phenotype`
@@ -57,7 +61,10 @@
 #' \eqn{G + V_E}{G + VE} of the settings, so that \eqn{X}{X} depends on the trait only through
 #' its mean (the "population mean assumption" of Ellner et al. 2011); with `mutation_var`,
 #' `loci` or `variance_selection`, where the variance of each population changes, the
-#' partition ignores that change. It needs a simulation with one evolving trait and a table
+#' partition ignores that change. With the canalization of [simulate_individuals()], the
+#' plastic component is that of the plastic part plus the canalization offset, and the
+#' partition likewise ignores the change of the expressed variance. It needs a simulation
+#' with one evolving trait and a table
 #' of traits with `sigma` and `r_max`.
 #'
 #' @param x A simulation with `evolution` and `record_steps` (from [simulate_metacommunity()]
@@ -221,6 +228,12 @@ change_sim_state <- function(x, trait) {
       q <- matrix(q, nrow(g))
       q[is.na(g)] <- NA_real_
       dimnames(q) <- dimnames(g)
+    }
+    if (canalized_recorded(ev)) {
+      # the non-heritable part: the plastic part plus the canalization offset of the
+      # population, so that genetic + plastic is still the phenotype
+      offset <- canalized_at(ev, "canalized", label)
+      q <- q + if (univariate) offset else matrix(offset[, , axis], nrow(g))
     }
     sp <- colnames(a)
     list(abundance = a, genetic = g[rownames(a), sp, drop = FALSE],

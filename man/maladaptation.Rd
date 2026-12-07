@@ -48,6 +48,16 @@ several lineages: its phenotype is their mean weighted by abundance and \eqn{P}{
 variance among them, so the load is that of a single Gaussian population with that mean and
 variance, an approximation of the mean load of the lineages.
 
+For a simulation of individuals with canalization (\code{canalization} of
+\code{\link[=simulate_individuals]{simulate_individuals()}}), the phenotype of a population also has its canalization
+offset, the mean over its individuals of \eqn{\kappa (\theta - a - b (e - E_0))}{kappa
+(theta - a - b (e - E0))}, so that \eqn{\bar p}{pbar} is the mean canalized phenotype
+without the environmental deviations, and \eqn{P}{P} is the variance that is expressed:
+the one used without canalization times the mean of \eqn{(1 - \kappa)^2}{(1 -
+kappa)^2} of the individuals of the population. With several traits, the variance of
+each trait is multiplied by the mean of its axis and the covariance between two traits
+by the square root of the product of their means.
+
 With an environment that changes in steps (\code{env_time}, for example annual series of urban
 cover or \code{\link[=env_pulse]{env_pulse()}}), \code{since_change} gives the time each population has had to respond to
 the last change. The decay of the load with this time separates a lag of genetic adaptation

@@ -330,10 +330,29 @@
 #' those of the run without `canalization`, and a matrix of zeros gives that run to the
 #' last bit. In the snapshots, `plastic` remains the plastic part \eqn{b (e - E_0)}{b (e -
 #' E0)} before canalization, as do `plastic` and `plastic_history` of `evolution`.
-#' [maladaptation()], [trait_change()] and [sample_individuals()] from the means of the
-#' populations take the phenotype as the breeding value plus the plastic part, and so do
-#' not see the canalization: the canalized phenotypes are in the snapshots
-#' (`source = "snapshot"` of [sample_individuals()]) and in `phenotype` of `evolution`.
+#'
+#' The functions that read the means of the populations see the canalization as a
+#' non-heritable part of the phenotype, next to the plastic part. Without the environmental
+#' deviation, the canalized phenotype of an individual is its breeding value, plus its
+#' plastic part, plus the canalization offset \eqn{\kappa (\theta - a - b (e -
+#' E_0))}{kappa (theta - a - b (e - E0))}, with \eqn{\kappa}{kappa} and
+#' \eqn{\theta}{theta} those of the site and step in which it developed. `canalized` of
+#' `evolution` is the mean of this offset over the individuals of each population, so that
+#' the mean genetic value plus the mean plastic part plus `canalized` is the mean of
+#' \eqn{(1 - \kappa) (a + b (e - E_0)) + \kappa \theta}{(1 - kappa) (a + b (e - E0)) +
+#' kappa theta}, and `canalized_keep2` is the mean of \eqn{(1 - \kappa)^2}{(1 - kappa)^2},
+#' the share of the variance around the mean that is expressed. [maladaptation()] takes the
+#' phenotype as the sum of the three parts and its phenotypic variance times
+#' `canalized_keep2`; [trait_change()] counts the offset in its plastic (non-heritable)
+#' part; and [sample_individuals()] from the means of the populations draws the individuals
+#' around the canalized mean with the expressed variance. With several traits the offset
+#' and the share are those of each axis, and the covariance between two traits is
+#' multiplied by the square root of the product of their shares. The share is exact for
+#' the variance among individuals with the same \eqn{\kappa}{kappa} and target; in a
+#' population whose individuals developed in different sites or steps, the variance of the
+#' offsets among them is not counted. The individual phenotypes, with their environmental
+#' deviations, are in the snapshots (`source = "snapshot"` of [sample_individuals()]) and
+#' their mean in `phenotype` of `evolution`.
 #'
 #' @section Several traits:
 #' With a niche of several axes (a list of `traits`, one per axis, and an `env` with one
@@ -450,7 +469,12 @@
 #'     `variance_history`; `NA` for fewer than two individuals), the mean phenotype
 #'     (`phenotype`; with `canalization`, the canalized one), the mean plastic part
 #'     (`plastic`, zero without plasticity; with it,
-#'     also `plastic_history` at `record_steps`), the environment (`environment`,
+#'     also `plastic_history` at `record_steps`), with `canalization` the mean
+#'     canalization offset (`canalized`, and `canalized_history` at `record_steps`, with the
+#'     dimensions of `plastic` and `plastic_history`) and the mean of \eqn{(1 -
+#'     \kappa)^2}{(1 - kappa)^2} of the individuals of each population (`canalized_keep2`
+#'     and `canalized_keep2_history`; see the section Canalization; these four elements are
+#'     absent from a run without `canalization`), the environment (`environment`,
 #'     `environment_history` and `since_change`, which follow `env_time`, and `reference`,
 #'     which with plasticity is \eqn{E_0}{E0}) and the `settings`;
 #'     with `loci`, also `allele_frequency`, an array of sites x species x loci with the
@@ -991,14 +1015,28 @@ individuals_recorder <- function(st, flow_names) {
   names_t <- if (mv) c(st$labels, list(st$gen$axes, st$step_names)) else names3
   rec$mean <- rec$var <- array(NA_real_, dims_t, dimnames = names_t)
   if (plastic_on) rec$plastic <- rec$mean
+  # with canalization: the mean shift of the phenotype and the mean share of the variance
+  # that is expressed in each population (see individuals_canalized())
+  canal_on <- !is.null(st$canal)
+  if (canal_on) rec$canalized <- rec$keep2 <- rec$mean
   rec$flow <- matrix(0, n_rec, length(flow_names), dimnames = list(st$step_names, flow_names))
   rec$acc <- stats::setNames(numeric(length(flow_names)), flow_names)
   rec$snapshots <- if (st$control$snapshots) {
     stats::setNames(vector("list", n_rec), st$step_names)
   }
   rec$write <- function(at, patch, sp, a, z, id = NULL, env = NULL, fitness = NULL,
-                        pl = NULL, natal = NULL) {
+                        pl = NULL, natal = NULL, ck = NULL, cs = NULL) {
     pop <- individuals_populations(st, patch, sp, a, pl = pl)
+    if (canal_on) {
+      canal <- individuals_canalized(st, patch, sp, a, pl, ck, cs)
+      if (mv) {
+        rec$canalized[, , , at] <- canal$offset
+        rec$keep2[, , , at] <- canal$keep2
+      } else {
+        rec$canalized[, , at] <- canal$offset
+        rec$keep2[, , at] <- canal$keep2
+      }
+    }
     rec$history[, , at] <- pop$n
     if (mv) {
       rec$mean[, , , at] <- pop$mean
@@ -1349,7 +1387,8 @@ individuals_survival <- function(st) {
       rec$write(at, slot_patch[occ], sp[occ], take(a, occ), phenotype(occ),
                 id = if (snap) id[occ], env = take(slot_env, occ),
                 fitness = list(survived = NA, offspring = NA_integer_),
-                pl = if (plastic_on) take(pl, occ), natal = if (snap) natal_patch[occ])
+                pl = if (plastic_on) take(pl, occ), natal = if (snap) natal_patch[occ],
+                ck = if (canal_on) take(ck, occ), cs = if (canal_on) take(cs, occ))
       acc[] <- 0
       if (snap) {
         snap_slot <- occ
@@ -1360,6 +1399,7 @@ individuals_survival <- function(st) {
   occ <- which(sp > 0L)
   list(patch = slot_patch[occ], sp = sp[occ], a = take(a, occ), z = phenotype(occ),
        pl = if (plastic_on) take(pl, occ),
+       ck = if (canal_on) take(ck, occ), cs = if (canal_on) take(cs, occ),
        geno = if (with_loci) geno[occ, , drop = FALSE], rec = rec,
        microsite_env = slot_env)
 }
@@ -1701,12 +1741,14 @@ individuals_fecundity <- function(st) {
       rec$acc <- acc
       rec$write(at, patch, sp, a, phenotype(), id = if (snap) id, env = take(env, patch),
                 fitness = list(offspring = NA_integer_, recruits = NA_integer_), pl = pl,
-                natal = if (snap) natal_patch)
+                natal = if (snap) natal_patch, ck = if (canal_on) ck,
+                cs = if (canal_on) cs)
       acc[] <- 0
       if (snap) snap_at <- at
     }
   }
-  list(patch = patch, sp = sp, a = a, z = phenotype(), pl = pl, geno = geno, rec = rec)
+  list(patch = patch, sp = sp, a = a, z = phenotype(), pl = pl, ck = if (canal_on) ck,
+       cs = if (canal_on) cs, geno = geno, rec = rec)
 }
 
 #' does the `control` of simulate_individuals() ask for viability selection at recruitment? A
@@ -1750,6 +1792,7 @@ individuals_output <- function(st, run) {
   # the mean plastic part of each population, which with plasticity during development is not
   # the response to the environment of the step
   if (plastic_on) evolution["plastic_history"] <- list(if (recorded) rec$plastic)
+  evolution <- c(evolution, individuals_canalized_fields(st, run))
   if (st$gen$n_loci > 0L) {
     evolution$allele_frequency <- individuals_frequencies(st, run$patch, run$sp, run$geno)
   }

@@ -1,5 +1,19 @@
 # comdynamite (development version)
 
+- `maladaptation()`, `trait_change()` and `sample_individuals()` from the population means
+  now see the canalization of `simulate_individuals()` (`canalization`). A run with
+  `canalization` records in `evolution` the mean canalization offset of each population,
+  the mean of `kappa (theta - a - plastic)` over its individuals (`canalized`, and
+  `canalized_history` at `record_steps`), and the mean of `(1 - kappa)^2`
+  (`canalized_keep2` and `canalized_keep2_history`), by axis with several traits.
+  `maladaptation()` takes the phenotype as the genetic mean plus the plastic part plus
+  the offset and multiplies the phenotypic variance by the mean of `(1 - kappa)^2` (the
+  covariance between two traits by the square root of the product of their means);
+  `trait_change()` counts the offset in the plastic (non-heritable) part, so that its
+  partitions keep no residual; `sample_individuals()` with `source = "evolution"` draws
+  around the canalized mean with the expressed variance. Runs without `canalization`
+  have the same output and give the same results as before.
+
 # comdynamite 0.16.0
 
 - `simulate_individuals()` gains `canalization`, for canalizing plasticity (#231): a matrix

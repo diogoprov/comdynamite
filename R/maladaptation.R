@@ -24,6 +24,16 @@
 #' variance among them, so the load is that of a single Gaussian population with that mean and
 #' variance, an approximation of the mean load of the lineages.
 #'
+#' For a simulation of individuals with canalization (`canalization` of
+#' [simulate_individuals()]), the phenotype of a population also has its canalization
+#' offset, the mean over its individuals of \eqn{\kappa (\theta - a - b (e - E_0))}{kappa
+#' (theta - a - b (e - E0))}, so that \eqn{\bar p}{pbar} is the mean canalized phenotype
+#' without the environmental deviations, and \eqn{P}{P} is the variance that is expressed:
+#' the one used without canalization times the mean of \eqn{(1 - \kappa)^2}{(1 -
+#' kappa)^2} of the individuals of the population. With several traits, the variance of
+#' each trait is multiplied by the mean of its axis and the covariance between two traits
+#' by the square root of the product of their means.
+#'
 #' With an environment that changes in steps (`env_time`, for example annual series of urban
 #' cover or [env_pulse()]), `since_change` gives the time each population has had to respond to
 #' the last change. The decay of the load with this time separates a lag of genetic adaptation
@@ -147,7 +157,8 @@ maladaptation_mv <- function(x, step) {
   j <- (cell - 1) %/% length(sites) + 1
   phen <- matrix(state$mean, ncol = q)[cell, , drop = FALSE]
   dev <- state$env[i, , drop = FALSE] - phen
-  distance <- maladaptation_distance(ev, state$within, sigma, cor, dev, cell, j, species)
+  distance <- maladaptation_distance(ev, state$within, sigma, cor, dev, cell, j, species,
+                                     state$keep2)
   out <- data.frame(site = sites[i], species = species[j], abundance = abundance[cell],
                     stringsAsFactors = FALSE)
   for (a in seq_len(q)) {
@@ -166,9 +177,13 @@ maladaptation_mv <- function(x, step) {
 
 #' Mahalanobis distance of each population (the cells `cell`, of species `j`) to its optimum,
 #' from the deviations `dev` (populations x traits), under Omega + P of its species; `within`
-#' is the variance among lineages in each site, added to the diagonal of P, or NULL
+#' is the variance among lineages in each site, added to the diagonal of P, or NULL. With
+#' `keep2` (the mean (1 - kappa)^2 of each population on each axis, from the canalization of
+#' simulate_individuals(), or NULL), P of a population is the one expressed: the variance of
+#' trait i times keep2_i and the covariance of traits i and j times sqrt(keep2_i keep2_j)
 #' @noRd
-maladaptation_distance <- function(ev, within, sigma, cor, dev, cell, j, species) {
+maladaptation_distance <- function(ev, within, sigma, cor, dev, cell, j, species,
+                                   keep2 = NULL) {
   q <- ncol(sigma)
   # Omega of each species on its selected axes: diagonal, or D R D with niche_correlation()
   omega <- function(k, s) {
@@ -182,6 +197,16 @@ maladaptation_distance <- function(ev, within, sigma, cor, dev, cell, j, species
     g <- match(species[k], names(ev$genetic_var))
     p <- ev$genetic_var[[g]] + ev$env_var[[g]]
     d <- dev[rows, s, drop = FALSE]
+    if (!is.null(keep2)) {
+      # one P per population, shrunk by the canalization of its individuals (simulations of
+      # individuals have no lineages, so `within` is NULL here)
+      root <- sqrt(matrix(keep2, ncol = q)[cell[rows], , drop = FALSE])
+      for (r in seq_along(rows)) {
+        A <- solve(omega(k, s) + p[s, s, drop = FALSE] * outer(root[r, s], root[r, s]))
+        distance[rows[r]] <- sqrt(sum((d[r, ] %*% A) * d[r, ]))
+      }
+      next
+    }
     if (is.null(within)) {
       A <- solve(omega(k, s) + p[s, s, drop = FALSE])
       distance[rows] <- sqrt(rowSums((d %*% A) * d))
