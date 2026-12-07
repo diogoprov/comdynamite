@@ -22,9 +22,9 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    canalização à parte não herdável e escalam a variância por (1 − κ)².
    (ii) *Loteria com vários traits no motor de populações:* feito em 2026-12-07 (2zx);
    cada passo da loteria tem o análogo multivariado, e o T2 original de 2zu passa.
-   (iii) *`capacity` por sítio e seleção de viabilidade soft no motor individual* (2zv):
-   pendências do segundo piloto do IBM; a viabilidade hoje é hard (sobrevivência
-   independente antes da loteria).
+   (iii) *`capacity` por sítio e seleção de viabilidade soft no motor individual:* feito em
+   2026-12-07 (2zy); `capacity` aceita valores por sítio e passo, e
+   `recruitment = "soft_viability"` preenche os microsítios por sorteio ponderado pela fitness.
    (iv) *`"two_class"` com seleção fraca.* Na célula K = 0,05, D = 2 de 2zu a opção fica 20%
    abaixo do motor individual; a hipótese, não testada, é que os descendentes de imigrantes
    ficam distintos por mais de uma geração. Teste possível: classes por geração de chegada
@@ -899,6 +899,23 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    traço 1,045, forma 0,008; LM3 (mortalidade 0,5, contra rodadas de um trait) traço 1,023,
    forma 0,033; LM4 (desenho de V7, 1%) fusão a ≤ 0,03% de d* e `"two_class"` a ≤ 0,04% da
    recursão, o T2 original de 2zu.
+2zy. **Motor individual: `capacity` por sítio e viabilidade soft, feito em 2026-12-07** (item
+   00 (iii)). (a) `capacity` de `individual_control()` aceita um valor, um por sítio ou matriz
+   sítios × passos, lido como `microsites`; com seleção na sobrevivência o termo de densidade
+   usa a capacidade do sítio no passo, e a saída ganha `capacity` só quando não é escalar.
+   (b) `recruitment = "soft_viability"` (só com `selection = "fecundity"`, como `"viability"`):
+   fecundidade neutra, todos os filhos se desenvolvem no sítio a que chegaram e os microsítios
+   são preenchidos por sorteio sem reposição entre todos os filhos do sítio, ponderado por
+   f(z, E) (chaves de Efraimidis & Spirakis 2006); os recrutas são min(filhos, microsítios)
+   qualquer que seja o fenótipo, e filhos com f = 0 só entram se os de fitness positiva não
+   enchem o sítio. Critérios fixados antes (f42b7d06), todos passam
+   (`data-raw/validation_individuals_capacity_soft.R`): CP0 (caminhos antigos idênticos) e CP1
+   (capacidade constante igual ao escalar) nos testes; CP2, abundância por capacidade 100, 200
+   e 400 a menos de 0,03% do run escalar; CP3, capacidade que sobe de 200 para 400 a 0,06% do
+   run com 400; SV1 (recrutas = min(filhos, vagas)) nos testes; SV2, média dos recrutas 0,504
+   contra 0,5; SV3, variância dentro dos demes 0,493 contra 0,5; SV4, 19,96 recrutas por deme
+   com soft contra 15,92 com hard. Implementado por subagente Fable, revisado. Com isso o
+   marco 0.17.0 (itens (i) a (iii)) está completo.
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças

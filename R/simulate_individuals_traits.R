@@ -337,24 +337,35 @@ individuals_env_var_scale <- function(env_var_scale, m, n_steps) {
 #' the microsites of simulate_individuals() from `microsites` of individual_control(): one
 #' number, one per site or a matrix of sites x steps. Returns a list with `at()`, the
 #' microsites of each site at a step, `max`, the most that each site has over the run,
-#' `dynamic` (do they change over the steps?) and `uniform` (was one number given?)
+#' `dynamic` (do they change over the steps?) and `uniform` (was one number given?). `name`
+#' is the setting and `whole` whether its values are whole numbers: `capacity` is read in
+#' the same way, as numbers
 #' @noRd
-individuals_microsites <- function(microsites, m, n_steps) {
+individuals_microsites <- function(microsites, m, n_steps, name = "microsites",
+                                   whole = TRUE) {
+  as_values <- if (whole) as.integer else as.numeric
   if (is.matrix(microsites)) {
     if (nrow(microsites) != m || ncol(microsites) < n_steps) {
-      stop("a matrix of `microsites` needs one row per site (", m, ") and at least ",
+      stop("a matrix of `", name, "` needs one row per site (", m, ") and at least ",
            "`n_steps` (", n_steps, ") columns", call. = FALSE)
     }
-    x <- matrix(as.integer(microsites), m)[, seq_len(n_steps), drop = FALSE]
+    x <- matrix(as_values(microsites), m)[, seq_len(n_steps), drop = FALSE]
     return(list(at = function(step) x[, step], max = apply(x, 1, max),
                 dynamic = any(x != x[, 1]), uniform = FALSE))
   }
   if (!length(microsites) %in% c(1L, m)) {
-    stop("`microsites` needs one value, one per site (", m, ") or a matrix of sites x steps",
+    stop("`", name, "` needs one value, one per site (", m, ") or a matrix of sites x steps",
          call. = FALSE)
   }
-  x <- rep_len(as.integer(microsites), m)
+  x <- rep_len(as_values(microsites), m)
   list(at = function(step) x, max = x, dynamic = FALSE, uniform = length(microsites) == 1L)
+}
+
+#' the `capacity` of simulate_individuals() from `capacity` of individual_control(), read as
+#' `microsites` is: `at()` gives the capacity of each site at a step
+#' @noRd
+individuals_capacity <- function(capacity, m, n_steps) {
+  individuals_microsites(capacity, m, n_steps, name = "capacity", whole = FALSE)
 }
 
 #' on survival, the change of the microsites of the sites from `cap` to `cap_new` at the
