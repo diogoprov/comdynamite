@@ -225,7 +225,11 @@
 #'   `mutation_var` or `loci` in [evolution_control()], the genetic variance of each
 #'   population at the last step takes the place of `genetic_var`, and with `loci` only the
 #'   last step can be sampled), so that
-#'   the T-statistics of [tstats()] reflect the variation that evolved. `intraspecific_sd`,
+#'   the T-statistics of [tstats()] reflect the variation that evolved. For a simulation of
+#'   individuals with `canalization`, the mean also has the canalization offset of the
+#'   population and the variance is the one expressed, times the mean of \eqn{(1 -
+#'   \kappa)^2}{(1 - kappa)^2} of its individuals (see the section Canalization of
+#'   [simulate_individuals()]). `intraspecific_sd`,
 #'   when given, then adds variation such as measurement error, and `local_adaptation`,
 #'   `population_sd`, `displacement`, `founder_sd`, `monopolization` and `env` must keep their
 #'   defaults (`env` is the environment at the sampled step). At a `step` before the last, the
@@ -1261,7 +1265,9 @@ arrival_terms <- function(x, step, sites, species, rate, flow) {
 
 #' population means (genetic mean plus plastic part, NA where absent) and the variance among
 #' individuals (genetic plus environmental, plus that among lineages) of each species at the last
-#' step of a simulation with evolution, or at a recorded `step`
+#' step of a simulation with evolution, or at a recorded `step`. With the canalization of
+#' simulate_individuals(), the mean has the canalization offset of the population and the
+#' variance is the one expressed, times its mean (1 - kappa)^2
 #' @noRd
 evolved_populations <- function(x, sites, species, step = NULL) {
   ev <- x$evolution
@@ -1296,6 +1302,14 @@ evolved_populations <- function(x, sites, species, step = NULL) {
   var <- sweep(within + matrix(0, length(sites), length(species)), 2, g + ve, "+")
   if (!is.null(ev[["genetic_variance"]])) {
     var <- evolved_population_variance(ev, pick, var, g, is.null(step) || step == x$n_steps)
+  }
+  if (canalized_recorded(ev)) {
+    # canalization moves the mean as the plastic part does and shrinks the deviations of the
+    # individuals from it; 1 where the population is absent, whose variance is not read
+    keep2 <- pick(ev$canalized_keep2)
+    keep2[is.na(keep2)] <- 1
+    mean <- mean + pick(ev$canalized)
+    var <- var * keep2
   }
   list(mean = mean, var = var)
 }
@@ -1342,6 +1356,11 @@ evolved_at <- function(ev, step) {
   ev$genetic <- z
   ev$plastic <- plastic
   ev$within_var <- within
+  if (canalized_recorded(ev)) {
+    # the canalization offset and the mean (1 - kappa)^2 of the populations at that step
+    ev$canalized <- canalized_at(ev, "canalized", label)
+    ev$canalized_keep2 <- canalized_at(ev, "canalized_keep2", label)
+  }
   ev
 }
 
@@ -1360,7 +1379,9 @@ evolved_environment <- function(x, step) {
 }
 
 #' population means (genetic plus plastic, NA where absent), environment (sites x traits) and
-#' abundances of a simulation with several evolving traits, at the last step or a recorded one
+#' abundances of a simulation with several evolving traits, at the last step or a recorded one.
+#' With the canalization of simulate_individuals(), the means have the canalization offset
+#' and `keep2` is the mean (1 - kappa)^2 of each population on each axis (NULL without it)
 #' @noRd
 mv_populations <- function(x, step = NULL) {
   ev <- x$evolution
@@ -1403,13 +1424,26 @@ mv_populations <- function(x, step = NULL) {
     plastic <- if (is.null(step)) ev$plastic else plastic_at(ev, label)
     pop <- z + plastic[sites, species, , drop = FALSE]
   }
+  keep2 <- NULL
+  if (canalized_recorded(ev)) {
+    at_step <- function(name) {
+      v <- if (is.null(step)) ev[[name]] else canalized_at(ev, name, label)
+      v[sites, species, , drop = FALSE]
+    }
+    pop <- pop + at_step("canalized")
+    keep2 <- at_step("canalized_keep2")
+  }
   e <- matrix(e, length(sites), q, dimnames = list(sites, axes))
-  list(mean = pop, env = e, abundance = abundance, axes = axes, within = within)
+  list(mean = pop, env = e, abundance = abundance, axes = axes, within = within,
+       keep2 = keep2)
 }
 
 #' individuals of a simulation with several evolving traits (one per environmental axis): the
 #' phenotype of each individual is drawn from N(population mean, G + E), with the population
-#' mean the genetic mean plus the plastic response at the sampled step; one column per trait
+#' mean the genetic mean plus the plastic response at the sampled step; one column per trait.
+#' With the canalization of simulate_individuals(), the mean has the canalization offset and
+#' the deviation of each trait is scaled by the root of the mean (1 - kappa)^2 of the
+#' population on its axis
 #' @noRd
 individuals_mv <- function(x, n, fraction, step, env, cover, min_n, intraspecific_sd, fixed) {
   check_no_env(env)
@@ -1437,8 +1471,11 @@ individuals_mv <- function(x, n, fraction, step, env, cover, min_n, intraspecifi
   rows <- at$rows
   out <- individuals_frame(at, sites, species, abundance)
   means <- matrix(state$mean, ncol = q)[at$occupied, , drop = FALSE]
+  keep <- if (!is.null(state$keep2)) {
+    sqrt(matrix(state$keep2, ncol = q)[at$occupied, , drop = FALSE][rows, , drop = FALSE])
+  }
   values <- mv_individual_values(means[rows, , drop = FALSE], at$species_of[rows], species,
-                                 x$evolution, extra)
+                                 x$evolution, extra, keep)
   # plus the variance among the lineages of the species in the site, trait by trait
   if (!is.null(state$within)) {
     w <- matrix(state$within, ncol = q)[at$occupied, , drop = FALSE][rows, , drop = FALSE]
@@ -1455,13 +1492,27 @@ individuals_mv <- function(x, n, fraction, step, env, cover, min_n, intraspecifi
 
 #' adds to the population mean of each individual (rows of `values`, one column per trait) its
 #' own deviation, N(0, G + E + extra) of its species (`species_of`, an index of `species`);
-#' returns the matrix of trait values
+#' returns the matrix of trait values. With `keep` (individuals x traits, the root of the mean
+#' (1 - kappa)^2 of the population of each individual), the deviation from N(0, G + E) is
+#' scaled by it trait by trait, so that the covariance between traits i and j is that of
+#' G + E times keep_i keep_j, and the error of `extra` is added whole
 #' @noRd
-mv_individual_values <- function(values, species_of, species, ev, extra) {
+mv_individual_values <- function(values, species_of, species, ev, extra, keep = NULL) {
   q <- ncol(values)
   for (j in unique(species_of)) {
     pick <- which(species_of == j)
     k <- match(species[j], names(ev$genetic_var))
+    if (!is.null(keep)) {
+      # canalization shrinks the genetic and environmental deviations, not the added error
+      dev <- matrix(stats::rnorm(length(pick) * q), length(pick)) %*%
+        t(evolution_root(ev$genetic_var[[k]] + ev$env_var[[k]]))
+      values[pick, ] <- values[pick, , drop = FALSE] + dev * keep[pick, , drop = FALSE]
+      if (any(extra > 0)) {
+        values[pick, ] <- values[pick, , drop = FALSE] +
+          matrix(stats::rnorm(length(pick) * q), length(pick)) %*% diag(extra, q)
+      }
+      next
+    }
     v <- ev$genetic_var[[k]] + ev$env_var[[k]] + diag(extra^2, q)
     values[pick, ] <- values[pick, , drop = FALSE] +
       matrix(stats::rnorm(length(pick) * q), length(pick)) %*% t(evolution_root(v))
