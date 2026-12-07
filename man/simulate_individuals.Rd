@@ -284,8 +284,11 @@ whatever that share. Selection is hard, as selection on fecundity is: an adult e
 \eqn{r_{max}}{r_max} times the mean fitness of its offspring in survivors, and a site in
 which few offspring survive is not filled. In the snapshots, \code{offspring} is then the
 Poisson number of offspring of an individual and \code{recruits} those that survive and win a
-microsite. Every offspring is made before it is selected, so that a run takes longer than
-with the lottery, more so with \code{loci} and a large \code{r_max}.
+microsite. Since survival does not depend on the order of the offspring, the offspring of
+a site are made in a uniformly random order, in batches, until its microsites are full:
+this is the same lottery among all the survivors, and spares making offspring that could
+not recruit. A site that is not filled makes all its offspring, so that a run takes longer
+than with the lottery when few offspring survive.
 }
 
 \section{Inheritance}{
