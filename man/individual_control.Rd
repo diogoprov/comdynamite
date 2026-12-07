@@ -30,8 +30,12 @@ species and site; or \code{"clonal"}: it has the breeding value of its mother or
 explicit \code{loci}, her whole genotype (see the section Inheritance of
 \code{\link[=simulate_individuals]{simulate_individuals()}}).}
 
-\item{microsites}{Number of microsites of each site, the most individuals it can hold: one
-whole number, 1 or more.}
+\item{microsites}{Number of microsites of each site, the most individuals it can hold:
+whole numbers of 1 or more, as one value for all sites, a vector with one per site, or a
+matrix with one row per site and at least as many columns as steps, for microsites that
+change in time. With \code{selection = "survival"}, residents in excess of the microsites of
+a step are removed at random at its start. See the section Selection, environmental
+variance and microsites by site and step of \code{\link[=simulate_individuals]{simulate_individuals()}}.}
 
 \item{capacity}{With \code{selection = "survival"}, the number of individuals \eqn{K}{K} at
 which the births of a site stop: one number greater than 0. With fewer \code{microsites}

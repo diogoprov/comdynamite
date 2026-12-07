@@ -16,7 +16,9 @@ simulate_individuals(
   control = individual_control(),
   pool_from = NULL,
   env = NULL,
-  env_time = NULL
+  env_time = NULL,
+  omega_scale = NULL,
+  env_var_scale = NULL
 )
 }
 \arguments{
@@ -32,7 +34,8 @@ frame per axis, also from \code{\link[=niche_correlation]{niche_correlation()}} 
 
 \item{initial}{Matrix (sites x species) with the whole number of individuals of each species
 in each site at the start, with species names in its columns; no site may hold more
-individuals than \code{microsites}. There are no seeds from outside: species absent from
+individuals than its \code{microsites} at the first step. There are no seeds from outside:
+species absent from
 \code{initial} never appear.}
 
 \item{dispersal}{Probability that an offspring is born or settles in a site other than
@@ -72,12 +75,26 @@ numeric matrix with one row per site and at least \code{n_steps} columns or, wit
 axes, a list with one such matrix per column of \code{env} (or an array of sites x steps x
 axes). \code{NULL} (the default) for an environment constant in time. See the section
 Environment in time.}
+
+\item{omega_scale}{Optional factors on the width of the fitness function by site and
+step: a numeric matrix with one row per site and at least \code{n_steps} columns, of finite
+numbers greater than 0, which multiply \code{sigma} (or \code{omega}) at that site and step. With
+several axes, one matrix for every axis, or a list with one matrix per axis, named with
+the axes (or an array of sites x steps x axes). \code{NULL} (the default) for none. See the
+section Selection, environmental variance and microsites by site and step.}
+
+\item{env_var_scale}{Optional factors on the standard deviation of the environmental
+deviation by site and step: a numeric matrix with one row per site and at least
+\code{n_steps} columns, of finite numbers greater than 0. An individual that settles in a
+site at a step has the environmental variance \code{env_var} times the square of the factor.
+\code{NULL} (the default) for none. See the same section.}
 }
 \value{
 An \code{mc_sim} object, as from \code{\link[=simulate_metacommunity]{simulate_metacommunity()}}: a list with \code{abundance}
 (sites x species at the last step), \code{history} (sites x species x recorded steps, or \code{NULL}
 without \code{record_steps}), \code{record_steps}, \code{n_steps}, the \code{landscape}, \code{traits}, \code{dispersal},
-\code{disturbance} and \code{control} used, \code{tree} when the traits carry one, and
+\code{disturbance} and \code{control} used, the \code{microsites} as given, \code{omega_scale} and
+\code{env_var_scale} when they were given, \code{tree} when the traits carry one, and
 \itemize{
 \item \code{evolution}: a list with the mean breeding value of each population at the last step
 (\code{genetic}) and at \code{record_steps} (\code{history}), the variance of the breeding values among
@@ -320,6 +337,50 @@ steps, and \code{env} gives the environment of the sites in place of that of the
 one column per axis of the niche. With \code{env_time}, the environment of step 1 is its first
 column. In the output, \code{environment}, \code{environment_history} and \code{since_change} of
 \code{evolution} follow the environment of each step.
+}
+
+\section{Selection, environmental variance and microsites by site and step}{
+
+By default the width of the fitness function, the environmental variance and the number
+of microsites are the same in every site and step. Three settings let them depend on the
+habitat, each as a matrix with one row per site and at least \code{n_steps} columns, as
+\code{env_time} and \code{disturbance}.
+
+\code{omega_scale} multiplies the width of the fitness function: at site \eqn{j}{j} and step
+\eqn{t}{t} the width is \eqn{\sigma s_{jt}}{sigma s_jt}, with \eqn{\sigma}{sigma} of the
+species (or \code{omega} of \code{\link[=individual_control]{individual_control()}}). With several traits, one matrix applies
+to every axis, and a list with one matrix per axis, named with the axes (or an array of
+sites x steps x axes), gives each axis its factors; with \code{\link[=niche_correlation]{niche_correlation()}}, the
+factors multiply the breadths \eqn{D}{D} of \eqn{\Omega = D R D}{Omega = D R D}. An axis
+with \code{sigma = Inf} stays without selection whatever its factor. The factor is that of the
+site and step in which the fitness is evaluated: the survival of a step with selection on
+survival, the fecundity of the adults of a step with the lottery, and the survival of the
+offspring in the site they reached with \code{recruitment = "viability"}. A constant factor
+\eqn{s}{s} gives the run of \code{sigma} times \eqn{s}{s} in \code{traits}, to the last bit. The
+\code{traits} of the output keep \code{sigma} as given, so that \code{\link[=maladaptation]{maladaptation()}} and
+\code{\link[=trait_change]{trait_change()}} do not read the factors.
+
+\code{env_var_scale} multiplies the standard deviation of the environmental deviation
+\eqn{\epsilon}{eps}: an individual that settles in site \eqn{j}{j} at step \eqn{t}{t} has
+\eqn{\epsilon \sim N(0, s_{jt}^2 V_E)}{eps ~ N(0, s_jt^2 VE)} (with several traits, the
+whole matrix \eqn{E}{E} is multiplied by \eqn{s_{jt}^2}{s_jt^2}). The deviation is drawn
+once, with the factor of the site and step of settlement, and kept for life: the
+microsite an offspring takes with selection on survival, the site in which it recruits
+with selection on fecundity (with \code{recruitment = "viability"}, the site in which it
+develops, before it is selected). The founders have the factors of step 1. The random
+draws are those of the run without the factors: with the same seed and no selection, the
+breeding values are the same.
+
+\code{microsites} of \code{\link[=individual_control]{individual_control()}} takes one number, one per site, or a matrix of
+sites x steps. With selection on fecundity, the lottery of step \eqn{t}{t} fills the
+microsites of each site at that step. With selection on survival, the microsites of a
+step are those open to settlement in it; when those of a site fall below the number of
+its residents, the residents in excess are removed at the start of the step, before
+disturbance and survival, drawn at random whatever their phenotype, and counted in the
+\code{deaths} of \code{demography}. The microsites that close are then empty ones, drawn at random,
+and those that open when the number rises again are drawn among the closed ones, each
+with the environment it had (\code{microsite_sd}). \code{capacity}, at which births stop, is one
+number for all sites. \code{initial} is checked against the microsites of step 1.
 }
 
 \section{Plasticity}{

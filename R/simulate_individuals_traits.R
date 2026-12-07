@@ -63,7 +63,11 @@ individuals_niche <- function(landscape, traits, env, env_time, n_steps, several
 #' zero, `dev()` draws environmental deviations, `fit()` is the Gaussian fitness of the
 #' phenotypes `z` in the environments `e`, `plastic()` the plastic part in the environments
 #' `e` and `microsite()` the deviations of the microsites; `sp` is the species of each
-#' individual. With one trait, the expressions are those of the engine before several traits
+#' individual. With one trait, the expressions are those of the engine before several traits.
+#' `dev()` takes the factor of each individual on the standard deviation (`env_var_scale`),
+#' and `fit()` the factors of the sites on the width (`omega_scale`: one per site or, with
+#' several traits, sites x traits) and the site `patch` of each individual; both are NULL
+#' without those settings, and the expressions are then the ones before they existed
 #' @noRd
 individuals_kit <- function(gen, traits, niche, control) {
   gen$mv <- FALSE
@@ -73,7 +77,8 @@ individuals_kit <- function(gen, traits, niche, control) {
   gen$labile <- gen$plastic_on && control$plasticity == "labile"
   gen$optimum <- traits$optimum
   gen$r_max <- traits$r_max
-  two_omega2 <- 2 * traits$sigma^2
+  sigma <- traits$sigma
+  two_omega2 <- 2 * sigma^2
   b <- gen$b
   ref <- gen$ref
   sd_e <- gen$sd_e
@@ -83,8 +88,18 @@ individuals_kit <- function(gen, traits, niche, control) {
     x
   }
   gen$blank <- function(n) numeric(n)
-  gen$dev <- function(sp) stats::rnorm(length(sp), 0, sd_e[sp])
-  gen$fit <- function(z, e, sp) exp(-(z - e)^2 / two_omega2[sp])
+  # the factor multiplies the standard deviation: the same number of draws, in the same
+  # order, as without it
+  gen$dev <- function(sp, scale = NULL) {
+    if (is.null(scale)) return(stats::rnorm(length(sp), 0, sd_e[sp]))
+    stats::rnorm(length(sp), 0, sd_e[sp] * scale)
+  }
+  # the width of the site is the product sigma x factor, squared as `two_omega2` is, so that
+  # a constant factor s gives the numbers of sigma * s in `traits` to the last bit
+  gen$fit <- function(z, e, sp, scale = NULL, patch = NULL) {
+    if (is.null(scale)) return(exp(-(z - e)^2 / two_omega2[sp]))
+    exp(-(z - e)^2 / (2 * (sigma[sp] * scale[patch])^2))
+  }
   gen$plastic <- function(e, sp) b[sp] * (e - ref)
   gen$microsite <- function(n, sd) stats::rnorm(n, 0, sd)
   gen
@@ -142,15 +157,56 @@ individuals_genetics_mv <- function(evolution, control, niche) {
     x
   }
   gen$blank <- function(n) matrix(0, n, q)
-  gen$dev <- function(sp) individuals_mvn(sp, root_e, fixed_e, q)
-  gen$fit <- function(z, e, sp) {
+  # the factor of an individual multiplies its whole deviation (E_j = s_j^2 E), after the
+  # draws, which are those of the run without it
+  gen$dev <- function(sp, scale = NULL) {
+    if (is.null(scale)) return(individuals_mvn(sp, root_e, fixed_e, q))
+    individuals_mvn(sp, root_e, fixed_e, q) * scale
+  }
+  # with `omega_scale`, the sites with the same factors on every axis form a group, and the
+  # selection of a species in a group is computed, as `sel` is, from sigma x factor: a
+  # constant factor s then gives the numbers of sigma * s in `traits` to the last bit. The
+  # groups and their matrices are kept while the factors of the sites do not change
+  scaled <- new.env(parent = emptyenv())
+  scaled$scale <- NULL
+  scaled_selection <- function(scale, j, g) {
+    key <- paste(j, g)
+    if (is.null(scaled$sel[[key]])) {
+      wide <- sigma
+      wide[j, ] <- sigma[j, ] * scale[match(g, scaled$group), ]
+      scaled$sel[[key]] <- mv_state_selection(j, wide, none, none, cor, correlated, r_max,
+                                              r_axis)
+    }
+    scaled$sel[[key]]
+  }
+  gen$fit <- function(z, e, sp, scale = NULL, patch = NULL) {
     w <- rep(1, length(sp))
+    if (is.null(scale)) {
+      for (j in unique(sp)) {
+        s <- sel[[j]]
+        if (length(s$s)) {
+          i <- which(sp == j)
+          d <- z[i, s$s, drop = FALSE] - e[i, s$s, drop = FALSE]
+          w[i] <- exp(-0.5 * rowSums((d %*% s$A) * d))
+        }
+      }
+      return(w)
+    }
+    if (!identical(scale, scaled$scale)) {
+      scaled$scale <- scale
+      scaled$group <- individuals_row_groups(scale)
+      scaled$sel <- list()
+    }
+    site_group <- scaled$group[patch]
     for (j in unique(sp)) {
-      s <- sel[[j]]
-      if (length(s$s)) {
-        i <- which(sp == j)
-        d <- z[i, s$s, drop = FALSE] - e[i, s$s, drop = FALSE]
-        w[i] <- exp(-0.5 * rowSums((d %*% s$A) * d))
+      if (length(sel[[j]]$s)) {
+        of_j <- which(sp == j)
+        for (g in unique(site_group[of_j])) {
+          s <- scaled_selection(scale, j, g)
+          i <- of_j[site_group[of_j] == g]
+          d <- z[i, s$s, drop = FALSE] - e[i, s$s, drop = FALSE]
+          w[i] <- exp(-0.5 * rowSums((d %*% s$A) * d))
+        }
       }
     }
     w
@@ -158,6 +214,144 @@ individuals_genetics_mv <- function(evolution, control, niche) {
   gen$plastic <- function(e, sp) b[sp, , drop = FALSE] * sweep(e, 2, ref, "-")
   gen$microsite <- function(n, sd) matrix(stats::rnorm(n * q, 0, sd), n, q)
   gen
+}
+
+#' the group of each row of the matrix `x`: rows with the same values in every column share a
+#' number, that of the first of them in the order in which the groups appear
+#' @noRd
+individuals_row_groups <- function(x) {
+  # the values of each column as integers, so that pasting them compares the numbers exactly
+  ids <- lapply(seq_len(ncol(x)), function(a) match(x[, a], unique(x[, a])))
+  key <- do.call(paste, ids)
+  match(key, unique(key))
+}
+
+#' the factors of `omega_scale` of simulate_individuals() (NULL for none), checked: a matrix
+#' of sites x steps, or one per axis of the niche as a list named with the axes or an array
+#' of sites x steps x axes. Returns NULL or a list with `at()`, the factors of a step (one
+#' per site or, with several axes, a matrix of sites x axes), `dynamic` (do they change over
+#' the steps of the run?) and the `value` given
+#' @noRd
+individuals_omega_scale <- function(omega_scale, niche, m, n_steps) {
+  if (is.null(omega_scale)) return(NULL)
+  q <- niche$q
+  value <- omega_scale
+  if (is.array(omega_scale) && length(dim(omega_scale)) == 3) {
+    named <- dimnames(omega_scale)[[3]]
+    omega_scale <- stats::setNames(lapply(seq_len(dim(omega_scale)[3]), function(a) {
+      matrix(omega_scale[, , a], dim(omega_scale)[1])
+    }), named)
+  }
+  if (is.matrix(omega_scale)) {
+    x <- individuals_scale_matrix(omega_scale, "omega_scale", m, n_steps)
+    dynamic <- individuals_scale_dynamic(x, n_steps)
+    # one matrix with several axes: the same factor on every axis
+    at <- if (niche$several) function(step) matrix(x[, step], m, q) else {
+      function(step) x[, step]
+    }
+    return(list(at = at, dynamic = dynamic, value = value))
+  }
+  if (!is.list(omega_scale) || is.data.frame(omega_scale) || length(omega_scale) != q) {
+    stop("`omega_scale` must be `NULL`, a matrix of sites x steps or one such matrix per ",
+         "axis of the niche (", q, "), as a list named with the axes or an array of sites x ",
+         "steps x axes", call. = FALSE)
+  }
+  if (niche$several && (!is.null(names(omega_scale)) || is.list(value))) {
+    # a list is matched to the axes by its names; an array without names follows their order
+    if (is.null(names(omega_scale)) || !setequal(names(omega_scale), niche$axes)) {
+      stop("the matrices of `omega_scale` must be named with the axes of the niche: ",
+           toString(niche$axes), call. = FALSE)
+    }
+    omega_scale <- omega_scale[niche$axes]
+  }
+  x <- lapply(seq_len(q), function(a) {
+    individuals_scale_matrix(omega_scale[[a]], "omega_scale", m, n_steps)
+  })
+  dynamic <- any(vapply(x, individuals_scale_dynamic, logical(1), n_steps = n_steps))
+  at <- if (niche$several) {
+    function(step) matrix(vapply(x, function(f) f[, step], numeric(m)), m, q)
+  } else {
+    function(step) x[[1]][, step]
+  }
+  list(at = at, dynamic = dynamic, value = value)
+}
+
+#' the matrix `x` of factors of the setting `name` of simulate_individuals(), without names:
+#' stops unless it is a numeric matrix of sites x steps of finite numbers greater than 0
+#' @noRd
+individuals_scale_matrix <- function(x, name, m, n_steps) {
+  if (!is.matrix(x) || !is.numeric(x) || nrow(x) != m || ncol(x) < n_steps) {
+    stop("`", name, "` needs numeric matrices with one row per site (", m, ") and at least ",
+         "`n_steps` (", n_steps, ") columns", call. = FALSE)
+  }
+  if (anyNA(x) || !all(is.finite(x)) || any(x <= 0)) {
+    stop("`", name, "` must hold finite factors greater than 0, without NA", call. = FALSE)
+  }
+  unname(x)
+}
+
+#' do the factors of the matrix `x` (sites x steps) change over the `n_steps` of the run?
+#' @noRd
+individuals_scale_dynamic <- function(x, n_steps) {
+  any(x[, seq_len(n_steps), drop = FALSE] != x[, 1])
+}
+
+#' the factors of `env_var_scale` of simulate_individuals() (NULL for none), checked: a
+#' matrix of sites x steps. Returns NULL or a list with `at()`, the factor of each site at a
+#' step, and the `value` given
+#' @noRd
+individuals_env_var_scale <- function(env_var_scale, m, n_steps) {
+  if (is.null(env_var_scale)) return(NULL)
+  x <- individuals_scale_matrix(env_var_scale, "env_var_scale", m, n_steps)
+  list(at = function(step) x[, step], value = env_var_scale)
+}
+
+#' the microsites of simulate_individuals() from `microsites` of individual_control(): one
+#' number, one per site or a matrix of sites x steps. Returns a list with `at()`, the
+#' microsites of each site at a step, `max`, the most that each site has over the run,
+#' `dynamic` (do they change over the steps?) and `uniform` (was one number given?)
+#' @noRd
+individuals_microsites <- function(microsites, m, n_steps) {
+  if (is.matrix(microsites)) {
+    if (nrow(microsites) != m || ncol(microsites) < n_steps) {
+      stop("a matrix of `microsites` needs one row per site (", m, ") and at least ",
+           "`n_steps` (", n_steps, ") columns", call. = FALSE)
+    }
+    x <- matrix(as.integer(microsites), m)[, seq_len(n_steps), drop = FALSE]
+    return(list(at = function(step) x[, step], max = apply(x, 1, max),
+                dynamic = any(x != x[, 1]), uniform = FALSE))
+  }
+  if (!length(microsites) %in% c(1L, m)) {
+    stop("`microsites` needs one value, one per site (", m, ") or a matrix of sites x steps",
+         call. = FALSE)
+  }
+  x <- rep_len(as.integer(microsites), m)
+  list(at = function(step) x, max = x, dynamic = FALSE, uniform = length(microsites) == 1L)
+}
+
+#' on survival, the change of the microsites of the sites from `cap` to `cap_new` at the
+#' start of a step: where a site has more residents than its new microsites, the excess is
+#' removed at random, whatever their phenotype; then the microsites that close are drawn
+#' among the empty ones of the site and those that open among its closed ones. `sp` is the
+#' species in each slot (0 for none), `active` whether the slot is a microsite now. Returns
+#' the new `sp` and `active` and the number `removed`
+#' @noRd
+individuals_resize <- function(sp, active, slot_patch, cap, cap_new, m) {
+  # the first n_take[site] of the `slots` of each site, in a random order
+  pick <- function(slots, n_take) {
+    slots <- slots[n_take[slot_patch[slots]] > 0L]
+    slots <- slots[order(slot_patch[slots] + stats::runif(length(slots)))]
+    n_site <- tabulate(slot_patch[slots], m)
+    at <- n_site > 0L
+    slots[sequence(n_site[at]) <= rep.int(n_take[at], n_site[at])]
+  }
+  occ <- which(sp > 0L)
+  out <- pick(occ, pmax(tabulate(slot_patch[occ], m) - cap_new, 0L))
+  sp[out] <- 0L
+  change <- cap_new - cap
+  active[pick(which(active & sp == 0L), pmax(-change, 0L))] <- FALSE
+  active[pick(which(!active), pmax(change, 0L))] <- TRUE
+  list(sp = sp, active = active, removed = length(out))
 }
 
 #' deviations (individuals x traits) drawn from the multivariate normal of the species `sp` of
