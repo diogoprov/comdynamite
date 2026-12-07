@@ -133,6 +133,12 @@
 #        group; standard error 3.2%), simulation seed 13005, sampling seed 13311: the variance
 #        over sessions of the mean of (trait - true_trait) within 10% of 1, and the exact
 #        same-group and different-group checks of M3.
+# Results of the amendment (2026-12-07, run with the code of 8014e9a9 and the run code for
+# M1' and M3'; M0 to M4 rerun alongside with the same numbers): M1' passed: ratios of the
+# error variance 0.9990 (one trait), 0.9952 and 1.0079 (two traits), 126 000 measurements
+# each (limit 1 +- 0.02). M3' passed: 2000 sessions, variance of the session means 1.0435
+# (limit 1 +- 0.10); largest difference between sites of the same group at a step 3.1e-15
+# (limit 1e-12), smallest between groups 1.5e-4.
 #
 # Run from the root of the package: Rscript data-raw/validation_measurement.R
 # The results are saved in data-raw/validation_measurement.rds.
@@ -218,15 +224,17 @@ m0 <- function() {
 }
 
 # M1: the variance of the measurement error ----
-m1 <- function(s) {
-  expected <- n_sites * s$per_site
-  set.seed(seed_m1)
+# M1' of the amendment: replicates = 20 and seeds 13111 and 13112
+m1 <- function(s, replicates = 1, seed = seed_m1) {
+  expected <- n_sites * s$per_site * replicates
+  set.seed(seed)
   one <- sample_individuals(s$one, n = Inf, source = "snapshot", measurement_var = var_m1,
-                            true_trait = TRUE)
+                            true_trait = TRUE, replicates = replicates)
   error <- one$trait - one$true_trait
-  set.seed(seed_m1 + 1)
+  set.seed(seed + 1)
   two <- sample_individuals(s$two, n = Inf, source = "snapshot",
-                            measurement_var = var_m1_two, true_trait = TRUE)
+                            measurement_var = var_m1_two, true_trait = TRUE,
+                            replicates = replicates)
   error_two <- cbind(axis1 = two$axis1 - two$true_axis1, axis2 = two$axis2 - two$true_axis2)
   # the true traits are the phenotypes of the snapshot
   snap <- s$one$individuals$step30
@@ -279,13 +287,14 @@ m2 <- function(s) {
 }
 
 # M3: sessions shared by groups of sites ----
-m3 <- function() {
-  steps <- size(n_steps_m3, 5)
-  sim <- measurement_sim(n_sites_m3, microsites_m3, steps, seq_len(steps), seed_sim + 2)
+# M3' of the amendment: 200 steps, simulation seed 13005, sampling seed 13311
+m3 <- function(n_steps = n_steps_m3, sim_seed = seed_sim + 2, seed = seed_m3) {
+  steps <- size(n_steps, 5)
+  sim <- measurement_sim(n_sites_m3, microsites_m3, steps, seq_len(steps), sim_seed)
   sites <- rownames(sim$abundance)
   groups <- stats::setNames(paste0("group", rep(seq_len(n_groups_m3), length.out = n_sites_m3)),
                             sites)
-  set.seed(seed_m3)
+  set.seed(seed)
   ind <- sample_individuals(sim, n = n_ind_m3, step = seq_len(steps), source = "snapshot",
                             session = groups, session_sd = session_sd_m3, true_trait = TRUE)
   shift <- ind$trait - ind$true_trait
@@ -371,7 +380,9 @@ if (sys.nframe() == 0) {
   stamp(if (smoke) "smoke run" else "full run")
   s <- measurement_sims()
   tasks <- list(m0 = function() m0(), m1 = function() m1(s), m2 = function() m2(s),
-                m3 = function() m3(), m4 = function() m4(s))
+                m3 = function() m3(), m4 = function() m4(s),
+                m1_amended = function() m1(s, replicates = 20, seed = 13111),
+                m3_amended = function() m3(n_steps = 200, sim_seed = 13005, seed = 13311))
   res <- lapply(names(tasks), function(name) {
     out <- tryCatch(tasks[[name]](), error = function(e) list(error = conditionMessage(e),
                                                               pass = FALSE))
