@@ -1,4 +1,4 @@
-# Simulations of vignettes/phylogenetic-structure.Rmd. Run from the package root
+# Simulations of the worked example in vignettes/evaluating-methods.Rmd. Run from the package root
 # (about 5 minutes); writes vignettes/phylogenetic-structure.rds, which the
 # vignette reads so that it builds quickly. Needs picante and vegan.
 library(comdynamite)
