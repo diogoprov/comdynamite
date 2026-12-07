@@ -135,7 +135,9 @@ of Lande and Arnold (1983).
 
 \code{\link[=summary_stats]{summary_stats()}}, \code{\link[=persistence]{persistence()}}, \code{\link[=maladaptation]{maladaptation()}}, \code{\link[=trait_change]{trait_change()}} and
 \code{\link[=sample_individuals]{sample_individuals()}} take the object as they take one of \code{\link[=simulate_metacommunity]{simulate_metacommunity()}};
-they read the means and variances of the populations, not the snapshots.
+they read the means and variances of the populations, not the snapshots, except
+\code{\link[=sample_individuals]{sample_individuals()}} with \code{source = "snapshot"}, which draws the individuals of the
+snapshots.
 }
 \description{
 Simulates a metacommunity in which every individual is followed: it lives in a microsite of

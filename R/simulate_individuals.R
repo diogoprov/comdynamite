@@ -426,7 +426,9 @@
 #'
 #'   [summary_stats()], [persistence()], [maladaptation()], [trait_change()] and
 #'   [sample_individuals()] take the object as they take one of [simulate_metacommunity()];
-#'   they read the means and variances of the populations, not the snapshots.
+#'   they read the means and variances of the populations, not the snapshots, except
+#'   [sample_individuals()] with `source = "snapshot"`, which draws the individuals of the
+#'   snapshots.
 #' @references Leibold, M. A., Urban, M. C., De Meester, L., Klausmeier, C. A., & Vanoverbeke, J.
 #'   (2019). Regional neutrality evolves through local adaptive niche evolution.
 #'   *Proceedings of the National Academy of Sciences*, 116, 2612--2617.

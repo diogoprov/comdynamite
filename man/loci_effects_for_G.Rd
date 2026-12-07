@@ -18,9 +18,8 @@ greater than 0 and smaller than 1; the same value goes in \code{frequency} of \c
 \value{
 A matrix of \code{n_loci} x traits with the effect of one copy of allele 1 at each
 locus on each trait, with the column names of \code{G0}, to pass as \code{effect} of \code{loci}. For
-one trait, a vector of \code{n_loci} effects, which is not an \code{effect} that \code{loci} takes for
-one trait (one number, the same for every locus): there
-\code{sqrt(G0 / (2 * frequency * (1 - frequency) * n_loci))} gives \code{G0}.
+one trait, the one number that \code{loci} takes there, the same effect at every locus:
+\code{sqrt(G0 / (2 * frequency * (1 - frequency) * n_loci))}.
 }
 \description{
 Builds the \code{effect} of the \code{loci} of \code{\link[=evolution_control]{evolution_control()}} for which the founders of

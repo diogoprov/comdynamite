@@ -91,6 +91,14 @@
 # locus), and a matrix of effects needs a niche of several axes; the vector cannot be
 # passed to a simulation with one trait as the engine stands.
 #
+# Amendment (2026-12-07, after the results above, before the PR). For one trait,
+# loci_effects_for_G() returned a vector of n_loci effects, which `loci` of
+# evolution_control() does not take for one trait (one effect, the same at every locus). It
+# now returns that one effect, sqrt(G0 / (2 p (1 - p) n_loci)). In L4 the cases with q = 1
+# then check 2 n p (1 - p) e^2 = G0, and the criterion on the column sums applies to q >= 2
+# only (a sum of n equal effects cannot be 0). No other criterion changes. Rerun the same
+# day: L0 to L5 passed again (L4 max error 1.9e-15, max column sum 8.7e-15, q >= 2).
+#
 # Run from the root of the package: Rscript data-raw/validation_natal_site.R
 # The results are saved in data-raw/validation_natal_site.rds.
 #
@@ -239,10 +247,12 @@ l4 <- function() {
     for (i in seq_len(nrow(cases))) {
       p <- cases$frequency[i]
       effect <- loci_effects_for_G(if (q == 1) as.numeric(G0) else G0, cases$n_loci[i], p)
-      effect <- matrix(effect, ncol = q)
+      # one trait (amendment of 2026-12-07): one effect, the same at every locus, and no
+      # sum to check
+      effect <- if (q == 1) matrix(effect, cases$n_loci[i], 1) else matrix(effect, ncol = q)
       got <- 2 * p * (1 - p) * crossprod(effect)
       cases$error[i] <- max(abs(got - G0)) / max(diag(as.matrix(G0)))
-      cases$sums[i] <- max(abs(colSums(effect)))
+      cases$sums[i] <- if (q == 1) 0 else max(abs(colSums(effect)))
     }
     cases
   }))

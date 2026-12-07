@@ -387,9 +387,8 @@ loci_output <- function(lp, absent, sites, species) {
 #'   greater than 0 and smaller than 1; the same value goes in `frequency` of `loci`.
 #' @return A matrix of `n_loci` x traits with the effect of one copy of allele 1 at each
 #'   locus on each trait, with the column names of `G0`, to pass as `effect` of `loci`. For
-#'   one trait, a vector of `n_loci` effects, which is not an `effect` that `loci` takes for
-#'   one trait (one number, the same for every locus): there
-#'   `sqrt(G0 / (2 * frequency * (1 - frequency) * n_loci))` gives `G0`.
+#'   one trait, the one number that `loci` takes there, the same effect at every locus:
+#'   `sqrt(G0 / (2 * frequency * (1 - frequency) * n_loci))`.
 #' @family simulate metacommunities
 #' @seealso [evolution_control()] for `loci`, [simulate_individuals()] for the individuals
 #'   that carry them, [genetic_matrices()] for covariance matrices among species.
@@ -440,11 +439,13 @@ loci_effects_for_G <- function(G0, n_loci, frequency = 0.5) {
   if (!full) {
     stop("`G0` must be positive definite: every eigenvalue greater than 0", call. = FALSE)
   }
+  # one trait: `loci` takes one effect, the same at every locus, so that
+  # 2 n p (1 - p) e^2 = G0
+  if (one) return(sqrt(G0[1, 1] / (2 * frequency * (1 - frequency) * n_loci)))
   # orthonormal columns orthogonal to the vector of ones: the cosines of the discrete cosine
   # transform, without its constant column
   basis <- sqrt(2 / n_loci) * cos(pi * outer(seq_len(n_loci) - 0.5, seq_len(q)) / n_loci)
   effect <- basis %*% r / sqrt(2 * frequency * (1 - frequency))
-  if (one) return(as.vector(effect))
   colnames(effect) <- colnames(G0)
   effect
 }

@@ -122,14 +122,15 @@ test_that("loci_effects_for_G() gives G0 exactly, with effects that sum to zero 
         effect <- loci_effects_for_G(if (q == 1) as.numeric(G0) else G0, n_loci, p)
         info <- paste(q, n_loci, p)
         if (q == 1) {
-          expect_length(effect, n_loci)
-          effect <- matrix(effect)
+          # one effect, the same at every locus, as `loci` takes it for one trait
+          expect_length(effect, 1)
+          effect <- matrix(effect, n_loci, 1)
         } else {
           expect_identical(dim(effect), c(as.integer(n_loci), q), info = info)
+          expect_lte(max(abs(colSums(effect))), 1e-10)
         }
         expect_lte(max(abs(loci_covariance(rep(p, n_loci), effect) - G0)) / max(diag(G0)),
                    1e-10)
-        expect_lte(max(abs(colSums(effect))), 1e-10)
       }
     }
   }
