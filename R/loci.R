@@ -349,3 +349,102 @@ loci_output <- function(lp, absent, sites, species) {
   dimnames(lp) <- list(sites, species, paste0("locus", seq_len(dim(lp)[3])))
   lp
 }
+
+#' Effects of loci that give a genetic covariance matrix
+#'
+#' Builds the `effect` of the `loci` of [evolution_control()] for which the founders of
+#' [simulate_individuals()] carry the additive genetic covariance matrix `G0`. With `n_loci`
+#' diploid loci of two alleles, additive effects \eqn{e_l}{e_l} (one row of the matrix per
+#' locus, one column per trait) and allele 1 at frequency \eqn{p}{p} at every locus, under
+#' Hardy-Weinberg proportions and linkage equilibrium the covariance of the breeding values
+#' is \eqn{G = 2 \sum_l p (1 - p) e_l e_l^T}{G = 2 sum_l p (1 - p) e_l e_l'}. The effects
+#' returned give \eqn{G = G_0}{G = G0}, for any positive definite `G0`, which need not be
+#' proportional to the environmental or to the phenotypic covariance matrix.
+#'
+#' The matrix of effects is \eqn{Q R}{Q R}, with \eqn{R}{R} the Cholesky factor of
+#' \eqn{G_0 / (2 p (1 - p))}{G0 / (2 p (1 - p))} (\eqn{R^T R}{R'R} equal to it; that of
+#' \eqn{G_0}{G0} divided by \eqn{\sqrt{2 p (1 - p)}}{sqrt(2 p (1 - p))}) and
+#' \eqn{Q}{Q} a matrix of loci x traits with orthonormal columns that are orthogonal to the
+#' vector of ones, so that \eqn{(Q R)^T Q R = R^T R}{(Q R)'(Q R) = R'R} and the effects on
+#' each trait sum to zero. The columns of \eqn{Q}{Q} are cosines,
+#' \eqn{Q_{lj} = \sqrt{2 / n} \cos(\pi (l - 1/2) j / n)}{Q[l, j] = sqrt(2 / n) cos(pi (l - 1/2)
+#' j / n)} for locus \eqn{l}{l} of \eqn{n}{n} and trait \eqn{j}{j} (the basis of the discrete
+#' cosine transform), so that every locus has an effect and no random number is drawn: the
+#' same arguments always give the same effects. There are \eqn{n - 1}{n - 1} such columns,
+#' hence more loci than traits. Since the effects sum to zero, a genotype with allele 1 at
+#' every locus has the breeding value of one with allele 0 at every locus, and with
+#' `frequency = 0.5` the mean of the founders is the optimum of the species whatever the
+#' effects.
+#'
+#' The covariance is that of the pool from which the founders are drawn; in a sample of
+#' \eqn{N}{N} founders it varies around `G0`, and it then changes with drift, selection,
+#' mutation and gene flow.
+#'
+#' @param G0 The additive genetic covariance matrix to obtain: a symmetric positive definite
+#'   matrix of traits x traits, or one number greater than 0 for one trait.
+#' @param n_loci The number of loci, greater than the number of traits.
+#' @param frequency The frequency of allele 1 at every locus in the founders, one number
+#'   greater than 0 and smaller than 1; the same value goes in `frequency` of `loci`.
+#' @return A matrix of `n_loci` x traits with the effect of one copy of allele 1 at each
+#'   locus on each trait, with the column names of `G0`, to pass as `effect` of `loci`. For
+#'   one trait, a vector of `n_loci` effects, which is not an `effect` that `loci` takes for
+#'   one trait (one number, the same for every locus): there
+#'   `sqrt(G0 / (2 * frequency * (1 - frequency) * n_loci))` gives `G0`.
+#' @family simulate metacommunities
+#' @seealso [evolution_control()] for `loci`, [simulate_individuals()] for the individuals
+#'   that carry them, [genetic_matrices()] for covariance matrices among species.
+#' @examples
+#' G0 <- matrix(c(1, 0.6, 0.6, 2), 2, dimnames = list(NULL, c("size", "timing")))
+#' effect <- loci_effects_for_G(G0, n_loci = 20)
+#' # the covariance of the breeding values in the founders is G0
+#' 2 * 0.5 * (1 - 0.5) * crossprod(effect)
+#' colSums(effect)
+#' # as the `effect` of the loci of a simulation of individuals with two traits
+#' evolution <- evolution_control(
+#'   env_var = diag(2),
+#'   loci = list(n = 20, effect = effect, mutation = 1e-4, frequency = 0.5))
+#' ls <- landscape_implicit(4)
+#' sp <- data.frame(optimum = 0, sigma = 5, r_max = 5, row.names = "sp1")
+#' set.seed(1)
+#' sim <- simulate_individuals(
+#'   ls, list(size = sp, timing = sp), matrix(200, 4, 1, dimnames = list(NULL, "sp1")),
+#'   env = data.frame(size = rep(0, 4), timing = rep(0, 4)), n_steps = 1, record_steps = 1,
+#'   evolution = evolution,
+#'   control = individual_control(selection = "fecundity", microsites = 200,
+#'                                snapshots = TRUE))
+#' ind <- sim$individuals[[1]]
+#' cov(ind[ind$site == ind$site[1], c("breeding_value_size", "breeding_value_timing")])
+#' @export
+loci_effects_for_G <- function(G0, n_loci, frequency = 0.5) {
+  check_number(frequency, "frequency", lower = 0, upper = 1, open = TRUE)
+  one <- !is.matrix(G0)
+  if (one) {
+    check_number(G0, "G0", lower = 0, open = c(TRUE, FALSE))
+    G0 <- matrix(G0, 1, 1)
+  }
+  q <- ncol(G0)
+  if (!is.numeric(G0) || nrow(G0) != q || q < 1 || !all(is.finite(G0)) ||
+      !isSymmetric(unname(G0))) {
+    stop("`G0` must be a symmetric positive definite matrix of traits x traits, or one ",
+         "number greater than 0 for one trait", call. = FALSE)
+  }
+  check_count(n_loci, "n_loci")
+  if (n_loci <= q) {
+    stop("`n_loci` (", n_loci, ") must be greater than the number of traits (", q, ")",
+         call. = FALSE)
+  }
+  # the Cholesky factor exists only for a positive definite matrix; with pivoting it also
+  # tells a matrix that is singular to rounding, which the plain factor can let through
+  r <- tryCatch(chol(unname(G0)), error = function(e) NULL)
+  full <- !is.null(r) && attr(suppressWarnings(chol(unname(G0), pivot = TRUE)), "rank") == q
+  if (!full) {
+    stop("`G0` must be positive definite: every eigenvalue greater than 0", call. = FALSE)
+  }
+  # orthonormal columns orthogonal to the vector of ones: the cosines of the discrete cosine
+  # transform, without its constant column
+  basis <- sqrt(2 / n_loci) * cos(pi * outer(seq_len(n_loci) - 0.5, seq_len(q)) / n_loci)
+  effect <- basis %*% r / sqrt(2 * frequency * (1 - frequency))
+  if (one) return(as.vector(effect))
+  colnames(effect) <- colnames(G0)
+  effect
+}

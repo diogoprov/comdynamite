@@ -1,5 +1,21 @@
 # comdynamite (development version)
 
+- The snapshots of `simulate_individuals()` (`snapshots = TRUE` of `individual_control()`)
+  gain a last column, `natal_site`: the site in which the individual was born, that of its
+  mother (with selection on survival, of her microsite; with selection on fecundity, hers
+  at reproduction, before the dispersal of the offspring), and its own for a founder
+  (#230). The recruits with `natal_site` different from `site` are the `immigrants` of
+  `demography`, so that statistics about gene flow can be checked against the origin of
+  each individual. It is kept only with snapshots, and no random draw is added or moved:
+  every other element of the output is as before for a seed.
+
+- New `loci_effects_for_G()` builds the `effect` of the `loci` of `evolution_control()`
+  that gives a target additive genetic covariance matrix `G0` in the founders of
+  `simulate_individuals()`, for any positive definite `G0` (#230): a matrix of loci x
+  traits with `2 sum_l p (1 - p) e_l e_l' = G0` at the founder frequency `p`, built
+  without random numbers, with effects that sum to zero on each trait. The criteria of the
+  validation of both were fixed before implementing (`data-raw/validation_natal_site.R`).
+
 - `individual_control()` gains `plasticity = "natal"` for `simulate_individuals()` (#229).
   The plastic part of an individual is then set when it is born, before dispersal, from the
   environment of its mother at that step, and is fixed for life, as in organisms whose

@@ -416,8 +416,12 @@
 #'     of which it is the mother that settle in that step); with selection on fecundity,
 #'     `offspring` (its Poisson number of offspring) and `recruits` (those of them that win a
 #'     microsite, before disturbance; with `recruitment = "viability"`, those that survive
-#'     and win one). The fitness is `NA` at the last step; otherwise
-#'     `NULL`. The relative fitness of these columns is the one of the selection gradients
+#'     and win one). The fitness is `NA` at the last step. The last column,
+#'     `natal_site`, is the site in which the individual was born: that of its mother (with
+#'     selection on survival, of her microsite; with selection on fecundity, hers at
+#'     reproduction, before the dispersal of the offspring), and its own for a founder, so
+#'     that the recruits with `natal_site` different from `site` are the `immigrants` of
+#'     `demography`. Without `snapshots`, `NULL`. The relative fitness of these columns is the one of the selection gradients
 #'     of Lande and Arnold (1983).
 #'
 #'   [summary_stats()], [persistence()], [maladaptation()], [trait_change()] and
@@ -931,7 +935,7 @@ individuals_recorder <- function(st, flow_names) {
     stats::setNames(vector("list", n_rec), st$step_names)
   }
   rec$write <- function(at, patch, sp, a, z, id = NULL, env = NULL, fitness = NULL,
-                        pl = NULL) {
+                        pl = NULL, natal = NULL) {
     pop <- individuals_populations(st, patch, sp, a, pl = pl)
     rec$history[, , at] <- pop$n
     if (mv) {
@@ -954,6 +958,8 @@ individuals_recorder <- function(st, flow_names) {
       if (plastic_on && !mv) snap$plastic <- pl
       # realised fitness over the next step, filled by fitness(); NA after the last step
       for (f in names(fitness)) snap[[f]] <- rep(fitness[[f]], length(id))
+      # the site of the mother at birth, after the columns that existed before it
+      snap$natal_site <- st$sites[natal]
       rec$snapshots[[at]] <- snap
     }
     invisible(NULL)
@@ -1080,12 +1086,15 @@ individuals_survival <- function(st) {
                                     "occupied_adults", "deaths", "recruits", "immigrants",
                                     "extinctions"))
   acc <- rec$acc
-  # with snapshots: an identifier per individual, and the microsites of the last snapshot,
-  # whose survival and offspring over the next step are its realised fitness
+  # with snapshots: an identifier per individual, the site in which it was born (that of
+  # the microsite of its mother; its own for a founder), and the microsites of the last
+  # snapshot, whose survival and offspring over the next step are its realised fitness
   snap <- ctl$snapshots
   if (snap) {
     id <- integer(n_slots)
     id[f_slot] <- seq_along(f_slot)
+    natal_patch <- integer(n_slots)
+    natal_patch[f_slot] <- slot_patch[f_slot]
     next_id <- length(f_slot)
     snap_slot <- NULL
   }
@@ -1214,6 +1223,7 @@ individuals_survival <- function(st) {
         if (snap) {
           if (!is.null(snap_slot)) fit_offspring <- tabulate(mother, n_slots)[snap_slot]
           id[slot] <- next_id + seq_len(n_new)
+          natal_patch[slot] <- slot_patch[mother]
           next_id <- next_id + n_new
         }
         acc[["recruits"]] <- acc[["recruits"]] + n_new
@@ -1237,7 +1247,7 @@ individuals_survival <- function(st) {
       rec$write(at, slot_patch[occ], sp[occ], take(a, occ), phenotype(occ),
                 id = if (snap) id[occ], env = take(slot_env, occ),
                 fitness = list(survived = NA, offspring = NA_integer_),
-                pl = if (plastic_on) take(pl, occ))
+                pl = if (plastic_on) take(pl, occ), natal = if (snap) natal_patch[occ])
       acc[] <- 0
       if (snap) {
         snap_slot <- occ
@@ -1313,11 +1323,14 @@ individuals_fecundity <- function(st) {
                                     "recruits", "immigrants", "extinctions"))
   acc <- rec$acc
   none <- integer(0)
-  # with snapshots: an identifier per individual; the individuals of a snapshot are those at
-  # the start of the next step, whose offspring and recruits are their realised fitness
+  # with snapshots: an identifier per individual and the site in which it was born (that of
+  # its mother at reproduction, before dispersal; its own for a founder); the individuals of
+  # a snapshot are those at the start of the next step, whose offspring and recruits are
+  # their realised fitness
   snap <- st$control$snapshots
   if (snap) {
     id <- seq_along(sp)
+    natal_patch <- patch
     next_id <- length(sp)
     snap_at <- NA_integer_
   }
@@ -1349,7 +1362,7 @@ individuals_fecundity <- function(st) {
       a <- z <- gen$blank(0L)
       if (plastic_on) pl <- gen$blank(0L)
       if (with_loci) geno <- geno[none, , drop = FALSE]
-      if (snap) id <- none
+      if (snap) id <- natal_patch <- none
     } else {
       acc[["offspring"]] <- acc[["offspring"]] + n_off
       parent <- rep.int(seq_len(n), born)
@@ -1492,6 +1505,7 @@ individuals_fecundity <- function(st) {
       if (snap) {
         fit_recruits <- tabulate(mother, n)
         new_id <- next_id + seq_len(n_new)
+        new_natal <- patch[mother]
         next_id <- next_id + n_new
       }
       acc[["recruits"]] <- acc[["recruits"]] + n_new
@@ -1507,9 +1521,15 @@ individuals_fecundity <- function(st) {
         new_z <- take(new_z, keep)
         if (plastic_on) new_pl <- take(new_pl, keep)
         if (with_loci) new_geno <- new_geno[keep, , drop = FALSE]
-        if (snap) new_id <- new_id[keep]
+        if (snap) {
+          new_id <- new_id[keep]
+          new_natal <- new_natal[keep]
+        }
       }
-      if (snap) id <- new_id
+      if (snap) {
+        id <- new_id
+        natal_patch <- new_natal
+      }
       if (with_loci) geno <- new_geno
       patch <- new_patch
       sp <- new_sp
@@ -1528,7 +1548,8 @@ individuals_fecundity <- function(st) {
     if (!is.na(at)) {
       rec$acc <- acc
       rec$write(at, patch, sp, a, phenotype(), id = if (snap) id, env = take(env, patch),
-                fitness = list(offspring = NA_integer_, recruits = NA_integer_), pl = pl)
+                fitness = list(offspring = NA_integer_, recruits = NA_integer_), pl = pl,
+                natal = if (snap) natal_patch)
       acc[] <- 0
       if (snap) snap_at <- at
     }

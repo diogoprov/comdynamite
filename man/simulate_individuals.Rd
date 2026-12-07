@@ -124,8 +124,12 @@ realised fitness over the next time step: with selection on survival, \code{surv
 of which it is the mother that settle in that step); with selection on fecundity,
 \code{offspring} (its Poisson number of offspring) and \code{recruits} (those of them that win a
 microsite, before disturbance; with \code{recruitment = "viability"}, those that survive
-and win one). The fitness is \code{NA} at the last step; otherwise
-\code{NULL}. The relative fitness of these columns is the one of the selection gradients
+and win one). The fitness is \code{NA} at the last step. The last column,
+\code{natal_site}, is the site in which the individual was born: that of its mother (with
+selection on survival, of her microsite; with selection on fecundity, hers at
+reproduction, before the dispersal of the offspring), and its own for a founder, so
+that the recruits with \code{natal_site} different from \code{site} are the \code{immigrants} of
+\code{demography}. Without \code{snapshots}, \code{NULL}. The relative fitness of these columns is the one of the selection gradients
 of Lande and Arnold (1983).
 }
 
@@ -553,6 +557,7 @@ Other simulate metacommunities:
 \code{\link[=genetic_matrices]{genetic_matrices()}},
 \code{\link[=growth_rates]{growth_rates()}},
 \code{\link[=individual_control]{individual_control()}},
+\code{\link[=loci_effects_for_G]{loci_effects_for_G()}},
 \code{\link[=logistic_gradients]{logistic_gradients()}},
 \code{\link[=maladaptation]{maladaptation()}},
 \code{\link[=mc_dynamics]{mc_dynamics()}},
