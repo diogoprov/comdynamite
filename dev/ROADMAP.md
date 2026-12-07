@@ -14,6 +14,33 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
 
 ## Próximos passos (2026-12-07)
 
+00. **Motores individual e de populações depois da 0.16.0 (levantamento de 2026-12-07).**
+   Itens abertos reunidos de 2zl a 2zv, em ordem sugerida. Os três primeiros formam um marco
+   pequeno (0.17.0); os outros são perguntas de pesquisa ou opções sob demanda.
+   (i) *Canalização nas funções de médias.* `maladaptation()` e `trait_change()` leem as
+   médias das populações e não veem a canalização da 0.16.0 (2zv): saídas com `canalization`
+   ficam inconsistentes com os snapshots. Pequeno; corrige uma lacuna de uma função já
+   lançada, então vem primeiro.
+   (ii) *Loteria com vários traits no motor de populações.* `recruitment = "lottery"` ainda
+   recusa vários traits (`mc_check_lottery_evolution()`); foi o que obrigou a emenda de T2 em
+   2zu. Com ela, as comparações com o motor individual (que é sempre de microsítios) ficam com
+   a mesma demografia em um e vários traits.
+   (iii) *`capacity` por sítio e seleção de viabilidade soft no motor individual* (2zv):
+   pendências do segundo piloto do IBM; a viabilidade hoje é hard (sobrevivência
+   independente antes da loteria).
+   (iv) *`"two_class"` com seleção fraca.* Na célula K = 0,05, D = 2 de 2zu a opção fica 20%
+   abaixo do motor individual; a hipótese, não testada, é que os descendentes de imigrantes
+   ficam distintos por mais de uma geração. Teste possível: classes por geração de chegada
+   (residentes, imigrantes, filhos de imigrantes), pré-registrado, antes de decidir se vale
+   uma opção com mais classes. Decidir também se, com `steps_per_generation` > 1, os pesos de
+   fitness das classes devem ser divididos por passo (hoje não são).
+   (v) *Abertos do Bloco L* (0a): a causa da deriva regional mais rápida do motor de
+   populações com G constante, e H-U2 (falha por pouco, 0,747) e H-U7 de Urban & De Meester
+   (2009) no motor individual.
+   (vi) *Modelo infinitesimal com endogamia* (Barton, Etheridge & Véber 2017; 2zs): só se os
+   loci ficarem caros, por exemplo com populações muito grandes.
+   Fechados desde o levantamento anterior: o excesso da covariância realizada (2zt) e a opção
+   de duas classes para os imigrantes (2zu).
 0. **0.16.0 em 2026-12-07** (tag `v0.16.0`; release no GitHub em 2026-12-07, DOI
    `10.5281/zenodo.24947836`): os itens C1 a C9 do motor individual para o
    segundo piloto do IBM do capítulo 1 do Marcos (variância fenotípica dentro das poças;
@@ -26,14 +53,12 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    com o motor validado (2zp, PR #217) e a réplica do desenho do artigo (2zq, PR #218, R0 a R3
    passam); o motor individual com ambiente no tempo, plasticidade (de desenvolvimento, o
    padrão, ou lábil), vários traits e loci pleiotrópicos (2zr, PR #219, V0 a V8 passam); e a
-   convergência da erosão de G com o número de loci (2zs, PR #220, 20 loci bastam). Abertos:
-   (a) fechado: o motor de populações com os padrões, que funde imigrantes e residentes antes
-   da seleção, subestima a divergência de equilíbrio em alguns por cento com migração
-   moderada (2zr) e em até 2,4 vezes com ótimos muito distantes, onde com Beverton-Holt um
-   sítio vira sumidouro; nova opção `immigrant_selection = "two_class"` (2zu); (b) fechado: a covariância realizada dos valores
-   genéticos fica 2% a 6% acima da gênica 2Σp(1−p)eeᵀ porque a gênica, com as frequências dos
-   próprios indivíduos, tem uma rodada a mais de amostragem; a razão é 2N/(2N − 1) (2zt); (c) o modelo infinitesimal com
-   endogamia, opção futura só se os loci ficarem caros (2zs).
+   convergência da erosão de G com o número de loci (2zs, PR #220, 20 loci bastam); o excesso
+   da covariância realizada sobre a gênica, explicado como viés do estimador gênico,
+   2N/(2N − 1) (2zt, PR #223); e `immigrant_selection = "two_class"` no motor de populações
+   (2zu, PR #224), porque a fusão de imigrantes e residentes antes da seleção subestima a
+   divergência de equilíbrio em até 2,4 vezes com ótimos distantes e, com Beverton-Holt, faz
+   um sítio virar sumidouro. Os itens abertos estão em 00.
 0a. **0.15.0 em 2026-12-02** (tag `v0.15.0`; release no GitHub em 2026-12-02, DOI
    `10.5281/zenodo.24754308`): fecha o Bloco L, motor individual (IBM), com
    o protótipo em R puro e a validação (2zb a 2zf, PRs #200 a #204), o motor de populações com
