@@ -248,12 +248,18 @@ realised fitness over the next time step: with selection on survival, <code>surv
 of which it is the mother that settle in that step); with selection on fecundity,
 <code>offspring</code> (its Poisson number of offspring) and <code>recruits</code> (those of them that win a
 microsite, before disturbance; with <code>recruitment = "viability"</code>, those that survive
-and win one). The fitness is <code>NA</code> at the last step; otherwise
-<code>NULL</code>. The relative fitness of these columns is the one of the selection gradients
+and win one). The fitness is <code>NA</code> at the last step. The last column,
+<code>natal_site</code>, is the site in which the individual was born: that of its mother (with
+selection on survival, of her microsite; with selection on fecundity, hers at
+reproduction, before the dispersal of the offspring), and its own for a founder, so
+that the recruits with <code>natal_site</code> different from <code>site</code> are the <code>immigrants</code> of
+<code>demography</code>. Without <code>snapshots</code>, <code>NULL</code>. The relative fitness of these columns is the one of the selection gradients
 of Lande and Arnold (1983).</p></li>
 </ul><p><code><a href="summary_stats.html">summary_stats()</a></code>, <code><a href="persistence.html">persistence()</a></code>, <code><a href="maladaptation.html">maladaptation()</a></code>, <code><a href="trait_change.html">trait_change()</a></code> and
 <code><a href="sample_individuals.html">sample_individuals()</a></code> take the object as they take one of <code><a href="simulate_metacommunity.html">simulate_metacommunity()</a></code>;
-they read the means and variances of the populations, not the snapshots.</p>
+they read the means and variances of the populations, not the snapshots, except
+<code><a href="sample_individuals.html">sample_individuals()</a></code> with <code>source = "snapshot"</code>, which draws the individuals of the
+snapshots.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -599,6 +605,7 @@ genetic settings.</p>
 <code><a href="genetic_matrices.html">genetic_matrices()</a></code>,
 <code><a href="growth_rates.html">growth_rates()</a></code>,
 <code><a href="individual_control.html">individual_control()</a></code>,
+<code><a href="loci_effects_for_G.html">loci_effects_for_G()</a></code>,
 <code><a href="logistic_gradients.html">logistic_gradients()</a></code>,
 <code><a href="maladaptation.html">maladaptation()</a></code>,
 <code><a href="mc_dynamics.html">mc_dynamics()</a></code>,
@@ -629,10 +636,6 @@ genetic settings.</p>
 <span class="r-in"><span>  evolution <span class="op">=</span> <span class="fu"><a href="evolution_control.html">evolution_control</a></span><span class="op">(</span>env_var <span class="op">=</span> <span class="fl">4</span>,</span></span>
 <span class="r-in"><span>                                loci <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">10</span>, effect <span class="op">=</span> <span class="fl">5</span>, mutation <span class="op">=</span> <span class="fl">1e-3</span><span class="op">)</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  control <span class="op">=</span> <span class="fu"><a href="individual_control.html">individual_control</a></span><span class="op">(</span>microsites <span class="op">=</span> <span class="fl">60</span>, capacity <span class="op">=</span> <span class="fl">40</span>, microsite_sd <span class="op">=</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> simulate_individuals() implements the method of:</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   Leibold, M. A., Urban, M. C., De Meester, L., Klausmeier, C. A., &amp; Vanoverbeke, J. (2019). Regional neutrality evolves through local adaptive niche evolution. Proceedings of the National Academy of Sciences, 116, 2612-2617. https://doi.org/10.1073/pnas.1808615116</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Please cite these papers together with comdynamite (citation("comdynamite")).</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> This message is shown once per session; options(comdynamite.cite = FALSE) turns it off.</span>
 <span class="r-in"><span><span class="va">sim</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;mc_sim&gt; 16 sites x 2 species</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> species persisting: 2 of 2 </span>

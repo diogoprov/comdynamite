@@ -2,6 +2,35 @@
 
 ## comdynamite (development version)
 
+- The snapshots of
+  [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md)
+  (`snapshots = TRUE` of
+  [`individual_control()`](https://provetelab.org/comdynamite/reference/individual_control.md))
+  gain a last column, `natal_site`: the site in which the individual was
+  born, that of its mother (with selection on survival, of her
+  microsite; with selection on fecundity, hers at reproduction, before
+  the dispersal of the offspring), and its own for a founder
+  ([\#230](https://github.com/diogoprov/comdynamite/issues/230)). The
+  recruits with `natal_site` different from `site` are the `immigrants`
+  of `demography`, so that statistics about gene flow can be checked
+  against the origin of each individual. It is kept only with snapshots,
+  and no random draw is added or moved: every other element of the
+  output is as before for a seed.
+
+- New
+  [`loci_effects_for_G()`](https://provetelab.org/comdynamite/reference/loci_effects_for_G.md)
+  builds the `effect` of the `loci` of
+  [`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md)
+  that gives a target additive genetic covariance matrix `G0` in the
+  founders of
+  [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md),
+  for any positive definite `G0`
+  ([\#230](https://github.com/diogoprov/comdynamite/issues/230)): a
+  matrix of loci x traits with `2 sum_l p (1 - p) e_l e_l' = G0` at the
+  founder frequency `p`, built without random numbers, with effects that
+  sum to zero on each trait. The criteria of the validation of both were
+  fixed before implementing (`data-raw/validation_natal_site.R`).
+
 - [`individual_control()`](https://provetelab.org/comdynamite/reference/individual_control.md)
   gains `plasticity = "natal"` for
   [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md)
