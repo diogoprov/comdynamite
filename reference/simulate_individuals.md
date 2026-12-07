@@ -547,12 +547,40 @@ sets when it acts:
   environment of that step, as in the population engine, where the
   plastic response is immediate and reversible.
 
+- `"natal"`: the plastic part is set when the individual is born, before
+  dispersal, from the environment of its mother at that step, and is
+  fixed for life, as in organisms whose larvae develop in the natal site
+  and disperse as juveniles: \\e\\ is the environment of the site of the
+  mother at the step of reproduction with selection on fecundity, and
+  that of the microsite of the mother at the step of the birth with
+  selection on survival. An immigrant then carries the plastic phenotype
+  of its origin. With `recruitment = "viability"`, an offspring is
+  selected in the site it reached with the plastic part of its natal
+  site. The founders have the plastic part of their own site (microsite)
+  at the first step, as with `"developmental"`. No random draw is added
+  or moved: for a seed, the run differs from that of `"developmental"`
+  only through the plastic parts of the immigrants (with selection on
+  survival, also through the differences among the microsites of a
+  site), and the two are the same run without dispersal and with
+  `microsite_sd = 0`.
+
 The plastic part is not inherited. In an environment constant in time
-the two settings give the same run. In the output, `genetic`, `plastic`
-and `phenotype` of `evolution` are the means of the breeding values, of
-the plastic parts and of the phenotypes of the individuals of each
-population, and `plastic_history` keeps the mean plastic part at the
-recorded steps, which
+`"developmental"` and `"labile"` give the same run. With
+`"developmental"` and `"labile"`, migration does not dilute the plastic
+divergence among sites, since an immigrant takes the plastic part of the
+site in which it settles. With `"natal"` it is diluted by the share of
+immigrants among the recruits of the last generation, without
+accumulating, since each generation develops anew in its natal site:
+with a share \\m\\ of immigrants from a site of environment \\e_2\\, the
+mean plastic part in a site of environment \\e_1\\ is \\(1 - m) b (e_1 -
+E_0) + m b (e_2 - E_0)\\. Statistics that read the plastic divergence
+among sites, such as the interaction between connectivity and
+environment, therefore differ between the settings.
+
+In the output, `genetic`, `plastic` and `phenotype` of `evolution` are
+the means of the breeding values, of the plastic parts and of the
+phenotypes of the individuals of each population, and `plastic_history`
+keeps the mean plastic part at the recorded steps, which
 [`maladaptation()`](https://provetelab.org/comdynamite/reference/maladaptation.md)
 and
 [`trait_change()`](https://provetelab.org/comdynamite/reference/trait_change.md)

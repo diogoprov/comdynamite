@@ -21,7 +21,7 @@ individual_control(
   microsite_sd = 0,
   omega = NULL,
   snapshots = FALSE,
-  plasticity = c("developmental", "labile"),
+  plasticity = c("developmental", "labile", "natal"),
   recruitment = c("lottery", "viability")
 )
 ```
@@ -104,8 +104,11 @@ individual_control(
   When the plastic part of the phenotype is set, with `plasticity` in
   [`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md):
   `"developmental"` (the default), from the environment at the step in
-  which the individual settles, fixed for life, or `"labile"`, from the
-  environment of each step. See the section Plasticity of
+  which the individual settles, fixed for life; `"labile"`, from the
+  environment of each step; or `"natal"`, from the environment of its
+  mother at the step in which it is born, before dispersal, fixed for
+  life, so that immigrants carry the plastic phenotype of their origin.
+  See the section Plasticity of
   [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md).
 
 - recruitment:

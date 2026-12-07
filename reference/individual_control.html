@@ -95,7 +95,7 @@ values are inherited, and the demography of a site. The defaults of <code>select
 <span>  microsite_sd <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  omega <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  snapshots <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  plasticity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"developmental"</span>, <span class="st">"labile"</span><span class="op">)</span>,</span>
+<span>  plasticity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"developmental"</span>, <span class="st">"labile"</span>, <span class="st">"natal"</span><span class="op">)</span>,</span>
 <span>  recruitment <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lottery"</span>, <span class="st">"viability"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -172,8 +172,10 @@ memory.</p></dd>
 <dt id="arg-plasticity">plasticity<a class="anchor" aria-label="anchor" href="#arg-plasticity"></a></dt>
 <dd><p>When the plastic part of the phenotype is set, with <code>plasticity</code> in
 <code><a href="evolution_control.html">evolution_control()</a></code>: <code>"developmental"</code> (the default), from the environment at the step
-in which the individual settles, fixed for life, or <code>"labile"</code>, from the environment of
-each step. See the section Plasticity of <code><a href="simulate_individuals.html">simulate_individuals()</a></code>.</p></dd>
+in which the individual settles, fixed for life; <code>"labile"</code>, from the environment of
+each step; or <code>"natal"</code>, from the environment of its mother at the step in which it is
+born, before dispersal, fixed for life, so that immigrants carry the plastic phenotype
+of their origin. See the section Plasticity of <code><a href="simulate_individuals.html">simulate_individuals()</a></code>.</p></dd>
 
 
 <dt id="arg-recruitment">recruitment<a class="anchor" aria-label="anchor" href="#arg-recruitment"></a></dt>
