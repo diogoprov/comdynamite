@@ -95,7 +95,8 @@ values are inherited, and the demography of a site. The defaults of <code>select
 <span>  microsite_sd <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  omega <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  snapshots <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  plasticity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"developmental"</span>, <span class="st">"labile"</span><span class="op">)</span></span>
+<span>  plasticity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"developmental"</span>, <span class="st">"labile"</span><span class="op">)</span>,</span>
+<span>  recruitment <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lottery"</span>, <span class="st">"viability"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -170,6 +171,17 @@ memory.</p></dd>
 in which the individual settles, fixed for life, or <code>"labile"</code>, from the environment of
 each step. See the section Plasticity of <code><a href="simulate_individuals.html">simulate_individuals()</a></code>.</p></dd>
 
+
+<dt id="arg-recruitment">recruitment<a class="anchor" aria-label="anchor" href="#arg-recruitment"></a></dt>
+<dd><p>With <code>selection = "fecundity"</code>, the stage at which selection acts:
+<code>"lottery"</code> (the default), on the fecundity of the adults, the microsites being filled
+by a lottery among their offspring; or <code>"viability"</code>, on the survival of the offspring:
+every adult leaves a Poisson number of offspring with mean <code>r_max</code>, each offspring
+survives with probability \(f(z, E)\) in the site it reached, and the
+lottery is among the survivors, so that the individuals of a snapshot have been selected
+in their own generation. With <code>selection = "survival"</code>, <code>"viability"</code> stops. See the
+section Selection on fecundity of <code><a href="simulate_individuals.html">simulate_individuals()</a></code>.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -216,6 +228,9 @@ each step. See the section Plasticity of <code><a href="simulate_individuals.htm
 <span class="r-out co"><span class="r-pr">#&gt;</span> capacity = 400 | birth = 2 | mortality = 0.1 | SD among microsites = 0 </span>
 <span class="r-in"><span><span class="fu">individual_control</span><span class="op">(</span>selection <span class="op">=</span> <span class="st">"fecundity"</span>, inheritance <span class="op">=</span> <span class="st">"clonal"</span>, microsites <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;individual_control&gt; selection on fecundity | clonal inheritance | 100 microsites per site</span>
+<span class="r-in"><span><span class="fu">individual_control</span><span class="op">(</span>selection <span class="op">=</span> <span class="st">"fecundity"</span>, recruitment <span class="op">=</span> <span class="st">"viability"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;individual_control&gt; selection on fecundity | sexual inheritance | 600 microsites per site</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> viability selection at recruitment: neutral fecundity, survival of the offspring</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

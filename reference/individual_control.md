@@ -21,7 +21,8 @@ individual_control(
   microsite_sd = 0,
   omega = NULL,
   snapshots = FALSE,
-  plasticity = c("developmental", "labile")
+  plasticity = c("developmental", "labile"),
+  recruitment = c("lottery", "viability")
 )
 ```
 
@@ -101,6 +102,19 @@ individual_control(
   environment of each step. See the section Plasticity of
   [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md).
 
+- recruitment:
+
+  With `selection = "fecundity"`, the stage at which selection acts:
+  `"lottery"` (the default), on the fecundity of the adults, the
+  microsites being filled by a lottery among their offspring; or
+  `"viability"`, on the survival of the offspring: every adult leaves a
+  Poisson number of offspring with mean `r_max`, each offspring survives
+  with probability \\f(z, E)\\ in the site it reached, and the lottery
+  is among the survivors, so that the individuals of a snapshot have
+  been selected in their own generation. With `selection = "survival"`,
+  `"viability"` stops. See the section Selection on fecundity of
+  [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md).
+
 ## Value
 
 A list of class `individual_control` with the settings, to pass as
@@ -148,4 +162,7 @@ individual_control()
 #> capacity = 400 | birth = 2 | mortality = 0.1 | SD among microsites = 0 
 individual_control(selection = "fecundity", inheritance = "clonal", microsites = 100)
 #> <individual_control> selection on fecundity | clonal inheritance | 100 microsites per site
+individual_control(selection = "fecundity", recruitment = "viability")
+#> <individual_control> selection on fecundity | sexual inheritance | 600 microsites per site
+#> viability selection at recruitment: neutral fecundity, survival of the offspring
 ```

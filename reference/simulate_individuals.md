@@ -170,7 +170,8 @@ a list with `abundance` (sites x species at the last step), `history`
   `offspring` (the offspring of which it is the mother that settle in
   that step); with selection on fecundity, `offspring` (its Poisson
   number of offspring) and `recruits` (those of them that win a
-  microsite, before disturbance). The fitness is `NA` at the last step;
+  microsite, before disturbance; with `recruitment = "viability"`, those
+  that survive and win one). The fitness is `NA` at the last step;
   otherwise `NULL`. The relative fitness of these columns is the one of
   the selection gradients of Lande and Arnold (1983).
 
@@ -279,7 +280,10 @@ less.
 With `selection = "fecundity"`, generations do not overlap and
 recruitment is a lottery, as in `recruitment = "lottery"` of
 [`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md)
-with `mortality = 1`. At each time step, which is one generation:
+with `mortality = 1`. At each time step, which is one generation (with
+`recruitment = "lottery"` of
+[`individual_control()`](https://provetelab.org/comdynamite/reference/individual_control.md),
+the default):
 
 1.  **Reproduction.** Each individual leaves a Poisson number of
     offspring with mean \\r\_{max} f(z, E)\\, with \\r\_{max}\\ of its
@@ -310,6 +314,67 @@ equally through both parents; the mother can be drawn. `capacity`,
 are not used. Without genetic or environmental variance, this is the
 lottery of the population engine, with which it agrees in distribution
 (a test of the package).
+
+**Viability selection at recruitment.** In the life cycle above
+selection acts on the fecundity of the adults, so that the recruits of a
+generation, which are the individuals of a snapshot and of
+[`sample_individuals()`](https://provetelab.org/comdynamite/reference/sample_individuals.md),
+have not been selected themselves: the variance of their phenotypes is
+the one before selection. With `recruitment = "viability"` in
+[`individual_control()`](https://provetelab.org/comdynamite/reference/individual_control.md),
+selection acts on the survival of the offspring instead, with the same
+fitness function:
+
+1.  **Reproduction.** Each individual leaves a Poisson number of
+    offspring with mean \\r\_{max}\\, whatever its phenotype.
+
+2.  **Dispersal.** As above.
+
+3.  **Viability.** Each offspring develops in the site \\j\\ it reached:
+    it gets its breeding value (and its genotype, with `loci`), its
+    environmental deviation and, with plasticity, the plastic part of
+    that site at that step, and survives with probability \\f(z, E_j)\\,
+    independently of the others.
+
+4.  **Lottery.** In each site, the `microsites` are filled by a draw
+    without replacement, with equal probabilities, among the survivors;
+    if they are fewer than the microsites, all recruit. All adults die.
+    The recruits keep the phenotype with which they survived.
+
+5.  **Disturbance.** As above.
+
+With sexual inheritance, the father is drawn with equal probabilities
+among the adults of the species of the mother in her site, the mother
+included, since fecundity does not depend on the phenotype. The founders
+are not selected; the individuals recorded from step 1 on are survivors.
+Over a generation, selection is the same Gaussian function as in the
+lottery, moved from the parents to their offspring, so that the
+equilibrium of the genetic variance under stabilizing selection is that
+of the lottery (Bulmer 1971), while the phenotypic variance of the
+individuals recorded is the one after selection: with a variance \\P\\
+among the offspring and a width \\\omega\\, about \\P \omega^2 / (P +
+\omega^2)\\. With `env_time`, an offspring is selected in the
+environment of the step in which it recruits, where in the lottery it is
+selected, as an adult, in that of the next step.
+
+Survival followed by a lottery with equal probabilities is used, rather
+than a lottery weighted by \\f\\, because a weighted draw without
+replacement of the recruits among the offspring gives the distribution
+weighted by \\f\\ only when the recruits are a small share of the
+offspring, and weaker selection otherwise: the strength of selection
+would depend on `r_max` and on the number of microsites. Since survival
+is independent of the lottery, the recruits are here distributed as the
+offspring weighted by \\f\\ whatever that share. Selection is hard, as
+selection on fecundity is: an adult expects \\r\_{max}\\ times the mean
+fitness of its offspring in survivors, and a site in which few offspring
+survive is not filled. In the snapshots, `offspring` is then the Poisson
+number of offspring of an individual and `recruits` those that survive
+and win a microsite. Since survival does not depend on the order of the
+offspring, the offspring of a site are made in a uniformly random order,
+in batches, until its microsites are full: this is the same lottery
+among all the survivors, and spares making offspring that could not
+recruit. A site that is not filled makes all its offspring, so that a
+run takes longer than with the lottery when few offspring survive.
 
 ## Inheritance
 
@@ -394,7 +459,8 @@ sets when it acts:
   the individuals that were already there keep the phenotype of the
   environment in which they developed. With selection on fecundity, a
   recruit develops in the environment of the step of its lottery and
-  reproduces in that of the next step.
+  reproduces in that of the next step; with `recruitment = "viability"`,
+  it survives or not with the phenotype of that development.
 
 - `"labile"`: the plastic part is computed again at each step from the
   environment of that step, as in the population engine, where the

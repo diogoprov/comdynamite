@@ -2,6 +2,35 @@
 
 ## comdynamite (development version)
 
+- [`individual_control()`](https://provetelab.org/comdynamite/reference/individual_control.md)
+  gains `recruitment` for
+  [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md)
+  with `selection = "fecundity"`
+  ([\#228](https://github.com/diogoprov/comdynamite/issues/228)). With
+  `"viability"`, selection acts on the survival of the offspring rather
+  than on the fecundity of the adults: every adult leaves a Poisson
+  number of offspring with mean `r_max`, each offspring develops in the
+  site it reached and survives with probability `f(z, E)`, and the
+  microsites are filled by a lottery with equal probabilities among the
+  survivors. The individuals of a snapshot and of
+  [`sample_individuals()`](https://provetelab.org/comdynamite/reference/sample_individuals.md)
+  are then survivors of selection in their own generation, with the
+  phenotypic variance after selection, about `P w^2 / (P + w^2)`, so
+  that the sampled variance falls with the strength of stabilizing
+  selection; the equilibrium of the genetic variance is that of the
+  lottery. Survival followed by a uniform lottery, rather than a lottery
+  weighted by fitness, keeps the strength of selection independent of
+  the ratio of offspring to microsites. It works with one or several
+  traits, clonal and sexual inheritance, the infinitesimal model and
+  `loci`, plasticity, `env_time`, dispersal by species, `pool_from`,
+  disturbance and snapshots; with `selection = "survival"` it stops. The
+  offspring of a site are made in a random order, in batches, until its
+  microsites are full, which is the same lottery among all survivors and
+  spares most of the cost of making offspring that could not recruit.
+  `"lottery"` (the default) gives the same results as before for a seed.
+  The criteria of its validation were fixed before implementing
+  (`data-raw/validation_viability.R`).
+
 - [`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md)
   gains `immigrant_selection = "two_class"` for
   [`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md):
