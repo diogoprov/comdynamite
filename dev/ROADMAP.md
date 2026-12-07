@@ -17,10 +17,9 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
 00. **Motores individual e de populações depois da 0.16.0 (levantamento de 2026-12-07).**
    Itens abertos reunidos de 2zl a 2zv, em ordem sugerida. Os três primeiros formam um marco
    pequeno (0.17.0); os outros são perguntas de pesquisa ou opções sob demanda.
-   (i) *Canalização nas funções de médias.* `maladaptation()` e `trait_change()` leem as
-   médias das populações e não veem a canalização da 0.16.0 (2zv): saídas com `canalization`
-   ficam inconsistentes com os snapshots. Pequeno; corrige uma lacuna de uma função já
-   lançada, então vem primeiro.
+   (i) *Canalização nas funções de médias:* feito em 2026-12-07 (2zw, PR #244);
+   `maladaptation()`, `trait_change()` e `sample_individuals()` das médias somam o offset de
+   canalização à parte não herdável e escalam a variância por (1 − κ)².
    (ii) *Loteria com vários traits no motor de populações.* `recruitment = "lottery"` ainda
    recusa vários traits (`mc_check_lottery_evolution()`); foi o que obrigou a emenda de T2 em
    2zu. Com ela, as comparações com o motor individual (que é sempre de microsítios) ficam com
