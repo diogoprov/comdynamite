@@ -852,6 +852,19 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    M1′/M3′ antes de rodar passou; PR #239). Abertos: `capacity` por sítio, seleção de
    viabilidade soft, e as funções de médias (`maladaptation()`, `trait_change()`) não veem a
    canalização.
+2zw. **Motor individual: canalização nas funções de médias, feito em 2026-12-07** (item 00 (i)).
+   A canalização entra como parte não herdável do fenótipo, ao lado da plástica:
+   `simulate_individuals()` com `canalization` grava por população o offset, média de
+   κ(θ − a − b(e − E0)) sem os desvios ambientais, e a média de (1 − κ)², no último passo e em
+   `record_steps` (`canalized`, `canalized_history`, `canalized_keep2`,
+   `canalized_keep2_history`). `maladaptation()` usa genético + plástico + offset e escala P
+   por (1 − κ)²; `trait_change()` soma o offset à parte plástica (genético + plástico continua
+   igual a `within`; com `growth = TRUE` a variância fica G + VE); `sample_individuals()` das
+   médias também. Sem `canalization`, saída e resultados idênticos; com κ = 0 e vários traits,
+   iguais a 1e-12. Testes K0 a K4 (fenótipo contra as médias dos snapshots, desvio, partição
+   sem resíduo, carga) passam. Implementado por subagente Fable, revisado. Limite: a variância
+   expressa ignora a variância dos offsets entre indivíduos com κ ou θ diferentes (natal,
+   imigrantes canalizados em outro ambiente).
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças
