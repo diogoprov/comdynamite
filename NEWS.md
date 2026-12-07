@@ -1,5 +1,22 @@
 # comdynamite (development version)
 
+- `individual_control()` gains `plasticity = "natal"` for `simulate_individuals()` (#229).
+  The plastic part of an individual is then set when it is born, before dispersal, from the
+  environment of its mother at that step, and is fixed for life, as in organisms whose
+  larvae develop in the natal site and disperse as juveniles: the site of the mother at the
+  step of reproduction with selection on fecundity (with `recruitment = "viability"`, the
+  offspring is selected in the site it reached with the plastic part of its natal site),
+  and the microsite of the mother at the step of the birth with selection on survival.
+  Immigrants carry the plastic phenotype of their origin, so that migration dilutes the
+  plastic divergence among sites by the share of immigrants of the last generation, without
+  accumulating; with `"developmental"` and `"labile"` it does not dilute it, and statistics
+  that read that divergence differ between the settings. It works with one or several
+  traits, `env_time`, `omega_scale`, `env_var_scale` and microsites per site and step. No
+  random draw is added or moved: `"developmental"` and `"labile"` give the same results as
+  before for a seed, and `"natal"` gives the run of `"developmental"` without dispersal
+  and with `microsite_sd = 0`. The criteria of the validation were fixed before
+  implementing (`data-raw/validation_natal_plasticity.R`).
+
 - `simulate_individuals()` gains `omega_scale` and `env_var_scale`, and `microsites` of
   `individual_control()` takes one number per site or a matrix of sites x steps, so that
   the strength of stabilizing selection, the non-heritable variance and the local

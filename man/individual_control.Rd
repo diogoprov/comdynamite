@@ -14,7 +14,7 @@ individual_control(
   microsite_sd = 0,
   omega = NULL,
   snapshots = FALSE,
-  plasticity = c("developmental", "labile"),
+  plasticity = c("developmental", "labile", "natal"),
   recruitment = c("lottery", "viability")
 )
 }
@@ -68,8 +68,10 @@ memory.}
 
 \item{plasticity}{When the plastic part of the phenotype is set, with \code{plasticity} in
 \code{\link[=evolution_control]{evolution_control()}}: \code{"developmental"} (the default), from the environment at the step
-in which the individual settles, fixed for life, or \code{"labile"}, from the environment of
-each step. See the section Plasticity of \code{\link[=simulate_individuals]{simulate_individuals()}}.}
+in which the individual settles, fixed for life; \code{"labile"}, from the environment of
+each step; or \code{"natal"}, from the environment of its mother at the step in which it is
+born, before dispersal, fixed for life, so that immigrants carry the plastic phenotype
+of their origin. See the section Plasticity of \code{\link[=simulate_individuals]{simulate_individuals()}}.}
 
 \item{recruitment}{With \code{selection = "fecundity"}, the stage at which selection acts:
 \code{"lottery"} (the default), on the fecundity of the adults, the microsites being filled

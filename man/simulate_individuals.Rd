@@ -406,10 +406,33 @@ phenotype of that development.
 \item \code{"labile"}: the plastic part is computed again at each step from the environment of that
 step, as in the population engine, where the plastic response is immediate and
 reversible.
+\item \code{"natal"}: the plastic part is set when the individual is born, before dispersal, from
+the environment of its mother at that step, and is fixed for life, as in organisms
+whose larvae develop in the natal site and disperse as juveniles: \eqn{e}{e} is the
+environment of the site of the mother at the step of reproduction with selection on
+fecundity, and that of the microsite of the mother at the step of the birth with
+selection on survival. An immigrant then carries the plastic phenotype of its origin.
+With \code{recruitment = "viability"}, an offspring is selected in the site it reached with
+the plastic part of its natal site. The founders have the plastic part of their own
+site (microsite) at the first step, as with \code{"developmental"}. No random draw is added
+or moved: for a seed, the run differs from that of \code{"developmental"} only through the
+plastic parts of the immigrants (with selection on survival, also through the
+differences among the microsites of a site), and the two are the same run without
+dispersal and with \code{microsite_sd = 0}.
 }
 
-The plastic part is not inherited. In an environment constant in time the two settings
-give the same run. In the output, \code{genetic}, \code{plastic} and \code{phenotype} of \code{evolution} are
+The plastic part is not inherited. In an environment constant in time \code{"developmental"}
+and \code{"labile"} give the same run. With \code{"developmental"} and \code{"labile"}, migration does
+not dilute the plastic divergence among sites, since an immigrant takes the plastic part
+of the site in which it settles. With \code{"natal"} it is diluted by the share of immigrants
+among the recruits of the last generation, without accumulating, since each generation
+develops anew in its natal site: with a share \eqn{m}{m} of immigrants from a site of
+environment \eqn{e_2}{e2}, the mean plastic part in a site of environment \eqn{e_1}{e1}
+is \eqn{(1 - m) b (e_1 - E_0) + m b (e_2 - E_0)}{(1 - m) b (e1 - E0) + m b (e2 - E0)}.
+Statistics that read the plastic divergence among sites, such as the interaction between
+connectivity and environment, therefore differ between the settings.
+
+In the output, \code{genetic}, \code{plastic} and \code{phenotype} of \code{evolution} are
 the means of the breeding values, of the plastic parts and of the phenotypes of the
 individuals of each population, and \code{plastic_history} keeps the mean plastic part at the
 recorded steps, which \code{\link[=maladaptation]{maladaptation()}} and \code{\link[=trait_change]{trait_change()}} read.
