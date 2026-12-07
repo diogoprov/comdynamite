@@ -315,3 +315,16 @@ test_that("sample_individuals() from the means draws the canalized phenotype", {
                  tolerance = 1e-10)
   }
 })
+
+test_that("sample_individuals() with several traits adds the error of intraspecific_sd whole", {
+  kappa <- c(0.4, 0.2)
+  two <- cm_run(two = TRUE, canalization = array(rep(kappa, each = 72), c(9, 8, 2)))
+  set.seed(9)
+  plain <- sample_individuals(two, n = 4, source = "evolution")
+  set.seed(9)
+  noisy <- sample_individuals(two, n = 4, source = "evolution", intraspecific_sd = 0.5)
+  # the canalized deviations are drawn first, so the error is a further, unshrunk draw
+  extra <- noisy$axis1 - plain$axis1
+  expect_true(all(is.finite(extra)) && any(abs(extra) > 0))
+  expect_equal(noisy$mean_axis1, plain$mean_axis1)
+})
