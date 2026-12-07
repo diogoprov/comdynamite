@@ -267,6 +267,24 @@ test_that("canalization that changes in time acts on a labile phenotype at once"
   }
 })
 
+test_that("canalization runs through the disturbance and extinction of every site", {
+  # with selection on fecundity every site loses its recruits at the end of the first
+  # generation, so later generations have no offspring
+  m <- 2
+  ls <- landscape_implicit(m)
+  ls$env <- c(5, 8)
+  traits <- data.frame(optimum = 1, sigma = Inf, r_max = 3, row.names = "sp1")
+  for (mode in c("lottery", "viability")) {
+    set.seed(5)
+    sim <- simulate_individuals(
+      ls, traits, matrix(20, m, 1, dimnames = list(NULL, "sp1")), dispersal = 0,
+      n_steps = 3, record_steps = 1:3, disturbance = 1,
+      evolution = evolution_control(genetic_var = 0, plasticity = 0.5),
+      control = cz_modes[[mode]](20), canalization = matrix(0.5, m, 3))
+    expect_identical(nrow(sim$individuals[[3]]), 0L, info = mode)
+  }
+})
+
 test_that("canalization is checked", {
   run <- function(...) cz_torus("lottery", ...)
   several <- function(...) cz_torus("lottery", two = TRUE, ...)
