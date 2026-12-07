@@ -1,387 +1,333 @@
-# Esqueleto da versão 2 do manuscrito (JBI, Methods and Tools)
+# Esqueleto da versão 2 do manuscrito: artigo vitrine (JBI, Methods and Tools)
 
-Preparado em 2026-12-07 sobre o pacote na 0.16.0 (DOI 10.5281/zenodo.24947836) e o `main` em
-desenvolvimento (0.16.0.9000). Este arquivo complementa `paper/mapa-alteracoes.md`: o mapa diz
-o que mudou parágrafo por parágrafo; este propõe a nova estrutura.
+Preparado em 2026-12-07, sobre o pacote na 0.16.0 (DOI 10.5281/zenodo.24947836), e revisto
+na mesma data depois da sua orientação:
 
-**Como usar.** Cada bloco `[P#]` é um parágrafo a escrever. Os tópicos dizem o que o
-parágrafo precisa conter (afirmação, números, fonte), não como dizer. Não há prosa pronta: o
-texto em inglês é seu. As tabelas vêm como conteúdo (células curtas, em inglês) porque são
-dados; reescreva à vontade. Chaves `@Key` existem em `paper/references.bib`; `[CITAR: ...]`
-marca referências que ainda não estão no `.bib` e que precisam ser conferidas antes de entrar.
+- manter a introdução atual, com os gaps e o pacote entre o gen3sis e os IBMs;
+- mostrar do que o pacote é capaz com um ou dois exemplos de simulação;
+- centrar o artigo na integração dos modelos com ABC, que é a grande novidade;
+- tirar do texto principal as validações e replicações.
 
-**Orçamento.** Limite de 6000 palavras. Alvo por seção entre parênteses; soma ≈ 5900.
+O modelo de referência é o artigo do herodotools na própria JBI (@Nakamura_2023). Não consegui
+ler o texto completo: o acesso é pago, e nem a Wiley nem o Consensus o serviram. Por isso a
+estrutura abaixo segue o formato usual de artigo de pacote, não a do herodotools. Se quiser
+espelhar as seções dele, me passe o PDF.
 
-**Decisões em aberto** (marcadas ao longo do texto como ⚖ D1–D6; resumo no fim).
+**Como usar.**
+- Cada bloco `[P#]` é um parágrafo a escrever. Os tópicos dizem o que o parágrafo precisa
+  conter (afirmação, números, fonte), não como dizer. Não há prosa pronta.
+- As chaves `@Key` existem em `paper/references.bib`. `[CITAR: ...]` marca referências que
+  ainda não estão no `.bib` e precisam ser conferidas antes de entrar.
+- `(texto atual: P#)` aponta o parágrafo de `paper/_body.qmd` que pode ser reaproveitado.
 
----
-
-## Title
-
-- ⚖ D1. O título atual diz "under evolutionary quantitative genetic models". O pacote agora
-  tem dois motores: o de populações (genética quantitativa) e `simulate_individuals()` (IBM,
-  0.15.0). Opções: manter o título (o IBM entra como motor de referência, que testa a
-  aproximação); ou nomear os dois níveis de descrição. Recomendação: manter o foco no motor
-  quantitativo e apresentar o IBM como a ferramenta que diz quando a aproximação basta. É uma
-  contribuição metodológica nova e honesta, e evita reescrever a introdução inteira.
+**Orçamento** (limite de 6000 palavras): introdução ≈ 700; o pacote ≈ 1400; exemplo 1
+≈ 1500; exemplo 2 ≈ 900; discussão ≈ 1100; total ≈ 5600. Isso deixa folga para as legendas.
 
 ---
 
-## Introduction (≈ 600)
+## Introduction (≈ 700): mantém o esquema atual
 
-**[P1] Processos de montagem.** Mantém o P1 atual (arquétipos de metacomunidade;
-@leibold2004metacommunity; @leibold2018metacommunity; @Thompson_2020). Sem mudança de
-conteúdo; só cortar, se precisar de palavras.
+**[P1] Processos de montagem.** (texto atual: P1) Arquétipos de metacomunidade, processos em
+várias escalas (@leibold2004metacommunity; @leibold2018metacommunity; @Thompson_2020).
 
-**[P2] Duas tradições.** Mantém: IBMs com loci, uma pergunta por vez (@Urban_2009;
-@Leibold_2019); modelos de tempo profundo (@Hagen_2021; @Cabral_2019). Acrescentar o que
-faltava: os resultados dos IBMs dependem da demografia e de como a variância genética surge e
-se perde, e raramente se sabe se uma aproximação por populações daria o mesmo resultado.
-Essa é a ponte para o gancho novo (ver P3).
+**[P2] Duas tradições.** (texto atual: P2)
+- IBMs com loci, uma pergunta por vez (@Urban_2009; @Leibold_2019).
+- Modelos de tempo profundo, com paisagens que mudam (@Hagen_2021; @Cabral_2019).
 
-**[P3] A lacuna.** Hoje: falta um modelo rápido, com muitas espécies que se adaptam,
-derivam, trocam genes e especiam, acoplado à inferência. Novo: falta também uma forma de
-saber quando essa aproximação reproduz o modelo com indivíduos. Pôr os dois motores no
-mesmo pacote, com as mesmas entradas e saídas (`mc_sim`), permite rodar o mesmo cenário nos
-dois níveis. Afirmação de novidade com escopo restrito (sem "the first"; ver memória de
-posicionamento): framework modular, no sentido de @cabral2017mechanistic.
+**[P3] A lacuna.** (texto atual: P3) Falta um modelo entre os dois:
+- muitas espécies, com populações que se adaptam, derivam, trocam genes e especiam, dentro da
+  dinâmica ecológica e em tempo ecológico;
+- rápido o bastante para ser repetido milhares de vezes;
+- **acoplado à inferência a partir de padrões**, que é o gancho para o ABC.
 
-**[P4] Objetivo.** Avaliar o pacote de quatro formas (era três): (i) expectativas analíticas
-e modelos de referência; (ii) replicação de modelos publicados, com critérios fixados antes de
-rodar; (iii) comparação entre os dois motores no mesmo modelo; (iv) recuperação de parâmetros
-por ABC. Ilustração e aplicação a dados de anuros (⚖ D3, D5).
+Pacotes de ABC em comunidades já existem (ecolottery, @munoz2018ecolottery; MESS,
+@overcast2021unified), mas, no que se sabe, sem evolução de traços dentro da metacomunidade.
+⚖ D1: confirmar essa afirmação com uma busca antes de escrevê-la (memória: "no 'the first'
+without a systematic search"). Enquadramento: framework modular, no sentido de
+@cabral2017mechanistic.
 
----
+**[P4] Objetivo.** (texto atual: P4, mudar o miolo) Apresentar o pacote e o fluxo de trabalho
+que vai da simulação à inferência:
+- (i) simular cenários eco-evolutivos;
+- (ii) observá-los como num estudo de campo;
+- (iii) resumi-los com as mesmas estatísticas dos dados;
+- (iv) inferir processos e parâmetros por ABC, sabendo antes o que o desenho do estudo
+  permite recuperar.
 
-## Materials and Methods (≈ 2000)
-
-### Two engines (era "Population dynamics")
-
-**[P5] Motor de populações.** Base @Thompson_2020 / mcomsimr (@Thompson_mcomsimr), como hoje.
-Acrescentar o que mudou desde a v0.9.0 e importa para o texto:
-- `immigration = "multinomial"`, recomendado para dispersão baixa, ambiente que muda no tempo
-  e persistência de longo prazo (0.10.0).
-- `immigrant_selection = "two_class"` (0.16.0): residentes e imigrantes com médias próprias
-  até a seleção. Isso responde à diferença de 6% entre os motores (P30).
-- Tudo devolve um objeto `mc_sim` lido pelas mesmas funções de análise.
-
-**[P6, novo] Motor individual: `simulate_individuals()` (0.15.0, ampliado em 0.16.0).**
-- Cada indivíduo tem microsite, espécie, valor reprodutivo e fenótipo; R puro (o protótipo
-  em IBMPopSim foi mais lento e exigia compilador: `data-raw/ibm_prototype_ibmpopsim.R`).
-- Ciclo de vida em `individual_control()`:
-  - seleção na sobrevivência, com a demografia de @Leibold_2019 (gerações sobrepostas,
-    nascimentos que caem com a lotação, variação de microsite);
-  - ou seleção na fecundidade com loteria, ou na viabilidade (`recruitment = "viability"`);
-  - herança sexual ou clonal.
-- Genética: modelo infinitesimal (`genetic_var`, `env_var`, `mutation_var`) ou loci diploides
-  explícitos com mutação (`loci`), com pleiotropia e variação existente (`frequency`).
-  `loci_effects_for_G()` constrói efeitos que dão uma matriz G alvo.
-- Plasticidade (`"developmental"`, `"labile"`, `"natal"`) e canalização (0.16.0).
-- ⚖ D4: quanto detalhar. Sugestão: uma frase por grupo de opções, com remissão ao artigo
-  `validation-individuals`. Canalização, `natal_site` e erro de medida ficam fora do texto, ou
-  numa linha da Table 1.
-
-**Table 1 (atualizar).** Linhas propostas (conteúdo; reescreva):
-
-| Component | What it adds | Main functions and arguments |
-|:--|:--|:--|
-| Population dynamics | Growth by niche match, competition, dispersal, drift; lottery recruitment and overlapping generations | `simulate_metacommunity()`, `landscape_grid()`, `competition_matrix()` |
-| Individuals | Individuals in microsites; selection on survival, fecundity or viability; sexual or clonal inheritance | `simulate_individuals()`, `individual_control()` |
-| Quantitative genetics | Selection, drift, gene flow, founders, plasticity, one or several traits; immigrants selected as a class | `evolution_control()`, `genetic_matrices()` |
-| Genetic variance | Constant G; variance per population built by mutation and eroded by drift and selection (clonal or sexual); few loci of large effect | `mutation_var`, `variance_selection`, `loci`, `loci_effects_for_G()` |
-| Speciation | Point mutation, fission, geographic and ecological modes; protracted completion | `simulate_evolving_metacommunity()`, `speciation_control()` |
-| Time and landscapes | Environments that drift, warm, pulse or cycle; dispersal that varies in amount and direction, also with speciation; river networks | `env_over_time()`, `env_pulse()`, `env_seasonal()`, `dispersal_time`, `kernels`, `river_network()` |
-| Outputs | Maladaptation, persistence, divergence under drift, eco-evolutionary partition of trait change, history of ranges | `maladaptation()`, `persistence()`, `drift_test()`, `trait_change()`, `range_history()` |
-| Inference | ABC with random forests: model choice, estimation, calibration of intervals, sequential rounds; statistics from individuals | `abc_table()`, `abc_choose()`, `abc_fit()`, `abc_calibrate()`, `abc_sequential()`, `population_stats()` |
-
-(⚖ D2: se McPeek 2024 e Livingston 2017 entrarem na Table 2, acrescentar uma linha
-"Trophic modules and dispersal behaviour": `trophic_control()`, `dispersal_rule`,
-`dispersal_lineages()`.)
-
-### Quantitative genetics
-
-**[P7] Equação e deriva.** Mantém a equação atual (L33–35) e a deriva G/Ne (@Lande_1976;
-@Lande_1979).
-
-**[P8] Várias características.** Mantém; acrescentar a correlação entre eixos do nicho
-(`niche_correlation()`, Ω = D R D; 0.10.0), agora também com evolução e especiação.
-
-**[P9] Variância genética.** Hoje: G constante por padrão; `mutation_var`;
-`variance_selection`. Acrescentar:
-- `variance_selection = "sexual"`: redução de Bulmer guardada como desequilíbrio de ligação,
-  que a recombinação reduz à metade a cada geração [CITAR: Bulmer 1971, Am Nat 105:201–211,
-  doi 10.1086/282718; está nas referências do artigo de Leibold, falta no `.bib`].
-- `loci`: poucos loci de efeito grande, seleção pela fórmula de Wright [CITAR: Wright 1937;
-  conferir a referência exata no artigo `replication-leibold` antes de citar].
-- Ressalva: não há ligação física entre loci (recombinação livre).
-
-**Fig. 1 (modelo).** Atualizar para mostrar os dois motores lado a lado, com as entradas
-comuns e o objeto `mc_sim`. Isso depende da D1.
-
-### Speciation (≈ 250)
-
-**[P10–P11]** Mantém P26–P27. Acrescentar uma frase: dispersão no tempo, `kernel_group` e
-filtro de imigrantes com vários traits agora funcionam com especiação (0.10.0). Ressalva:
-`mutation_var` continua recusado com `immigrant_selection` nesses casos.
-
-### Environments, landscapes and dispersal through time (≈ 200)
-
-**[P12]** Mantém P28 sem a restrição "do not yet work with speciation". Opcional (⚖ D3):
-redes de rios (`river_network()`, `landscape_river()`, `env_river()`) e `env_seasonal()`, uma
-frase com remissão ao artigo "Persistence in river networks under a flood pulse". É o ponto
-de contato mais direto com a JBI.
-
-### Approximate Bayesian Computation (≈ 450)
-
-**[P13]** Mantém o núcleo de P29 (`abc_table()`, florestas para escolha de modelo
-[@Pudlo_2016] e estimação [@Raynal_2019], `abc_recovery()`, `abc_cv()`, `abc_ppc()`).
-
-**[P14, novo] Calibração e rodadas sequenciais.**
-- `abc_calibrate()` (0.12.0): recalibra os intervalos pela transformada integral de
-  probabilidade da verdade em simulações fora do ajuste [CITAR: Rodrigues et al. 2018; conferir
-  no `data-raw/abc_recalibration.R` ou no help].
-- `abc_sequential()` (0.12.0): ABC-SMC-RF [CITAR: Dinh et al. 2025; conferir no help de
-  `abc_sequential()`].
-- Resultados vão para Results (P27).
-
-**[P15, novo] Estatísticas a partir de indivíduos.** `population_stats()`: variância dentro
-das populações, divergência tipo QST, semivariâncias, `temporal_step` (deriva entre censos).
-`sample_individuals()` amostra do motor de populações, ou dos indivíduos reais do IBM
-(`source = "snapshot"`), com erro de medida e sessões (0.16.0). A frase de método é curta;
-os números vão para Results.
-
-### Validation, replication and comparison of engines (≈ 400)
-
-**[P16] Três critérios de validação** (P30 atual), agora quatro: analítico; código contra
-texto (P31); replicação com critérios fixados antes de rodar, registrados em commits;
-comparação entre motores.
-
-**[P17] Escolha dos modelos replicados.** Por que estes: mesmos níveis e escalas de tempo do
-pacote (ver nesting map). ⚖ D2: incluir McPeek et al. (2024) e Livingston et al. (2017)?
-- McPeek et al. 2024 [CITAR: Phil Trans R Soc B 379:20230126, doi 10.1098/rstb.2023.0126;
-  conferir antes de pôr no `.bib`]: seleção de hábitat e evolução da dispersão em teias simples.
-- Livingston et al. 2017 [CITAR: conferir no artigo `replication-livingston`]: microcosmos de
-  protistas; replicação parcial.
-
-**[P18] Recuperação de G** (P32 atual): mesmo desenho; acrescentar a reparametrização
-G/(Ne/N) (`data-raw/abc_g_ne.R`).
-
-**[P19] Orientação de G** (P33 atual): sem mudança.
-
-### Application (≈ 150)
-
-**[P20]** P34 atual (135 lagoas em Brie; @Jeliazkov_2014). Acrescentar o DOI do download do
-GBIF para o pool regional (10.15468/dl.g4gz8u; `data-raw/anurans_pool/README.md`). ⚖ D5:
-rerodar com a versão atual?
+Anunciar os dois exemplos.
 
 ---
 
-## Results (≈ 2000)
+## The package (≈ 1400)
 
-### Validation (≈ 250)
+### Workflow
 
-**[P21]** P35 atual (analítico). **Table 2** atualizada (conteúdo):
+**[P5] Visão geral.** Quatro etapas, cada uma com suas funções, todas trocando o objeto
+`mc_sim`:
 
-| Component | Reference | Result |
-|:--|:--|:--|
-| Drift of genetic means | @Lande_1976; @Lande_1979 | as now |
-| Gene flow and selection | Migration–selection balance | as now |
-| Ecological dynamics | mcomsimr; @Thompson_2020 | as now |
-| Point speciation | @Ewens_1972 | as now |
-| Protracted speciation | @Etienne_2012 | as now |
-| Disturbance pulses | @Hajian_2026 | as now (0.998–0.999, 2,268 settings) |
-| Engines compared | Population vs individual engine | Same outcome without evolution (KS p 0.34–0.57); Lande's response within 0.37%; equilibrium divergence 6% higher in individuals, explained by immigrants selected as a class |
-| Evolving priority effects | @Urban_2009 | Population engine: two of five results; individual engine: five of seven |
-| Regional neutrality | @Leibold_2019 | Population engine: neutrality and local dominance, faster regional drift; individual engine: all five criteria |
-| Habitat selection, dispersal evolution | McPeek et al. 2024 (⚖ D2) | Model reproduced to 6e-14; Tables 1–2 of the article within the tolerances fixed in advance |
-| Protist metacommunity | Livingston et al. 2017 (⚖ D2) | Partial: empirical analysis exact; simulated predator fraction too low |
-| Recovery of G | ABC, 200 pseudo-observations | as now; G/(Ne/N) R² 0.92–0.96 |
-| Orientation of **G** | ABC; @Cheverud_1988 | as now |
+| Etapa | Funções |
+|:--|:--|
+| simular | `simulate_metacommunity()`, `simulate_evolving_metacommunity()`, `simulate_individuals()` |
+| observar | `observe_detection()`, `sample_individuals()` |
+| resumir | `summary_stats()`, `population_stats()` |
+| inferir | `abc_table()`, `abc_choose()`, `abc_fit()`, `abc_calibrate()`, `abc_sequential()`, `abc_ppc()`, `abc_recovery()`, `abc_cv()` |
 
-**[P22] Comparação dos motores** (novo; `data-raw/ibm_validation.R`,
-`validation_individuals_mv.R`, `validation_individuals_loci.R`, `validation_two_class.R`):
-- sem evolução, o IBM reproduz o motor de populações com loteria (três estatísticas dentro de
-  2 EP; KS p 0,34–0,57);
-- com 4000 microsites, a resposta à seleção segue Lande com a variância realizada (maior
-  diferença 0,37% da mudança total);
-- com vários traits, a divergência de equilíbrio entre dois sítios ficou cerca de 6% acima no
-  IBM; a recursão de duas classes reproduziu o excesso em cerca de 1 ponto percentual, e o
-  excesso some sem migração; daí `immigrant_selection = "two_class"`;
-- erosão de G por deriva com 20, 100 e 500 loci dentro de 0,4% de (1 − 1/(2N))^(t+1); 20
-  loci bastam;
-- covariância realizada 2–6% acima da gênica: viés do estimador, 2N/(2N − 1), não do motor.
-- Conferir os números nos `.rds` antes de citar (só os de `ibm_validation` foram conferidos
-  nesta sessão, via a descrição do PR #201).
+**Fig. 1 (nova): diagrama do fluxo.** As quatro etapas, com as funções em cada caixa. Indicar
+que a saída das simulações é lida também pelas funções de análise do pacote: comunidade,
+filogenia e herodotools (`as_herodotools()`).
 
-### Replications (≈ 900)
+**Table 1.** Componentes e funções. Usar a versão atualizada da tabela (no histórico deste
+arquivo, commit 5499343c), mas organizada pelas quatro etapas do fluxo.
 
-**[P23] Hajian-Forooshani & Chase (2026).** P53 atual, sem mudança.
+### Simulating (≈ 600)
 
-**[P24] Urban & De Meester (2009).** Reestruturar em dois níveis.
-- Motor de populações: dois resultados reproduzidos, três desvios (texto atual de P54).
-- Motor individual (`data-raw/ibm_urban_study.R`; hipóteses fixadas antes no commit
-  971a203d), 5 de 7 hipóteses:
-  - H-U1: espécie que evolui contra uma que não evolui fica com 97% do sítio novo, mesmo
-    chegando 50 passos depois;
-  - H-U3: com variação existente, quem chega primeiro (10 passos) fica com 77,8%, 17,2 pontos
-    acima do controle;
-  - H-U2 falhou por pouco: com mutação, 74,7% (limiar 75%) e diferença de 14,1 (limiar 15);
-  - H-U4: o efeito é maior com variação existente;
-  - H-U5 e H-U6: as duas regiões da grade de dispersão (melhor dispersor ganha em taxas
-    baixas, +0,39; perde por fluxo gênico em taxas altas, −0,33);
-  - H-U7 falhou: a perda da fonte com dispersão alta não foi reproduzida (fontes misturadas
-    em todas as taxas por volta do passo 2000; leitura post hoc: deriva ecológica).
-  - Conferi os valores no `.rds`.
-- Figura: `ibm_urban_delay.png` é a candidata para o painel b da Fig. 3.
+**[P6] Motor de populações.** (texto atual: P5) Base @Thompson_2020 e mcomsimr
+(@Thompson_mcomsimr): crescimento pelo ajuste ao nicho, competição, dispersão, deriva.
 
-**[P25] Leibold et al. (2019).** Reestruturar; é a mudança maior.
-- Tradução corrigida: o Nm = 10 deles dá cerca de 0,5 imigrantes por mancha e geração, e a
-  versão submetida usava 10 (PR #204). Dizer isso sem rodeio; é uma correção do texto
-  submetido.
-- Motor de populações na dispersão realizada (`data-raw/leibold_realised_dispersal.R`, 50
-  réplicas, hipóteses no commit 85df781c): regional neutrality e local dominance (45,5–47,2%
-  switched, 5,3–7,0% compartilhadas), mas as duas espécies persistem só em 18–38% das réplicas.
-- Motor individual (`data-raw/ibm_leibold_study.R`, 30 réplicas, critérios no commit
-  7304b77f), os cinco critérios passaram (conferido no `.rds`):
-  - 6,0% compartilhadas e 44,0% switched;
-  - R² do tipo de mancha 0,02 para composição e 0,94 para o valor reprodutivo médio;
-  - 28 de 30 réplicas com as duas espécies; controle sem evolução com 97,6% pré-adaptadas.
-- Varreduras: local dominance e persistência juntas só numa faixa intermediária de dispersão
-  e extinção. Com Nm 1 e 3, perda de uma espécie em 26 e 18 de 30; com extinção 0,05, em
-  todas; sem extinção, nenhuma mancha switched.
-- Figura: `ibm_leibold_classes.png` ou `ibm_leibold_persistence.png` para o painel a da
-  Fig. 3, no lugar do painel atual (G de 0 a 400 com o Nm errado). O painel atual mostra a
-  neutralidade, que segue válida, mas com a dispersão traduzida errada.
+**[P7] Genética quantitativa.** (texto atual: P16, equação L33–35, P20–P22)
+- Seleção G(Ω + P)⁻¹d e deriva G/Ne (@Lande_1976; @Lande_1979); uma ou várias características.
+- Variância genética constante, ou construída por mutação e erodida por deriva e seleção
+  (`mutation_var`, `variance_selection`, inclusive `"sexual"`), ou poucos loci (`loci`).
+- Manter curto; os detalhes ficam no site.
 
-**[P26] McPeek et al. (2024) e Livingston et al. (2017)** (⚖ D2; ≈ 150 palavras juntos, ou
-fora):
-- McPeek (`data-raw/validation_mcpeek2024.R`, `replication_mcpeek2024.R`): transcrição do
-  modelo dos autores reproduzida a 6e-14 em 30 casos; com o desenho deles (16 manchas, 100
-  réplicas de 50.000 gerações, 13 combinações), 84% das células da Table 1 deles dentro de
-  0,1 com dispersão passiva e todas com seleção de hábitat; todas as razões da Table 2 deles
-  dentro de 0,1 (maior diferença 0,016). Discordâncias: seis células sem seleção na dispersão
-  passiva, uma categoria de distorção, um polimorfismo.
-- Livingston: análise empírica exata; três testes preditivos (dinâmica sem distúrbio,
-  renovação de meio e cistos, escala do experimento) sem reproduzir a fração única do
-  predador; fechada como parcial (`data-raw/livingston_*.R`).
+**[P8] Especiação e tempo.** (texto atual: P26–P28, condensados)
+- Quatro modos de especiação, com especiação prolongada.
+- Ambientes que derivam, aquecem, pulsam ou têm ciclo sazonal; dispersão que varia no tempo,
+  agora também com especiação; redes de rios (uma frase, ⚖ D3).
 
-**[P27] Síntese das replicações** (P59 atual, que muda de sentido):
-- Os dois modelos de populações foram reproduzidos sem mecanismos novos.
-- Os dois IBMs foram reproduzidos pelo motor individual, com a demografia deles.
-- O motor de populações reproduziu as assinaturas de neutralidade e de monopolização, mas não
-  a persistência (Leibold), nem o efeito de ordem de chegada com mutação (Urban).
-- Isso diz o que a aproximação quantitativa captura e o que não captura (ver Discussion P33).
+**[P9] Motor individual.** Uma ou duas frases:
+- `simulate_individuals()` roda o mesmo cenário com indivíduos, loci e reprodução sexuada, e
+  devolve o mesmo objeto;
+- serve para checar a aproximação por populações num regime de interesse;
+- não especia (conferido no código e no help).
 
-### Recovery of parameters (≈ 500)
+⚖ D2: deixar só isso, ou nem isso. Minha recomendação é manter as duas frases. Sem elas, o
+leitor que conhece os IBMs pergunta logo pela validade da aproximação.
 
-**[P28] G a partir de dados de comunidade.** P60 atual (R² 0,71/0,63 só com abundâncias;
-0,95/0,93 com traços médios). Acrescentar:
-- G/(Ne/N) R² 0,92–0,96 e resposta à seleção 0,89–0,94, contra 0,29–0,61 de Ne/N. Ressalva:
-  nos casos com mutação, V_m/Ne teve R² 0,76–0,88 (`data-raw/abc_g_ne.R`, conferido).
-- `population_stats()`: V_E recuperável (R² 0,72–0,96 contra 0,15–0,45); Ne/N de 0,08–0,33
-  para 0,34–0,61; mais populações amostradas vale mais que mais indivíduos por população
-  (`data-raw/abc_identifiability.R`).
+### Observing and summarising (≈ 300)
 
-**[P29] Orientação de G.** P61 atual, sem mudança.
+**[P10] Observar como no campo.**
+- `observe_detection()`: detecção imperfeita.
+- `sample_individuals()`: indivíduos medidos por população, com visitas, sessões e erro de
+  medida (0.16.0); do motor individual, os próprios indivíduos (`source = "snapshot"`).
 
-**[P30, novo] Calibração e rodadas sequenciais.**
-- `abc_calibrate()`: cobertura de 50–95% dentro de 2 EP em 15/20 casos (contra 2/20);
-  intervalos conservadores até 30% mais estreitos; ressalva dos 87% com uma estatística e
-  folhas pequenas (`data-raw/abc_recalibration.R`).
-- `abc_sequential()`: intervalos de 90% 27% mais estreitos para dispersão e 19% para largura de
+**[P11] Estatísticas.**
+- `summary_stats()`: diversidade em várias escalas, decaimento com a distância, traço e
+  ambiente, estrutura filogenética (com `niche_k` e `niche_dist_cor`).
+- `population_stats()`: variação entre e dentro de populações, divergência tipo QST e mudança
+  entre censos (`temporal_step`).
+- Ponto a destacar: as estatísticas são as mesmas para simulação e dados.
+
+### Inferring (≈ 500): a parte central
+
+**[P12] ABC com random forests.** (texto atual: P29)
+- Tabela de referência com `abc_table()`.
+- Escolha de modelo (@Pudlo_2016) e estimação (@Raynal_2019).
+- Por que random forests: lidam com muitas estatísticas correlacionadas, sem escolher
+  tolerância.
+
+**[P13] Antes dos dados: o que o desenho permite recuperar.**
+- `abc_recovery()`: pseudo-observações com verdade conhecida.
+- `abc_cv()`: validação cruzada no espaço.
+- O argumento do artigo: rodar a recuperação no desenho do estudo antes de interpretar
+  parâmetros (hoje está nas limitações, P72; aqui vira recomendação de uso).
+
+**[P14] Depois dos dados: calibrar, refinar, checar.**
+- `abc_calibrate()`: intervalos recalibrados em simulações fora do ajuste
+  [CITAR: Rodrigues et al. 2018; conferir no help de `abc_calibrate()`].
+- `abc_sequential()`: rodadas que estreitam um prior largo em torno de uma observação
+  [CITAR: Dinh et al. 2025; conferir no help de `abc_sequential()`].
+- `abc_ppc()`: ajuste em estatísticas deixadas de fora.
+
+### Validation (≈ 100)
+
+**[P15] Uma frase ou duas, sem resultados no texto.**
+- O motor foi checado contra expectativas analíticas e pela replicação de modelos publicados
+  (@Thompson_2020; @Hajian_2026; @Urban_2009; @Leibold_2019; McPeek et al. 2024
+  [CITAR: doi 10.1098/rstb.2023.0126]), com critérios fixados antes de rodar.
+- Os resultados ficam numa Tabela S1 e nos artigos do site.
+- ⚖ D4: Table 2 atual e nesting map para o Supporting Information, ou só links. Minha
+  recomendação: Tabela S1 curta, porque o revisor vai perguntar.
+
+---
+
+## Example 1. What can community data tell about evolution? (≈ 1500)
+
+Simulação com verdade conhecida: mostra o simulador e, em seguida, o ABC sobre a própria
+simulação. Junta a ilustração atual (P62–P63, Fig. 4) e a recuperação de G (P32, P60).
+
+**[P16] Cenário.** (texto atual: P62) Uma espécie num gradiente 20 × 20, nicho de largura 12:
+- carga de adaptação conforme a emigração: 0,002, 0,51 e 0,66;
+- carga assimétrica: 0,80 acima da média, 0,26 abaixo;
+- populações sumidouro numa ponta;
+- amplitude de 336 para 386 sítios.
+
+Mostra o que o simulador produz e liga com biogeografia (nicho observado ≠ nicho da
+espécie).
+
+**[P17] Aquecimento e resgate.** (texto atual: P63) Com aquecimento de 0,15 por passo:
+- G = 0 e 1: colapso para 17% e 23% dos sítios;
+- G = 4: resgate (82% → 98%);
+- G = 16: mantém todos os sítios;
+- 33% dos sítios fora da amplitude potencial ancestral, contra 3%.
+
+São corridas únicas e ilustram mecanismos. **Fig. 2** = Fig. 4 atual.
+
+⚖ D5: os dois parágrafos acima custam cerca de 450 palavras. Se faltar espaço, manter só o
+aquecimento, que conversa com a pergunta do ABC.
+
+**[P18] A pergunta inversa.** Dado um levantamento, dá para recuperar G, a deriva e a
+dispersão? (texto atual: P32)
+- Oito espécies, grade 10 × 10, seis parâmetros com prior uniforme.
+- Ambiente estático ou com aquecimento.
+- Três visões dos dados: só abundâncias; mais o traço médio por espécie; mais as médias por
+  população.
+- Critério fixado antes: R² ≥ 0,5 e cobertura de 90% entre 85 e 95%.
+
+**[P19] O que se recupera.** (texto atual: P60)
+- Só com abundâncias: log G com R² 0,71 (estático) e 0,63 (aquecimento).
+- Com o traço médio: 0,95 e 0,93.
+- Dispersão e competição: R² ≥ 0,91. Largura de nicho: 0,54–0,69.
+- Ne e V_E não se recuperam (R² ≤ 0,45).
+- Ressalvas do texto atual: ótimos ancestrais conhecidos (limite superior); só o modelo
+  verdadeiro foi testado.
+
+**[P20] Reparametrizar: perguntar pela intensidade da deriva, não por Ne.**
+(`data-raw/abc_g_ne.R`, conferido no `.rds`)
+- G/(Ne/N): R² 0,92–0,96.
+- Resposta à seleção: 0,89–0,94.
+- Ne/N sozinho: 0,29–0,61; o Ne/N calculado das estimativas nunca foi melhor.
+- Ressalva: com mutação, V_m/Ne teve 0,76–0,88.
+- Mensagem de uso: escolher parâmetros que os dados informam.
+
+**[P21] O que um desenho de campo acrescenta.** (`population_stats()`;
+`data-raw/abc_identifiability.R`, `abc_temporal_drift.R`)
+- Medir indivíduos torna V_E recuperável: R² 0,72–0,96, contra 0,15–0,45.
+- Ne/N passa de 0,08–0,33 para 0,34–0,61.
+- Mais populações amostradas vale mais que mais indivíduos por população.
+- Dez censos seguidos sobem o R² de Ne/N em no máximo 0,07.
+- Isso é o guia de amostragem do `vignette("abc")`.
+- **Fig. 3 (nova):** R² por parâmetro e por visão dos dados. Precisa ser feita a partir dos
+  `.rds`.
+
+**[P22] Calibrar e refinar.** (`data-raw/abc_recalibration.R`, `abc_sequential.R`,
+`abc_sequential_diagnostics.R`)
+- `abc_calibrate()`: cobertura dentro de 2 EP em 15 de 20 casos, contra 2 de 20; intervalos
+  até 30% mais estreitos; ressalva dos 87% com uma estatística e folhas pequenas.
+- `abc_sequential()`: intervalos 27% mais estreitos para dispersão e 19% para largura de
   nicho; não estreita parâmetros pouco informados; cobertura 0,85 com poucas simulações
-  efetivas (aviso abaixo de 50) (`data-raw/abc_sequential.R`, `_diagnostics.R`).
-
-### Illustration (≈ 250; ⚖ D3)
-
-**[P31]** P62–P63 e Fig. 4 atuais (amplitudes, resgate). Manter só se couber; é o que
-sustenta o parágrafo de biogeografia da Discussion (P34).
-
-### Application (≈ 250)
-
-**[P32]** P67 atual (anuros: neutro rejeitado; nicho fixo e evoluindo indistinguíveis).
-Opcional: os dois testes posteriores (`seed_mean`, `data-raw/abc_colonisation.R`; filtro
-conservado, `data-raw/abc_conserved_filter.R`): a competição continua escolhida.
+  efetivas.
+- Conferir se esses testes usaram o mesmo cenário do P18. Se não usaram, apresentar como
+  estudos à parte, com remissão aos scripts.
 
 ---
 
-## Discussion (≈ 1300)
+## Example 2. An empirical metacommunity (≈ 900)
 
-**[P33] O que as replicações mostram** (P68–P69 atuais; muda de sentido).
-- Hoje: os IBMs "departed", e a local dominance "could not be reproduced".
-- Novo: com a demografia deles, os IBMs são reproduzidos; o motor de populações reproduz as
-  assinaturas qualitativas, mas não a deriva regional nem a persistência.
-- Lição: o resultado depende da demografia e da dispersão realizada, não só do regime de
-  variância. A correção do Nm de Leibold é exemplo disso: uma tradução literal de um parâmetro
-  mudou a conclusão.
-- Interpretação (marcar como tal): a perda de espécies no motor de populações pode vir de
-  populações menores com G constante alto (228–316 contra 360). Isso não foi testado.
+⚖ D6: qual conjunto de dados.
+- **(a) Brie, 135 lagoas, 11 espécies** (@Jeliazkov_2014; @Jeliazkov_2020): o que o texto
+  atual usa (P34, P67).
+- **(b) `anurans`, 40 lagoas urbanas**: o dataset do pacote, com pool regional citável pelo
+  GBIF (10.15468/dl.g4gz8u). Tem a análise mais completa no `vignette("abc")`: escolha de
+  modelo, posterior, ajuste, validação cruzada no espaço e planejamento de estudo de campo.
+  Tem também os testes de explicações alternativas (`seed_mean`, filtro conservado na
+  filogenia).
 
-**[P34, novo] Dois níveis de descrição no mesmo pacote.** O argumento central da v2, se a D1
-for por aí:
-- o mesmo cenário roda nos dois motores e é lido pelas mesmas funções;
-- o motor de populações é rápido o bastante para ABC (P13); o IBM serve para checar se a
-  aproximação basta naquele regime;
-- regime em que a aproximação falhou: dispersão realizada baixa com recolonização por um
-  fundador por vez.
-- Custo do IBM: 0,0084 s por geração (clonal) e 0,0114 s (sexual) no protótipo de Leibold
-  (`data-raw/ibm_prototype.R`). Conferir os tempos com `simulate_individuals()` na 0.16.0
-  antes de citar.
+Recomendação: (b). É o exemplo que mostra o fluxo inteiro e que o leitor pode rodar com
+dados que vêm no pacote. A desvantagem é que os números precisam ser tirados do vignette e
+conferidos, e o texto atual de (a) não se aproveita.
 
-**[P35] Consequência para biogeografia** (P70 atual). Mantém. Pode citar as redes de rios
-(⚖ D3).
+Estrutura (vale para os dois):
 
-**[P36] Outras funções do pacote** (P71 atual). Encurtar para uma frase com remissão ao site.
+**[P23] Dados e modelos concorrentes.**
+- Neutro, nicho fixo e nicho que evolui; com ou sem competição (em (b)).
+- Priors compartilhados; detecção imperfeita.
 
-**[P37] Limitações** (P72 atual, revisar item por item):
-1. Fenótipo gaussiano e uma variância por população: vale só para o motor de populações; o
-   IBM tem loci, reprodução sexuada e herança clonal. Ainda falta: ligação física entre loci,
-   estrutura de estágios.
-2. Tempo ecológico em paisagens estáticas: mantém (gen3sis, @Hagen_2021; BioGEEM,
-   @Cabral_2019).
-3. Dispersão no tempo com especiação: remover. Fica só a ressalva de `mutation_var` com
-   `immigrant_selection`.
-4. Identificabilidade: Ne isolado continua mal identificado, mas a intensidade da deriva
-   (G/Ne) é recuperada; manter a recomendação de rodar a recuperação no desenho do estudo.
-5. Réplicas: as replicações agora usam 30 a 100 réplicas, com critérios fixados antes; as
-   ilustrações seguem sendo rodadas únicas.
-6. Novo: o IBM não tem especiação (conferido: nem o código nem o help de
-   `simulate_individuals()` a implementam; o help só remete a `speciation_control()`). A
-   especiação fica no motor de populações.
+**[P24] Antes dos dados.** Confusão entre modelos e recuperação nas pseudo-observações.
+- Em (a): neutro quase nunca confundido (<1%); nicho fixo e nicho que evolui confundidos em
+  30% e 42%; G não recuperado (R² 0,26).
 
-**[P38] Síntese** (P73 atual). Atualizar para os dois motores.
+**[P25] Escolha de modelo e posterior.**
+- Em (a): nicho fixo com probabilidade posterior de 0,64; emigração por volta de 0,002 por
+  passo.
+
+**[P26] Ajuste e o que ele sugere.**
+- Em (a): 12 de 13 estatísticas reproduzidas; o decaimento com a distância não (p 0,02 e
+  0,08). Isso sugere um processo espacial que o gradiente não captura.
+- Em (b): incluir também o desajuste do MPD padronizado e os dois testes posteriores.
+
+**[P27] O que o exemplo mostra.** Um único levantamento rejeita a neutralidade, mas não diz
+se os nichos evoluem, como a recuperação já antecipava. Isso fecha o argumento de P13.
 
 ---
+
+## Discussion (≈ 1100)
+
+**[P28] O que o pacote permite.** Do cenário à inferência no mesmo objeto. Comparar com:
+- ecolottery (@munoz2018ecolottery) e MESS (@overcast2021unified): ABC em comunidades, sem
+  evolução de traços;
+- gen3sis (@Hagen_2021): tempo profundo;
+- HMSC (@ovaskainen2017community): modelo estatístico, não mecanístico;
+- herodotools (@Nakamura_2023): história biogeográfica a partir de filogenias, que o
+  comdynamite alimenta.
+
+Escopo restrito, sem "the first".
+
+**[P29] Consequência para biogeografia.** (texto atual: P70) O nicho observado na amplitude
+não é o nicho da espécie (sumidouros, adaptação local); simulação com verdade conhecida para
+testar métodos de distribuição.
+
+**[P30] Desenho antes da coleta.** Recomendação prática que sai dos dois exemplos:
+- rodar `abc_recovery()` no desenho do estudo antes de interpretar parâmetros;
+- medir indivíduos em muitas populações;
+- perguntar por G/Ne, não por Ne.
+
+**[P31] Limitações.** (texto atual: P72, revisado)
+- tempo ecológico em paisagens estáticas (deixa o tempo profundo para gen3sis e BioGEEM,
+  @Cabral_2019);
+- o motor de populações aproxima a genética. Uma frase: ele reproduziu as assinaturas
+  qualitativas dos IBMs, mas a persistência no modelo de Leibold só com o motor individual
+  (remissão à Tabela S1);
+- identificabilidade depende do desenho;
+- os exemplos testam só o modelo verdadeiro (o problema de especificação errada fica em
+  aberto);
+- a ilustração usa corridas únicas.
+
+**[P32] Síntese e perspectivas.** (texto atual: P73)
+
+---
+
+## Supporting Information (proposta)
+
+- **Tabela S1:** a Table 2 atual, atualizada com os dois motores (conteúdo no commit 5499343c
+  deste arquivo).
+- **Fig. S1:** nesting map (`vignettes/articles/nesting_map.png`, já atualizado no pacote).
+- Links para os artigos do site, um por replicação.
 
 ## Statements e metadados
 
-- `_data.qmd`: citar a 0.16.0 (DOI 10.5281/zenodo.24947836), ou a versão seguinte se algo do
-  desenvolvimento (canalização) entrar no texto (⚖ D6).
-- `_ai.qmd` (AIdIT): a declaração precisa refletir o uso real na v2. Se o texto em inglês for
-  todo seu e a IA só tiver feito o mapa, o esqueleto e a conferência de números, diga isso. As
-  simulações e os artigos do pacote foram feitos com o Claude Code; isso já está declarado e
-  continua valendo.
-- Title page: contagem de palavras a refazer.
-- Figuras a refazer em `paper/figures.R`: Fig. 1 (dois motores), Fig. 3 (painéis do IBM para
-  Leibold e Urban), nesting map (`vignettes/articles/nesting_map.png`, já atualizado no
-  pacote).
+- `_data.qmd`: citar a 0.16.0 (DOI 10.5281/zenodo.24947836).
+- `_ai.qmd` (AIdIT): refletir o uso real. Texto em inglês seu; a IA fez o mapa, o esqueleto,
+  a conferência de números, as simulações e os artigos do pacote.
+- Figuras a fazer em `paper/figures.R`: Fig. 1 (fluxo), Fig. 3 (recuperação por visão dos
+  dados); Fig. 2 = Fig. 4 atual. A Fig. 3 atual (replicações) sai do texto.
 
----
-
-## Resumo das decisões
+## Decisões em aberto
 
 | | Decisão | Recomendação |
 |:--|:--|:--|
-| D1 | Enquadramento e título com dois motores | Manter o foco quantitativo; o IBM entra como motor de referência que testa a aproximação |
-| D2 | McPeek 2024 e Livingston 2017 na Table 2 | Incluir os dois em uma linha cada (McPeek é exato; omitir Livingston pareceria seletivo); custa ≈ 150 palavras e uma linha na Table 1 |
-| D3 | Ilustração (Fig. 4) e redes de rios | Manter a Fig. 4 se couber; rios só em uma frase |
-| D4 | Detalhe do IBM nos Métodos | Uma frase por grupo de opções; canalização e erro de medida fora |
-| D5 | Rerodar a aplicação aos anuros | Sim, se os números puderem mudar com a identificação corrigida; senão, declarar a versão usada |
-| D6 | Versão citada | 0.16.0, a menos que algo do desenvolvimento entre |
+| D1 | Afirmar que nenhum pacote de ABC em comunidades tem evolução de traços | Só depois de uma busca sistemática; senão, escopo restrito |
+| D2 | Motor individual no texto | Duas frases em P9 |
+| D3 | Redes de rios | Uma frase em P8, ou fora |
+| D4 | Validação e replicações | Tabela S1 e nesting map no SI; uma ou duas frases no texto |
+| D5 | Tamanho da parte de simulação do exemplo 1 | Manter o aquecimento; cortar a carga assimétrica se faltar espaço |
+| D6 | Dados do exemplo 2 | `anurans` (dataset do pacote, fluxo completo no vignette) |
 
-## Fora do texto (outro artigo)
+## Fora do texto
 
-Bloco I (`trophic_control()`, `adaptive_dynamics()`, `dormancy_control()`, Guariento 2026),
-Bloco K (`trait_change()` como resultado, `wright()`, urbanização, gradientes de seleção,
-PROCEED), piloto de NPE, canalização, `natal_site`, erro de medida, blocos espaciais em
-`abc_cv()` (resultado negativo), trabalho para a rOpenSci.
+- Replicações em detalhe.
+- Blocos I e K (trófico, dormência, Guariento, `trait_change()`, `wright()`, urbanização,
+  gradientes de seleção, PROCEED).
+- Piloto de NPE, canalização, `natal_site`.
+- Blocos espaciais em `abc_cv()`, que deram resultado negativo.
+- Trabalho para a rOpenSci.
