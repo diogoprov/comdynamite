@@ -75,6 +75,7 @@ individuals_kit <- function(gen, traits, niche, control) {
   gen$ref <- mean(niche$env_at(1))
   gen$plastic_on <- any(gen$b != 0)
   gen$labile <- gen$plastic_on && control$plasticity == "labile"
+  gen$natal <- gen$plastic_on && identical(control$plasticity, "natal")
   gen$optimum <- traits$optimum
   gen$r_max <- traits$r_max
   sigma <- traits$sigma
@@ -143,6 +144,7 @@ individuals_genetics_mv <- function(evolution, control, niche) {
               plastic_on = any(b != 0), optimum = optimum, r_max = r_max,
               G = stats::setNames(G, species), E = stats::setNames(E, species))
   gen$labile <- gen$plastic_on && control$plasticity == "labile"
+  gen$natal <- gen$plastic_on && identical(control$plasticity, "natal")
   if (!is.null(loci)) gen <- individuals_loci_mv(gen, loci, species)
   root_g <- lapply(G, evolution_root)
   root_e <- lapply(E, evolution_root)

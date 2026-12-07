@@ -257,9 +257,32 @@
 #' * `"labile"`: the plastic part is computed again at each step from the environment of that
 #'   step, as in the population engine, where the plastic response is immediate and
 #'   reversible.
+#' * `"natal"`: the plastic part is set when the individual is born, before dispersal, from
+#'   the environment of its mother at that step, and is fixed for life, as in organisms
+#'   whose larvae develop in the natal site and disperse as juveniles: \eqn{e}{e} is the
+#'   environment of the site of the mother at the step of reproduction with selection on
+#'   fecundity, and that of the microsite of the mother at the step of the birth with
+#'   selection on survival. An immigrant then carries the plastic phenotype of its origin.
+#'   With `recruitment = "viability"`, an offspring is selected in the site it reached with
+#'   the plastic part of its natal site. The founders have the plastic part of their own
+#'   site (microsite) at the first step, as with `"developmental"`. No random draw is added
+#'   or moved: for a seed, the run differs from that of `"developmental"` only through the
+#'   plastic parts of the immigrants (with selection on survival, also through the
+#'   differences among the microsites of a site), and the two are the same run without
+#'   dispersal and with `microsite_sd = 0`.
 #'
-#' The plastic part is not inherited. In an environment constant in time the two settings
-#' give the same run. In the output, `genetic`, `plastic` and `phenotype` of `evolution` are
+#' The plastic part is not inherited. In an environment constant in time `"developmental"`
+#' and `"labile"` give the same run. With `"developmental"` and `"labile"`, migration does
+#' not dilute the plastic divergence among sites, since an immigrant takes the plastic part
+#' of the site in which it settles. With `"natal"` it is diluted by the share of immigrants
+#' among the recruits of the last generation, without accumulating, since each generation
+#' develops anew in its natal site: with a share \eqn{m}{m} of immigrants from a site of
+#' environment \eqn{e_2}{e2}, the mean plastic part in a site of environment \eqn{e_1}{e1}
+#' is \eqn{(1 - m) b (e_1 - E_0) + m b (e_2 - E_0)}{(1 - m) b (e1 - E0) + m b (e2 - E0)}.
+#' Statistics that read the plastic divergence among sites, such as the interaction between
+#' connectivity and environment, therefore differ between the settings.
+#'
+#' In the output, `genetic`, `plastic` and `phenotype` of `evolution` are
 #' the means of the breeding values, of the plastic parts and of the phenotypes of the
 #' individuals of each population, and `plastic_history` keeps the mean plastic part at the
 #' recorded steps, which [maladaptation()] and [trait_change()] read.
@@ -518,8 +541,10 @@ simulate_individuals <- function(landscape, traits, initial, dispersal = 0.01, n
 #'   memory.
 #' @param plasticity When the plastic part of the phenotype is set, with `plasticity` in
 #'   [evolution_control()]: `"developmental"` (the default), from the environment at the step
-#'   in which the individual settles, fixed for life, or `"labile"`, from the environment of
-#'   each step. See the section Plasticity of [simulate_individuals()].
+#'   in which the individual settles, fixed for life; `"labile"`, from the environment of
+#'   each step; or `"natal"`, from the environment of its mother at the step in which it is
+#'   born, before dispersal, fixed for life, so that immigrants carry the plastic phenotype
+#'   of their origin. See the section Plasticity of [simulate_individuals()].
 #' @param recruitment With `selection = "fecundity"`, the stage at which selection acts:
 #'   `"lottery"` (the default), on the fecundity of the adults, the microsites being filled
 #'   by a lottery among their offspring; or `"viability"`, on the survival of the offspring:
@@ -543,7 +568,7 @@ individual_control <- function(selection = c("survival", "fecundity"),
                                inheritance = c("sexual", "clonal"), microsites = 600,
                                capacity = 400, birth = 2, mortality = 0.1, microsite_sd = 0,
                                omega = NULL, snapshots = FALSE,
-                               plasticity = c("developmental", "labile"),
+                               plasticity = c("developmental", "labile", "natal"),
                                recruitment = c("lottery", "viability")) {
   selection <- match.arg(selection)
   inheritance <- match.arg(inheritance)
@@ -979,6 +1004,7 @@ individuals_survival <- function(st) {
   dynamic <- st$dynamic
   plastic_on <- gen$plastic_on
   labile <- gen$labile
+  natal <- gen$natal
   sexual <- gen$inheritance == "sexual"
   patches <- seq_len(m)
   patch_first_class <- (patches - 1L) * k + 1L
@@ -1178,7 +1204,12 @@ individuals_survival <- function(st) {
           a[slot] <- new$a
           z[slot] <- new$a + dev_at(new_sp, slot)
         }
-        if (plastic_on) pl <- put(pl, slot, gen$plastic(take(slot_env, slot), new_sp))
+        # the plastic part of a recruit: the response to the environment of the microsite in
+        # which it settles or, with natal plasticity, of the microsite of its mother
+        if (plastic_on) {
+          born_in <- if (natal) mother else slot
+          pl <- put(pl, slot, gen$plastic(take(slot_env, born_in), new_sp))
+        }
         surv[slot] <- survive(slot)
         if (snap) {
           if (!is.null(snap_slot)) fit_offspring <- tabulate(mother, n_slots)[snap_slot]
@@ -1235,6 +1266,7 @@ individuals_fecundity <- function(st) {
   dynamic <- st$dynamic
   plastic_on <- gen$plastic_on
   labile <- gen$labile
+  natal <- gen$natal
   caps <- st$cap
   cap <- caps$at(1)
   # the factors of the sites at the step: on the width of the fitness function (`om`) and on
@@ -1347,7 +1379,8 @@ individuals_fecundity <- function(st) {
       }
       if (viability) {
         # 3. viability and lottery. Each offspring develops in the site it reached (breeding
-        # value, environmental deviation and plastic part of that site at this step) and
+        # value, environmental deviation and plastic part of that site at this step; with
+        # natal plasticity, the plastic part of the site of its mother) and
         # survives with probability f(z, E); the microsites are then filled with equal
         # probabilities among the survivors. Since survival does not depend on the order of
         # the offspring, taking the offspring of a site in a uniformly random order and
@@ -1390,7 +1423,11 @@ individuals_fecundity <- function(st) {
           c_dest <- dest[idx]
           c_z <- cand$a + gen$dev(c_sp, if (ev_on) ev[c_dest])
           c_env <- take(env, c_dest)
-          if (plastic_on) c_pl <- gen$plastic(c_env, c_sp)
+          # with natal plasticity the offspring developed in the site of its mother, and
+          # is selected in the site it reached with that plastic part
+          if (plastic_on) {
+            c_pl <- gen$plastic(if (natal) take(env, patch[mum]) else c_env, c_sp)
+          }
           c_fit <- gen$fit(if (plastic_on) c_z + c_pl else c_z, c_env, c_sp, om, c_dest)
           alive <- which(stats::runif(length(idx)) < c_fit)
           got <- got + tabulate(dest[idx[alive]], m)
@@ -1447,7 +1484,10 @@ individuals_fecundity <- function(st) {
         new_patch <- dest[winner]
         new_z <- new_a + gen$dev(new_sp, if (ev_on) ev[new_patch])
         # the plastic part of a recruit: the response to the environment of its site now
-        if (plastic_on) new_pl <- gen$plastic(take(env, new_patch), new_sp)
+        # or, with natal plasticity, of the site of its mother
+        if (plastic_on) {
+          new_pl <- gen$plastic(take(env, if (natal) patch[mother] else new_patch), new_sp)
+        }
       }
       if (snap) {
         fit_recruits <- tabulate(mother, n)
