@@ -45,7 +45,7 @@ association between predictors and phylogeny, and it needs both permutations to 
 13 species, permutations of species have little power, so nothing passes it here. Permuting
 sites alone tests whether a predictor matters for that contrast, whether or not that comes
 from phylogeny. The figures below use sites, as this recovers most of the results of the
-article, and should be read with that limit in mind.
+article, and should be interpreted with that limit in mind.
 
 `plot_node_test()` places the results on the tree, as in Figure 3 of the article.
 
@@ -89,7 +89,7 @@ hidden autocorrelated environment and two blocks of 25 sites placed at random, s
 had no effect (`data-raw/validation_events.R`). Free permutations rejected 45.1% of the tests
 of a node at the 5% level, and permutations from `torus_permutations()`, given in
 `site_permutations`, rejected 4.8%. The events in the figures above used free permutations,
-so they should be read with this in mind.
+so they should be interpreted with this in mind.
 
 A torus does not fit real landscapes, which have edges. `patch_permutations()` splits each
 area into patches of neighbouring sites and places each patch around a site drawn at random,
@@ -247,6 +247,20 @@ plot_trait_partition(partition, labels = c("Gradient x", "Gradient y"))
 
 The test of each trait against each predictor is a different question, for which ter Braak
 (2019) is the reference.
+
+## Validation
+
+The three functions of this article, `phylo_vector()`, `trait_partition()`, and
+`node_test()`, are translations of the MATLAB code of Leibold et al. (2010) and Peres-Neto et
+al. (2012), and were checked against it. Run in Octave,
+the original code and the package agreed to within 1e-13. In simulations that follow those of
+Peres-Neto et al. (2012), the global test of `phylo_vector()` rejected a true null hypothesis
+at rates of 0.040 to 0.051 with the larger p-value, and its power was 0.877 to 0.941, against
+0.880 to 0.948 in the article. The tests of fractions `a` and `c` of `trait_partition()` were
+replaced, because the original ones never rejected a fraction when the other set of predictors
+acted alone. The joint permutation of Leibold et al. (2010) is valid only when neither
+environment nor phylogeny acts, so `node_test()` reports it apart. The tables are in the
+[technical appendix](replication-appendix.html#clade-methods).
 
 ## References
 

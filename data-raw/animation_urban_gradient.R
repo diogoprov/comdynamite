@@ -1,10 +1,9 @@
-# Figures and animation for the article "Evolution along a gradient of urbanisation", from
+# Figures for the article "Evolution along a gradient of urbanisation", from
 # data-raw/urban_gradient.rds (run data-raw/urban_gradient.R first). Run from the package root;
-# needs ggplot2, gganimate and gifski. Writes vignettes/articles/urban_responses.png,
-# urban_criteria.png and urban_ponds.gif.
+# needs ggplot2 and patchwork. Writes vignettes/articles/urban_responses.png,
+# urban_criteria.png and urban_ponds.png.
 source("data-raw/urban_gradient.R")
 library(ggplot2)
-library(gganimate)
 res <- readRDS("data-raw/urban_gradient.rds")
 base_theme <- theme_minimal(base_size = 12) +
   theme(plot.background = element_rect(fill = "white", colour = NA),
@@ -61,7 +60,7 @@ fig2 <- ggplot(cr, aes(rel, label, colour = outcome)) +
   base_theme
 ggsave("vignettes/articles/urban_criteria.png", fig2, width = 8.5, height = 4.4, dpi = 110)
 
-# Animation: lag load of each pond during the ramp of urbanisation, with and without the loss
+# Figure 3: lag load of each pond during the ramp of urbanisation, with and without the loss
 # of connectivity of urban ponds (replicate 1, variance unchanged)
 steps <- record[record >= burn - 20]
 pond_load <- function(sim, setting) {
@@ -80,23 +79,31 @@ names(xy) <- c("lon", "lat")
 frames <- cbind(frames, xy[frames$site, ], urban = urban[frames$site],
                 city = anurans$city[frames$site])
 frames$setting <- factor(frames$setting, names(sims))
-frames$phase <- ifelse(frames$step <= burn, "before the ramp",
-                       ifelse(frames$step <= burn + ramp,
-                              paste0("ramp at ", frames$step - burn, "%"), "after the ramp"))
-lab <- unique(frames[order(frames$step), c("step", "phase")])
-frames$frame <- factor(paste0("Step ", frames$step, " (", frames$phase, ")"),
-                       paste0("Step ", lab$step, " (", lab$phase, ")"))
-anim <- ggplot(frames, aes(lon, lat, size = urban, colour = load)) +
-  geom_point(alpha = 0.9) +
-  facet_wrap(~ setting + city, scales = "free") +
-  scale_colour_viridis_c(option = "inferno", end = 0.95, limits = c(0, 0.6),
-                         oob = scales::squish, breaks = seq(0, 0.6, 0.2),
-                         name = "Lag load") +
-  scale_size_continuous(range = c(1.5, 6), name = "Urban cover (%)") +
-  labs(title = "{current_frame}", x = NULL, y = NULL) +
-  base_theme +
-  theme(axis.text = element_blank(), panel.grid = element_blank(),
-        legend.box = "vertical", legend.key.width = grid::unit(1.5, "cm")) +
-  transition_manual(frame)
-animate(anim, nframes = nlevels(frames$frame), fps = 5, width = 900, height = 700,
-        res = 96, renderer = gifski_renderer("vignettes/articles/urban_ponds.gif", loop = TRUE))
+# Static panels at four steps replace an animation of 23 frames, in which 16 small maps changed
+# too little between frames to be followed: before the ramp, halfway, at its end, and at the end
+# of the run.
+snap <- c(burn, burn + ramp / 2, burn + ramp, max(frames$step))
+snaps <- frames[frames$step %in% snap, ]
+snap_lab <- c("Before the ramp", "Halfway through the ramp", "End of the ramp", "End of the run")
+snaps$when <- factor(snap_lab[match(snaps$step, snap)], snap_lab)
+# one block per city, since the two cities have their own coordinates
+city_block <- function(cty, legend) {
+  ggplot(snaps[snaps$city == cty, ], aes(lon, lat, size = urban, colour = load)) +
+    geom_point(alpha = 0.9) +
+    facet_grid(setting ~ when, labeller = label_wrap_gen(width = 20)) +
+    scale_colour_viridis_c(option = "inferno", end = 0.95, limits = c(0, 0.6),
+                           oob = scales::squish, breaks = seq(0, 0.6, 0.2),
+                           name = "Lag load") +
+    scale_size_continuous(range = c(0.8, 3.5), limits = c(0, max(urban)),
+                          name = "Urban cover (%)") +
+    labs(title = cty, x = NULL, y = NULL) +
+    base_theme +
+    theme(axis.text = element_blank(), panel.grid = element_blank(),
+          legend.position = if (legend) "bottom" else "none",
+          legend.key.width = grid::unit(1.2, "cm"),
+          plot.title = element_text(size = 12))
+}
+cities <- unique(snaps$city)
+fig3 <- patchwork::wrap_plots(city_block(cities[1], FALSE), city_block(cities[2], TRUE),
+                              ncol = 1)
+ggsave("vignettes/articles/urban_ponds.png", fig3, width = 10, height = 8, dpi = 110)

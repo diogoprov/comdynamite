@@ -109,7 +109,9 @@ recruits); offspring emigrate with probability \code{dispersal}; and the microsi
 by the survivors in each site are filled by a draw without replacement among the offspring
 present there (local and immigrant), so that emigration costs the site of origin little
 while offspring outnumber the vacancies. Competition is through the shared microsites, so
-\code{alpha} is not used. One trait at most with \code{evolution}; not available in
+\code{alpha} is not used. With \code{evolution}, one trait or several (a list of \code{traits}), with
+\code{steps_per_generation = 1}: drift acts on the survivors and on the recruits, which are
+samples of the adults and of the offspring. Not available in
 \code{\link[=simulate_evolving_metacommunity]{simulate_evolving_metacommunity()}}.}
 
 \item{microsites}{With \code{recruitment = "lottery"}, the number of microsites of each site (one

@@ -25,7 +25,7 @@ tested on these simulations before they are applied to field data.
 comdynamite is a modular framework rather than a model that contains the others: processes are
 switched on as options (evolution, speciation, disturbance, lottery recruitment, overlapping
 generations), in the spirit of the flexible mechanistic models called for by Cabral, Valente &
-Hartig (2017). The [nesting map](https://provetelab.org/comdynamite/articles/nesting-map.html)
+Hartig (2017). The [nesting map](https://provetelab.org/comdynamite/articles/replication.html)
 shows which settings approximate six published models, which of their mechanisms are missing,
 and what happened when we tried to reproduce the results of Urban & De Meester (2009) and
 Leibold et al. (2019).
@@ -54,9 +54,9 @@ with R and with the methods it implements, whose original papers each help page 
 |---|---|---|
 | Dynamics with growth, competition and dispersal, as in Thompson et al. (2020) | `simulate_metacommunity()` | [Get started](https://provetelab.org/comdynamite/articles/comdynamite.html) |
 | Static communities along gradients | `simulate_static()`, `simulate_logistic()` | [Testing the whole tree](https://provetelab.org/comdynamite/articles/whole-tree.html) |
-| Assembly by rules, without dynamics, as in Kraft et al. (2007) | `assemble_community()` | [Watching assembly](https://provetelab.org/comdynamite/articles/watching-assembly.html) |
+| Assembly by rules, without dynamics, as in Kraft et al. (2007) | `assemble_community()` | [Landscapes, dispersal and time](https://provetelab.org/comdynamite/articles/landscapes-time.html#watching-assembly) |
 | Traits with phylogenetic signal or under Ornstein-Uhlenbeck regimes | `species_traits()`, `trait_ou()` | [Get started](https://provetelab.org/comdynamite/articles/comdynamite.html) |
-| Local adaptation, migration load and evolutionary rescue, with one or several traits | `evolution_control()`, `genetic_matrices()`, `maladaptation()` | [Quantitative genetics in the metacommunity](https://provetelab.org/comdynamite/articles/quantitative-genetics.html) |
+| Local adaptation, migration load and evolutionary rescue, with one or several traits | `evolution_control()`, `genetic_matrices()`, `maladaptation()` | [Evolution in ecological time](https://provetelab.org/comdynamite/articles/evolution-ecological-time.html) |
 | Speciation inside the metacommunity, with the full and reconstructed trees | `simulate_evolving_metacommunity()`, `speciation_control()` | |
 | Individuals sampled from simulated populations, and tests of drift | `sample_individuals()`, `drift_test()` | |
 | Does a method work? Type I error and power by simulation | all of the above | [Evaluating methods](https://provetelab.org/comdynamite/articles/evaluating-methods.html) |

@@ -86,9 +86,9 @@ remained sorted by environment, as in their Fig. 6C. In runs that kept both spec
 values held until generation 10,000 (for example, \(R^2\) of composition 0.025 and of the mean
 optimum 0.94 over generations 4000 to 5000 with \(G = 200\)).
 
-![Difference in mean growth rate between the species within each patch type, and adjusted \(R^2\) of patch type for composition and for the community mean optimum, with \(N_m = 10\). Means over the runs that still had both species; lines end when no run had them.](leibold_signatures.png)
+![Difference in mean growth rate between the species within each patch type, and adjusted \(R^2\) of patch type for composition and for the community mean optimum, with \(N_m = 10\). Means over the runs that still had both species; lines end when no run had them.](figures/leibold_signatures.png)
 
-![Mean genetic optimum of each species in each patch type, with \(N_m = 10\). Notice that with evolution both species evolve to both patch types, so their lines overlap.](leibold_optima.png)
+![Mean genetic optimum of each species in each patch type, with \(N_m = 10\). Notice that with evolution both species evolve to both patch types, so their lines overlap.](figures/leibold_optima.png)
 
 ## Local dominance
 
@@ -104,7 +104,7 @@ local co-occurrence was rare at \(N_m = 10\). We test several explanations below
 later, our \(N_m = 10\) is about 20 times the realised dispersal of their \(N_m = 10\), and the
 pattern of our \(N_m = 1\), with many switched and few shared patches, is the one they reported.
 
-![Classes of occupied patches at generation 5000, in the runs that still had both species (n of 10 above each bar).](leibold_classes.png)
+![Classes of occupied patches at generation 5000, in the runs that still had both species (n of 10 above each bar).](figures/leibold_classes.png)
 
 ## Regional drift
 
@@ -119,7 +119,7 @@ lower dispersal, higher extinction and smaller metacommunities (their Figs. 3C a
 our runs drift seems to be faster, and it increased with dispersal rather than decreasing. We
 did not extract the proportions of their Fig. S1, so we cannot say by how much drift differs.
 
-![Runs that still had both species, out of 10, for each \(G\) and \(N_m\).](leibold_persistence.png)
+![Runs that still had both species, out of 10, for each \(G\) and \(N_m\).](figures/leibold_persistence.png)
 
 The control with a single patch type points to a second difference. With two identical species
 and no evolution, both persisted in all 10 runs; with \(G = 200\), one was lost in 9 runs, after
@@ -129,7 +129,7 @@ through local neutrality both with and without evolution, and drift was stronger
 than under regional neutrality; without evolution, our identical species drifted too slowly to
 lose one in 10 runs of 10,000 generations (6% of 500 runs lost one; see below).
 
-![Proportion of species 1 in the metacommunity in each run, with \(N_m = 10\), for two patch types or one, with and without evolution (\(G = 200\)).](leibold_drift.png)
+![Proportion of species 1 in the metacommunity in each run, with \(N_m = 10\), for two patch types or one, with and without evolution (\(G = 200\)).](figures/leibold_drift.png)
 
 ## Two explanations tested
 
@@ -202,7 +202,7 @@ explained 17% or less of the variation in composition (2% or less with \(G \geq 
 Immigrant selection changed little, except with \(N_m = 100\) and \(G = 100\), where patch
 type still explained 56% of the variation in composition.
 
-![Runs with both species at generation 10,000, and shared patches at generation 5000 in the runs that kept both species, with a constant \(G\) and with a genetic variance that depends on population size (no immigrant selection).](leibold_variance.png)
+![Runs with both species at generation 10,000, and shared patches at generation 5000 in the runs that kept both species, with a constant \(G\) and with a genetic variance that depends on population size (no immigrant selection).](figures/leibold_variance.png)
 
 Taken together, these runs suggest that, in comdynamite, local dominance and the fast loss of
 species have the same source. With a constant \(G\), drift of the population means has a
@@ -236,7 +236,7 @@ each, patch extinction 0.01 per generation). Erosion is taken as permanent, whic
 asexual reproduction; their default is sexual, where recombination restores most of it, so
 this setting is an upper bound on erosion.
 
-![Classes of occupied patches at generation 5000 for each recruitment setting (panels) and genetic setting, in the runs that kept both species (n of 10 above each bar). Notice that recruitment changes little, and that switched patches appear only with a constant genetic variance.](mechanisms_leibold_classes.png)
+![Classes of occupied patches at generation 5000 for each recruitment setting (panels) and genetic setting, in the runs that kept both species (n of 10 above each bar). Notice that recruitment changes little, and that switched patches appear only with a constant genetic variance.](figures/mechanisms_leibold_classes.png)
 
 None of the three mechanisms produced local dominance. The recruitment setting changed little
 within each genetic setting; the outcome was set by the genetic variance. With a constant
@@ -485,11 +485,11 @@ stayed between 44% and 47% to generation 10,000 (a post hoc description, not amo
 criteria).
 
 ```{r ibm-classes, echo = FALSE, out.width = "100%", fig.cap = "Figure 1. Patch classes at generation 5000 in the individual-based engine, pooled over the runs that keep both species, along the sweeps of dispersal (left, patch extinction 0.01 per generation) and patch extinction (right, Nm = 10). A patch is held by its pre-adapted species or switched when one species has 90% or more of its individuals, and shared otherwise. Notice that switched patches need both patch extinction and low dispersal, and that they disappear without evolution. With patch extinction of 0.05 no run kept both species to generation 5000, so the setting is not shown."}
-knitr::include_graphics("ibm_leibold_classes.png")
+knitr::include_graphics("../../vignettes/articles/ibm_leibold_classes.png")
 ```
 
 ```{r ibm-neutrality, echo = FALSE, out.width = "100%", fig.cap = "Figure 2. Adjusted R² of patch type for composition and for the community mean breeding value over time in the main setting (Nm = 10, patch extinction 0.01), with and without evolution, as means over the runs that keep both species. Without evolution the two lines overlap, because species and trait are the same thing. With evolution patch type stops predicting composition within about 1000 generations, while it still predicts the trait."}
-knitr::include_graphics("ibm_leibold_neutrality.png")
+knitr::include_graphics("../../vignettes/articles/ibm_leibold_neutrality.png")
 ```
 
 The sweeps show where local dominance and persistence hold together (Figures 1 and 3). With
@@ -505,7 +505,7 @@ persisted with local dominance only in a band of intermediate dispersal and exti
 their main setting.
 
 ```{r ibm-persistence, echo = FALSE, out.width = "85%", fig.cap = "Figure 3. Share of the 30 runs that keep both species over time in the individual-based engine. The runs without evolution and with Nm = 30 or 100 kept both species to generation 10,000 and lie under the line at 100%. Notice that species are lost at low dispersal and at high patch extinction, where recolonisation by single founders is frequent and the identity of the species that holds each patch drifts."}
-knitr::include_graphics("ibm_leibold_persistence.png")
+knitr::include_graphics("figures/ibm_leibold_persistence.png")
 ```
 
 The individual-based engine thus reproduces both results that the population engine reproduced
