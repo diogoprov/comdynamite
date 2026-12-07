@@ -1,3 +1,5 @@
+# comdynamite (development version)
+
 # comdynamite 0.16.0
 
 - `simulate_individuals()` gains `canalization`, for canalizing plasticity (#231): a matrix
