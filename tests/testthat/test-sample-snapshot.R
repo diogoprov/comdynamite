@@ -173,12 +173,13 @@ test_that("`oracle = TRUE` adds the columns of the snapshot that the field does 
   ind <- sample_individuals(sim, n = 5, source = "snapshot", oracle = TRUE)
   expect_named(ind, c("site", "species", "individual", "abundance", "trait",
                       "oracle_breeding_value", "oracle_microsite_env", "oracle_plastic",
-                      "oracle_offspring", "oracle_recruits"))
+                      "oracle_offspring", "oracle_recruits", "oracle_natal_site"))
   snap <- sim$individuals$step8
   at <- match(ind$individual, snap$id)
   expect_identical(ind$oracle_breeding_value, snap$breeding_value[at])
   expect_identical(ind$oracle_plastic, snap$plastic[at])
-  # any other column of the snapshot is carried, such as the natal site
+  expect_identical(ind$oracle_natal_site, snap$natal_site[at])
+  # any other column of the snapshot is carried as it is
   sim$individuals$step8$natal_site <- rev(snap$site)
   ind <- sample_individuals(sim, n = 5, source = "snapshot", oracle = TRUE)
   at <- match(ind$individual, snap$id)
