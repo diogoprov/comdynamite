@@ -57,6 +57,7 @@ Other simulate metacommunities:
 \code{\link[=evolution_control]{evolution_control()}},
 \code{\link[=genetic_matrices]{genetic_matrices()}},
 \code{\link[=individual_control]{individual_control()}},
+\code{\link[=loci_effects_for_G]{loci_effects_for_G()}},
 \code{\link[=logistic_gradients]{logistic_gradients()}},
 \code{\link[=maladaptation]{maladaptation()}},
 \code{\link[=mc_dynamics]{mc_dynamics()}},

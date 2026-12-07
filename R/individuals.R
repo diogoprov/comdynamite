@@ -260,7 +260,8 @@
 #' @param oracle With `source = "snapshot"`, should the result also have what a field study
 #'   does not see? `TRUE` adds every other column of the snapshot with the prefix `oracle_`:
 #'   the breeding value, the plastic part (with plasticity), the environment of the microsite
-#'   and the realised fitness of the individual (see the value of [simulate_individuals()]),
+#'   the realised fitness and the natal site of the individual (see the value of
+#'   [simulate_individuals()]),
 #'   one column per trait where the snapshot has one (as `oracle_breeding_value_<trait>`).
 #'   It also adds the true traits (see `true_trait`). `FALSE` by default; `TRUE` with
 #'   another `source` is an error.

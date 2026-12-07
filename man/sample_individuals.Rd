@@ -169,7 +169,8 @@ observer or on one day: the sites with the same label then share one shift per d
 \item{oracle}{With \code{source = "snapshot"}, should the result also have what a field study
 does not see? \code{TRUE} adds every other column of the snapshot with the prefix \code{oracle_}:
 the breeding value, the plastic part (with plasticity), the environment of the microsite
-and the realised fitness of the individual (see the value of \code{\link[=simulate_individuals]{simulate_individuals()}}),
+the realised fitness and the natal site of the individual (see the value of
+\code{\link[=simulate_individuals]{simulate_individuals()}}),
 one column per trait where the snapshot has one (as \verb{oracle_breeding_value_<trait>}).
 It also adds the true traits (see \code{true_trait}). \code{FALSE} by default; \code{TRUE} with
 another \code{source} is an error.}
