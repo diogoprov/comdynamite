@@ -118,6 +118,22 @@
 #    for two; 2 repeatabilities for one trait and 3 for two; a session vector of length 3,
 #    named with an unknown site, and named for 3 of the 21 sites; replicates 0 and -1.
 #
+# Amendment (2026-12-07, after the results above; fixed and committed before running it).
+# Two errors of the pre-registration, not of the code. (i) M1: a relative tolerance of 2% on
+# a variance estimated from 6300 normal deviates is 1.1 standard errors, so the three checks
+# had about a 40% chance of passing together even with an exact error variance. (ii) M3: the
+# header said 2000 sessions, but 40 steps x 10 groups give 400 (2000 is the number of site x
+# step populations); with 400 sessions the 10% tolerance is 1.4 standard errors. The results
+# of M1 (failed) and M3 (passed) above stand as reported. Added criteria, with new seeds so
+# that no value already seen is reused:
+#   M1'. The simulations of M1 with replicates = 20 (126 000 measurements per trait; relative
+#        standard error of the variance 0.40%): var(trait - true_trait) within 2% of 0.5 with
+#        one trait (seed 13111), and of 0.5 and 2 with two traits (seed 13112).
+#   M3'. The design of M3 with 200 recorded steps instead of 40 (2000 sessions of step x
+#        group; standard error 3.2%), simulation seed 13005, sampling seed 13311: the variance
+#        over sessions of the mean of (trait - true_trait) within 10% of 1, and the exact
+#        same-group and different-group checks of M3.
+#
 # Run from the root of the package: Rscript data-raw/validation_measurement.R
 # The results are saved in data-raw/validation_measurement.rds.
 #
