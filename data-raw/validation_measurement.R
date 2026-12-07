@@ -53,6 +53,71 @@
 # implementing without changing the numbers above; any change to a criterion is a new dated
 # entry below the results.
 #
+# Results (2026-12-07, full run, 1 s on one core, with the code of commit 8014e9a9 and the
+# criteria of commit 31addecd). No criterion was changed. M0, M2, M3 and M4 passed; M1
+# FAILED in one of its three checks (one trait: ratio 0.964, limit 1 +- 0.02). The script
+# was run in full twice, before and after the commit of the code, with identical results;
+# before them it was run with MEASUREMENT_SMOKE=1 (30 individuals per site in M1 and M2, 5
+# steps in M3), to check that it runs: M1 and the variance of M3 then failed, as expected of
+# those sizes (ratios 1.050, 0.895 and 1.001 in M1; 1.573 over 50 sessions in M3), and the
+# rest passed.
+# Choices left to the implementation: the fixture of M0 for the code before the option
+# (tests/testthat/fixtures/sample_pre_measurement.rds) was written by
+# data-raw/sample_pre_measurement_fixtures.R in an export of commit 7d6d8c1b, with the cases
+# of tests/testthat/helper-measurement.R. The simulations: an implicit landscape, one
+# species (optimum 50, sigma 20, r_max 5), selection on fecundity, sites of equal size with
+# environment 50 (all full), dispersal 0.05, G = 4 and E = 2 (two traits: G = [4, 1.5; 1.5,
+# 2], E = diag(2, 1), second axis with optimum 0 and sigma 5). M1 and M2: 21 sites of 300
+# microsites, 30 steps, the snapshot of step 30, n = Inf; seeds 13001 (one trait) and 13002
+# (two traits). M3: 50 sites of 60 microsites, 40 steps, all recorded, n = 30, sites
+# assigned to the groups in turn (5 sites per group); seed 13003. Seeds where the header
+# gives none: 13102 for the call of M1 with two traits. Design: the true trait is the trait
+# before the session shift and the measurement error (with `intraspecific_sd` it includes
+# that variation, which is drawn once per individual); the replicates of an individual are
+# consecutive rows, with `replicate` after `individual`; the `true_` columns come last;
+# with `measurement_icc` the error variances used are in the attribute "measurement_var",
+# and the populations pooled are species x site x date (visits of a date together); a
+# session of a vector `session` is a group of sites at a date, shared by the visits of that
+# date.
+# M0: the six cases (source "traits": one step with session_sd and session = "visit"; steps
+#    6 and 12 with 3 visits and session_sd; source "evolution": two steps, 2 visits,
+#    session_sd, session = "visit" and intraspecific_sd; the same with two traits and
+#    session = "step"; source "snapshot": one step and one trait with n per site; two
+#    traits, two steps, 2 visits, session_sd, session = "visit" and intraspecific_sd; 83 to
+#    420 rows) were identical to the outputs of the code of 7d6d8c1b.
+# M1: 6300 individuals in each call (300 in each of the 21 sites); the true traits were the
+#    phenotypes of the snapshot.
+#    One trait, measurement_var = 0.5: var(trait - true_trait) = 0.48198, ratio 0.9640:
+#    FAILED (limit 1 +- 0.02); mean error -0.0010.
+#    Two traits, measurement_var = c(0.5, 2): 0.50731 (ratio 1.0146) and 2.02854 (ratio
+#    1.0143): passed; correlation between the errors of the two traits -0.013.
+#    Investigation of the failure (not criteria): the variance of 6300 independent normal
+#    errors has a relative standard error of sqrt(2 / 6299) = 1.78%, so the limit of 2% is
+#    1.1 standard errors and the departure of -3.6% is 2.0 (chi-square with 6299 degrees of
+#    freedom, two-sided p = 0.041). Over 2000 other seeds (20001 to 22000) the ratio of the
+#    same call had mean 0.99994 and standard deviation 0.01771, and was within 2% in 73.3%
+#    of them; with replicates = 100 and seed 13101 (630 000 measurements) the ratio was
+#    1.0014. The error variance is therefore unbiased and the failure is of the tolerance,
+#    which is too narrow for 6300 measurements (about 40% chance of the three checks
+#    passing together). The criterion was not changed and the result stands as a failure.
+# M2: 6300 individuals with 2 replicates (12 600 rows) in each cell; variance of the true
+#    trait within sites 5.9289. Repeatability asked, estimated, error variance used and
+#    realised: 0.50, 0.4910, 5.9289, 5.9574; 0.80, 0.8023, 1.4822, 1.4829; 0.95, 0.9492,
+#    0.3120, 0.3146. Largest departure 0.0090 (limit 0.02).
+# M3: 60 000 rows, 30 in each of the 2000 populations (site x step), no shortfall. The
+#    sessions of step x group were 400 (40 steps x 10 groups), not the 2000 of the header,
+#    which is the number of site x step populations: the design of the header (50 sites, 40
+#    steps, 10 groups) was kept and the count is reported as found. Variance of the 400
+#    session means of (trait - true_trait) 0.9439, ratio 0.9439 (limit 1 +- 0.10; the
+#    standard error with 400 sessions is 7.1%); mean -0.091. Within a session every
+#    individual was within 3.8e-15 of the mean of its session, and the largest difference
+#    between two sites of the same group at a step was 1.7e-15 (limit 1e-12); the smallest
+#    difference between two sites of different groups at a step was 3.7e-4.
+# M4: the 17 calls stopped with their message: measurement_var with measurement_icc; icc 0,
+#    -0.2, 1.01 and NA; variance -0.5, NA and c(0.5, -2); 2 variances for one trait and 3
+#    for two; 2 repeatabilities for one trait and 3 for two; a session vector of length 3,
+#    named with an unknown site, and named for 3 of the 21 sites; replicates 0 and -1.
+#
 # Run from the root of the package: Rscript data-raw/validation_measurement.R
 # The results are saved in data-raw/validation_measurement.rds.
 #
