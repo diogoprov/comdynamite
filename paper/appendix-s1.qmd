@@ -1,0 +1,84 @@
+---
+title: "Appendix S1. Tree shape as a factor of the design: treeshapesim with comdynamite"
+bibliography: references.bib
+csl: ecology.csl
+execute:
+  echo: false
+  warning: false
+format:
+  docx:
+    number-sections: false
+    reference-doc: reference-14pt.docx
+---
+
+```{r}
+#| include: false
+res <- readRDS("../data-raw/abc_lambda_shape.rds")
+fmt <- function(x, d = 2) formatC(x, format = "f", digits = d)
+sa <- res$summary_a
+niche <- sa[sa$view == "niche", ]
+get <- function(view, b, cc, col = "r2") sa[sa$view == view & sa$beta == b & sa$c == cc, col]
+shape <- do.call(rbind, lapply(res$part_a, function(x) x$shape))
+b2 <- res$b2
+real <- res$real
+g_real <- function(f) real$gamma[real$file == f]
+share <- function(n, lab) b2$share_at_or_below_real[b2$tips == n & b2$label == lab]
+mg <- function(n, lab) b2$mean_gamma[b2$tips == n & b2$label == lab]
+```
+
+# S1.1 How treeshapesim draws trees
+
+The R package treeshapesim [@Provete_treeshapesim] simulates ultrametric trees in which the imbalance of the topology and the timing of branching are set by separate parameters. The function `sim_tree_shape()` draws the topology under the beta-splitting model of @Aldous_1996, in which each clade splits into subclades of sizes drawn from a beta-binomial distribution with parameter $\beta$, so that $\beta = 0$ gives the topologies of the Yule model and lower values give more imbalanced trees. The internode intervals are drawn independently, with a rate of splitting per lineage proportional to $k^{c}$ when $k$ lineages are present, so that $c = 0$ gives the intervals of the Yule model and negative values concentrate branching near the root. The topology and the intervals are then combined by assigning the ages of the nodes. Since the $\gamma$ statistic [@Pybus_2000] depends only on the intervals and the Colless index only on the topology, the realised $\gamma$ of a complete tree depends only on $c$ and its Colless index only on $\beta$. The function `calibrate_shape()` relates $\beta$ and $c$ to the expected values of the two statistics for a given number of tips, `shape_grid()` inverts this relation for a grid of target values, and `sim_tree_target()` draws trees within a tolerance of both targets by rejecting topologies and intervals separately. Additionally, `sampling_fraction` draws a larger tree and keeps a random subset of its tips, which reproduces the effect of incomplete sampling on $\gamma$ [@Pybus_2000]. I used version 0.3.0 of treeshapesim, and the Colless index throughout is normalised against its expectation under the Yule model, so that both statistics are near zero for Yule trees.
+
+# S1.2 Does treeshapesim reach the targets of $\gamma$ and Colless?
+
+I asked whether the calibrated parameters reach the targets of both statistics without rejection, which is the condition for using `shape_grid()` as a design. For 30 tips, I crossed three levels of $\gamma$ ($-2$, $-1$, and 0) with three levels of the normalised Colless index (0, 0.5, and 1), drew 200 trees with `sim_tree_shape()` from the parameters of each combination, and required, before running, that the mean of each statistic fell within 0.25 of its target. All nine combinations passed (@tbl-targets). The largest departures were `r fmt(max(abs(res$b1$mean_gamma - res$b1$gamma)))` for $\gamma$ and `r fmt(max(abs(res$b1$mean_colless - res$b1$colless)))` for the Colless index, and the means of $\gamma$ did not change with the target of Colless, nor those of Colless with the target of $\gamma$, as expected from the independence of topology and intervals. Drawing 50 trees within a tolerance of 0.5 of both targets with `sim_tree_target()` took less than `r fmt(max(res$b1$seconds_50_targets) * 1000, 0)` ms per combination. Thus, the shape of the tree can be set as a factor of a simulation design at a negligible cost.
+
+```{r}
+#| label: tbl-targets
+#| tbl-cap: "Targets of the $\\gamma$ statistic and the normalised Colless index for trees of 30 tips, the parameters calibrated by `shape_grid()`, and the mean of 200 trees drawn with `sim_tree_shape()` from those parameters. The criterion fixed before running was a mean within 0.25 of each target."
+b1 <- res$b1
+knitr::kable(data.frame(`Target gamma` = b1$gamma, `Target Colless` = b1$colless,
+                        beta = fmt(b1$beta), c = fmt(b1$c),
+                        `Mean gamma` = fmt(b1$mean_gamma), `Mean Colless` = fmt(b1$mean_colless),
+                        check.names = FALSE))
+```
+
+# S1.3 Does tree shape change the recovery of phylogenetic signal?
+
+The phylogenetic signal of the niche ($\lambda$ of @Pagel_1999) was not recovered by ABC with random forests in the design of the recovery tests of comdynamite, with a fixed tree of 30 species, 25 sites, and statistics that can be measured in the field ($R^2 \leq 0.26$; script `data-raw/abc_lambda.R`). Since the information that community data carry on $\lambda$ depends on how the phylogenetic distances among species are distributed, I asked whether this result depends on the shape of the tree. I repeated that design in a $2 \times 2$ grid of $\beta$ (0 and $-1$) and $c$ (0 and $-1$), drawing a new tree for every simulation from the shape of the cell, so that the effect of shape was not confounded with the particularities of one tree. The realised trees had mean $\gamma$ of `r fmt(shape[1, 1])` and `r fmt(shape[3, 1])` with $c$ of 0 and $-1$, and mean normalised Colless of `r fmt(shape[1, 2])` and `r fmt(shape[2, 2])` with $\beta$ of 0 and $-1$. Each cell had 10,000 reference simulations and 200 pseudo-observations, under the priors, simulation, and statistics of the original script, summarised in three views: (i) abundances plus the Blomberg's K and the Mantel correlation of the realised niche positions (niche); (ii) the same from presences only (incidence and niche); and (iii) abundances plus the simulated optima, which are not observed in the field (optima). Before running, I fixed three criteria: (T1) $\lambda$ is recoverable in a cell when $R^2 \geq 0.5$ and the coverage of the 90% credible interval is at least 85%; (T2) shape matters when, in the niche view, the $R^2$ of the best cell exceeds that of the worst by at least 0.15 and their 95% bootstrap intervals over the pseudo-observations do not overlap; and (T3) as a hypothesis, $R^2$ is higher with branching near the root ($c = -1$) than with $c = 0$ for the same $\beta$.
+
+The phylogenetic signal of the niche was not recovered in any cell or view (@fig-shape). The highest $R^2$ was `r fmt(max(sa$r2))`, with the simulated optima, and coverage stayed between `r fmt(min(sa$coverage))` and `r fmt(max(sa$coverage))`, so the intervals were honest but wide. In the niche view, $R^2$ was `r fmt(get("niche", 0, 0))` with Yule trees and `r fmt(get("niche", -1, 0))` with imbalanced trees and $c = 0$, a difference of `r fmt(res$best$r2 - res$worst$r2)`, but the bootstrap intervals overlapped (`r fmt(res$best$r2_low)` to `r fmt(res$best$r2_high)` and `r fmt(res$worst$r2_low)` to `r fmt(res$worst$r2_high)`), so T2 failed. Interestingly, imbalance lowered $R^2$ in both views based on the realised niche, from `r fmt(get("incidence_niche", 0, 0))` to `r fmt(get("incidence_niche", -1, 0))` with presences only, whereas branching near the root did not raise it with balanced trees (`r fmt(get("niche", 0, -1))`), and raised it only with imbalanced trees (`r fmt(get("niche", -1, -1))`). Thus, T3 was supported for $\beta = -1$ but not for $\beta = 0$. These results mean that the failure to recover $\lambda$ from community data seems not to be an artefact of the tree used in the original test, since it held across tree shapes that differed by about 2.8 in mean $\gamma$ and by about 1.2 in the mean normalised Colless index. However, the direction of the effect of imbalance suggests that imbalanced trees, in which a few deep splits separate clades of very different sizes, carry even less information on $\lambda$, which may matter for studies of clades with strongly imbalanced phylogenies.
+
+```{r}
+#| label: fig-shape
+#| fig-cap: "Recovery of the phylogenetic signal of the niche ($\\lambda$) by ABC with random forests in four tree shapes, for three views of the statistics, with 95% bootstrap intervals over 200 pseudo-observations. The dashed line marks the threshold of 0.5 fixed before running. Notice that no cell reaches the threshold, and that imbalanced trees ($\\beta = -1$) lower recovery in the views based on the realised niche, although the intervals overlap."
+#| fig-width: 6.5
+#| fig-height: 3.2
+library(ggplot2)
+sa$shape <- factor(paste0("beta = ", sa$beta, "\nc = ", sa$c),
+                   levels = c("beta = 0\nc = 0", "beta = -1\nc = 0", "beta = 0\nc = -1",
+                              "beta = -1\nc = -1"))
+sa$view <- factor(sa$view, levels = c("niche", "incidence_niche", "optima"),
+                  labels = c("Abundances + niche", "Presences + niche", "Simulated optima"))
+ggplot(sa, aes(shape, r2, colour = view)) +
+  geom_hline(yintercept = 0.5, linetype = 2, colour = "grey50") +
+  geom_pointrange(aes(ymin = r2_low, ymax = r2_high), position = position_dodge(width = 0.5),
+                  size = 0.3) +
+  scale_colour_manual(values = c("#0072B2", "#56B4E9", "#999999"), name = NULL) +
+  labs(x = "Tree shape", y = expression(italic(R)^2~"of"~lambda)) +
+  coord_cartesian(ylim = c(-0.25, 0.6)) +
+  theme_bw(base_size = 10) +
+  theme(legend.position = "bottom", panel.grid.minor = element_blank())
+```
+
+# S1.4 Link with the second case study
+
+In the second case study, the first version of the generator simulated a regional pool of 248 species under GeoSSE, whose trees had $\gamma$ near zero, whereas the tree of the original study, based on the phylogeny of Pyron and pruned to the 112 species observed, had $\gamma$ of `r fmt(g_real("tree_pyron_112_species"))` (`r fmt(g_real("tree_pyron_248_species"))` with the 248 species of the sequenced pool, and `r fmt(g_real("tree_feng_112_species"))` with the tree based on Feng). The real tree was therefore outside the range of the generator until a sampling fraction was added, so that the pool became a sample of a larger clade. treeshapesim reproduces this gap and shows two ways of closing it. For 112 tips, none of 500 Yule trees had $\gamma$ at or below that of the real tree (mean `r fmt(mg(112, "Yule"))`), whereas `r fmt(100 * share(112, "sampling 0.2"), 0)`% did when only 20% of a larger clade was sampled (mean `r fmt(mg(112, "sampling 0.2"))`) and `r fmt(100 * share(112, "c = -1"), 0)`% did with branching near the root ($c = -1$, mean `r fmt(mg(112, "c = -1"))`), and the same held for 248 tips. Incomplete sampling and an early concentration of branching thus produce the same $\gamma$, which is the reason why the sampling fraction and the hidden rate classes of the generator were treated as nuisance parameters rather than interpreted. Consequently, checking whether the shape of the observed tree falls inside the range of the generator, with $\gamma$ and the Colless index, seems to be a cheap first test of any generator of phylogenies used in simulation-based inference.
+
+All results were produced by `data-raw/abc_lambda_shape.R`, whose criteria were committed to the repository before the run, with comdynamite 0.17.0.9000, treeshapesim 0.3.0, and abcrf v. 2.0 [@Pudlo_2016; @Raynal_2019], in R v. 4.6.2 [@rcoreteam2026r].
+
+# References {.unnumbered}
+
+::: {#refs}
+:::

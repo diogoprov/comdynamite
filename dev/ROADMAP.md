@@ -1047,6 +1047,20 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
 6. **Pendentes de decisão do usuário:** issue #56 do RPANDA e e-mail à Melissa Guzman (não
    enviado); nome final e modos de `simulate_diversification()`; sugestões do ECY25-0086.
 
+
+2zzf. **Forma da árvore como fator do desenho (treeshapesim), feita em 2026-12-08** (após 2zze;
+   `data-raw/abc_lambda_shape.R`, critérios commitados antes de rodar em b1216fbf; Apêndice S1 do
+   manuscrito v2, `paper/appendix-s1.qmd`). Desenho de `abc_lambda.R` numa grade 2 x 2 de beta
+   (0, -1) x c (0, -1), com uma árvore nova por simulação; 10.000 + 200 por célula, cerca de 2,5 min
+   cada em 16 núcleos. T1 falhou: lambda não recuperável em nenhuma célula ou visão (R2 máximo
+   0,28, com os ótimos simulados). T2 falhou: na visão niche, 0,245 (Yule) contra 0,091 (beta -1,
+   c 0), diferença 0,154, mas intervalos de bootstrap sobrepostos. T3 misto: c = -1 aumentou R2 só
+   com beta = -1. B1 passou: as 9 combinações de shape_grid(30) ficaram a até 0,25 dos alvos de
+   gamma e Colless. B2: gamma da árvore de Pyron com 112 espécies (-4,53) nunca em árvores Yule,
+   em 53% com amostragem de 0,2 e em 96% com c = -1; Pyron 248 dá -6,12, Feng 112 dá -1,68 (o
+   arquivo do Feng com 248 não tem comprimentos de ramo). treeshapesim 0.3.0 (DOI
+   10.5281/zenodo.24510552) citado como ferramenta do desenho em 2.2, na Discussão e no Apêndice S1,
+   fora do resumo.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.

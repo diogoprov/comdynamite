@@ -44,7 +44,7 @@ format:
 
 # Data Availability Statement {.unnumbered}
 
-comdynamite is written in R [@rcoreteam2026r] and distributed under the MIT license. It imports only ape [@paradis2019ape] and base packages. This article describes version 0.17.0, whose source code is at <https://anonymous.4open.science/r/comdynamite-ACE2/> [ATUALIZAR: o espelho anônimo ainda está na 0.9.0; o DOI do Zenodo da 0.17.0 identifica o autor e só entra na versão não cega]. The scripts that produced every result and figure are in the `data-raw/` and `paper/` folders of the repository. The data of the first case study are from the CESTES database [@Jeliazkov_2020], and those of the second from the data of the original study [@Benicio_2021data], released under a CC0 license.
+comdynamite is written in R [@rcoreteam2026r] and distributed under the MIT license. It imports only ape [@paradis2019ape] and base packages. This article describes version 0.17.0, whose source code is at <https://anonymous.4open.science/r/comdynamite-ACE2/> [ATUALIZAR: o espelho anônimo ainda está na 0.9.0; o DOI do Zenodo da 0.17.0 identifica o autor e só entra na versão não cega]. The scripts that produced every result and figure are in the `data-raw/` and `paper/` folders of the repository. The data of the first case study are from the CESTES database [@Jeliazkov_2020], and those of the second from the data of the original study [@Benicio_2021data], released under a CC0 license. Trees for the simulations of Appendix S1 were drawn with treeshapesim v. 0.3.0 [@Provete_treeshapesim].
 
 {{< include _ai-v2.qmd >}}
 
