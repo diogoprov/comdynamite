@@ -1,3 +1,5 @@
+# comdynamite (development version)
+
 # comdynamite 0.17.0
 
 - `vignette("abc")` has a new section, "Can the data tell whether niches evolve?", from
