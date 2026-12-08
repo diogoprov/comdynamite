@@ -400,13 +400,25 @@ Lido em 2026-12-07 do `manuscript.qmd` do Leandro (Box `2026-Leandro Cap 1`; ses
   indivíduos separa triagem de prioridade mista, onde dispersão e reamostragem falharam? Caberia
   no caso 1 (dados simulados), ao lado da recuperação de G. É análise nova: confirmo o plano
   antes.
+  **Feito em 2026-12-07** (`data-raw/abc_joint_scales.R`, roadmap 2zzb; J1–J5 commitadas antes,
+  fb11093c). Resultado negativo: os indivíduos não separam triagem de prioridade. Erro SS × PM no
+  mundo com nicho que evolui: C 0,249, C+P5 0,244, C+P20 0,244, e mesmo o oráculo (médias e
+  variâncias verdadeiras) 0,247; no mundo fixo (controle) 0,224 a 0,232. Falham J1 (queda de 0,5
+  ponto, critério 5), J2 e J4 (prioridade fraca, 0,419 para 0,395); J3 (controle) passa. Os
+  indivíduos servem aos parâmetros evolutivos: log10 G de R² 0,67–0,69 (só C) para 0,93–0,95
+  (C+P5), log10 V_E de ~0 para 0,77–0,81, Ne/N de ~0 para 0,37–0,49. J5 falha só porque C sozinho
+  já passa de 0,5, mas aí os ótimos ancestrais entram como traço em `summary_stats()`, o que o
+  campo não tem (ressalva post hoc). Uso possível no caso 1: uma frase ou um painel do SI com a
+  divisão de trabalho entre as escalas (a comunidade escolhe o modelo de montagem, os indivíduos
+  estimam G, V_E e Ne/N), e com o oráculo como prova de que mais amostragem não resolveria. Fica
+  para você decidir se entra no texto (D7).
 - (iii) *Calibração e ABC sequencial* (`abc_calibrate()`, `abc_sequential()`): não usados lá.
   Já estão no caso 1 (P32/P60); nada a fazer.
 - (iv) *Nicho que evolui só com incidência:* feito (D4), vai para o SI.
 
-**Leitura:** (i) mantém o caso 2 distinto do capítulo sem análise nova. (ii) é o único item
-que acrescenta algo e mostra a integração eco-evolutiva com ABC, mas é análise nova e mexe no
-caso 1. Usar os dados de traços do Leandro no artigo do pacote fica fora, salvo acordo com ele
+**Leitura:** (i) mantém o caso 2 distinto do capítulo sem análise nova. (ii) foi rodado em
+2026-12-07: negativo para a escolha de modelo e positivo para os parâmetros evolutivos; se
+entrar, entra no caso 1 ou no SI. Usar os dados de traços do Leandro no artigo do pacote fica fora, salvo acordo com ele
 (D5).
 
 ## Fora do texto

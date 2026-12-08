@@ -952,6 +952,25 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    0,95) com nicho fixo; diferença post hoc sem critério: log dispersão −3,19 (−3,93 a −1,15)
    contra −1,05. Interpretação: incidência em 40 lagoas, com estas estatísticas, não informa sobre
    a evolução do nicho. Seção nova na vignette("abc") e D4 do `paper/esqueleto-v2.md` atualizados.
+2zzb. **Inferência conjunta nas duas escalas, feita em 2026-12-07** (item D7 (ii) do
+   `paper/esqueleto-v2.md`; `data-raw/abc_joint_scales.R`; hipóteses J1 a J5 commitadas antes de
+   rodar, fb11093c). Doze espécies na grade do caso 1, triagem (SS) contra prioridade (PM, pares
+   com probabilidade p_pri ~ U(0,05, 0,5) e coeficiente 1 a 1,5 vez o intraespecífico), em dois
+   mundos (nicho que evolui, com os priors de G, Ne/N e V_E do item viii, ou fixo); quatro
+   tabelas de 10.000 corridas mais 1.000 de teste, 500 árvores, 27 min em 16 núcleos.
+   Estatísticas: comunidade (C), mais `population_stats()` de 5 ou 20 indivíduos por população,
+   ou das médias e variâncias verdadeiras (oráculo). Erro da escolha SS × PM em 2.000 corridas de
+   teste, mundo que evolui: C 0,249, C+P5 0,244, C+P20 0,244, oráculo 0,247; mundo fixo: 0,224,
+   0,226, 0,232, 0,219. J1 (queda ≥ 5 pontos de C para C+P5): 0,5 ponto, falha. J2 (C+P20 ≥ 2
+   pontos abaixo de C+P5): 0, falha. J3 (controle, queda < 2 pontos no mundo fixo): −0,15 ponto,
+   passa. J4 (PM com p_pri ≤ 0,25, n = 461; queda ≥ 5 pontos): 0,419 para 0,395, 2,4 pontos,
+   falha. J5 (log10 G com R² ≥ 0,5 com C+P5 e < 0,5 só com C): 0,95 e 0,93 com C+P5, mas já 0,67
+   e 0,69 só com C, falha pela segunda metade. Leitura: os indivíduos medidos não ajudam a separar
+   triagem de prioridade, nem com o oráculo, então o limite está nas estatísticas de comunidade e
+   na sobreposição dos modelos, não no tamanho da amostra; eles servem aos parâmetros evolutivos
+   (log10 V_E de ~0 para 0,77 a 0,81; Ne/N de ~0 para 0,37 a 0,49; G de 0,68 para 0,94).
+   Ressalva post hoc: o R² de G só com C usa os ótimos ancestrais como traço em `summary_stats()`,
+   informação que um estudo de campo não tem (a mesma ressalva do item viii).
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças
