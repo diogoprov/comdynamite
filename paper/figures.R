@@ -193,3 +193,211 @@ fig4v2 <- (p4a / p4b) | p4c
 fig4v2 <- fig4v2 + plot_layout(widths = c(1, 1.1))
 ggsave("paper/figures/v2_fig4_benicio.png", fig4v2, width = 8, height = 6.5, dpi = 300,
        bg = "white")
+
+
+# v2 Figure 1: workflow of comdynamite with example outputs and the hex sticker ---------------
+# Replaces Table 1 and fig1_model.png in v2. Needs devtools (load_all), ragg and png. The simulate, observe and summarise thumbnails come
+# from one small run of simulate_evolving_metacommunity() made here (seed fixed); the infer
+# thumbnails read saved results (abc_genetic_variance.rds, application_jeliazkov2014.rds).
+devtools::load_all(quiet = TRUE)
+library(ggplot2)
+library(grid)
+
+# Palette of the hex sticker
+hx <- c(dark = "#264653", gold = "#E9C46A", coral = "#E76F51", teal = "#2A9D8F",
+        orange = "#F4A261", maroon = "#7A2235", cream = "#FBF3E4")
+
+# 1. Example simulation: one ancestor on a 10 x 10 grid, fission speciation, evolving optima
+set.seed(1) # gave 12 species in the search of settings
+land <- landscape_grid(10, env_bandwidth = 3, disp_scale = 0.7)
+ancestor <- data.frame(optimum = 50, sigma = 10, r_max = 5, row.names = "sp1")
+sim <- simulate_evolving_metacommunity(
+  land, ancestor, dispersal = 0.005, n_steps = 2000,
+  speciation = speciation_control("fission", rate = 0.001, partition = "spatial"),
+  evolution = evolution_control(genetic_var = 10, ne_ratio = 0.5))
+spp <- colnames(sim$abundance)
+sp_col <- setNames(grDevices::hcl.colors(length(spp), "Temps"), spp)
+
+thumb <- theme_minimal(base_size = 5.5) +
+  theme(panel.grid = element_blank(), axis.text = element_blank(),
+        axis.title = element_text(size = 5.5, colour = "grey25"),
+        plot.margin = margin(1, 1, 1, 1), legend.position = "none",
+        panel.border = element_rect(fill = NA, colour = "grey70", linewidth = 0.3))
+
+# Map: dominant species in each site, with the environment as the size of the gradient shading
+xy <- sim$landscape$coords %||% land$coords
+dom <- spp[apply(sim$abundance, 1, which.max)]
+dom[rowSums(sim$abundance) == 0] <- NA
+map_df <- data.frame(x = xy[[1]], y = xy[[2]], dominant = dom, env = land$env)
+p_map <- ggplot(map_df, aes(x, y, fill = dominant)) +
+  geom_tile(colour = "white", linewidth = 0.2) +
+  scale_fill_manual(values = sp_col, na.value = "grey90") +
+  coord_equal() + labs(x = "Dominant species", y = NULL) + thumb +
+  theme(panel.border = element_blank())
+
+# Tree, tips coloured as in the map
+tr <- sim$tree
+grDevices::pdf(NULL)
+ape::plot.phylo(tr, plot = TRUE)
+pp <- get("last_plot.phylo", envir = ape::.PlotPhyloEnv)
+grDevices::dev.off()
+e <- tr$edge
+seg_h <- data.frame(x = pp$xx[e[, 1]], xend = pp$xx[e[, 2]], y = pp$yy[e[, 2]],
+                    yend = pp$yy[e[, 2]])
+seg_v <- data.frame(x = pp$xx[e[, 1]], xend = pp$xx[e[, 1]], y = pp$yy[e[, 1]],
+                    yend = pp$yy[e[, 2]])
+tips <- data.frame(x = pp$xx[seq_along(tr$tip.label)], y = pp$yy[seq_along(tr$tip.label)],
+                   sp = tr$tip.label)
+p_tree <- ggplot() +
+  geom_segment(data = rbind(seg_h, seg_v), aes(x, y, xend = xend, yend = yend),
+               linewidth = 0.35, colour = "grey20") +
+  geom_point(data = tips, aes(x, y, colour = sp), size = 1.3) +
+  scale_colour_manual(values = sp_col) +
+  labs(x = "Reconstructed tree", y = NULL) + thumb + theme(panel.border = element_blank())
+
+# Observe: true presence against detection in three visits (individual detection 0.004)
+set.seed(2)
+obs <- observe_detection(mc_data(sim$abundance), detection = 0.004, visits = 3, record = "presence")
+obs_ab <- obs$comm
+sites <- order(rowSums(sim$abundance > 0), decreasing = TRUE)[1:14]
+det <- expand.grid(site = seq_along(sites), sp = spp)
+det$true <- as.vector(sim$abundance[sites, spp] > 0)
+det$seen <- as.vector(as.matrix(obs_ab)[sites, spp] > 0)
+det$state <- ifelse(!det$true, "absent", ifelse(det$seen, "detected", "missed"))
+p_obs <- ggplot(det, aes(sp, site, fill = state)) +
+  geom_tile(colour = "white", linewidth = 0.25) +
+  scale_fill_manual(values = c(absent = "grey93", detected = unname(hx["teal"]),
+                               missed = unname(hx["coral"]))) +
+  labs(x = "Species", y = "Sites") + thumb + theme(panel.border = element_blank())
+
+# Summarise: genetic mean of every population against the environment of its site
+gm <- sim$genetic
+pop <- data.frame(env = rep(land$env, ncol(gm)), z = as.vector(gm),
+                  sp = rep(sim$lineage_species[colnames(gm)], each = nrow(gm)),
+                  n = as.vector(sim$lineages %||% sim$abundance))
+pop <- pop[!is.na(pop$z) & pop$n > 0, ]
+p_sum <- ggplot(pop, aes(env, z, colour = sp)) +
+  geom_abline(slope = 1, intercept = 0, linetype = 2, colour = "grey60", linewidth = 0.3) +
+  geom_point(size = 0.6, alpha = 0.8) +
+  scale_colour_manual(values = sp_col) +
+  labs(x = "Environment", y = "Genetic mean") + thumb
+
+# Infer: recovery of log10 G from abundances alone, and a posterior predictive check
+rec <- attr(readRDS("data-raw/abc_genetic_variance.rds")$recovery$static$community, "estimates")
+rec <- rec[rec$parameter == "log_G", ]
+p_rec <- ggplot(rec, aes(truth, estimate)) +
+  geom_abline(slope = 1, intercept = 0, colour = "grey60", linewidth = 0.3) +
+  geom_linerange(aes(ymin = low, ymax = high), colour = hx["gold"], linewidth = 0.2, alpha = 0.6) +
+  geom_point(size = 0.45, colour = hx["dark"]) +
+  labs(x = "True G", y = "Estimate") + thumb
+br <- readRDS("data-raw/application_jeliazkov2014.rds")
+d_ppc <- attr(br$ppc$sorting, "draws")
+p_ppc <- ggplot(d_ppc, aes(decay)) +
+  geom_density(fill = hx["orange"], colour = NA, alpha = 0.8) +
+  geom_vline(xintercept = br$observed[["decay"]], linewidth = 0.5, colour = hx["dark"]) +
+  labs(x = "Predictive check", y = NULL) + thumb
+
+# 2. Canvas helpers (npc of the whole figure)
+box <- function(x0, y0, x1, y1, fill, col = NA, r = 0.012, lwd = 0.8) {
+  grid.roundrect(x = x0, y = y0, width = x1 - x0, height = y1 - y0, just = c(0, 0),
+                 r = unit(r, "snpc"), gp = gpar(fill = fill, col = col, lwd = lwd))
+}
+txt <- function(label, x, y, size = 7, col = "black", face = "plain", family = "sans",
+                just = "centre", lh = 1.05) {
+  grid.text(label, x, y, just = just,
+            gp = gpar(fontsize = size, col = col, fontface = face, fontfamily = family,
+                      lineheight = lh))
+}
+put <- function(p, x0, y0, x1, y1) {
+  vp <- viewport(x = x0, y = y0, width = x1 - x0, height = y1 - y0, just = c(0, 0))
+  print(p, vp = vp)
+}
+arrow_ <- function(x0, y0, x1, y1, col = hx["dark"], lwd = 1.6, curv = 0) {
+  if (curv == 0) {
+    grid.lines(c(x0, x1), c(y0, y1), gp = gpar(col = col, lwd = lwd, fill = col),
+               arrow = arrow(length = unit(1.6, "mm"), type = "closed"))
+  } else {
+    grid.curve(x0, y0, x1, y1, curvature = curv, square = FALSE, ncp = 8,
+               gp = gpar(col = col, lwd = lwd, fill = col),
+               arrow = arrow(length = unit(1.6, "mm"), type = "closed"))
+  }
+}
+column <- function(x0, x1, title, fill, funs, y_top = 0.97, y_bot = 0.22, fsize = 5.2) {
+  box(x0, y_bot, x1, y_top, fill = hx["cream"], col = fill, lwd = 1.2)
+  box(x0, y_top - 0.075, x1, y_top, fill = fill, col = fill, lwd = 1.2)
+  txt(title, (x0 + x1) / 2, y_top - 0.038, size = 9, face = "bold", col = "white")
+  txt(paste(funs, collapse = "\n"), x0 + 0.008, y_top - 0.095, size = fsize,
+      family = "IBM Plex Mono", just = c(0, 1), lh = 1.15)
+}
+
+# 3. Draw
+ragg::agg_png("paper/figures/v2_fig1_workflow.png", width = 180, height = 120, units = "mm",
+              res = 300, background = "white")
+grid.newpage()
+
+# Hex sticker and the strap under it
+logo <- png::readPNG("man/figures/logo.png")
+grid.raster(logo, x = 0.076, y = 0.845, height = 0.25)
+txt("one object, from\nscenario to inference", 0.075, 0.635, size = 6.5, face = "italic",
+    col = hx["dark"])
+
+# Real data enter at the summarise step
+box(0.012, 0.25, 0.138, 0.57, fill = "white", col = hx["dark"], lwd = 0.8)
+txt("Real data", 0.075, 0.545, size = 7.5, face = "bold", col = hx["dark"])
+txt("surveys, traits,\ntrees, coordinates", 0.075, 0.48, size = 6, col = "grey20")
+txt("as_mc_data()\nlandscape_points()\nas_herodotools()", 0.075, 0.355, size = 5.2,
+    family = "IBM Plex Mono", lh = 1.2)
+
+# Columns
+cS <- c(0.155, 0.525); cO <- c(0.54, 0.67); cU <- c(0.685, 0.83); cI <- c(0.845, 0.99)
+column(cS[1], cS[2], "1  Simulate", hx["maroon"], character(0))
+column(cO[1], cO[2], "2  Observe", hx["coral"],
+       c("observe_detection()", "sample_individuals()"))
+column(cU[1], cU[2], "3  Summarise", hx["teal"],
+       c("summary_stats()", "population_stats()", "dr_rates()", "node_test()"))
+column(cI[1], cI[2], "4  Infer", hx["orange"],
+       c("abc_table()", "abc_choose()", "abc_fit()", "abc_recovery()", "abc_calibrate()",
+         "abc_sequential()", "abc_ppc()", "abc_cv()"))
+
+# Engine inside Simulate: ecological dynamics <-> quantitative genetics
+ey <- 0.80
+box(0.165, ey, 0.330, ey + 0.075, fill = "white", col = hx["maroon"], lwd = 0.8)
+txt("Ecological dynamics", 0.2475, ey + 0.051, size = 6.3, face = "bold")
+txt("niche match, competition,\ndispersal, drift", 0.2475, ey + 0.020, size = 5.3, col = "grey25")
+box(0.350, ey, 0.515, ey + 0.075, fill = "white", col = hx["maroon"], lwd = 0.8)
+txt("Quantitative genetics", 0.4325, ey + 0.051, size = 6.3, face = "bold")
+txt("selection, drift, gene flow,\nfounders, plasticity, speciation", 0.4325, ey + 0.020,
+    size = 5.3, col = "grey25")
+arrow_(0.331, ey + 0.050, 0.349, ey + 0.050, col = hx["maroon"], lwd = 1)
+arrow_(0.349, ey + 0.025, 0.331, ey + 0.025, col = hx["maroon"], lwd = 1)
+txt("simulate_metacommunity()\nsimulate_evolving_metacommunity()\nsimulate_individuals()\nrange_history()",
+    0.170, ey - 0.012, size = 5.4, family = "IBM Plex Mono", just = c(0, 1), lh = 1.15)
+txt("evolution_control()\nspeciation_control()\nenv_over_time()\nenv_pulse()",
+    0.385, ey - 0.012, size = 5.4, family = "IBM Plex Mono", just = c(0, 1), lh = 1.15)
+put(p_map, 0.165, 0.245, 0.335, 0.655)
+put(p_tree, 0.345, 0.245, 0.515, 0.655)
+
+# Thumbnails of the other steps
+put(p_obs, cO[1] + 0.005, 0.245, cO[2] - 0.005, 0.78)
+put(p_sum, cU[1] + 0.006, 0.245, cU[2] - 0.006, 0.76)
+put(p_rec, cI[1] + 0.006, 0.45, cI[2] - 0.006, 0.66)
+put(p_ppc, cI[1] + 0.006, 0.245, cI[2] - 0.006, 0.435)
+
+# Flow between steps
+for (a in list(c(cS[2], cO[1]), c(cO[2], cU[1]), c(cU[2], cI[1]))) {
+  arrow_(a[1] + 0.002, 0.50, a[2] - 0.002, 0.50)
+}
+# Real data into Summarise, along the bottom
+grid.lines(c(0.075, 0.075), c(0.25, 0.17), gp = gpar(col = hx["dark"], lwd = 1.6))
+grid.lines(c(0.075, 0.757), c(0.17, 0.17), gp = gpar(col = hx["dark"], lwd = 1.6))
+arrow_(0.757, 0.17, 0.757, 0.215)
+txt("real data take the same statistics as simulations", 0.705, 0.188, size = 6.2, just = c(1, 0.5),
+    face = "italic", col = hx["dark"])
+# Recovery loop back to the design, under everything
+grid.curve(0.92, 0.215, 0.25, 0.215, curvature = -0.2, square = FALSE, ncp = 10,
+           gp = gpar(col = hx["gold"], lwd = 2.2, fill = hx["gold"]),
+           arrow = arrow(length = unit(1.8, "mm"), type = "closed"))
+txt("design before data", 0.585, 0.088, size = 7.5, face = "bold", col = hx["dark"])
+txt("abc_recovery() measures on pseudo-observations what a design can estimate",
+    0.585, 0.058, size = 6, col = hx["dark"])
+grDevices::dev.off()
