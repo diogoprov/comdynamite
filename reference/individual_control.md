@@ -22,7 +22,7 @@ individual_control(
   omega = NULL,
   snapshots = FALSE,
   plasticity = c("developmental", "labile", "natal"),
-  recruitment = c("lottery", "viability")
+  recruitment = c("lottery", "viability", "soft_viability")
 )
 ```
 
@@ -59,9 +59,13 @@ individual_control(
 - capacity:
 
   With `selection = "survival"`, the number of individuals \\K\\ at
-  which the births of a site stop: one number greater than 0. With fewer
-  `microsites` than `capacity`, births never stop and the microsites
-  limit the site; with `Inf`, the birth rate per individual is constant.
+  which the births of a site stop: numbers greater than 0, as one value
+  for all sites, a vector with one per site, or a matrix with one row
+  per site and at least as many columns as steps, for a capacity that
+  changes in time (read as `microsites` is). With fewer `microsites`
+  than `capacity`, births never stop and the microsites limit the site;
+  with `Inf`, the birth rate per individual is constant. The same value
+  everywhere gives the run of that one number.
 
 - birth:
 
@@ -120,8 +124,15 @@ individual_control(
   Poisson number of offspring with mean `r_max`, each offspring survives
   with probability \\f(z, E)\\ in the site it reached, and the lottery
   is among the survivors, so that the individuals of a snapshot have
-  been selected in their own generation. With `selection = "survival"`,
-  `"viability"` stops. See the section Selection on fecundity of
+  been selected in their own generation; or `"soft_viability"`, on who
+  recruits: every adult leaves a Poisson number of offspring with mean
+  `r_max`, and the microsites of a site are filled by a draw without
+  replacement among all the offspring that reached it, weighted by
+  \\f(z, E)\\, so that a site recruits the smaller of its offspring and
+  its microsites whatever their phenotypes (soft selection), where
+  `"viability"` leaves microsites empty when few offspring survive (hard
+  selection). With `selection = "survival"`, `"viability"` and
+  `"soft_viability"` stop. See the section Selection on fecundity of
   [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md).
 
 ## Value
@@ -175,4 +186,11 @@ individual_control(selection = "fecundity", inheritance = "clonal", microsites =
 individual_control(selection = "fecundity", recruitment = "viability")
 #> <individual_control> selection on fecundity | sexual inheritance | 600 microsites per site
 #> viability selection at recruitment: neutral fecundity, survival of the offspring
+individual_control(selection = "fecundity", recruitment = "soft_viability")
+#> <individual_control> selection on fecundity | sexual inheritance | 600 microsites per site
+#> soft viability selection at recruitment: neutral fecundity, microsites filled by a draw weighted by the fitness of the offspring
+# a capacity for each of three sites
+individual_control(capacity = c(100, 200, 400))
+#> <individual_control> selection on survival | sexual inheritance | 600 microsites per site
+#> capacity = 100 to 400 | birth = 2 | mortality = 0.1 | SD among microsites = 0 
 ```

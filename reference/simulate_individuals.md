@@ -214,15 +214,16 @@ a list with `abundance` (sites x species at the last step), `history`
   that step); with selection on fecundity, `offspring` (its Poisson
   number of offspring) and `recruits` (those of them that win a
   microsite, before disturbance; with `recruitment = "viability"`, those
-  that survive and win one). The fitness is `NA` at the last step. The
-  last column, `natal_site`, is the site in which the individual was
-  born: that of its mother (with selection on survival, of her
-  microsite; with selection on fecundity, hers at reproduction, before
-  the dispersal of the offspring), and its own for a founder, so that
-  the recruits with `natal_site` different from `site` are the
-  `immigrants` of `demography`. Without `snapshots`, `NULL`. The
-  relative fitness of these columns is the one of the selection
-  gradients of Lande and Arnold (1983).
+  that survive and win one; with `"soft_viability"`, those drawn for
+  one). The fitness is `NA` at the last step. The last column,
+  `natal_site`, is the site in which the individual was born: that of
+  its mother (with selection on survival, of her microsite; with
+  selection on fecundity, hers at reproduction, before the dispersal of
+  the offspring), and its own for a founder, so that the recruits with
+  `natal_site` different from `site` are the `immigrants` of
+  `demography`. Without `snapshots`, `NULL`. The relative fitness of
+  these columns is the one of the selection gradients of Lande and
+  Arnold (1983).
 
 [`summary_stats()`](https://provetelab.org/comdynamite/reference/summary_stats.md),
 [`persistence()`](https://provetelab.org/comdynamite/reference/persistence.md),
@@ -429,6 +430,31 @@ among all the survivors, and spares making offspring that could not
 recruit. A site that is not filled makes all its offspring, so that a
 run takes longer than with the lottery when few offspring survive.
 
+**Soft viability selection.** With `recruitment = "soft_viability"`,
+reproduction, dispersal and the development of the offspring are those
+of `"viability"`, but no offspring dies before the lottery: the
+`microsites` of a site are filled by a draw without replacement among
+all the offspring that reached it, each draw taking one of those left
+with probability proportional to its fitness \\f(z, E_j)\\. A site
+therefore recruits the smaller of its number of offspring and its
+microsites, whatever their phenotypes, and selection only changes who
+recruits: selection is soft, and a maladapted site stays full. This is
+the weighted lottery set aside above: the recruits are distributed as
+the offspring weighted by \\f\\ when there are many offspring for each
+microsite, and selection weakens as that number falls, down to none when
+all the offspring recruit, so that its strength depends on `r_max` and
+on the microsites. All the offspring are made, in one draw of ranks: an
+offspring with fitness \\f\\ has the key \\X / f\\, with \\X\\ a
+standard exponential deviate, and the offspring with the smallest keys
+of a site recruit, which is that weighted draw without replacement
+(Efraimidis & Spirakis 2006). An offspring whose fitness is 0 (a
+phenotype so far from the optimum that \\f\\ underflows) recruits only
+when the offspring of positive fitness do not fill the site, those of
+fitness 0 being then taken with equal probabilities, so that the count
+of recruits holds. The fathers, the snapshots and the factors by site
+and step are those of `"viability"`; in the snapshots, `recruits` are
+the offspring of an individual that were drawn for a microsite.
+
 ## Inheritance
 
 The genetic settings come from
@@ -513,9 +539,10 @@ with `sigma = Inf` stays without selection whatever its factor. The
 factor is that of the site and step in which the fitness is evaluated:
 the survival of a step with selection on survival, the fecundity of the
 adults of a step with the lottery, and the survival of the offspring in
-the site they reached with `recruitment = "viability"`. A constant
-factor \\s\\ gives the run of `sigma` times \\s\\ in `traits`, to the
-last bit. The `traits` of the output keep `sigma` as given, so that
+the site they reached with `recruitment = "viability"` (their weight in
+the draw for the microsites with `"soft_viability"`). A constant factor
+\\s\\ gives the run of `sigma` times \\s\\ in `traits`, to the last bit.
+The `traits` of the output keep `sigma` as given, so that
 [`maladaptation()`](https://provetelab.org/comdynamite/reference/maladaptation.md)
 and
 [`trait_change()`](https://provetelab.org/comdynamite/reference/trait_change.md)
@@ -528,10 +555,10 @@ the whole matrix \\E\\ is multiplied by \\s\_{jt}^2\\). The deviation is
 drawn once, with the factor of the site and step of settlement, and kept
 for life: the microsite an offspring takes with selection on survival,
 the site in which it recruits with selection on fecundity (with
-`recruitment = "viability"`, the site in which it develops, before it is
-selected). The founders have the factors of step 1. The random draws are
-those of the run without the factors: with the same seed and no
-selection, the breeding values are the same.
+`recruitment = "viability"` or `"soft_viability"`, the site in which it
+develops, before it is selected). The founders have the factors of
+step 1. The random draws are those of the run without the factors: with
+the same seed and no selection, the breeding values are the same.
 
 `microsites` of
 [`individual_control()`](https://provetelab.org/comdynamite/reference/individual_control.md)
@@ -545,8 +572,11 @@ random whatever their phenotype, and counted in the `deaths` of
 `demography`. The microsites that close are then empty ones, drawn at
 random, and those that open when the number rises again are drawn among
 the closed ones, each with the environment it had (`microsite_sd`).
-`capacity`, at which births stop, is one number for all sites. `initial`
-is checked against the microsites of step 1.
+`capacity`, at which births stop, is given in the same three ways, as
+numbers greater than 0: the contribution of the survivors of site \\j\\
+to the births of a step is \\1 - N_j / K\\ with the capacity of that
+site at that step. A capacity by site or step is kept in `capacity` of
+the output. `initial` is checked against the microsites of step 1.
 
 ## Plasticity
 
@@ -569,7 +599,8 @@ sets when it acts:
   environment in which they developed. With selection on fecundity, a
   recruit develops in the environment of the step of its lottery and
   reproduces in that of the next step; with `recruitment = "viability"`,
-  it survives or not with the phenotype of that development.
+  it survives or not with the phenotype of that development, which with
+  `"soft_viability"` gives its weight in the draw for the microsites.
 
 - `"labile"`: the plastic part is computed again at each step from the
   environment of that step, as in the population engine, where the
@@ -582,15 +613,15 @@ sets when it acts:
   mother at the step of reproduction with selection on fecundity, and
   that of the microsite of the mother at the step of the birth with
   selection on survival. An immigrant then carries the plastic phenotype
-  of its origin. With `recruitment = "viability"`, an offspring is
-  selected in the site it reached with the plastic part of its natal
-  site. The founders have the plastic part of their own site (microsite)
-  at the first step, as with `"developmental"`. No random draw is added
-  or moved: for a seed, the run differs from that of `"developmental"`
-  only through the plastic parts of the immigrants (with selection on
-  survival, also through the differences among the microsites of a
-  site), and the two are the same run without dispersal and with
-  `microsite_sd = 0`.
+  of its origin. With `recruitment = "viability"` or `"soft_viability"`,
+  an offspring is selected in the site it reached with the plastic part
+  of its natal site. The founders have the plastic part of their own
+  site (microsite) at the first step, as with `"developmental"`. No
+  random draw is added or moved: for a seed, the run differs from that
+  of `"developmental"` only through the plastic parts of the immigrants
+  (with selection on survival, also through the differences among the
+  microsites of a site), and the two are the same run without dispersal
+  and with `microsite_sd = 0`.
 
 The plastic part is not inherited. In an environment constant in time
 `"developmental"` and `"labile"` give the same run. With
@@ -644,16 +675,16 @@ The site and step \\j, t\\ are those of development, which follow
 and the target and \\\kappa\\ are then kept for life except with
 `"labile"`: with `"developmental"`, and without plasticity, the site in
 which the individual settles at the step in which it settles (the first
-step for the founders; with `recruitment = "viability"`, the site the
-offspring reached, where it is selected with that phenotype); with
-`"natal"`, the site of its mother at the step of its birth; with
-`"labile"`, its site at each step, so that the phenotype follows the
-environment and \\\kappa\\ of the step. With selection on survival the
-target is the environment of the site, without the deviation of the
-microsite (`microsite_sd`), which the plastic part does follow. After a
-change of the environment, an individual canalized during development
-keeps the target of the environment in which it developed, which is then
-not the optimum.
+step for the founders; with `recruitment = "viability"` or
+`"soft_viability"`, the site the offspring reached, where it is selected
+with that phenotype); with `"natal"`, the site of its mother at the step
+of its birth; with `"labile"`, its site at each step, so that the
+phenotype follows the environment and \\\kappa\\ of the step. With
+selection on survival the target is the environment of the site, without
+the deviation of the microsite (`microsite_sd`), which the plastic part
+does follow. After a change of the environment, an individual canalized
+during development keeps the target of the environment in which it
+developed, which is then not the optimum.
 
 With several traits, one matrix applies to every axis, and a list with
 one matrix per axis, named with the axes (or an array of sites x steps x
@@ -766,6 +797,10 @@ adaptation enhances priority effects in an evolving metacommunity.
 Bulmer, M. G. (1971). The effect of selection on genetic variability.
 *The American Naturalist*, 105, 201–211.
 [doi:10.1086/282718](https://doi.org/10.1086/282718)
+
+Efraimidis, P. S., & Spirakis, P. G. (2006). Weighted random sampling
+with a reservoir. *Information Processing Letters*, 97, 181–185.
+[doi:10.1016/j.ipl.2005.11.003](https://doi.org/10.1016/j.ipl.2005.11.003)
 
 Lande, R., & Arnold, S. J. (1983). The measurement of selection on
 correlated characters. *Evolution*, 37, 1210–1226.

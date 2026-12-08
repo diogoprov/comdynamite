@@ -2,6 +2,31 @@
 
 ## comdynamite (development version)
 
+- [`individual_control()`](https://provetelab.org/comdynamite/reference/individual_control.md)
+  takes `capacity` by site and step: one number (as before), a vector
+  with one value per site, or a matrix of sites x steps, read as
+  `microsites` is. With `selection = "survival"`, the births of a site
+  fall with the capacity of that site at that step. One number gives the
+  same run as before, and the same value everywhere gives the run of
+  that number; a capacity by site or step is kept in `capacity` of the
+  output of
+  [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md).
+
+- [`individual_control()`](https://provetelab.org/comdynamite/reference/individual_control.md)
+  gains `recruitment = "soft_viability"`, soft viability selection with
+  `selection = "fecundity"`: every adult leaves a Poisson number of
+  offspring with mean `r_max`, each offspring develops in the site it
+  reached, and the microsites of a site are filled by a draw without
+  replacement among all its offspring, weighted by their fitness
+  `f(z, E)`. A site recruits the smaller of its offspring and its
+  microsites whatever their phenotypes, and selection only changes who
+  recruits, where `"viability"` (hard selection) leaves microsites empty
+  when few offspring survive. It works with several traits, `loci`, the
+  three kinds of `plasticity`, `omega_scale`, `env_var_scale` and
+  `canalization`, as `"viability"` does. `"lottery"` and `"viability"`
+  give the same runs as before. The criteria of the validation are in
+  `data-raw/validation_individuals_capacity_soft.R`.
+
 - [`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md)
   accepts `recruitment = "lottery"` with several traits (a list of
   `traits`, one per niche axis, with `evolution`), which stopped with an
