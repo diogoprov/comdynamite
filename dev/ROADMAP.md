@@ -1009,6 +1009,25 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    taxa, mas sem estimar a magnitude; origem na costa com dispersão assimétrica não se separa; o
    filtro fica perto do limite e piorou. Não revisar de novo sem uma estatística nova com
    justificativa a priori (evitar caminhos que se bifurcam).
+2zze. **Benício como modelo gerador, etapa 1, feita em 2026-12-08** (após 2zzd;
+   `data-raw/benicio_unified.R` com STAGE=1; critérios S1.1 a S1.3 commitados antes de rodar em
+   57f64e3c). Só o fator taxa: dois modelos (sA = sB contra sA > sB), com história (assimetria de
+   dispersão, raiz) e filtro como parâmetros incômodos; 3.000 corridas de referência mais 500 de
+   teste por modelo (3.164 e 3.079 completas de 3.500), 37 estatísticas, 15 min em 16 núcleos.
+   S1.1: erro de teste 0,108 (eq 0,108, fast 0,109), passa. S1.2: Pyron escolhe sA > sB com
+   probabilidade 0,72, Feng 0,67; concordam. S1.3 (200 vizinhos mais próximos ressimulados): 11 de
+   37 estatísticas reais fora da faixa de 5–95% (número de espécies, parente mais próximo da costa
+   para o interior, proporção de não-poça no interior, DR do interior e diferença de DR, MPD e
+   MNTD da costa, MPD total, Jaccard dentro do interior e entre regiões); por acaso seriam cerca
+   de 4. Posteriores (modelo fast, Pyron; mediana e intervalo de 90%): log10_q −1,70 (−2,67 a
+   −1,04), m 0,29, log_d −0,53, p_det 0,77, log_s_ratio 0,74 (só direção; R² 0,23 na 0b), f 0,79
+   e log_d_asym 0,77 (não identificáveis na 0b, não interpretar). Ressalva registrada: o B0.3 das
+   etapas 0a e 0b já tinha olhado os dados reais e apontado sA > sB, então a direção não era cega.
+   Leitura: a escolha concorda com a conclusão do artigo (especiação maior na costa), mas o PPC
+   mostra desajuste em 11 estatísticas, concentrado no interior e na costa, e o modelo não
+   reproduz bem os dados; a conclusão vale condicionada a esse desajuste. O q posterior fica na
+   metade de cima do prior, o que não sugere conservação forte do modo reprodutivo; é
+   interpretação, sujeita ao mesmo desajuste.
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças
