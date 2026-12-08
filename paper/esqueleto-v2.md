@@ -421,6 +421,30 @@ Lido em 2026-12-07 do `manuscript.qmd` do Leandro (Box `2026-Leandro Cap 1`; ses
 entrar, entra no caso 1 ou no SI. Usar os dados de traços do Leandro no artigo do pacote fica fora, salvo acordo com ele
 (D5).
 
+## D8: estudo de caso biogeográfico com Benício et al. (2021)
+
+Proposto em 2026-12-08: refazer as análises separadas do artigo (GeoSSE, LTT, idades de
+colonização do DEC, Rao ao longo dos nós, SES MPD/MNTD em três extensões) como um único modelo
+gerador inferido por ABC-RF, com uma etapa 0 de identificabilidade em dados simulados antes de
+tocar nos dados reais. DAMOCLES fica fora (é o caso do artigo para a AmNat). Dados do Dryad em
+CC0, com as árvores do próprio artigo.
+
+**Etapa 0 feita em 2026-12-08** (`data-raw/benicio_unified.R`, roadmap 2zzc). Não passou nos
+critérios fixados antes:
+- erro entre os 8 modelos 0,586 (critério < 0,30; acaso 0,875);
+- marginais: taxa de especiação por região 0,117 (passa), história (origem na costa com dispersão
+  assimétrica) 0,377 (perto do acaso), filtro ambiental no interior 0,245;
+- recuperação no modelo completo: q do modo reprodutivo R² 0,66 (passa); razão de especiação
+  0,23, assimetria de dispersão −0,03, força do filtro 0,45 (falham);
+- Pyron e Feng levam ao mesmo modelo (passa), mas isso não basta para a etapa 1.
+
+Os dados reais caem na borda das simulações em MPD total, DR e MPD da costa: o gerador ainda não
+reproduz a forma da árvore. Caminhos para você decidir: (a) relatar como limite (com estas
+estatísticas, só a diferença de taxa entre regiões é separável); (b) revisar gerador e
+estatísticas (por exemplo, estados ancestrais de região e `arrival_ages()`) e repetir a etapa 0
+com novos critérios fixados antes; (c) seguir para a etapa 1 só com o fator taxa, com q e f como
+parâmetros.
+
 ## Fora do texto
 
 - Replicações em detalhe.

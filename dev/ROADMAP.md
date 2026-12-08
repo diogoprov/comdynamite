@@ -971,6 +971,25 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    (log10 V_E de ~0 para 0,77 a 0,81; Ne/N de ~0 para 0,37 a 0,49; G de 0,68 para 0,94).
    Ressalva post hoc: o R² de G só com C usa os ótimos ancestrais como traço em `summary_stats()`,
    informação que um estudo de campo não tem (a mesma ressalva do item viii).
+2zzc. **Benício et al. (2021) como um modelo gerador, etapa 0, feita em 2026-12-08** (estudo de
+   caso biogeográfico para a JBI; `data-raw/benicio_unified.R`; critérios B0.1 a B0.3 fixados no
+   plano aprovado antes de rodar). Gerador em quatro camadas: pool GeoSSE (`diversitree`, só em
+   data-raw) de 248/ρ pontas com 248 mantidas, modo reprodutivo em três estados por `trait_mk()`,
+   montagem nas 14 áreas reais com filtro f contra modos não-poça no interior, detecção em três
+   visitas. Oito modelos (taxa eq/fast × história sym/coast × filtro none/filter), 1.000 corridas
+   de referência mais 250 de teste por modelo, 32 estatísticas tiradas das análises do artigo,
+   13 min em 16 núcleos. B0.1: erro entre os 8 modelos 0,586 (acaso 0,875; critério < 0,30),
+   falha; marginais: taxa 0,117 (passa), história 0,377 (falha, perto do acaso de 0,5), filtro
+   0,245 (falha). Com a história fundida (taxa × filtro), 0,337, ainda acima de 0,30. B0.2 no
+   modelo completo: R² de log_s_ratio 0,23, log_d_asym −0,03 e f 0,45 (falham), log10_q 0,66
+   (passa); m 0,91, log_d 0,85, p_det 0,55, turnover 0,53. B0.3: Pyron e Feng escolhem o mesmo
+   modelo (fast_sym_filter, 0,49 e 0,48), passa, mas a etapa 1 depende de B0.1 e B0.2. Leitura:
+   pelo critério só o fator taxa (sA > sB contra sA = sB) é identificável como escolha de modelo;
+   a origem na costa com dispersão assimétrica não se separa da simétrica com estas estatísticas,
+   e o filtro fica no limite. Diagnóstico à parte: os dados reais caem na borda das simulações em
+   MPD total (posição 0,00), DR por região (0,97 a 1,00) e MPD das áreas da costa (0,01), ou seja,
+   o gerador ainda não reproduz a forma da árvore real; a etapa 1 pediria esse ajuste de qualquer
+   modo.
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças
