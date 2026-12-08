@@ -5,9 +5,12 @@
 # the coast and Serra do Mar, seven inland) with separate analyses: GeoSSE, LTT, DEC colonisation
 # ages, Rao's Q of reproductive modes along nodes, and SES MPD/MNTD at three extents. Here the same
 # questions are one simulator with four layers, inferred by ABC-RF:
-#   1. regional pool: GeoSSE tree (diversitree::tree.geosse, GPL, used only in data-raw) of
+#   1. regional pool: GeoHiSSE tree (hisse::SimulateGeoHiSSE, GPL, used only in data-raw) of
 #      248 / rho tips, of which 248 (the sequenced pool of the paper) are kept at random, rescaled
-#      to the root age of their 248-species tree; states coast (A), inland (B), both (AB);
+#      to the root age of their 248-species tree; states coast (A), inland (B), both (AB), and two
+#      hidden rate classes (speciation and extinction k times faster in the second, switching at
+#      rate qh) in every model, so that a difference between regions is tested against rate
+#      heterogeneity that has nothing to do with region;
 #   2. reproductive mode, three states (pond, stream or phytotelma, terrestrial or endotrophic),
 #      evolving on the tree by trait_mk() with rate q per Myr into stream and terrestrial and 4q
 #      into pond (pond 2/3 at equilibrium, 70% in the paper), pond at the root (low q =
@@ -27,10 +30,24 @@
 #            vs "coast" root state A and dispersal out of the coast faster
 #            (log_d_asym = log(dA / dB) ~ U(0.2, log 5))
 #   filter:  "none" f = 0 vs "filter" f ~ U(0.2, 0.9)
-# A late colonisation of the interior (a rate that changes in time) is not in tree.geosse; it
-# would need a simulator of our own and is left out of stage 0.
+# A late colonisation of the interior (a rate that changes in time) is not in the simulator; it
+# would need one of our own and is left out of stage 0.
 #
-# Statistics, from the analyses of the paper: number of observed species and share by region;
+# Revision 0b (2026-12-08). Stage 0a (commit f421dd10, data-raw/benicio_unified_stage0.rds) failed
+# B0.1 and B0.2: only the rate factor separated (marginal error 0.117), history was near chance
+# (0.377) and the filter at 0.245; the real data sat at the edge of the simulations in MPD of all
+# species, DR and MPD of the coast areas. Two changes, the criteria unchanged:
+#   - the pool is GeoHiSSE with hidden rate classes instead of GeoSSE: constant-rate trees are too
+#     balanced (MPD over twice the root depth about 0.85, against 0.53 in the 112-species tree of
+#     the paper), and hidden classes with k up to 10 reach about 0.5 in a pilot;
+#   - statistics aimed at history and filter: phylogenetic distance from each inland-only species
+#     to the nearest species present on the coast, and the reverse (a recent colonisation of the
+#     interior leaves inland species close to coastal relatives), signal of region, the rates of
+#     an ARD Mk model of region (ape::ace) and the likelihood of a coastal root; for the filter,
+#     the share of pond and of non-pond species detected inland and their mean incidence in the
+#     inland areas.
+#
+# Statistics, from the analyses of the paper (with the additions of revision 0b above): number of observed species and share by region;
 # mean log DR (dr_rates) by region and coast minus inland; gamma (LTT); mean log terminal branch
 # length by region (a stand-in for the stem colonisation ages of DEC); node_test() semipartials
 # against latitude (mean and largest absolute value, share above 0.5); signal of the mode (mean
@@ -68,7 +85,7 @@ cores <- as.integer(Sys.getenv("CORES", "16"))
 ntree <- as.integer(Sys.getenv("NTREE", "500"))
 resume <- Sys.getenv("RESUME", "true") == "true"
 data_dir <- Sys.getenv("DATA_DIR", "data-raw")
-output <- Sys.getenv("OUTPUT", "data-raw/benicio_unified_stage0.rds")
+output <- Sys.getenv("OUTPUT", "data-raw/benicio_unified_stage0b.rds")
 output_dir <- Sys.getenv("OUTPUT_DIR", file.path(tempdir(), "benicio_unified"))
 n_pool <- 248                                           # tips of the sequenced pool of the paper
 max_missing <- 0.05
@@ -145,7 +162,40 @@ summarise_obs <- function(comm, tree, mode) {
   jac <- apply(pairs, 2, function(p) jaccard(comm[p[1], ] > 0, comm[p[2], ] > 0))
   kind <- ifelse(coast_site[pairs[1, ]] & coast_site[pairs[2, ]], "coast",
                  ifelse(!coast_site[pairs[1, ]] & !coast_site[pairs[2, ]], "inland", "between"))
+  # history: nearest relative across regions, signal of region, Mk of region
+  on_coast <- region != "inland"
+  on_inland <- region != "coast"
+  nn <- function(from, to) {
+    if (!any(from) || !any(to)) return(NA_real_)
+    m <- d[from, to, drop = FALSE]
+    m[m == 0] <- NA
+    mean(apply(m, 1, min, na.rm = TRUE)) / mpd_all
+  }
+  same_region <- outer(region, region, "==")
+  mk <- tryCatch(suppressWarnings(ape::ace(region, tree, type = "discrete", model = "ARD")),
+                 error = function(e) NULL)
+  mk_stats <- c(mk_root_coast = NA_real_, mk_out_coast = NA_real_, mk_out_inland = NA_real_)
+  if (!is.null(mk) && length(unique(region)) == 3) {
+    idx <- mk$index.matrix
+    st <- colnames(mk$lik.anc)
+    rate <- function(from, to) mk$rates[idx[match(from, st), match(to, st)]]
+    # ace() can return a complex likelihood with a null imaginary part (eigen decomposition)
+    mk_stats <- Re(c(mk_root_coast = mk$lik.anc[1, "coast"],
+                     mk_out_coast = log1p(rate("coast", "both") * 100),
+                     mk_out_inland = log1p(rate("inland", "both") * 100)))
+  }
+  # filter: detection inland of pond and non-pond species, and their incidence there
+  pond <- mode == "pond"
+  inc_inland <- colMeans(comm[!coast_site, , drop = FALSE])
+  mean_or_na <- function(x) if (length(x)) mean(x) else NA_real_
   c(out,
+    nn_inland_to_coast = nn(region == "inland", on_coast),
+    nn_coast_to_inland = nn(region == "coast", on_inland),
+    region_signal = mean(d[same_region & upper.tri(d)]) / mean(d[upper.tri(d)]),
+    mk_stats,
+    inland_share_pond = mean(on_inland[pond]), inland_share_nonpond = mean_or_na(on_inland[!pond]),
+    inland_inc_pond = mean_or_na(inc_inland[pond & on_inland]),
+    inland_inc_nonpond = mean_or_na(inc_inland[!pond & on_inland]),
     dr_coast = by_region(log_dr, "coast"), dr_inland = by_region(log_dr, "inland"),
     dr_both = by_region(log_dr, "both"),
     dr_diff = by_region(log_dr, "coast") - by_region(log_dr, "inland"),
@@ -186,6 +236,8 @@ make_prior <- function(rate, history, filter) {
                 m = c(0.15, 0.7),                     # mean incidence in the region
                 p_det = c(0.3, 0.9),
                 log10_rho = c(-1.3, -0.3),            # share of the clade in the 248 sequenced
+                log_k = c(0, log(10)),                # rate multiplier of the hidden fast class
+                log10_qh = c(-3, -1.5),               # switching between hidden classes
                 root_coast = c(0, 1))                 # > 0.5: root in A
   if (rate == "eq") prior$log_s_ratio <- NULL
   if (history == "sym") prior$log_d_asym <- NULL else prior$root_coast <- NULL
@@ -204,21 +256,29 @@ one_run <- function(scenario, shared) {
   s_a <- s_ratio * s_b
   d <- exp(scenario$log_d) * s_mean
   asym <- exp(scenario$log_d_asym)
-  pars <- c(sA = s_a, sB = s_b, sAB = scenario$frac_sab * s_mean,
-            xA = scenario$turnover * s_a, xB = scenario$turnover * s_b,
-            dA = 2 * d * asym / (1 + asym), dB = 2 * d / (1 + asym))
-  root <- if (scenario$root_coast > 0.5) 1 else 2       # diversitree: 0 AB, 1 A, 2 B
+  # hisse: areas 0 (coast) and 1 (inland); class A slow, class B k times faster in speciation and
+  # extinction, not in dispersal; Range in the output: 1 coast, 2 inland, 0 both (checked)
+  base <- c(s01 = scenario$frac_sab * s_mean, s0 = s_a, s1 = s_b,
+            x0 = scenario$turnover * s_a, x1 = scenario$turnover * s_b,
+            d0 = 2 * d * asym / (1 + asym), d1 = 2 * d / (1 + asym))
+  k <- exp(scenario$log_k)
+  qh <- 10^scenario$log10_qh
+  pars <- hisse::SimulateGeoHiSSE(hidden.traits = 1, return.GeoHiSSE_pars = TRUE)
+  pars$model.pars[, "A"] <- base
+  pars$model.pars[, "B"] <- base * c(k, k, k, k, k, 1, 1)
+  for (m in c("q.0", "q.1", "q.01")) pars[[m]][1, 2] <- pars[[m]][2, 1] <- qh
+  root <- if (scenario$root_coast > 0.5) "0A" else "1A"
   # the 248 sequenced species are a share rho of a larger clade: incomplete sampling of the deep
   # history is what makes gamma of the real tree strongly negative (-4.5)
   n_total <- round(n_pool / 10^scenario$log10_rho)
-  tree <- NULL
-  for (attempt in 1:50) {
-    tree <- diversitree::tree.geosse(pars, max.taxa = n_total, x0 = root)
-    if (!is.null(tree) && Ntip(tree) == n_total) break
-  }
-  if (is.null(tree) || Ntip(tree) != n_total) return(NULL)
-  tree <- ape::keep.tip(tree, sample(tree$tip.label, n_pool))
-  state <- tree$tip.state[tree$tip.label]
+  sim <- NULL
+  utils::capture.output(sim <- tryCatch(
+    hisse::SimulateGeoHiSSE(pars = pars, hidden.traits = 1, x0 = root, max.taxa = n_total),
+    error = function(e) NULL))
+  if (is.null(sim) || Ntip(sim$phy) != n_total) return(NULL)
+  tree <- ape::keep.tip(sim$phy, sample(sim$phy$tip.label, n_pool))
+  geo <- setNames(sim$data[, 2], sim$data[, 1])[tree$tip.label]
+  state <- c("0" = 0, "1" = 1, "2" = 2)[geo]           # 0 both, 1 coast, 2 inland
   tree <- ape::collapse.singles(tree)
   tree$edge.length <- tree$edge.length * root_age / max(node.depth.edgelength(tree))
   # changes into pond four times as fast as into the others: pond holds 2/3 at equilibrium, as
