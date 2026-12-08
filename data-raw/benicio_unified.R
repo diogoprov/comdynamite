@@ -1,4 +1,5 @@
-# Benicio et al. (2021) as one generative model: stage 0, identifiability on simulated data.
+# Benicio et al. (2021) as one generative model: stage 0, identifiability on simulated data, and
+# stage 1, inference on the real data restricted to what stage 0 found separable.
 #
 # Benicio et al. (2021, J Biogeogr 48:2211-2225, doi:10.1111/jbi.14145; data Dryad
 # doi:10.5061/dryad.sf7m0cg65, CC0) explain the frogs of 14 protected areas of Sao Paulo (seven on
@@ -68,7 +69,30 @@
 #
 # Inputs: DATA_DIR/benicio2021/ (Dryad files: frog_data.csv, coordinates.csv,
 # reproductive_modes_total.csv, tree_pyron_248_species, tree_pyron_112_species,
-# tree_feng_112_species). Output: data-raw/benicio_unified_stage0.rds.
+# tree_feng_112_species). Output: data-raw/benicio_unified_stage0b.rds (STAGE=0) or
+# data-raw/benicio_unified_stage1.rds (STAGE=1).
+#
+# Stage 1 (STAGE=1; criteria fixed 2026-12-08 before the run, after stages 0a and 0b). Only the
+# rate factor separated in stage 0, so two models: "eq" (sA = sB) and "fast" (sA > sB,
+# log_s_ratio ~ U(0.2, log 4)). History and filter are no longer factors but nuisance parameters
+# of both models, with the generator of revision 0b: log_d_asym ~ U(0, log 5), root on the coast
+# or inland with probability 1/2 (root_coast ~ U(0, 1)), f ~ U(0, 0.9); the choice of rate then
+# integrates over what cannot be separated. N_REF1 reference runs plus N_TEST1 held-out runs per
+# model.
+#   S1.1 out-of-sample error of abc_choose() between the two models < 0.20; if it fails, stop
+#        before the real data;
+#   S1.2 model and posterior probability for the real data with the trees of Pyron and of Feng;
+#        the choice counts only if both agree;
+#   S1.3 posterior predictive check: the N_PPC reference runs of the chosen model closest to the
+#        real data (Euclidean distance on the statistics scaled by their MAD, Pyron tree) are
+#        simulated again with their parameters; reported is the number of statistics whose real
+#        value falls outside the 5-95% range of these runs (no pass mark; the same statistics
+#        serve for the distance, so the check is not held-out).
+# Posteriors (abc_fit() on the table of the chosen model) are reported for log10_q (recovery r2
+# 0.64 in stage 0b), m, log_d, p_det and turnover; log_s_ratio only as a direction (r2 0.23).
+# Disclosure: B0.3 of stages 0a and 0b already predicted the real data with the 8-model forest;
+# both trees chose a model with sA > sB (probability 0.42 to 0.49 among 8), so the direction of
+# stage 1 is not blind.
 
 # ⚙️ Settings ----
 # ==============================================================================
@@ -77,7 +101,7 @@ suppressMessages({
   library(ape)
 })
 options(comdynamite.cite = FALSE)
-stage <- Sys.getenv("STAGE", "0")                     # only stage 0 so far
+stage <- Sys.getenv("STAGE", "0")                     # "0" identifiability, "1" real data
 n_ref <- as.integer(Sys.getenv("N_REF", "1000"))       # reference runs per model
 n_test <- as.integer(Sys.getenv("N_TEST", "250"))      # held-out runs per model, for B0.1
 n_recovery <- as.integer(Sys.getenv("N_RECOVERY", "200"))
@@ -85,14 +109,18 @@ cores <- as.integer(Sys.getenv("CORES", "16"))
 ntree <- as.integer(Sys.getenv("NTREE", "500"))
 resume <- Sys.getenv("RESUME", "true") == "true"
 data_dir <- Sys.getenv("DATA_DIR", "data-raw")
-output <- Sys.getenv("OUTPUT", "data-raw/benicio_unified_stage0b.rds")
+output <- Sys.getenv("OUTPUT", if (stage == "1") "data-raw/benicio_unified_stage1.rds" else
+  "data-raw/benicio_unified_stage0b.rds")
+n_ref1 <- as.integer(Sys.getenv("N_REF1", "3000"))     # stage 1: reference runs per model
+n_test1 <- as.integer(Sys.getenv("N_TEST1", "500"))    # stage 1: held-out runs per model
+n_ppc <- as.integer(Sys.getenv("N_PPC", "200"))        # stage 1: posterior predictive runs
 output_dir <- Sys.getenv("OUTPUT_DIR", file.path(tempdir(), "benicio_unified"))
 n_pool <- 248                                           # tips of the sequenced pool of the paper
 max_missing <- 0.05
 stamp <- function(...) {
   cat(format(Sys.time(), "%Y-%m-%d %H:%M:%S %Z", tz = "America/Campo_Grande"), "|", ..., "\n")
 }
-stopifnot(stage == "0")
+stopifnot(stage %in% c("0", "1"))
 
 # 📂 Real data ----
 # ==============================================================================
@@ -327,7 +355,7 @@ keep_rows <- function(t, rows) {
 
 # 🚀 Run ----
 # ==============================================================================
-if (sys.nframe() == 0) {
+if (sys.nframe() == 0 && stage == "0") {
   dir.create(output_dir, showWarnings = FALSE, recursive = TRUE)
   stamp("tables in", output_dir)
 
@@ -425,6 +453,114 @@ if (sys.nframe() == 0) {
                   prior_position = position, hypotheses = hypotheses, minutes = minutes,
                   n_ref = n_ref, n_test = n_test, n_held = nrow(held),
                   date = format(Sys.time(), "%Y-%m-%d %H:%M %Z", tz = "America/Campo_Grande"))
+  tmp <- paste0(output, ".tmp")
+  saveRDS(results, tmp)
+  file.rename(tmp, output)
+  stamp("written", output)
+}
+
+# 🚀 Stage 1 ----
+# ==============================================================================
+make_prior_1 <- function(rate) {
+  prior <- make_prior(rate, "coast", "filter")
+  prior$log_d_asym <- c(0, log(5))
+  prior$f <- c(0, 0.9)
+  prior$root_coast <- c(0, 1)
+  prior
+}
+
+if (sys.nframe() == 0 && stage == "1") {
+  dir.create(output_dir, showWarnings = FALSE, recursive = TRUE)
+  stamp("stage 1; tables in", output_dir)
+  observed <- lapply(c(pyron = "tree_pyron_112_species", feng = "tree_feng_112_species"),
+                     function(f) {
+                       tr <- keep.tip(read_tree(f), colnames(comm_obs))
+                       summarise_obs(comm_obs, tr, mode_obs)
+                     })
+
+  # 1. reference tables of the two models
+  future::plan(future::multicore, workers = cores)
+  tables <- list()
+  minutes <- c()
+  for (rate in c("eq", "fast")) {
+    file <- file.path(output_dir, paste0("stage1_", rate, ".rds"))
+    if (resume && file.exists(file)) {
+      tables[[rate]] <- readRDS(file)
+      stamp("read", rate)
+      next
+    }
+    started <- Sys.time()
+    tab <- abc_table(make_prior_1(rate), one_run, n = n_ref1 + n_test1,
+                     summarise = summarise_run, seed = if (rate == "eq") 6101 else 6102)
+    minutes[rate] <- as.numeric(difftime(Sys.time(), started, units = "mins"))
+    tmp <- paste0(file, ".tmp")
+    saveRDS(tab, tmp, compress = "xz")
+    file.rename(tmp, file)
+    tables[[rate]] <- tab
+    stamp("simulated", rate, "in", round(minutes[rate], 1), "min;",
+          sum(stats::complete.cases(as.data.frame(tab))), "complete of", nrow(tab))
+  }
+
+  # 2. S1.1: choice on held-out runs
+  statistics <- usable(attr(tables[[1]], "statistics"), tables)
+  stamp("statistics used:", length(statistics))
+  ref <- lapply(tables, keep_rows, rows = seq_len(n_ref1))
+  held <- do.call(rbind, lapply(names(tables), function(k) {
+    data.frame(model = k, as.data.frame(tables[[k]])[n_ref1 + seq_len(n_test1), statistics])
+  }))
+  held <- held[stats::complete.cases(held[statistics]), ]
+  fit <- abc_choose(ref, statistics = statistics, ntree = ntree, ncores = cores)
+  pred <- predict(fit, held[statistics], ntree = ntree, ncores = cores)
+  error_2 <- mean(pred$model != held$model)
+  error_by <- tapply(pred$model != held$model, held$model, mean)
+  stamp("S1.1: error", round(error_2, 3), "| eq", round(error_by[["eq"]], 3), "| fast",
+        round(error_by[["fast"]], 3))
+  results <- list(stage = 1, statistics = statistics, observed = observed, error = error_2,
+                  error_by_model = error_by, oob_error = fit$error, minutes = minutes,
+                  n_ref = n_ref1, n_test = n_test1, n_held = nrow(held))
+  if (error_2 >= 0.20) {
+    stamp("S1.1 fails: the real data are not used")
+  } else {
+    # 3. S1.2: real data with both trees
+    real <- as.data.frame(do.call(rbind, observed))[statistics]
+    chosen <- predict(fit, real, ntree = ntree, ncores = cores)
+    stamp("S1.2:", paste(sprintf("%s %s (%.2f)", rownames(real), chosen$model,
+                                 chosen$probability), collapse = "; "))
+    results$chosen <- data.frame(tree = rownames(real), model = chosen$model,
+                                 probability = chosen$probability)
+    agree <- chosen$model[1] == chosen$model[2]
+    results$agree <- agree
+    best <- as.character(chosen$model[1])
+
+    # posteriors in the chosen model, Pyron and Feng
+    params <- intersect(c("log10_q", "m", "log_d", "p_det", "turnover", "log_s_ratio", "f",
+                          "log_d_asym", "log10_rho", "log_k"), attr(tables[[best]], "parameters"))
+    pfit <- abc_fit(tables[[best]], parameters = params, statistics = statistics, ntree = ntree,
+                    ncores = cores)
+    posterior <- predict(pfit, real, ncores = cores)
+    print(posterior, digits = 3)
+    results$posterior <- posterior
+
+    # 4. S1.3: posterior predictive check from the nearest runs of the chosen model
+    tab <- as.data.frame(tables[[best]])
+    tab <- tab[stats::complete.cases(tab[statistics]), ]
+    scale <- vapply(statistics, function(s) stats::mad(tab[[s]]), 0)
+    scale[scale == 0] <- 1
+    z <- sweep(sweep(as.matrix(tab[statistics]), 2, unlist(real["pyron", ]), "-"), 2, scale, "/")
+    near <- order(rowSums(z^2))[seq_len(n_ppc)]
+    accepted <- tab[near, attr(tables[[best]], "parameters")]
+    ppc <- future.apply::future_lapply(seq_len(n_ppc), function(i) {
+      summarise_run(one_run(as.list(accepted[i, ]), NULL), NULL)
+    }, future.seed = 6103)
+    ppc <- do.call(rbind, lapply(ppc, function(x) x[statistics]))
+    band <- apply(ppc, 2, stats::quantile, c(0.05, 0.95), na.rm = TRUE)
+    outside <- unlist(real["pyron", ]) < band[1, ] | unlist(real["pyron", ]) > band[2, ]
+    stamp("S1.3:", sum(outside), "of", length(statistics), "statistics outside 5-95%:",
+          paste(statistics[outside], collapse = ", "))
+    results$ppc <- list(band = band, outside = statistics[outside], accepted = accepted)
+  }
+  future::plan(future::sequential)
+  results$date <- format(Sys.time(), "%Y-%m-%d %H:%M %Z", tz = "America/Campo_Grande")
   tmp <- paste0(output, ".tmp")
   saveRDS(results, tmp)
   file.rename(tmp, output)

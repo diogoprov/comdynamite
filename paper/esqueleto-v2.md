@@ -455,6 +455,16 @@ heterogeneidade de taxa oculta (sem estimar a magnitude). O que não se separa: 
 dispersão assimétrica. Uso possível no artigo: o estudo de caso como teste de identificabilidade
 das conclusões biogeográficas de um desenho típico (decisão sua, D8).
 
+**Etapa 1 feita em 2026-12-08** (roadmap 2zze; critérios commitados antes). Dois modelos de taxa,
+com história e filtro como incômodos. S1.1 passa (erro 0,108). S1.2: as duas árvores escolhem
+especiação maior na costa (0,72 Pyron, 0,67 Feng), como conclui o artigo. S1.3: 11 de 37
+estatísticas fora da faixa de 5–95% no PPC (cerca de 4 por acaso), então o modelo não reproduz
+bem os dados e a escolha vale condicionada a esse desajuste. Posterior de q (conservação do modo
+reprodutivo) na metade de cima do prior; não sustenta conservação forte, mas é interpretação sob
+o mesmo desajuste. A direção da taxa já tinha aparecido no B0.3 das etapas 0, então não era cega.
+Estrutura possível do caso: (1) o que o desenho separa (0a/0b); (2) inferência só no separável
+(etapa 1); (3) o PPC como diagnóstico de onde o modelo falha. Decisão sua (D8).
+
 ## Fora do texto
 
 - Replicações em detalhe.
