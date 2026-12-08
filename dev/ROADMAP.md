@@ -25,12 +25,9 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    (iii) *`capacity` por sítio e seleção de viabilidade soft no motor individual:* feito em
    2026-12-07 (2zy); `capacity` aceita valores por sítio e passo, e
    `recruitment = "soft_viability"` preenche os microsítios por sorteio ponderado pela fitness.
-   (iv) *`"two_class"` com seleção fraca.* Na célula K = 0,05, D = 2 de 2zu a opção fica 20%
-   abaixo do motor individual; a hipótese, não testada, é que os descendentes de imigrantes
-   ficam distintos por mais de uma geração. Teste possível: classes por geração de chegada
-   (residentes, imigrantes, filhos de imigrantes), pré-registrado, antes de decidir se vale
-   uma opção com mais classes. Decidir também se, com `steps_per_generation` > 1, os pesos de
-   fitness das classes devem ser divididos por passo (hoje não são).
+   (iv) *`"two_class"` com seleção fraca:* investigado em 2026-12-07 (2zz); a hipótese das
+   linhagens de imigrantes explica só parte da lacuna, nenhuma opção simples a fecha e o
+   código fica como está (limite documentado em `evolution_control()`).
    (v) *Abertos do Bloco L* (0a): a causa da deriva regional mais rápida do motor de
    populações com G constante, e H-U2 (falha por pouco, 0,747) e H-U7 de Urban & De Meester
    (2009) no motor individual.
@@ -916,6 +913,23 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    contra 0,5; SV3, variância dentro dos demes 0,493 contra 0,5; SV4, 19,96 recrutas por deme
    com soft contra 15,92 com hard. Implementado por subagente Fable, revisado. Com isso o
    marco 0.17.0 (itens (i) a (iii)) está completo.
+2zz. **Motor de populações: `"two_class"` com seleção fraca, investigado em 2026-12-07** (item
+   00 (iv); `data-raw/validation_two_class_weak.R`; critérios W0 a W3 commitados antes de
+   calcular, 1ec659a9). Só recursões determinísticas; o motor individual é o de T3 de 2zu.
+   W0 (classes por geração de chegada com J = 1 iguais à recursão de duas classes) passa, a
+   2e-11. W1 (recursão da distribuição dos valores genéticos, o limite contínuo do motor
+   individual sem deriva, a 5% nas cinco células) passa: desvios ≤ 0,3%, 1,462 contra 1,458
+   na célula 1. W2 (alguma J ≤ 3 a 5% na célula 1) falha: a divergência vai de 1,17 (J = 1) a
+   1,30 (J = 3) e para em 1,305 com J grande, contra 1,46; as células 2 a 5 ficam a 5% com
+   qualquer J. W3 (pesos de fitness por passo com `steps_per_generation` > 1): nem os pesos
+   inteiros nem os divididos, w^(1/g), mantêm a divergência a 5% da de g = 1 em todas as
+   células, então o código fica como está, como fixado. Análise post hoc declarada (P1): na
+   recursão de distribuição a variância genética dentro do sítio fica muito acima de G (0,19
+   contra 0,05 na célula 1), porque o fluxo gênico vira variância herdável; a recursão de
+   duas classes com essa variância passa do ponto (1,63). Interpretação: a lacuna combina
+   linhagens que persistem e variância inflada pelo fluxo; só a distribuição inteira a fecha,
+   e uma opção com mais classes não compensa. Para seleção fraca com fluxo gênico, usar o
+   motor individual. Limite documentado em `evolution_control()` e no NEWS.
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças
