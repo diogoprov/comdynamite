@@ -2,6 +2,17 @@
 
 ## comdynamite 0.17.0
 
+- [`vignette("abc")`](https://provetelab.org/comdynamite/articles/abc.md)
+  has a new section, “Can the data tell whether niches evolve?”, from
+  `data-raw/abc_anurans_evolution.R`: four models crossing phylogenetic
+  competition with fixed or evolving niches
+  ([`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md),
+  constant `G`) were fitted to the anurans. With incidence in 40 ponds,
+  fixed and evolving niches are confused in 36% of the simulations, `G`
+  is poorly recovered (R² 0.29), no model reaches a posterior
+  probability of 0.75, and evolving niches do not remove the misfit of
+  the standardised MPD.
+
 - `evolution_control(immigrant_selection = "two_class")`: the
   documentation now states its limit under weak selection with gene
   flow. A deterministic recursion of the breeding-value distribution

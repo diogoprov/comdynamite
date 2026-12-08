@@ -86,7 +86,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Inference by ABC with random forests</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/diogoprov/comdynamite/blob/v0.17.0/vignettes/abc.Rmd" class="external-link"><code>vignettes/abc.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/diogoprov/comdynamite/blob/main/vignettes/abc.Rmd" class="external-link"><code>vignettes/abc.Rmd</code></a></small>
       <div class="d-none name"><code>abc.Rmd</code></div>
     </div>
 
@@ -581,6 +581,61 @@ once above and once below the prediction; it rests on few pairs of ponds
 within half a city, so these misses may be noise, but they may also mean
 that a single exponential kernel for both cities is too simple a
 description of space.</p>
+</div>
+<div class="section level2">
+<h2 id="can-the-data-tell-whether-niches-evolve">Can the data tell whether niches evolve?<a class="anchor" aria-label="anchor" href="#can-the-data-tell-whether-niches-evolve"></a>
+</h2>
+<p>The niches above are fixed. In a second analysis (<a href="https://github.com/diogoprov/comdynamite/blob/main/data-raw/abc_anurans_evolution.R" class="external-link"><code>data-raw/abc_anurans_evolution.R</code></a>),
+the optimum of each population evolved by
+<code>evolution_control(genetic_var = G, env_var = 4)</code>, with
+<code>log10 G</code> drawn from U(-1, 2.5) and the other priors
+unchanged, and four models crossed competition (present or absent) with
+the niche (fixed or evolving). The hypotheses were fixed before the run.
+The answer to the question in the title is no:</p>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">evo</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="st">"abc_evolution.rds"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">evo</span><span class="op">$</span><span class="va">recovery</span><span class="op">[</span><span class="va">evo</span><span class="op">$</span><span class="va">recovery</span><span class="op">$</span><span class="va">parameter</span> <span class="op">==</span> <span class="st">"log_G"</span>, <span class="op">]</span>, digits <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   parameter   n   r2  bias coverage coverage_se width</span></span>
+<span><span class="co">#&gt; 7     log_G 199 0.29 0.042     0.91        0.02  0.74</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">evo</span><span class="op">$</span><span class="va">choice_niche</span><span class="op">$</span><span class="va">error</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 0.359</span></span>
+<span><span class="va">evo</span><span class="op">$</span><span class="va">choice_all</span><span class="op">$</span><span class="va">confusion</span></span>
+<span><span class="co">#&gt;                      competition_fixed none_fixed competition_evolving</span></span>
+<span><span class="co">#&gt; competition_fixed                 6796         69                 3069</span></span>
+<span><span class="co">#&gt; none_fixed                          18       7759                    0</span></span>
+<span><span class="co">#&gt; competition_evolving              3904         29                 5930</span></span>
+<span><span class="co">#&gt; none_evolving                       12       3198                   20</span></span>
+<span><span class="co">#&gt;                      none_evolving</span></span>
+<span><span class="co">#&gt; competition_fixed               35</span></span>
+<span><span class="co">#&gt; none_fixed                    2221</span></span>
+<span><span class="co">#&gt; competition_evolving            53</span></span>
+<span><span class="co">#&gt; none_evolving                 6743</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">evo</span><span class="op">$</span><span class="va">chosen_all</span>, digits <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   observation                model probability votes_competition_fixed</span></span>
+<span><span class="co">#&gt; 1           1 competition_evolving        0.59                     218</span></span>
+<span><span class="co">#&gt;   votes_none_fixed votes_competition_evolving votes_none_evolving</span></span>
+<span><span class="co">#&gt; 1                0                        271                  11</span></span></code></pre></div>
+<p><code>log10 G</code> is poorly recovered (R² 0.29), and when one of
+the two competition models is true, the forest picks the wrong niche
+model in 36% of the simulations. Among the four models, the errors are
+almost all between fixed and evolving niches; competition and its
+absence are still told apart. For the observed data, no model reaches a
+posterior probability of 0.75 (the largest is 0.59, for competition with
+evolving niches). Evolution does not remove the misfit of the
+phylogenetic structure either:</p>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">evo</span><span class="op">$</span><span class="va">ppc_phylo</span>, digits <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="co">#&gt;      statistic observed median   low high     p   n</span></span>
+<span><span class="co">#&gt; 1   cg_ses_mpd   -0.946   1.21  0.44  1.8 0.000 500</span></span>
+<span><span class="co">#&gt; 2  cg_ses_mntd   -0.137   0.36 -0.83  1.6 0.420 500</span></span>
+<span><span class="co">#&gt; 3  sjc_ses_mpd   -0.258   1.53  0.90  2.3 0.008 500</span></span>
+<span><span class="co">#&gt; 4 sjc_ses_mntd   -0.069   0.39 -1.03  1.8 0.596 500</span></span></code></pre></div>
+<p>Under evolving niches, the estimate of competition, 0.53 (0.3 to
+0.75), is close to that with fixed niches. Incidence in 40 ponds
+summarised by these statistics is thus not informative about the
+evolution of the niche; recovery and model choice show this before any
+inference, and the samples of individuals in the article on sampling
+designs linked below are what would make <code>G</code> recoverable.</p>
 </div>
 <div class="section level2">
 <h2 id="what-this-example-shows">What this example shows<a class="anchor" aria-label="anchor" href="#what-this-example-shows"></a>

@@ -577,6 +577,69 @@ within half a city, so these misses may be noise, but they may also mean
 that a single exponential kernel for both cities is too simple a
 description of space.
 
+## Can the data tell whether niches evolve?
+
+The niches above are fixed. In a second analysis
+([`data-raw/abc_anurans_evolution.R`](https://github.com/diogoprov/comdynamite/blob/main/data-raw/abc_anurans_evolution.R)),
+the optimum of each population evolved by
+`evolution_control(genetic_var = G, env_var = 4)`, with `log10 G` drawn
+from U(-1, 2.5) and the other priors unchanged, and four models crossed
+competition (present or absent) with the niche (fixed or evolving). The
+hypotheses were fixed before the run. The answer to the question in the
+title is no:
+
+``` r
+
+evo <- readRDS("abc_evolution.rds")
+print(evo$recovery[evo$recovery$parameter == "log_G", ], digits = 2)
+#>   parameter   n   r2  bias coverage coverage_se width
+#> 7     log_G 199 0.29 0.042     0.91        0.02  0.74
+round(evo$choice_niche$error, 3)
+#> [1] 0.359
+evo$choice_all$confusion
+#>                      competition_fixed none_fixed competition_evolving
+#> competition_fixed                 6796         69                 3069
+#> none_fixed                          18       7759                    0
+#> competition_evolving              3904         29                 5930
+#> none_evolving                       12       3198                   20
+#>                      none_evolving
+#> competition_fixed               35
+#> none_fixed                    2221
+#> competition_evolving            53
+#> none_evolving                 6743
+print(evo$chosen_all, digits = 2)
+#>   observation                model probability votes_competition_fixed
+#> 1           1 competition_evolving        0.59                     218
+#>   votes_none_fixed votes_competition_evolving votes_none_evolving
+#> 1                0                        271                  11
+```
+
+`log10 G` is poorly recovered (R² 0.29), and when one of the two
+competition models is true, the forest picks the wrong niche model in
+36% of the simulations. Among the four models, the errors are almost all
+between fixed and evolving niches; competition and its absence are still
+told apart. For the observed data, no model reaches a posterior
+probability of 0.75 (the largest is 0.59, for competition with evolving
+niches). Evolution does not remove the misfit of the phylogenetic
+structure either:
+
+``` r
+
+print(evo$ppc_phylo, digits = 2)
+#>      statistic observed median   low high     p   n
+#> 1   cg_ses_mpd   -0.946   1.21  0.44  1.8 0.000 500
+#> 2  cg_ses_mntd   -0.137   0.36 -0.83  1.6 0.420 500
+#> 3  sjc_ses_mpd   -0.258   1.53  0.90  2.3 0.008 500
+#> 4 sjc_ses_mntd   -0.069   0.39 -1.03  1.8 0.596 500
+```
+
+Under evolving niches, the estimate of competition, 0.53 (0.3 to 0.75),
+is close to that with fixed niches. Incidence in 40 ponds summarised by
+these statistics is thus not informative about the evolution of the
+niche; recovery and model choice show this before any inference, and the
+samples of individuals in the article on sampling designs linked below
+are what would make `G` recoverable.
+
 ## What this example shows
 
 The workflow ran from a simulator to checks of the fit, and each step
