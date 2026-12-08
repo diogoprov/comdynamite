@@ -1,4 +1,4 @@
-# comdynamite (development version)
+# comdynamite 0.17.0
 
 - `evolution_control(immigrant_selection = "two_class")`: the documentation now states its
   limit under weak selection with gene flow. A deterministic recursion of the breeding-value
