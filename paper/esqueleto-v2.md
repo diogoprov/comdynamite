@@ -445,6 +445,16 @@ estatísticas (por exemplo, estados ancestrais de região e `arrival_ages()`) e 
 com novos critérios fixados antes; (c) seguir para a etapa 1 só com o fator taxa, com q e f como
 parâmetros.
 
+**Etapa 0b (revisão, caminho b) feita em 2026-12-08** (roadmap 2zzd). Pool GeoHiSSE com classes
+de taxa ocultas (a forma da árvore real agora cai dentro das simulações) e estatísticas dirigidas
+à história e ao filtro; mesmos critérios. Mesmo padrão: erro entre os 8 modelos 0,616; taxa 0,130
+(passa), história 0,420, filtro 0,263; recuperação só passa para q (0,64). Leitura: duas versões
+do gerador dão o mesmo resultado, então o limite parece estar no desenho do Benício, não no
+gerador. O que se separa: especiação dependente da região como fator, mesmo contra
+heterogeneidade de taxa oculta (sem estimar a magnitude). O que não se separa: origem na costa com
+dispersão assimétrica. Uso possível no artigo: o estudo de caso como teste de identificabilidade
+das conclusões biogeográficas de um desenho típico (decisão sua, D8).
+
 ## Fora do texto
 
 - Replicações em detalhe.
