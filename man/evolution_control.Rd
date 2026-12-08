@@ -76,7 +76,13 @@ smaller divergence among sites than \code{\link[=simulate_individuals]{simulate_
 sites are far apart. \code{"two_class"} works with implicit landscapes, any \code{immigration},
 both kinds of \code{recruitment} and several traits (the multivariate Gaussian of the growth
 rate); with \code{recruitment = "lottery"} and \code{mortality} below 1, the adults that survive
-a step count as residents. Not available with \code{loci}, \code{trophic},
+a step count as residents. Under weak selection with gene flow, \code{"two_class"} still
+gives less divergence than \code{\link[=simulate_individuals]{simulate_individuals()}} (20\% less with G / (sigma^2 + P) =
+0.05, m = 0.05 and optima 2 apart), because there the descendants of immigrants stay
+distinct for several generations and gene flow raises the genetic variance within sites
+above \code{genetic_var}; neither more classes nor a larger variance alone closes the gap
+(\code{data-raw/validation_two_class_weak.R}). With \code{steps_per_generation} above 1 the
+fitness weights of the classes apply in full at every step. Not available with \code{loci}, \code{trophic},
 \code{\link[=simulate_evolving_metacommunity]{simulate_evolving_metacommunity()}} or \code{\link[=simulate_individuals]{simulate_individuals()}}.}
 
 \item{mutation_var}{\code{NULL} (the default) for a constant genetic variance, or the mutational

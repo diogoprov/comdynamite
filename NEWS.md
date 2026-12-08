@@ -7,6 +7,15 @@
   is poorly recovered (R² 0.29), no model reaches a posterior probability of 0.75, and evolving
   niches do not remove the misfit of the standardised MPD.
 
+- `evolution_control(immigrant_selection = "two_class")`: the documentation now states its
+  limit under weak selection with gene flow. A deterministic recursion of the breeding-value
+  distribution reproduces `simulate_individuals()` within 0.3% in the five cells of the
+  two-class validation, whereas `"two_class"` falls 20% short in the weak-selection cell;
+  classes by generation since arrival close only part of the gap, and the within-site
+  variance alone overshoots it (`data-raw/validation_two_class_weak.R`). With
+  `steps_per_generation` above 1 the fitness weights of the classes stay undivided, since
+  neither version keeps the divergence independent of the number of steps.
+
 - `individual_control()` takes `capacity` by site and step: one number (as before), a
   vector with one value per site, or a matrix of sites x steps, read as `microsites` is.
   With `selection = "survival"`, the births of a site fall with the capacity of that site
