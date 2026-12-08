@@ -1,13 +1,14 @@
 # comdynamite: estado e próximos passos
 
-Atualizado em 2026-12-07. Versão atual: 0.17.0 (tag `v0.17.0`), após a 0.16.0 (tag
+Atualizado em 2026-12-07. Versão atual: 0.17.0 (tag `v0.17.0`, release, DOI
+`10.5281/zenodo.24958608`), após a 0.16.0 (tag
 `v0.16.0`, release, DOI `10.5281/zenodo.24947836`), a 0.15.0 (tag
 `v0.15.0`, release, DOI `10.5281/zenodo.24754308`), a 0.14.0 (tag `v0.14.0`,
 release, DOI `10.5281/zenodo.24691747`), a 0.13.0 (tag `v0.13.0`, release, DOI
 `10.5281/zenodo.24668892`), a 0.12.0 (tag `v0.12.0`, release, DOI `10.5281/zenodo.24588970`),
 a 0.11.0 (tag `v0.11.0`, release, DOI `10.5281/zenodo.24446713`), a 0.10.0 (tag `v0.10.0`,
 release, DOI `10.5281/zenodo.24423302`) e a 0.9.0 (DOI `10.5281/zenodo.24341231`; DOI de
-conceito `10.5281/zenodo.23993533`). Em desenvolvimento: 0.17.0.
+conceito `10.5281/zenodo.23993533`). Em desenvolvimento: 0.17.0.9000.
 Tags: `v0.1.0`, `v0.2.0`, `v0.5.0`, `v0.5.1`, `v0.5.2`, `v0.6.0` a `v0.6.3`, `v0.7.0`, `v0.8.0`,
 `v0.9.0`, `v0.10.0`, `v0.11.0`, `v0.12.0`, `v0.13.0`, `v0.14.0`, `v0.15.0`, `v0.16.0` e `v0.17.0`.
 O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
@@ -35,7 +36,8 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    loci ficarem caros, por exemplo com populações muito grandes.
    Fechados desde o levantamento anterior: o excesso da covariância realizada (2zt) e a opção
    de duas classes para os imigrantes (2zu).
-0. **0.17.0 em 2026-12-07** (tag `v0.17.0`): o marco dos itens 00 (i) a (iii), mais o (iv).
+0. **0.17.0 em 2026-12-07** (tag `v0.17.0`; release no GitHub em 2026-12-07, DOI
+   `10.5281/zenodo.24958608`): o marco dos itens 00 (i) a (iii), mais o (iv).
    Canalização nas funções de médias (2zw, PR #244); loteria com vários traits no motor de
    populações (2zx, PR #246); `capacity` por sítio e passo e `recruitment = "soft_viability"`
    no motor individual (2zy, PR #248); a investigação de `"two_class"` com seleção fraca, que
