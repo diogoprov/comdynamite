@@ -377,6 +377,7 @@ e mostrou que o limite de identificabilidade não vinha do gerador; o uso iterat
 | D7 | O que o caso 2 explora que o capítulo do Leandro não cobre | Ver a seção D7 abaixo; escolher antes de qualquer análise nova |
 | D8 | Estudo de caso biogeográfico com Benício et al. (2021) | Decidido em 2026-12-08: estrutura em três partes (identificabilidade, inferência só no separável, PPC como diagnóstico); esqueleto na seção D8 |
 | D9 | Onde o caso Benício entra | Decidido em 2026-12-08: substitui o caso 2 (anuros urbanos); anuros no SI ou só na vignette |
+| D10 | Casos do texto principal e redação | Decidido em 2026-12-08: Brie (caso 1) e Benício (caso 2); texto completo redigido pela IA com a skill voz-provete em `paper/_body-v2.qmd` e `paper/comdynamite-v2.qmd`, para revisão pesada do autor |
 | ~~D6~~ | ~~Dados do exemplo 2~~ | `anurans` (decidido em 2026-12-07) |
 
 ## D7: o que o caso 2 pode explorar além do capítulo do Leandro
