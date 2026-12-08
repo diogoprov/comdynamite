@@ -171,6 +171,79 @@
 #' the snapshots, `recruits` are the offspring of an individual that were drawn for a
 #' microsite.
 #'
+#' @section Stage kernels and survival after recruitment:
+#' With `selection = "fecundity"`, three settings add stages to the life cycle above, so that
+#' it can be that of organisms whose adults and offspring move in different ways, such as
+#' the stream insects of Durães et al. (2016), in which adults fly along the channel,
+#' lay a fixed number of eggs and die, the larvae drift, compete for the microsites of the
+#' patch they reach, and the recruits then pass an environmental filter and a mortality that
+#' does not depend on the species.
+#'
+#' **Stage kernels.** `stage_kernels` is a list with the matrices `adult`, `offspring` or
+#' both, of sites x sites, in which row \eqn{i}{i} holds the probabilities that an individual
+#' of site \eqn{i}{i} goes to each site. Unlike the kernel of the landscape, whose diagonal
+#' is zero, the diagonal is the probability of staying, so that an asymmetric kernel that
+#' includes the site of origin can be given as it is.
+#'
+#' * `adult`: at the start of each step, before reproduction, every adult draws its site
+#'   from the row of the site it is in. It reproduces there: its fecundity (with
+#'   `recruitment = "lottery"`) follows its phenotype in the environment of the site it
+#'   reached, all its offspring start from that site, which is their `natal_site`, and with
+#'   sexual inheritance mating follows the move, the father being drawn among the adults of
+#'   the species that are in that site after the move. An adult keeps the environmental
+#'   deviation, the plastic part and the canalization with which it developed; with
+#'   `plasticity = "labile"` the last two follow the site it reached. Adults are not limited by
+#'   the `microsites`, which limit the recruits only, so that a site can hold more adults
+#'   than microsites between the move and reproduction. The site of an individual in a
+#'   snapshot is the one in which it recruited, before this move.
+#' * `offspring`: every offspring draws its site from the row of the site of its mother,
+#'   in place of step 2 above: `dispersal` and the kernel of the landscape are then not
+#'   used for the offspring. The `immigrants` of `demography` are still the recruits whose
+#'   mother reproduced in another site.
+#'
+#' As with `dispersal`, an individual drawn to a site that `pool_from` has not yet opened
+#' to its species stays where it is. With `adult`, `demography` has the column
+#' `adults_moved`, the adults that changed site.
+#'
+#' **Fixed fecundity.** With `fecundity_draw = "fixed"` in [individual_control()], an adult
+#' with an expected number of offspring \eqn{w}{w} leaves the whole part of \eqn{w}{w},
+#' plus one with probability equal to its fractional part, in place of a Poisson number.
+#' With `recruitment = "viability"` or `"soft_viability"`, \eqn{w}{w} is `r_max`, so that a
+#' whole `r_max` gives every adult exactly that number of offspring. With
+#' `recruitment = "lottery"`, \eqn{w = r_{max} f(z, E)}{w = r_max f(z, E)} is seldom whole,
+#' and the rule keeps its mean with the least variance that whole numbers allow.
+#'
+#' **Survival after recruitment.** With `recruit_survival = TRUE` or `recruit_mortality`
+#' above 0 in [individual_control()], once the microsites of a site are filled each recruit
+#' survives, independently of the others, with probability
+#' \eqn{f(z, E_j) (1 - K)}{f(z, E_j) (1 - K)}, with \eqn{f(z, E_j)}{f(z, E_j)} the fitness
+#' of its phenotype in its site at that step (1 without `recruit_survival`) and
+#' \eqn{K}{K} the `recruit_mortality`. The two are one draw, so that neither comes first.
+#' The microsites of those that die stay empty until the next step (hard selection after
+#' recruitment) and the survivors are the adults of the next step. This comes after the
+#' lottery and before disturbance, with any `recruitment`: after `"soft_viability"` it is
+#' the competition for space weighted by fitness followed by the environmental filter of
+#' Durães et al. (2016); after `"lottery"` selection acts on the fecundity of the
+#' parents and on the survival of their offspring; after `"viability"` an offspring is
+#' selected twice with the same function. With genetic variance this survival is viability
+#' selection on the recruits, so that the individuals recorded have been selected in their
+#' own generation, as with `recruitment = "viability"`. In `demography`, `recruits` and
+#' `immigrants` then count the survivors, and the column `recruit_deaths` those that won a
+#' microsite and died; in the snapshots, `recruits` are the offspring of an individual
+#' that won a microsite and survived.
+#'
+#' The cycle of Durães et al. (2016) is `stage_kernels` with both kernels,
+#' `inheritance = "clonal"`, `fecundity_draw = "fixed"` with `r_max` = 10,
+#' `recruitment = "soft_viability"`, `recruit_survival = TRUE` and their \eqn{K}{K} as
+#' `recruit_mortality`, without genetic or environmental variance. One difference remains:
+#' their microsites are filled with the probabilities
+#' \eqn{f n / \sum f n}{f n / sum(f n)} of the species, while here the recruits are drawn
+#' without replacement among the offspring that arrived, with the same weights, which is
+#' the same when the offspring are many for each microsite.
+#'
+#' With `selection = "survival"` these settings stop: its life cycle has no separate
+#' stages.
+#'
 #' @section Inheritance:
 #' The genetic settings come from [evolution_control()]. Without `loci`, the model is
 #' infinitesimal: founders have the optimum of their species plus a deviation from
@@ -439,7 +512,8 @@
 #'   `initial` never appear.
 #' @param dispersal Probability that an offspring is born or settles in a site other than
 #'   that of its mother (\eqn{m}{m} above): one number between 0 and 1, or one per species in
-#'   the order of `traits`.
+#'   the order of `traits`. Not used for the offspring with an `offspring` kernel in
+#'   `stage_kernels`.
 #' @param n_steps Number of time steps, one whole number, 1 or more.
 #' @param record_steps Optional steps at which the populations are recorded, a numeric vector
 #'   without `NA`; steps outside 1 to `n_steps` are dropped.
@@ -484,12 +558,20 @@
 #'   matrix for every axis, or a list with one matrix per axis, named with the axes (or an
 #'   array of sites x steps x axes). `NULL` (the default) for none. See the section
 #'   Canalization.
+#' @param stage_kernels With `selection = "fecundity"`, optional kernels of the stages of the
+#'   life cycle: `NULL` (the default) for none, or a list with `adult`, `offspring` or both,
+#'   each a numeric matrix of sites x sites, finite and without negative values, whose rows
+#'   sum to 1 (within 1e-8); the diagonal is the probability of staying. With `adult`, every
+#'   adult draws its site from the row of the site it is in before it reproduces; with
+#'   `offspring`, every offspring draws its site from the row of the site of its mother, in
+#'   place of `dispersal` and of the kernel of the landscape. See the section Stage kernels
+#'   and survival after recruitment.
 #' @return An `mc_sim` object, as from [simulate_metacommunity()]: a list with `abundance`
 #'   (sites x species at the last step), `history` (sites x species x recorded steps, or `NULL`
 #'   without `record_steps`), `record_steps`, `n_steps`, the `landscape`, `traits`, `dispersal`,
 #'   `disturbance` and `control` used, the `microsites` as given, `omega_scale`,
-#'   `env_var_scale` and `canalization` when they were given, `tree` when the traits carry
-#'   one, and
+#'   `env_var_scale`, `canalization` and `stage_kernels` when they were given, `tree` when the
+#'   traits carry one, and
 #'   * `evolution`: a list with the mean breeding value of each population at the last step
 #'     (`genetic`) and at `record_steps` (`history`), the variance of the breeding values among
 #'     its individuals (\eqn{n - 1}{n - 1} in the denominator; `genetic_variance` and
@@ -512,8 +594,9 @@
 #'     sites at the end of each step, the `adults` that could reproduce, the `recruits`, the
 #'     `immigrants` (recruits whose mother was in another site) and the `extinctions` (sites
 #'     disturbed); with selection on survival, also `occupied_adults` (sites with survivors)
-#'     and `deaths`; with selection on fecundity, also `offspring`. `NULL` without
-#'     `record_steps`;
+#'     and `deaths`; with selection on fecundity, also `offspring`, with an `adult` kernel
+#'     in `stage_kernels` `adults_moved`, and with survival after recruitment
+#'     `recruit_deaths`. `NULL` without `record_steps`;
 #'   * `individuals`: with `snapshots = TRUE`, a list with one data frame per recorded step,
 #'     one row per individual, with its `id` (an integer that no other individual of the run
 #'     takes), `site`, `species`, `breeding_value`, `phenotype` (with `canalization`, the
@@ -525,7 +608,8 @@
 #'     of which it is the mother that settle in that step); with selection on fecundity,
 #'     `offspring` (its Poisson number of offspring) and `recruits` (those of them that win a
 #'     microsite, before disturbance; with `recruitment = "viability"`, those that survive
-#'     and win one; with `"soft_viability"`, those drawn for one). The fitness is `NA` at the last step. The last column,
+#'     and win one; with `"soft_viability"`, those drawn for one; with survival after
+#'     recruitment, those that also survive it). The fitness is `NA` at the last step. The last column,
 #'     `natal_site`, is the site in which the individual was born: that of its mother (with
 #'     selection on survival, of her microsite; with selection on fecundity, hers at
 #'     reproduction, before the dispersal of the offspring), and its own for a founder, so
@@ -555,6 +639,11 @@
 #'
 #'   Lande, R., & Arnold, S. J. (1983). The measurement of selection on correlated characters.
 #'   *Evolution*, 37, 1210--1226. \doi{10.1111/j.1558-5646.1983.tb00236.x}
+#'
+#'   Durães, L., Roque, F. O., Siqueira, T., Santos, A. M., Borges, M. A., & Rezende, R. S.
+#'   (2016). Simulating the role of connectivity in shaping stream insect metacommunities
+#'   under colonization cycle dynamics. *Ecological Modelling*, 334, 19--26.
+#'   \doi{10.1016/j.ecolmodel.2016.04.020}
 #' @family simulate metacommunities
 #' @seealso [individual_control()] for the life cycle and [evolution_control()] for the
 #'   genetic settings.
@@ -597,16 +686,37 @@
 #'   control = individual_control(selection = "fecundity", microsites = 40,
 #'                                plasticity = "labile"))
 #' round(sim3$evolution$genetic["site1", "sp1", ], 1)
+#' # stages with their own kernels on a line of four sites: adults go up one site with
+#' # probability 0.5, offspring go down one site with probability 0.3; every adult leaves
+#' # exactly 5 offspring, and a recruit survives with probability 0.8 f(z, E)
+#' line <- landscape_matrix(1 - diag(4), env = c(40, 45, 55, 60))
+#' up <- diag(4) * 0.5
+#' up[cbind(2:4, 1:3)] <- 0.5
+#' up[1, 1] <- 1
+#' down <- diag(4) * 0.7
+#' down[cbind(1:3, 2:4)] <- 0.3
+#' down[4, 4] <- 1
+#' start <- cbind(sp1 = c(20, 20, 0, 0), sp2 = c(0, 0, 20, 20))
+#' sim4 <- simulate_individuals(
+#'   line, traits, start, n_steps = 30, record_steps = 30,
+#'   stage_kernels = list(adult = up, offspring = down),
+#'   control = individual_control(selection = "fecundity", inheritance = "clonal",
+#'                                microsites = 40, recruitment = "soft_viability",
+#'                                fecundity_draw = "fixed", recruit_survival = TRUE,
+#'                                recruit_mortality = 0.2))
+#' sim4$abundance
+#' sim4$demography
 #' @export
 simulate_individuals <- function(landscape, traits, initial, dispersal = 0.01, n_steps = 1000,
                                  record_steps = NULL, disturbance = 0, evolution = NULL,
                                  control = individual_control(), pool_from = NULL,
                                  env = NULL, env_time = NULL, omega_scale = NULL,
-                                 env_var_scale = NULL, canalization = NULL) {
+                                 env_var_scale = NULL, canalization = NULL,
+                                 stage_kernels = NULL) {
   cite_method("simulate_individuals")
   st <- individuals_inputs(landscape, traits, initial, dispersal, n_steps, record_steps,
                            disturbance, evolution, control, pool_from, env, env_time,
-                           omega_scale, env_var_scale, canalization)
+                           omega_scale, env_var_scale, canalization, stage_kernels)
   run <- if (control$selection == "survival") individuals_survival(st) else
     individuals_fecundity(st)
   individuals_output(st, run)
@@ -680,6 +790,23 @@ simulate_individuals <- function(landscape, traits, initial, dispersal = 0.01, n
 #'   microsites empty when few offspring survive (hard selection). With
 #'   `selection = "survival"`, `"viability"` and `"soft_viability"` stop. See the section
 #'   Selection on fecundity of [simulate_individuals()].
+#' @param recruit_survival With `selection = "fecundity"`, should each recruit, once the
+#'   microsites are filled, survive with probability \eqn{f(z, E)}{f(z, E)} of its phenotype
+#'   in its site? `TRUE` or `FALSE` (the default). The microsites of those that die stay
+#'   empty (hard selection after recruitment) and the survivors are the adults of the next
+#'   step. With any `recruitment`; with `selection = "survival"`, `TRUE` stops. See the
+#'   section Stage kernels and survival after recruitment of [simulate_individuals()].
+#' @param recruit_mortality With `selection = "fecundity"`, the probability that a recruit
+#'   dies after the microsites are filled whatever its phenotype: one number from 0 (the
+#'   default, for none) and less than 1. With `recruit_survival`, a recruit survives with
+#'   the product of the two probabilities. It is apart from `mortality`, which is that of
+#'   `selection = "survival"`; with that selection, a value above 0 stops.
+#' @param fecundity_draw With `selection = "fecundity"`, how the number of offspring of an
+#'   adult is drawn from its expected number \eqn{w}{w} (`r_max` times its fitness with
+#'   `recruitment = "lottery"`, `r_max` otherwise): `"poisson"` (the default), a Poisson
+#'   number with mean \eqn{w}{w}; or `"fixed"`, the whole part of \eqn{w}{w} plus one with
+#'   probability equal to its fractional part, which is exactly \eqn{w}{w} when it is whole.
+#'   With `selection = "survival"`, `"fixed"` stops.
 #' @return A list of class `individual_control` with the settings, to pass as `control`.
 #' @references Leibold, M. A., Urban, M. C., De Meester, L., Klausmeier, C. A., & Vanoverbeke, J.
 #'   (2019). Regional neutrality evolves through local adaptive niche evolution.
@@ -691,6 +818,10 @@ simulate_individuals <- function(landscape, traits, initial, dispersal = 0.01, n
 #' individual_control(selection = "fecundity", inheritance = "clonal", microsites = 100)
 #' individual_control(selection = "fecundity", recruitment = "viability")
 #' individual_control(selection = "fecundity", recruitment = "soft_viability")
+#' # every adult leaves exactly `r_max` offspring; a recruit survives with 0.2 f(z, E)
+#' individual_control(selection = "fecundity", recruitment = "soft_viability",
+#'                    fecundity_draw = "fixed", recruit_survival = TRUE,
+#'                    recruit_mortality = 0.8)
 #' # a capacity for each of three sites
 #' individual_control(capacity = c(100, 200, 400))
 #' @export
@@ -699,11 +830,29 @@ individual_control <- function(selection = c("survival", "fecundity"),
                                capacity = 400, birth = 2, mortality = 0.1, microsite_sd = 0,
                                omega = NULL, snapshots = FALSE,
                                plasticity = c("developmental", "labile", "natal"),
-                               recruitment = c("lottery", "viability", "soft_viability")) {
+                               recruitment = c("lottery", "viability", "soft_viability"),
+                               recruit_survival = FALSE, recruit_mortality = 0,
+                               fecundity_draw = c("poisson", "fixed")) {
   selection <- match.arg(selection)
   inheritance <- match.arg(inheritance)
   plasticity <- match.arg(plasticity)
   recruitment <- match.arg(recruitment)
+  fecundity_draw <- match.arg(fecundity_draw)
+  check_flag(recruit_survival, "recruit_survival")
+  check_number(recruit_mortality, "recruit_mortality", lower = 0, upper = 1,
+               open = c(FALSE, TRUE))
+  if (selection != "fecundity") {
+    # the stages after recruitment and the draw of the offspring are those of the life
+    # cycle with selection on fecundity
+    asked <- c(if (recruit_survival) "`recruit_survival = TRUE`",
+               if (recruit_mortality > 0) "`recruit_mortality` above 0",
+               if (fecundity_draw != "poisson") "`fecundity_draw = \"fixed\"`")
+    if (length(asked)) {
+      stop(asked[1], " needs `selection = \"fecundity\"`: with selection on survival ",
+           "there are no recruits apart from the survivors, and births are drawn for the ",
+           "empty microsites", call. = FALSE)
+    }
+  }
   if (recruitment != "lottery" && selection != "fecundity") {
     stop("`recruitment = \"", recruitment, "\"` needs `selection = \"fecundity\"`: with ",
          "selection on survival, viability selection already acts at every step",
@@ -752,7 +901,9 @@ individual_control <- function(selection = c("survival", "fecundity"),
   structure(list(selection = selection, inheritance = inheritance,
                  microsites = microsites, capacity = capacity, birth = birth,
                  mortality = mortality, microsite_sd = microsite_sd, omega = if (!is.null(omega)) unname(omega),
-                 snapshots = snapshots, plasticity = plasticity, recruitment = recruitment),
+                 snapshots = snapshots, plasticity = plasticity, recruitment = recruitment,
+                 recruit_survival = recruit_survival, recruit_mortality = recruit_mortality,
+                 fecundity_draw = fecundity_draw),
             class = "individual_control")
 }
 
@@ -777,6 +928,16 @@ print.individual_control <- function(x, ...) {
     cat("soft viability selection at recruitment: neutral fecundity, microsites filled by ",
         "a draw weighted by the fitness of the offspring\n", sep = "")
   }
+  # a control saved before these settings existed has none of them
+  if (identical(x$fecundity_draw, "fixed")) {
+    cat("fixed fecundity: the whole part of the expected offspring, plus one with the ",
+        "probability of its fractional part\n", sep = "")
+  }
+  if (isTRUE(x$recruit_survival) || isTRUE(x$recruit_mortality > 0)) {
+    cat("survival after recruitment: ",
+        if (isTRUE(x$recruit_survival)) "fitness of the recruit" else "1",
+        " x (1 - ", format(x$recruit_mortality), ")\n", sep = "")
+  }
   invisible(x)
 }
 
@@ -786,7 +947,7 @@ print.individual_control <- function(x, ...) {
 individuals_inputs <- function(landscape, traits, initial, dispersal, n_steps, record_steps,
                                disturbance, evolution, control, pool_from = NULL, env = NULL,
                                env_time = NULL, omega_scale = NULL, env_var_scale = NULL,
-                               canalization = NULL) {
+                               canalization = NULL, stage_kernels = NULL) {
   if (!inherits(landscape, "mc_landscape")) {
     stop("`landscape` must be an `mc_landscape` object, such as one from ",
          "`landscape_implicit()` or `landscape_grid()`", call. = FALSE)
@@ -851,6 +1012,7 @@ individuals_inputs <- function(landscape, traits, initial, dispersal, n_steps, r
   omega <- individuals_omega_scale(omega_scale, niche, m, n_steps)
   env_var <- individuals_env_var_scale(env_var_scale, m, n_steps)
   canal <- individuals_canalization(canalization, niche, m, n_steps)
+  stage <- individuals_stage_kernels(stage_kernels, sites, control)
   kernel <- landscape$dispersal
   if (is.null(kernel)) {
     kernel <- matrix(1 / max(m - 1, 1), m, m)
@@ -866,7 +1028,75 @@ individuals_inputs <- function(landscape, traits, initial, dispersal, n_steps, r
        pool_from = pool_from, kernel = kernel, n_steps = n_steps, record_steps = record_steps,
        step_names = if (length(record_steps)) step_label(record_steps) else character(0),
        disturbance = disturbance, gen = gen, cap = cap, capacity = capacity, omega = omega,
-       env_var = env_var, canal = canal, control = control)
+       env_var = env_var, canal = canal, stage = stage, control = control)
+}
+
+#' the `stage_kernels` of simulate_individuals(), checked: NULL, or a list with the matrices
+#' `adult` and `offspring` that were given (sites x sites, rows that sum to 1, the diagonal
+#' being the probability of staying), named with the sites
+#' @noRd
+individuals_stage_kernels <- function(stage_kernels, sites, control) {
+  if (is.null(stage_kernels)) return(NULL)
+  stages <- c("adult", "offspring")
+  if (!is.list(stage_kernels) || is.data.frame(stage_kernels) || !length(stage_kernels) ||
+      is.null(names(stage_kernels)) || !all(names(stage_kernels) %in% stages) ||
+      anyDuplicated(names(stage_kernels))) {
+    stop("`stage_kernels` must be `NULL` or a list with the matrices `adult`, `offspring` ",
+         "or both", call. = FALSE)
+  }
+  if (control$selection != "fecundity") {
+    stop("`stage_kernels` needs `selection = \"fecundity\"` in `individual_control()`: with ",
+         "selection on survival, adults do not move and the offspring settle with ",
+         "`dispersal` and the kernel of the landscape", call. = FALSE)
+  }
+  m <- length(sites)
+  out <- list()
+  for (stage in names(stage_kernels)) {
+    kernel <- stage_kernels[[stage]]
+    # an element left as NULL is a stage without a kernel
+    if (is.null(kernel)) next
+    label <- paste0("`stage_kernels$", stage, "`")
+    if (!is.matrix(kernel) || !is.numeric(kernel) || !identical(dim(kernel), c(m, m))) {
+      stop(label, " must be a numeric matrix of sites x sites (", m, " x ", m, ")",
+           call. = FALSE)
+    }
+    if (!all(is.finite(kernel)) || any(kernel < 0)) {
+      stop(label, " must be finite and without negative values", call. = FALSE)
+    }
+    off <- which(abs(rowSums(kernel) - 1) > 1e-8)
+    if (length(off)) {
+      stop(label, " must have rows that sum to 1, the diagonal being the probability of ",
+           "staying (row ", off[1], " sums to ", format(sum(kernel[off[1], ])), ")",
+           call. = FALSE)
+    }
+    storage.mode(kernel) <- "double"
+    dimnames(kernel) <- list(sites, sites)
+    out[[stage]] <- kernel
+  }
+  if (length(out)) out
+}
+
+#' cumulative probabilities of the rows of a kernel (sites x sites), laid end to end with
+#' source i shifted by i - 1, so that one findInterval() draws the destinations of all the
+#' individuals (see individuals_kernel_draw()); the cumulative sums are capped at 1 and
+#' end at 1, so that every row is non-decreasing whatever the rounding
+#' @noRd
+individuals_kernel_cum <- function(kernel) {
+  m <- nrow(kernel)
+  cum <- pmin(t(apply(kernel, 1, cumsum)), 1)
+  cum[, m] <- 1
+  as.vector(t(cum)) + rep(seq_len(m) - 1, each = m)
+}
+
+#' the sites drawn for individuals that are in the sites `from`, from the rows of a kernel
+#' given as its cumulative probabilities `cum_flat` (individuals_kernel_cum()); the diagonal
+#' of the kernel is the probability of staying
+#' @noRd
+individuals_kernel_draw <- function(from, cum_flat, m) {
+  # a deviate below 1 keeps the draw within the row of `from` after it is shifted
+  u <- pmin(stats::runif(length(from)), 1 - 2^-30)
+  to <- findInterval(u + (from - 1L), cum_flat) - (from - 1L) * m + 1L
+  pmin.int(pmax.int(to, 1L), m)
 }
 
 #' the traits of simulate_individuals() as a data frame, checked: finite optima, niche
@@ -1515,6 +1745,22 @@ individuals_fecundity <- function(st) {
   dispersal <- st$disp[1]
   by_species <- length(unique(st$disp)) > 1
   pool_from <- st$pool_from
+  # kernels of the stages: adults move before they reproduce, and the offspring draw their
+  # site from their own kernel, whose diagonal is staying, in place of `dispersal`
+  adult_on <- !is.null(st$stage$adult)
+  offspring_on <- !is.null(st$stage$offspring)
+  if (adult_on) adult_cum <- individuals_kernel_cum(st$stage$adult)
+  if (offspring_on) offspring_cum <- individuals_kernel_cum(st$stage$offspring)
+  # the number of offspring of an adult: Poisson, or the whole part of its expectation plus
+  # one with the probability of its fractional part (a control saved before these settings
+  # existed has none of them)
+  fixed <- identical(st$control$fecundity_draw, "fixed")
+  # survival after recruitment: fitness of the recruit in its site and a mortality that
+  # does not depend on the phenotype, in one draw
+  recruit_survival <- isTRUE(st$control$recruit_survival)
+  recruit_keep <- 1 - (if (is.null(st$control$recruit_mortality)) 0 else
+    st$control$recruit_mortality)
+  recruit_stage <- recruit_survival || recruit_keep < 1
   by_step <- is.matrix(st$disturbance)
   # cumulative dispersal probabilities of each source site, laid end to end with source i
   # shifted by i - 1, so that one findInterval() draws the destinations of all dispersers
@@ -1552,8 +1798,12 @@ individuals_fecundity <- function(st) {
     if (canal_on) ck * u + cs else u
   }
 
+  # the counts of the stages are columns of the demography only when the stages are on, so
+  # that a run without them has the columns it had
   rec <- individuals_recorder(st, c("steps", "individuals", "occupied", "adults", "offspring",
-                                    "recruits", "immigrants", "extinctions"))
+                                    "recruits", "immigrants", "extinctions",
+                                    if (adult_on) "adults_moved",
+                                    if (recruit_stage) "recruit_deaths"))
   acc <- rec$acc
   none <- integer(0)
   # with snapshots: an identifier per individual and the site in which it was born (that of
@@ -1572,19 +1822,30 @@ individuals_fecundity <- function(st) {
     acc[["adults"]] <- acc[["adults"]] + n
     n_off <- 0L
     born <- integer(n)
+    if (adult_on && n > 0) {
+      # 0. dispersal of the adults: each draws its site from the row of the one it is in
+      # (the diagonal is staying) and reproduces where it arrives; one drawn to a site not
+      # yet open to its species stays
+      to <- individuals_kernel_draw(patch, adult_cum, m)
+      if (!is.null(pool_from)) {
+        closed <- pool_from[cbind(to, sp)] > step
+        to[closed] <- patch[closed]
+      }
+      acc[["adults_moved"]] <- acc[["adults_moved"]] + sum(to != patch)
+      patch <- to
+    }
     if (caps$dynamic) cap <- caps$at(step)
     if (ev_on) ev <- st$env_var$at(step)
     if (omega_dynamic) om <- st$omega$at(step)
-    if (dynamic) {
-      # the environment of the step, which a labile phenotype follows
-      env <- st$env_at(step)
-      if (labile) pl <- gen$plastic(take(env, patch), sp)
-    }
+    # the environment of the step, which a labile phenotype follows, as it follows the
+    # site that an adult reached
+    if (dynamic) env <- st$env_at(step)
+    if (labile && (dynamic || adult_on)) pl <- gen$plastic(take(env, patch), sp)
     if (canal_on) {
       # kappa of the step: that of the recruits of the step and, with labile plasticity, of
       # the adults, whose canalization follows the environment and kappa of their site
       if (canal_dynamic) kap <- st$canal$at(step)
-      if (labile && (dynamic || canal_dynamic)) {
+      if (labile && (dynamic || canal_dynamic || adult_on)) {
         ck <- canal_keep(patch)
         cs <- canal_shift(patch)
       }
@@ -1595,7 +1856,12 @@ individuals_fecundity <- function(st) {
       w <- if (viability || soft) r_max[sp] else {
         r_max[sp] * gen$fit(phenotype(), take(env, patch), sp, om, patch)
       }
-      born <- stats::rpois(n, w)
+      born <- if (fixed) {
+        whole <- floor(w)
+        as.integer(whole + (stats::runif(n) < w - whole))
+      } else {
+        stats::rpois(n, w)
+      }
       n_off <- sum(born)
     }
     fit_recruits <- integer(n)
@@ -1611,9 +1877,20 @@ individuals_fecundity <- function(st) {
       parent <- rep.int(seq_len(n), born)
       dest <- patch[parent]
       moved <- logical(n_off)
-      # 2. dispersal: each offspring leaves with probability `dispersal`
-      # (that of its species when they differ)
-      if (by_species) {
+      # 2. dispersal: with a kernel of the offspring, each draws its site from the row of
+      # the site of its mother (the diagonal is staying), and one drawn to a site not yet
+      # open to its species stays; otherwise each offspring leaves with probability
+      # `dispersal` (that of its species when they differ)
+      n_move <- 0L
+      if (offspring_on) {
+        to <- individuals_kernel_draw(dest, offspring_cum, m)
+        if (!is.null(pool_from)) {
+          closed <- pool_from[cbind(to, sp[parent])] > step
+          to[closed] <- dest[closed]
+        }
+        moved <- to != dest
+        dest <- to
+      } else if (by_species) {
         mover <- which(stats::runif(n_off) < st$disp[sp[parent]])
         n_move <- length(mover)
       } else {
@@ -1809,6 +2086,34 @@ individuals_fecundity <- function(st) {
         new_ck <- canal_keep(grown_in)
         new_cs <- canal_shift(grown_in)
       }
+      if (recruit_stage && n_new > 0L) {
+        # survival after recruitment: each recruit keeps its microsite with probability
+        # f(z, E) of its phenotype in its site at this step (1 without `recruit_survival`)
+        # times 1 - `recruit_mortality`; the microsites of the dead stay empty
+        p_keep <- recruit_keep
+        if (recruit_survival) {
+          new_u <- if (plastic_on) new_z + new_pl else new_z
+          if (canal_on) new_u <- new_ck * new_u + new_cs
+          p_keep <- p_keep * gen$fit(new_u, take(env, new_patch), new_sp, om, new_patch)
+        }
+        alive <- stats::runif(n_new) < p_keep
+        if (!all(alive)) {
+          acc[["recruit_deaths"]] <- acc[["recruit_deaths"]] + sum(!alive)
+          winner <- winner[alive]
+          mother <- mother[alive]
+          n_new <- length(winner)
+          new_patch <- new_patch[alive]
+          new_sp <- new_sp[alive]
+          new_a <- take(new_a, alive)
+          new_z <- take(new_z, alive)
+          if (plastic_on) new_pl <- take(new_pl, alive)
+          if (canal_on) {
+            new_ck <- take(new_ck, alive)
+            new_cs <- take(new_cs, alive)
+          }
+          if (with_loci) new_geno <- new_geno[alive, , drop = FALSE]
+        }
+      }
       if (snap) {
         fit_recruits <- tabulate(mother, n)
         new_id <- next_id + seq_len(n_new)
@@ -1955,6 +2260,7 @@ individuals_output_sim <- function(st, rec, state) {
   if (!is.null(st$omega)) out$omega_scale <- st$omega$value
   if (!is.null(st$env_var)) out$env_var_scale <- st$env_var$value
   if (!is.null(st$canal)) out$canalization <- st$canal$value
+  if (!is.null(st$stage)) out$stage_kernels <- st$stage
   # the capacity by site (and step) of a run with selection on survival; one number is in
   # `control` only, as it always was
   if (survival && !st$capacity$uniform) out$capacity <- ctl$capacity
