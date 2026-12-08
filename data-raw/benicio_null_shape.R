@@ -30,6 +30,16 @@
 #   N2  tree shape matters: the rate under the real shape exceeds that under the Yule shape by
 #       >= 0.10, with 95% Wilson intervals that do not overlap.
 #   N3  decomposition, descriptive: which component (gamma or Colless) carries any increase.
+#   N4  added after N1-N3 (2026-12-08), before running it: is the excess of false positives a
+#       matter of tree shape inside the training model, or of the null being a different model
+#       (anagenetic region, no hidden rate classes, no incomplete sampling)? The held-out "eq"
+#       runs of stage 1 (region does not change speciation) are split by the gamma statistic of
+#       the observed tree (bins < -6, -6 to -3, -3 to 0, >= 0) and the rate of "fast" with
+#       posterior >= 0.67 is computed per bin; the held-out "fast" runs give the power per bin.
+#       Real observed gamma is -4.53 (Pyron) and -1.68 (Feng). Rule: rate >= 0.25 in the bin of
+#       the Pyron tree means negative gamma alone inflates false positives inside the training
+#       model; <= 0.15 means the excess in the null comes mainly from the misspecified region
+#       model; in between, both. Run with ONLY_N4=1 to add N4 to the existing output.
 # Caveat written before running: if speciation is in fact faster on the coast, part of the real
 # imbalance comes from that effect and the null inherits it, so the null is conservative.
 #
@@ -127,6 +137,40 @@ if (sys.nframe() == 0) {
     saveRDS(results, null_output)
     stop("R0 failed: the null data sets are not used")
   }
+
+  # N4: false positives by gamma inside the training model ----
+  # ====
+  pred_held <- predict(fit, held[statistics], ntree = ntree, ncores = cores)
+  held$p_fast <- ifelse(pred_held$model == "fast", pred_held$probability,
+                        1 - pred_held$probability)
+  held$gamma_bin <- cut(held$gamma, c(-Inf, -6, -3, 0, Inf), right = FALSE,
+                        labels = c("< -6", "-6 to -3", "-3 to 0", ">= 0"))
+  n4 <- do.call(rbind, lapply(split(held, list(held$model, held$gamma_bin)), function(d) {
+    if (nrow(d) == 0) return(NULL)
+    k <- sum(d$p_fast >= threshold)
+    ci <- wilson(k, nrow(d))
+    data.frame(model = d$model[1], gamma_bin = d$gamma_bin[1], n = nrow(d),
+               rate_67 = k / nrow(d), low = ci[["low"]], high = ci[["high"]])
+  }))
+  n4 <- n4[order(n4$model, n4$gamma_bin), ]
+  rownames(n4) <- NULL
+  pyron_bin <- n4[n4$model == "eq" & n4$gamma_bin == "-6 to -3", "rate_67"]
+  n4_verdict <- if (pyron_bin >= 0.25) "shape inside the training model" else
+    if (pyron_bin <= 0.15) "misspecified region model" else "both"
+  print(n4, digits = 3)
+  stamp("N4: eq rate in the Pyron bin", round(pyron_bin, 3), "|", n4_verdict)
+  if (Sys.getenv("ONLY_N4") == "1") {
+    old <- readRDS(null_output)
+    old$n4 <- n4
+    old$n4_verdict <- n4_verdict
+    old$n4_held_gamma <- held[c("model", "gamma", "p_fast")]
+    tmp <- paste0(null_output, ".tmp")
+    saveRDS(old, tmp, compress = "xz")
+    file.rename(tmp, null_output)
+    quit(save = "no")
+  }
+  results <- c(results, list(n4 = n4, n4_verdict = n4_verdict,
+                             n4_held_gamma = held[c("model", "gamma", "p_fast")]))
 
   # Null data sets in the 2 x 2 grid of shapes ----
   # ====
