@@ -1061,6 +1061,18 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    arquivo do Feng com 248 não tem comprimentos de ramo). treeshapesim 0.3.0 (DOI
    10.5281/zenodo.24510552) citado como ferramenta do desenho em 2.2, na Discussão e no Apêndice S1,
    fora do resumo.
+
+2zzg. **Nulo de forma da árvore para o caso Benício, feito em 2026-12-08** (após 2zzf;
+   `data-raw/benicio_null_shape.R`, critérios commitados antes de rodar em ecbb56ea; seção S1.3
+   do Apêndice S1). Árvores de 248 pontas do treeshapesim (`sim_tree_target()`) com gamma e
+   Colless de Yule ou da árvore de Pyron (-6,12 e 3,02), região como caráter anagenético sem
+   efeito sobre a especiação, demais camadas da etapa 1; 500 nulos por célula; floresta da etapa 1
+   reajustada nas tabelas salvas. R0 passou (erro 0,108; reais fast 0,71 e 0,66). N1: não robusto,
+   falso positivo (fast com P >= 0,67) em 38,9% sob a forma real (IC 34,6–43,2%), 35,4% com
+   P >= 0,72. N2 passou: Yule 23,7% (20,1–27,6%). N3: o gamma carrega o aumento (gamma real com
+   Colless de Yule 37,1%; Colless real com gamma de Yule 26,1%). A linha de base de Yule acima do
+   erro de teste vem do desajuste entre o nulo e os modelos de treino. Resumo, Resultados e
+   Discussão do caso 2 rebaixam "costa mais rápida" para não sustentado.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.
