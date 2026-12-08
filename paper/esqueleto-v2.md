@@ -368,6 +368,8 @@ espécie; verdade conhecida para testar métodos de distribuição.
 | D4 | Modelo com nicho que evolui no caso dos anuros | Decidido (b): caso 2 com nicho fixo; análise com nicho que evolui no SI e numa frase |
 | D5 | Os dados do `anurans` vêm do trabalho de campo de L. B. C. Menezes para o capítulo 1 de uma dissertação de mestrado (Menezes, Severgnini & Provete, não publicado; `?anurans`). Pela memória do projeto, deve ser o capítulo do Leandro que vai para a Ecol Lett, com depósito no Zenodo 10.5281/zenodo.24432187; confirmar. Usá-los como caso de estudo num artigo de autoria única pede o acordo dos coautores e cuidado para não antecipar resultados do capítulo | Falar com o Leandro antes; citar o depósito no Zenodo; decidir com ele crédito ou coautoria. **Atualização 2026-12-07:** confirmado que o manuscrito do Leandro (Box `2026-Leandro Cap 1`, título "Urban phenotypes are not universal...") usa as mesmas 40 lagoas e já faz ABC-RF de comunidade com o comdynamite (triagem, neutro, prioridade estrita e mista, com detecção imperfeita) e ABC-RF de populações com traços de 982 indivíduos. O caso 2 não pode repetir essas perguntas; ver D7 |
 | D7 | O que o caso 2 explora que o capítulo do Leandro não cobre | Ver a seção D7 abaixo; escolher antes de qualquer análise nova |
+| D8 | Estudo de caso biogeográfico com Benício et al. (2021) | Decidido em 2026-12-08: estrutura em três partes (identificabilidade, inferência só no separável, PPC como diagnóstico); esqueleto na seção D8 |
+| D9 | Onde o caso Benício entra | Recomendação: substitui o caso 2 no texto principal; anuros no SI ou na vignette. Em aberto |
 | ~~D6~~ | ~~Dados do exemplo 2~~ | `anurans` (decidido em 2026-12-07) |
 
 ## D7: o que o caso 2 pode explorar além do capítulo do Leandro
@@ -464,6 +466,94 @@ reprodutivo) na metade de cima do prior; não sustenta conservação forte, mas 
 o mesmo desajuste. A direção da taxa já tinha aparecido no B0.3 das etapas 0, então não era cega.
 Estrutura possível do caso: (1) o que o desenho separa (0a/0b); (2) inferência só no separável
 (etapa 1); (3) o PPC como diagnóstico de onde o modelo falha. Decisão sua (D8).
+
+### Esqueleto do caso Benício (decidido em 2026-12-08: estrutura em três partes)
+
+Fonte de todos os números: `data-raw/benicio_unified.R` e os três `.rds`
+(`benicio_unified_stage0.rds`, `_stage0b.rds`, `_stage1.rds`); roadmap 2zzc a 2zze. Nenhuma
+referência abaixo está no `.bib` ainda, salvo onde aparece `@Key`.
+
+**Métodos (≈ 350, no lugar de um dos casos; ver ⚖ D9)**
+
+**[PB1] Dados e pergunta.**
+- Anuros de 14 áreas protegidas de São Paulo, sete na costa e na Serra do Mar e sete no
+  interior, 112 espécies, com as árvores datadas de Pyron e de Feng do próprio artigo
+  [CITAR: Benício et al. 2021, J Biogeogr 48:2211–2225, doi:10.1111/jbi.14145; dados Dryad
+  doi:10.5061/dryad.sf7m0cg65, CC0].
+- As análises separadas do artigo, em uma frase: GeoSSE, LTT, idades de colonização (DEC), Rao
+  ao longo dos nós para modos reprodutivos, SES MPD/MNTD em três extensões.
+- A pergunta do caso: essas conclusões vêm de um único modelo gerador, e quais delas o desenho
+  sustenta?
+
+**[PB2] Gerador.**
+- Quatro camadas:
+  - pool GeoHiSSE de 248/ρ espécies com 248 mantidas, com duas classes de taxa ocultas
+    [CITAR: GeoSSE, Goldberg et al. 2011; GeoHiSSE, Caetano et al. 2018; hisse];
+  - modo reprodutivo em três estados por `trait_mk()`;
+  - montagem nas 14 áreas reais com filtro contra modos não-poça no interior;
+  - detecção (`observe_detection()`).
+- Estatísticas tiradas das próprias análises do artigo:
+  - DR (`dr_rates()`, @Jetz_2012), γ;
+  - parente mais próximo entre regiões;
+  - `node_test()` (@Leibold_2010);
+  - sinal do modo reprodutivo, MPD/MNTD em três extensões, Jaccard.
+- Uma frase sobre o que ficou de fora: colonização tardia como taxa que muda no tempo.
+
+**[PB3] Inferência em três passos, com critérios commitados antes de cada um.**
+- (1) Identificabilidade: oito modelos (taxa × história × filtro) em dados simulados, critérios
+  B0.1 a B0.3. Uma revisão do gerador (0b) depois da primeira falha, com os mesmos critérios.
+- (2) Inferência só no separável: taxa igual contra maior na costa, com história e filtro como
+  incômodos (S1.1, S1.2).
+- (3) PPC como diagnóstico (S1.3).
+- Dizer no texto que o B0.3 já tinha visto a direção nos dados reais.
+
+**Resultados (≈ 350)**
+
+**[PB4] O que o desenho separa.**
+- Erro entre os 8 modelos: 0,586 (0a) e 0,616 (0b).
+- Marginais:
+  - taxa: 0,117 e 0,130;
+  - história: 0,377 e 0,420;
+  - filtro: 0,245 e 0,263.
+- Recuperação: q passa (0,66 e 0,64); razão de taxas, assimetria e filtro não.
+- A revisão corrigiu a forma da árvore (MPD total real da borda para dentro da nuvem) e o
+  padrão se repetiu.
+
+**[PB5] Inferência restrita.**
+- Erro de teste 0,108.
+- Especiação maior na costa nas duas árvores: Pyron 0,72, Feng 0,67.
+- Posterior de log10 q: −1,70 (−2,67 a −1,04), na metade de cima do prior.
+- A razão de taxas entra só como direção.
+
+**[PB6] Onde o modelo falha.**
+- 11 de 37 estatísticas fora da faixa de 5–95%: número de espécies, DR do interior e diferença
+  de DR, MPD/MNTD da costa, MPD total, Jaccard, proporção de não-poça no interior, parente mais
+  próximo da costa para o interior.
+- Leitura condicionada: a direção da taxa concorda com o artigo; a conservação forte do modo
+  não aparece. As duas valem sob esse desajuste.
+
+**Fig. (nova; candidata a substituir a Fig. 4).** Três painéis, um por passo:
+- (a) erro marginal por fator nas etapas 0a e 0b, com a linha de 0,20;
+- (b) probabilidade posterior de sA > sB nas duas árvores, com o q posterior contra o prior;
+- (c) posição das 37 estatísticas reais na faixa preditiva, com as 11 de fora marcadas.
+
+**SI.** Tabela com B0.1–B0.3 (0a, 0b) e S1.1–S1.3; matriz de confusão dos 8 modelos; lista das
+estatísticas.
+
+**Ganchos na Discussão.**
+- P29 (desenho antes da coleta): o caso mostra quais conclusões biogeográficas um desenho de 14
+  áreas sustenta.
+- P31 (desajuste como informação): o PPC aponta DR e estrutura regional como o que o gerador não
+  captura.
+- P32 (limitações): taxa que muda no tempo fora do gerador; magnitude da razão de taxas não
+  estimável.
+- Cuidado de tom: o caso não refuta o artigo; mostra o que o desenho permite concluir.
+
+**⚖ D9: onde o caso entra.** O orçamento comporta dois casos.
+- Opção (a), minha recomendação: Benício substitui o caso 2 (anuros urbanos) no texto
+  principal. Ele é biogeográfico, como pede a JBI, e evita a sobreposição com o capítulo do
+  Leandro (D5/D7). O caso dos anuros vai para o SI ou fica só na vignette.
+- Opção (b): três casos, cortando palavras dos outros dois.
 
 ## Fora do texto
 
