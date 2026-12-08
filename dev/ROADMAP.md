@@ -1073,6 +1073,12 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    Colless de Yule 37,1%; Colless real com gamma de Yule 26,1%). A linha de base de Yule acima do
    erro de teste vem do desajuste entre o nulo e os modelos de treino. Resumo, Resultados e
    Discussão do caso 2 rebaixam "costa mais rápida" para não sustentado.
+   N4 (critério commitado em 7c562474 antes de rodar): nas rodadas eq de teste da etapa 1
+   (n 492), falso positivo geral 9,6%, e por gamma observado 6,5% (< -6), 9,3% (-6 a -3, faixa
+   da árvore de Pyron), 8,0% (-3 a 0), 16,7% (>= 0); poder 81–90% em todas as faixas. Veredito:
+   o excesso do nulo vem do modelo de região mal especificado (anagenético, sem classes ocultas),
+   e a forma real só piora esse erro; o texto foi reenquadrado de "a forma sozinha produz o
+   apoio" para "não robusto à má especificação, agravado pelo gamma real".
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.
