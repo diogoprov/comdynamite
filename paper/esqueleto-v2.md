@@ -231,14 +231,10 @@ seção nova na vignette("abc")).
 - Leitura: incidência em 40 lagoas, com estas estatísticas, não informa sobre a evolução do nicho;
   a recuperação e a escolha de modelo mostram isso antes da inferência. Para recuperar G são
   precisos traços ou amostras de indivíduos (o caso 1 mostra R² 0,95 com o traço médio).
-- Opções para o artigo (decisão sua):
-  - (a) usar como está: o caso 2 mostra o fluxo de ABC dizendo o que os dados não respondem (o
-    erro da escolha de modelo como análise de poder antes do ajuste), e o caso 1 mostra o que
-    traços acrescentam; o contraste entre os dois casos vira o argumento do P31/P32;
-  - (b) deixar o caso 2 só com nicho fixo e citar esta análise numa frase ou no SI;
-  - (c) não usar.
-- Recomendação: (a). É o resultado honesto e mostra o uso do pacote para desenhar estudos, sem
-  afirmar o que os dados não sustentam.
+- **Decidido em 2026-12-07: opção (b).** O caso 2 fica só com nicho fixo (competição × ausência
+  de competição, como na vignette). A análise com nicho que evolui entra no SI (Apêndice S2,
+  tabela com H-E1 a H-E4) e numa frase nos Resultados ou na Discussão, que remete ao caso 1
+  para o que os traços acrescentam. Nada dela vai para o Abstract nem para as figuras.
 
 ---
 
@@ -369,9 +365,49 @@ espécie; verdade conhecida para testar métodos de distribuição.
 | D1 | Afirmar que pacotes de ABC em comunidades não têm evolução de traços | Só depois de uma busca sistemática |
 | D2 | Validação no texto | Duas frases e Tabela S1 |
 | D3 | Ilustração de amplitude e resgate | Uma frase com remissão, sem figura |
-| D4 | Modelo com nicho que evolui no caso dos anuros | Rodado: H-E1 a H-E4 falham (incidência não informa G). Usar como resultado do caso 2, opção (a) |
-| D5 | Os dados do `anurans` vêm do trabalho de campo de L. B. C. Menezes para o capítulo 1 de uma dissertação de mestrado (Menezes, Severgnini & Provete, não publicado; `?anurans`). Pela memória do projeto, deve ser o capítulo do Leandro que vai para a Ecol Lett, com depósito no Zenodo 10.5281/zenodo.24432187; confirmar. Usá-los como caso de estudo num artigo de autoria única pede o acordo dos coautores e cuidado para não antecipar resultados do capítulo | Falar com o Leandro antes; citar o depósito no Zenodo; decidir com ele crédito ou coautoria |
+| D4 | Modelo com nicho que evolui no caso dos anuros | Decidido (b): caso 2 com nicho fixo; análise com nicho que evolui no SI e numa frase |
+| D5 | Os dados do `anurans` vêm do trabalho de campo de L. B. C. Menezes para o capítulo 1 de uma dissertação de mestrado (Menezes, Severgnini & Provete, não publicado; `?anurans`). Pela memória do projeto, deve ser o capítulo do Leandro que vai para a Ecol Lett, com depósito no Zenodo 10.5281/zenodo.24432187; confirmar. Usá-los como caso de estudo num artigo de autoria única pede o acordo dos coautores e cuidado para não antecipar resultados do capítulo | Falar com o Leandro antes; citar o depósito no Zenodo; decidir com ele crédito ou coautoria. **Atualização 2026-12-07:** confirmado que o manuscrito do Leandro (Box `2026-Leandro Cap 1`, título "Urban phenotypes are not universal...") usa as mesmas 40 lagoas e já faz ABC-RF de comunidade com o comdynamite (triagem, neutro, prioridade estrita e mista, com detecção imperfeita) e ABC-RF de populações com traços de 982 indivíduos. O caso 2 não pode repetir essas perguntas; ver D7 |
+| D7 | O que o caso 2 explora que o capítulo do Leandro não cobre | Ver a seção D7 abaixo; escolher antes de qualquer análise nova |
 | ~~D6~~ | ~~Dados do exemplo 2~~ | `anurans` (decidido em 2026-12-07) |
+
+## D7: o que o caso 2 pode explorar além do capítulo do Leandro
+
+Lido em 2026-12-07 do `manuscript.qmd` do Leandro (Box `2026-Leandro Cap 1`; sessão
+"Manuscript: two-scale ABC of urban pond anurans").
+
+**Já coberto lá (não repetir no artigo do pacote):**
+- ABC-RF de comunidade: quatro matrizes de competição (triagem, neutro, prioridade estrita,
+  prioridade mista com p_pri), filtro urbano comum, pool de cada cidade restrito às espécies
+  registradas, 12 estatísticas de incidência, 3.000 corridas por modelo, quatro conjuntos de
+  priors, paisagens nulas (campos gaussianos), PPC e validação cruzada em blocos.
+- Detecção imperfeita simulada (duas visitas, p* por espécie). Achado deles: o modelo de
+  observação pesa mais que o prior de dispersão.
+- ABC-RF de populações com traços (982 indivíduos, 36 espécies): nulo, adaptação local, efeito
+  fundador e monopolização; null/fundador vencem, os modelos que seguem o ambiente são
+  identificáveis (89%) e recebem pouco apoio.
+- Que dado extra separa triagem de prioridade mista: dispersão conhecida e reamostragem no
+  tempo quase não ajudam; o erro depende de p_pri.
+
+**Não coberto lá (candidatos para o artigo do pacote):**
+- (i) *Competição filogenética e pool regional do GBIF.* O capítulo não usa filogenia nem
+  estatísticas filogenéticas, e restringe o pool às espécies registradas (a vignette mostra que
+  essa escolha empurra a competição para zero). É o que o caso 2 já tem, e o desajuste do MPD é
+  resultado próprio da vignette. Nenhuma análise nova; é o caso 2 atual com nicho fixo (D4 b).
+- (ii) *Inferência conjunta nas duas escalas.* O próprio capítulo lista como limitação que a
+  ABC de populações condiciona nos modelos de comunidade e usa a incidência duas vezes. Uma
+  tabela de referência única, com estatísticas de incidência e de traços simuladas juntas, é a
+  integração que o pacote oferece. Pergunta de desenho, sem os dados do Leandro: a amostra de
+  indivíduos separa triagem de prioridade mista, onde dispersão e reamostragem falharam? Caberia
+  no caso 1 (dados simulados), ao lado da recuperação de G. É análise nova: confirmo o plano
+  antes.
+- (iii) *Calibração e ABC sequencial* (`abc_calibrate()`, `abc_sequential()`): não usados lá.
+  Já estão no caso 1 (P32/P60); nada a fazer.
+- (iv) *Nicho que evolui só com incidência:* feito (D4), vai para o SI.
+
+**Leitura:** (i) mantém o caso 2 distinto do capítulo sem análise nova. (ii) é o único item
+que acrescenta algo e mostra a integração eco-evolutiva com ABC, mas é análise nova e mexe no
+caso 1. Usar os dados de traços do Leandro no artigo do pacote fica fora, salvo acordo com ele
+(D5).
 
 ## Fora do texto
 
