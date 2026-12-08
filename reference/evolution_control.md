@@ -122,8 +122,16 @@ evolution_control(
   implicit landscapes, any `immigration`, both kinds of `recruitment`
   and several traits (the multivariate Gaussian of the growth rate);
   with `recruitment = "lottery"` and `mortality` below 1, the adults
-  that survive a step count as residents. Not available with `loci`,
-  `trophic`,
+  that survive a step count as residents. Under weak selection with gene
+  flow, `"two_class"` still gives less divergence than
+  [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md)
+  (20% less with G / (sigma^2 + P) = 0.05, m = 0.05 and optima 2 apart),
+  because there the descendants of immigrants stay distinct for several
+  generations and gene flow raises the genetic variance within sites
+  above `genetic_var`; neither more classes nor a larger variance alone
+  closes the gap (`data-raw/validation_two_class_weak.R`). With
+  `steps_per_generation` above 1 the fitness weights of the classes
+  apply in full at every step. Not available with `loci`, `trophic`,
   [`simulate_evolving_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_evolving_metacommunity.md)
   or
   [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md).

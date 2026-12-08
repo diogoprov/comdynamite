@@ -15,7 +15,7 @@ with immigrants and starts from a sample of its founders."><meta property="og:im
 
     <a class="navbar-brand me-2" href="../index.html">comdynamite</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.16.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.17.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -63,7 +63,7 @@ with immigrants and starts from a sample of its founders."><meta property="og:im
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Evolution of local populations</h1>
-      <small class="dont-index">Source: <a href="https://github.com/diogoprov/comdynamite/blob/main/R/evolution.R" class="external-link"><code>R/evolution.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/diogoprov/comdynamite/blob/v0.17.0/R/evolution.R" class="external-link"><code>R/evolution.R</code></a></small>
       <div class="d-none name"><code>evolution_control.Rd</code></div>
     </div>
 
@@ -168,7 +168,13 @@ smaller divergence among sites than <code><a href="simulate_individuals.html">si
 sites are far apart. <code>"two_class"</code> works with implicit landscapes, any <code>immigration</code>,
 both kinds of <code>recruitment</code> and several traits (the multivariate Gaussian of the growth
 rate); with <code>recruitment = "lottery"</code> and <code>mortality</code> below 1, the adults that survive
-a step count as residents. Not available with <code>loci</code>, <code>trophic</code>,
+a step count as residents. Under weak selection with gene flow, <code>"two_class"</code> still
+gives less divergence than <code><a href="simulate_individuals.html">simulate_individuals()</a></code> (20% less with G / (sigma^2 + P) =
+0.05, m = 0.05 and optima 2 apart), because there the descendants of immigrants stay
+distinct for several generations and gene flow raises the genetic variance within sites
+above <code>genetic_var</code>; neither more classes nor a larger variance alone closes the gap
+(<code>data-raw/validation_two_class_weak.R</code>). With <code>steps_per_generation</code> above 1 the
+fitness weights of the classes apply in full at every step. Not available with <code>loci</code>, <code>trophic</code>,
 <code><a href="simulate_evolving_metacommunity.html">simulate_evolving_metacommunity()</a></code> or <code><a href="simulate_individuals.html">simulate_individuals()</a></code>.</p></dd>
 
 
