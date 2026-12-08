@@ -990,6 +990,25 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    MPD total (posição 0,00), DR por região (0,97 a 1,00) e MPD das áreas da costa (0,01), ou seja,
    o gerador ainda não reproduz a forma da árvore real; a etapa 1 pediria esse ajuste de qualquer
    modo.
+2zzd. **Benício como modelo gerador, etapa 0 revisada (0b), feita em 2026-12-08** (após 2zzc;
+   `data-raw/benicio_unified.R`, revisão commitada antes de rodar em 31a39192, critérios B0.1 a
+   B0.3 inalterados). Duas mudanças: pool GeoHiSSE (`hisse::SimulateGeoHiSSE`, só em data-raw)
+   com duas classes de taxa ocultas em todos os modelos (multiplicador k até 10), que corrigiu a
+   forma da árvore (MPD total real passou da posição 0,00 para dentro da nuvem simulada; DR
+   também), e estatísticas novas de história (distância ao parente mais próximo do outro lado,
+   sinal de região) e de filtro (proporção de poça e não-poça detectadas no interior, incidência
+   das de poça). As do Mk de região (`ape::ace`) e a incidência das não-poça no interior faltaram
+   em mais de 5% das corridas e saíram; ficaram 37 estatísticas. Corridas completas 1.056 a 1.163
+   de 1.250 por modelo (menos nos modelos com taxa diferente e filtro). Resultado: B0.1 erro entre
+   os 8 modelos 0,616, falha; marginais taxa 0,130 (passa), história 0,420 (falha), filtro 0,263
+   (falha); taxa × filtro com a história fundida 0,352. B0.2: log_s_ratio 0,23, log_d_asym −0,08,
+   f 0,28 (falham), log10_q 0,64 (passa). B0.3 passa (fast_sym_filter, 0,42 e 0,44). Leitura: o
+   padrão da etapa 0a se repete com uma árvore realista e estatísticas dirigidas à história, então
+   o limite parece estar no desenho (14 áreas, 112 espécies, incidência e árvore), não no gerador:
+   a especiação dependente da região se separa como fator mesmo contra heterogeneidade oculta de
+   taxa, mas sem estimar a magnitude; origem na costa com dispersão assimétrica não se separa; o
+   filtro fica perto do limite e piorou. Não revisar de novo sem uma estatística nova com
+   justificativa a priori (evitar caminhos que se bifurcam).
 3. **DAMOCLES:** a validação S3 com o ClaDS2 está feita (PR #113), e a verossimilhança
    integrada sobre configurações entrou no pacote como `damocles_samples(integrate = TRUE)`
    (PR #161, 2026-11-22): ajusta uma vez as taxas que maximizam a média das verossimilhanças
