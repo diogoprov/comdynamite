@@ -937,25 +937,26 @@ the survival after the microsites are filled; and
 <code>fecundity_draw = "fixed"</code>, which gives each adult its
 expected number of offspring instead of a Poisson number. With
 <code>recruitment = "soft_viability"</code>, clonal inheritance, and
-<code>r_max = 10</code>, these give the cycle of the article. The one
-remaining difference is that the microsites are filled by drawing among
-the arriving offspring without replacement, which matters little when
-there are many offspring per microsite. The equations and Table 1 of the
-article disagree in the signs and directions of the kernel constants, so
-we read them as rates of an exponential kernel of the distance travelled
-downstream and upstream, with rows normalised.</p>
-<p>Their network is hypothetical and shown only in a figure, so the
-replication (<code>validation_duraes2016.R</code>) is qualitative. It
-used a network of 30 sites from <code><a href="../reference/river_network.html">river_network()</a></code>, with an
-environment that rises from the headwaters to the outlet and has a
-larger variance at confluences, 10 species, 10 steps, and 200 replicates
-per scenario (theirs: 1000). Local richness at the last step was
-regressed on standardised closeness with a quasi-Poisson GLM. The
-criteria were fixed and committed before any run. D1 required the mean
-number of survivors after recruitment to match its expectation within
-three Monte Carlo standard errors, and D2 required the destinations of
-offspring to follow the product of the two kernels. D3 tested six
-qualitative results of their Figs. 5 and 6.</p>
+<code>r_max = 10</code>, these give the cycle of the article. In this
+first run, the microsites were filled by drawing among the arriving
+offspring without replacement; the comparison with their code below led
+to a fourth option, <code>microsite_draw = "with_replacement"</code>.
+The equations and Table 1 of the article disagree in the signs and
+directions of the kernel constants, so we read them as rates of an
+exponential kernel of the distance travelled downstream and upstream,
+with rows normalised.</p>
+<p>Their network is shown only in a figure, so the first replication
+(<code>validation_duraes2016.R</code>) is qualitative. It used a network
+of 30 sites from <code><a href="../reference/river_network.html">river_network()</a></code>, with an environment that
+rises from the headwaters to the outlet and has a larger variance at
+confluences, 10 species, 10 steps, and 200 replicates per scenario
+(theirs: 1000). Local richness at the last step was regressed on
+standardised closeness with a quasi-Poisson GLM. The criteria were fixed
+and committed before any run. D1 required the mean number of survivors
+after recruitment to match its expectation within three Monte Carlo
+standard errors, and D2 required the destinations of offspring to follow
+the product of the two kernels. D3 tested six qualitative results of
+their Figs. 5 and 6.</p>
 <p>D1 passed in 9 of 9 cases, and D2 in 3 of 3 (<span class="math inline">p</span> = 0.47 to 0.96). D3 passed in three of six
 criteria:</p>
 <table class="table">
@@ -1043,7 +1044,105 @@ article supports, because its claim for niche assembly does not separate
 the two dispersal levels, but it is reported as a failure. Our network
 has only five confluences, and we cannot tell how much of the remaining
 difference comes from the network.</p>
-<p>Script: <code>validation_duraes2016.R</code>.</p>
+<p>The code of the model was later found in the Supporting Information
+of Valente-Neto et al. (2018), who used it with an observed network. The
+file has no license, so it was read and run from a local copy and is not
+distributed with the package. It holds the hypothetical network of the
+article, with four headwaters and three confluences, the environment of
+its nodes, and kernels unlike our reading: adults move with <span class="math inline">\exp(-a d)</span> in both directions, with <span class="math inline">a</span> = 0.01, 0.1, or 0.5, and larvae with <span class="math inline">\exp(-10 d)</span> downstream and <span class="math inline">\exp(-d)</span> upstream and to other branches, so
+that almost no larvae drift downstream (from a node near the outlet, 42%
+stay and 58% go upstream). Its lottery draws the recruits of a site with
+replacement, by species, when more larvae arrive than there are
+microsites.</p>
+<p>We first tested equivalence with their code
+(<code>equivalence_duraes2016.R</code>), with criteria fixed before the
+run. In their three assembly scenarios crossed with their three levels
+of adult dispersal, with 1000 replicates per cell and implementation,
+the mean local richness (R0a) and abundance (R0b) of each site had to
+agree within three standard errors of the difference in at least 95% of
+the 270 cell-sites, with no more than three sites outside in any cell,
+and the regional richness (R0c) in every cell. With our draw without
+replacement, R0 failed: only 45.9% of the cell-sites agreed in richness,
+which was higher than theirs by 0.07 to 0.35 species in every cell,
+whereas abundance agreed in 94.4%. Two post hoc runs, declared before
+they ran, located the cause. With only the lottery of their code changed
+to a draw without replacement, all criteria passed (99.6%, 99.6%, and 9
+of 9 cells). With their code unchanged and
+<code>microsite_draw = "with_replacement"</code> in ours, all criteria
+passed as well (100%, 99.6%, and 9 of 9), with differences of at most
+0.13 species and 0.57 individuals. The draw without replacement gives
+each larva at most one microsite and spreads the recruits more evenly
+among species, which seems to matter here because about two larvae reach
+each microsite.</p>
+<p>We then reran D3 on their network, with their environment, adult
+kernels (0.5 as weak and 0.01 as strong dispersal), larval kernel, and
+draw, the criteria unchanged; this run was declared post hoc. Optima
+were drawn on the range of their environment, or on its lowest 30% for
+the headwater scenario. With the niche breadth of the article (0.3),
+four of six criteria passed; with the breadth of their code (0.7), five
+of six:</p>
+<table class="table">
+<colgroup>
+<col width="25%">
+<col width="25%">
+<col width="25%">
+<col width="25%">
+</colgroup>
+<thead><tr class="header">
+<th>Criterion</th>
+<th>Our network</th>
+<th>Their network, breadth 0.3</th>
+<th>Their network, breadth 0.7</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>(a)</td>
+<td>Passed</td>
+<td>Passed, 0.036 [0.032, 0.041]</td>
+<td>Passed, 0.036 [0.031, 0.040]</td>
+</tr>
+<tr class="even">
+<td>(b)</td>
+<td>Passed</td>
+<td>Passed, interaction 0.023</td>
+<td>Passed, interaction 0.027</td>
+</tr>
+<tr class="odd">
+<td>(c)</td>
+<td>Failed narrowly</td>
+<td>Failed, 0.014 against 0.009</td>
+<td>Passed, 0.008 against 0.009</td>
+</tr>
+<tr class="even">
+<td>(d)</td>
+<td>Failed</td>
+<td>Passed, 0.229 and 0.200</td>
+<td>Passed, 0.128 and 0.030</td>
+</tr>
+<tr class="odd">
+<td>(e)</td>
+<td>Passed</td>
+<td>Passed</td>
+<td>Passed</td>
+</tr>
+<tr class="even">
+<td>(f)</td>
+<td>Failed in the headwater scenario</td>
+<td>Failed: whole gradient 5.177 against 5.180, headwaters 7.09 against
+7.33</td>
+<td>Failed: whole gradient 6.98 against 8.19</td>
+</tr>
+</tbody>
+</table>
+<p>The failure of (d) on our network seems to come from our reading of
+the kernels, whose strong dispersal was nearly flat. Criterion (f)
+failed with their own network and kernels, so the higher local richness
+under strong dispersal does not seem to hold in every niche scenario of
+the model as coded. Whether the larval kernel, which sends larvae
+upstream rather than downstream, was intended, we cannot tell from the
+code or the article.</p>
+<p>Scripts: <code>validation_duraes2016.R</code> and
+<code>equivalence_duraes2016.R</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="clade-methods">Methods of Leibold et al. (2010) and Peres-Neto et al. (2012)<a class="anchor" aria-label="anchor" href="#clade-methods"></a>
@@ -1259,6 +1358,10 @@ community ecology. <em>Ecology Letters</em>, 23, 1314–1329. <a href="https://d
 <p>Urban, M. C., &amp; De Meester, L. (2009). Community monopolization:
 local adaptation enhances priority effects in an evolving metacommunity.
 <em>Proceedings of the Royal Society B</em>, 276, 4129–4138. <a href="https://doi.org/10.1098/rspb.2009.1382" class="external-link uri">https://doi.org/10.1098/rspb.2009.1382</a></p>
+<p>Valente-Neto, F., Durães, L., Siqueira, T., &amp; Roque, F. O.
+(2018). Metacommunity detectives: Confronting models based on niche and
+stochastic assembly scenarios with empirical data from a tropical stream
+network. <em>Freshwater Biology</em>, 63, 86–99. <a href="https://doi.org/10.1111/fwb.13050" class="external-link uri">https://doi.org/10.1111/fwb.13050</a></p>
 <p>Vanoverbeke, J. (2018). evolving-metacommunity (Version 1.0.0)
 [Computer software]. Zenodo. <a href="https://doi.org/10.5281/zenodo.2280982" class="external-link uri">https://doi.org/10.5281/zenodo.2280982</a></p>
 <p>Wagner, H. H., &amp; Dray, S. (2015). Generating spatially

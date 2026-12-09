@@ -88,7 +88,8 @@ values are inherited, and the demography of a site. The defaults of <code>select
 <span>  recruitment <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lottery"</span>, <span class="st">"viability"</span>, <span class="st">"soft_viability"</span><span class="op">)</span>,</span>
 <span>  recruit_survival <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  recruit_mortality <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>  fecundity_draw <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"poisson"</span>, <span class="st">"fixed"</span><span class="op">)</span></span>
+<span>  fecundity_draw <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"poisson"</span>, <span class="st">"fixed"</span><span class="op">)</span>,</span>
+<span>  microsite_draw <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"without_replacement"</span>, <span class="st">"with_replacement"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -214,6 +215,17 @@ adult is drawn from its expected number \(w\) (<code>r_max</code> times its fitn
 number with mean \(w\); or <code>"fixed"</code>, the whole part of \(w\) plus one with
 probability equal to its fractional part, which is exactly \(w\) when it is whole.
 With <code>selection = "survival"</code>, <code>"fixed"</code> stops.</p></dd>
+
+
+<dt id="arg-microsite-draw">microsite_draw<a class="anchor" aria-label="anchor" href="#arg-microsite-draw"></a></dt>
+<dd><p>With <code>recruitment = "soft_viability"</code>, how the microsites of a site
+with more offspring than microsites are filled: <code>"without_replacement"</code> (the default),
+a draw weighted by \(f(z, E)\) among the offspring, each taking at most one
+microsite; or <code>"with_replacement"</code>, an independent weighted draw for each microsite, so
+that an offspring can take several and leaves as many identical recruits, as in the
+lottery of Durães et al. (2016). With another <code>recruitment</code>, <code>"with_replacement"</code>
+stops. See the section Stage kernels and survival after recruitment of
+<code><a href="simulate_individuals.html">simulate_individuals()</a></code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

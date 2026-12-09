@@ -552,12 +552,17 @@ the offspring of an individual that won a microsite and survived.
 The cycle of Durães et al. (2016) is `stage_kernels` with both kernels,
 `inheritance = "clonal"`, `fecundity_draw = "fixed"` with `r_max` = 10,
 `recruitment = "soft_viability"`, `recruit_survival = TRUE` and their
-\\K\\ as `recruit_mortality`, without genetic or environmental variance.
-One difference remains: their microsites are filled with the
-probabilities \\f n / \sum f n\\ of the species, while here the recruits
-are drawn without replacement among the offspring that arrived, with the
-same weights, which is the same when the offspring are many for each
-microsite.
+\\K\\ as `recruit_mortality`, without genetic or environmental variance,
+and `microsite_draw = "with_replacement"`. Their microsites are filled
+by a multinomial draw with the probabilities \\f n / \sum f n\\ of the
+species, which is an independent draw for each microsite among the
+offspring that arrived, weighted by \\f\\; a site with no more offspring
+than microsites keeps them all. The default draw without replacement
+gives each offspring at most one microsite, which spreads the recruits
+more evenly among species when there are few offspring for each
+microsite (with about two per microsite, local richness rose by up to a
+third of a species in the comparison with their code). With genetic
+variance, an offspring drawn more than once leaves identical recruits.
 
 With `selection = "survival"` these settings stop: its life cycle has no
 separate stages.

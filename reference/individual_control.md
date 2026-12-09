@@ -25,7 +25,8 @@ individual_control(
   recruitment = c("lottery", "viability", "soft_viability"),
   recruit_survival = FALSE,
   recruit_mortality = 0,
-  fecundity_draw = c("poisson", "fixed")
+  fecundity_draw = c("poisson", "fixed"),
+  microsite_draw = c("without_replacement", "with_replacement")
 )
 ```
 
@@ -167,6 +168,19 @@ individual_control(
   `"fixed"`, the whole part of \\w\\ plus one with probability equal to
   its fractional part, which is exactly \\w\\ when it is whole. With
   `selection = "survival"`, `"fixed"` stops.
+
+- microsite_draw:
+
+  With `recruitment = "soft_viability"`, how the microsites of a site
+  with more offspring than microsites are filled:
+  `"without_replacement"` (the default), a draw weighted by \\f(z, E)\\
+  among the offspring, each taking at most one microsite; or
+  `"with_replacement"`, an independent weighted draw for each microsite,
+  so that an offspring can take several and leaves as many identical
+  recruits, as in the lottery of Durães et al. (2016). With another
+  `recruitment`, `"with_replacement"` stops. See the section Stage
+  kernels and survival after recruitment of
+  [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md).
 
 ## Value
 
