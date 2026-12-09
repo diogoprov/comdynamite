@@ -1079,6 +1079,17 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    o excesso do nulo vem do modelo de região mal especificado (anagenético, sem classes ocultas),
    e a forma real só piora esse erro; o texto foi reenquadrado de "a forma sozinha produz o
    apoio" para "não robusto à má especificação, agravado pelo gamma real".
+2zzh. **Modelo de Durães et al. (2016), feito em 2026-12-08** (insetos de riacho com duas
+   fases de dispersão, também usado por Valente-Neto et al. na Freshwater Biology com uma rede
+   observada; `data-raw/validation_duraes2016.R`, critérios commitados antes de rodar em
+   c176f7a6; seção no apêndice de replicações). Novas opções em `simulate_individuals()`:
+   `stage_kernels`, `recruit_survival`, `recruit_mortality` e `fecundity_draw = "fixed"`
+   (padrões idênticos aos de antes, sorteio a sorteio). Rede de 30 sítios de `river_network()`
+   (5 confluências), 200 réplicas por cenário. D1 9/9 e D2 3/3 passaram. D3: 3 de 6; (a), (b) e
+   (e) passaram; (c) falhou por pouco (0,031 contra 0,029); (d) falhou (nicho no gradiente todo
+   plano com dispersão forte, -0,001); (f) falhou só no nicho de cabeceira (4,67 contra 4,86).
+   Leitura não testada: a dispersão forte apaga o efeito da conectividade também sob nicho.
+   Falta, se houver interesse: a rede e os dados de campo de Valente-Neto et al.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.

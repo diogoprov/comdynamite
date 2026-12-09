@@ -19,7 +19,8 @@ simulate_individuals(
   env_time = NULL,
   omega_scale = NULL,
   env_var_scale = NULL,
-  canalization = NULL
+  canalization = NULL,
+  stage_kernels = NULL
 )
 }
 \arguments{
@@ -41,7 +42,8 @@ species absent from
 
 \item{dispersal}{Probability that an offspring is born or settles in a site other than
 that of its mother (\eqn{m}{m} above): one number between 0 and 1, or one per species in
-the order of \code{traits}.}
+the order of \code{traits}. Not used for the offspring with an \code{offspring} kernel in
+\code{stage_kernels}.}
 
 \item{n_steps}{Number of time steps, one whole number, 1 or more.}
 
@@ -97,14 +99,23 @@ from the environment of the site that development removes. With several axes, on
 matrix for every axis, or a list with one matrix per axis, named with the axes (or an
 array of sites x steps x axes). \code{NULL} (the default) for none. See the section
 Canalization.}
+
+\item{stage_kernels}{With \code{selection = "fecundity"}, optional kernels of the stages of the
+life cycle: \code{NULL} (the default) for none, or a list with \code{adult}, \code{offspring} or both,
+each a numeric matrix of sites x sites, finite and without negative values, whose rows
+sum to 1 (within 1e-8); the diagonal is the probability of staying. With \code{adult}, every
+adult draws its site from the row of the site it is in before it reproduces; with
+\code{offspring}, every offspring draws its site from the row of the site of its mother, in
+place of \code{dispersal} and of the kernel of the landscape. See the section Stage kernels
+and survival after recruitment.}
 }
 \value{
 An \code{mc_sim} object, as from \code{\link[=simulate_metacommunity]{simulate_metacommunity()}}: a list with \code{abundance}
 (sites x species at the last step), \code{history} (sites x species x recorded steps, or \code{NULL}
 without \code{record_steps}), \code{record_steps}, \code{n_steps}, the \code{landscape}, \code{traits}, \code{dispersal},
 \code{disturbance} and \code{control} used, the \code{microsites} as given, \code{omega_scale},
-\code{env_var_scale} and \code{canalization} when they were given, \code{tree} when the traits carry
-one, and
+\code{env_var_scale}, \code{canalization} and \code{stage_kernels} when they were given, \code{tree} when the
+traits carry one, and
 \itemize{
 \item \code{evolution}: a list with the mean breeding value of each population at the last step
 (\code{genetic}) and at \code{record_steps} (\code{history}), the variance of the breeding values among
@@ -128,8 +139,9 @@ the previous record, of the number of \code{steps}, the \code{individuals} and t
 sites at the end of each step, the \code{adults} that could reproduce, the \code{recruits}, the
 \code{immigrants} (recruits whose mother was in another site) and the \code{extinctions} (sites
 disturbed); with selection on survival, also \code{occupied_adults} (sites with survivors)
-and \code{deaths}; with selection on fecundity, also \code{offspring}. \code{NULL} without
-\code{record_steps};
+and \code{deaths}; with selection on fecundity, also \code{offspring}, with an \code{adult} kernel
+in \code{stage_kernels} \code{adults_moved}, and with survival after recruitment
+\code{recruit_deaths}. \code{NULL} without \code{record_steps};
 \item \code{individuals}: with \code{snapshots = TRUE}, a list with one data frame per recorded step,
 one row per individual, with its \code{id} (an integer that no other individual of the run
 takes), \code{site}, \code{species}, \code{breeding_value}, \code{phenotype} (with \code{canalization}, the
@@ -141,7 +153,8 @@ realised fitness over the next time step: with selection on survival, \code{surv
 of which it is the mother that settle in that step); with selection on fecundity,
 \code{offspring} (its Poisson number of offspring) and \code{recruits} (those of them that win a
 microsite, before disturbance; with \code{recruitment = "viability"}, those that survive
-and win one; with \code{"soft_viability"}, those drawn for one). The fitness is \code{NA} at the last step. The last column,
+and win one; with \code{"soft_viability"}, those drawn for one; with survival after
+recruitment, those that also survive it). The fitness is \code{NA} at the last step. The last column,
 \code{natal_site}, is the site in which the individual was born: that of its mother (with
 selection on survival, of her microsite; with selection on fecundity, hers at
 reproduction, before the dispersal of the offspring), and its own for a founder, so
@@ -334,6 +347,82 @@ being then taken with equal probabilities, so that the count of recruits holds. 
 fathers, the snapshots and the factors by site and step are those of \code{"viability"}; in
 the snapshots, \code{recruits} are the offspring of an individual that were drawn for a
 microsite.
+}
+
+\section{Stage kernels and survival after recruitment}{
+
+With \code{selection = "fecundity"}, three settings add stages to the life cycle above, so that
+it can be that of organisms whose adults and offspring move in different ways, such as
+the stream insects of Durães et al. (2016), in which adults fly along the channel,
+lay a fixed number of eggs and die, the larvae drift, compete for the microsites of the
+patch they reach, and the recruits then pass an environmental filter and a mortality that
+does not depend on the species.
+
+\strong{Stage kernels.} \code{stage_kernels} is a list with the matrices \code{adult}, \code{offspring} or
+both, of sites x sites, in which row \eqn{i}{i} holds the probabilities that an individual
+of site \eqn{i}{i} goes to each site. Unlike the kernel of the landscape, whose diagonal
+is zero, the diagonal is the probability of staying, so that an asymmetric kernel that
+includes the site of origin can be given as it is.
+\itemize{
+\item \code{adult}: at the start of each step, before reproduction, every adult draws its site
+from the row of the site it is in. It reproduces there: its fecundity (with
+\code{recruitment = "lottery"}) follows its phenotype in the environment of the site it
+reached, all its offspring start from that site, which is their \code{natal_site}, and with
+sexual inheritance mating follows the move, the father being drawn among the adults of
+the species that are in that site after the move. An adult keeps the environmental
+deviation, the plastic part and the canalization with which it developed; with
+\code{plasticity = "labile"} the last two follow the site it reached. Adults are not limited by
+the \code{microsites}, which limit the recruits only, so that a site can hold more adults
+than microsites between the move and reproduction. The site of an individual in a
+snapshot is the one in which it recruited, before this move.
+\item \code{offspring}: every offspring draws its site from the row of the site of its mother,
+in place of step 2 above: \code{dispersal} and the kernel of the landscape are then not
+used for the offspring. The \code{immigrants} of \code{demography} are still the recruits whose
+mother reproduced in another site.
+}
+
+As with \code{dispersal}, an individual drawn to a site that \code{pool_from} has not yet opened
+to its species stays where it is. With \code{adult}, \code{demography} has the column
+\code{adults_moved}, the adults that changed site.
+
+\strong{Fixed fecundity.} With \code{fecundity_draw = "fixed"} in \code{\link[=individual_control]{individual_control()}}, an adult
+with an expected number of offspring \eqn{w}{w} leaves the whole part of \eqn{w}{w},
+plus one with probability equal to its fractional part, in place of a Poisson number.
+With \code{recruitment = "viability"} or \code{"soft_viability"}, \eqn{w}{w} is \code{r_max}, so that a
+whole \code{r_max} gives every adult exactly that number of offspring. With
+\code{recruitment = "lottery"}, \eqn{w = r_{max} f(z, E)}{w = r_max f(z, E)} is seldom whole,
+and the rule keeps its mean with the least variance that whole numbers allow.
+
+\strong{Survival after recruitment.} With \code{recruit_survival = TRUE} or \code{recruit_mortality}
+above 0 in \code{\link[=individual_control]{individual_control()}}, once the microsites of a site are filled each recruit
+survives, independently of the others, with probability
+\eqn{f(z, E_j) (1 - K)}{f(z, E_j) (1 - K)}, with \eqn{f(z, E_j)}{f(z, E_j)} the fitness
+of its phenotype in its site at that step (1 without \code{recruit_survival}) and
+\eqn{K}{K} the \code{recruit_mortality}. The two are one draw, so that neither comes first.
+The microsites of those that die stay empty until the next step (hard selection after
+recruitment) and the survivors are the adults of the next step. This comes after the
+lottery and before disturbance, with any \code{recruitment}: after \code{"soft_viability"} it is
+the competition for space weighted by fitness followed by the environmental filter of
+Durães et al. (2016); after \code{"lottery"} selection acts on the fecundity of the
+parents and on the survival of their offspring; after \code{"viability"} an offspring is
+selected twice with the same function. With genetic variance this survival is viability
+selection on the recruits, so that the individuals recorded have been selected in their
+own generation, as with \code{recruitment = "viability"}. In \code{demography}, \code{recruits} and
+\code{immigrants} then count the survivors, and the column \code{recruit_deaths} those that won a
+microsite and died; in the snapshots, \code{recruits} are the offspring of an individual
+that won a microsite and survived.
+
+The cycle of Durães et al. (2016) is \code{stage_kernels} with both kernels,
+\code{inheritance = "clonal"}, \code{fecundity_draw = "fixed"} with \code{r_max} = 10,
+\code{recruitment = "soft_viability"}, \code{recruit_survival = TRUE} and their \eqn{K}{K} as
+\code{recruit_mortality}, without genetic or environmental variance. One difference remains:
+their microsites are filled with the probabilities
+\eqn{f n / \sum f n}{f n / sum(f n)} of the species, while here the recruits are drawn
+without replacement among the offspring that arrived, with the same weights, which is
+the same when the offspring are many for each microsite.
+
+With \code{selection = "survival"} these settings stop: its life cycle has no separate
+stages.
 }
 
 \section{Inheritance}{
@@ -641,6 +730,26 @@ sim3 <- simulate_individuals(
   control = individual_control(selection = "fecundity", microsites = 40,
                                plasticity = "labile"))
 round(sim3$evolution$genetic["site1", "sp1", ], 1)
+# stages with their own kernels on a line of four sites: adults go up one site with
+# probability 0.5, offspring go down one site with probability 0.3; every adult leaves
+# exactly 5 offspring, and a recruit survives with probability 0.8 f(z, E)
+line <- landscape_matrix(1 - diag(4), env = c(40, 45, 55, 60))
+up <- diag(4) * 0.5
+up[cbind(2:4, 1:3)] <- 0.5
+up[1, 1] <- 1
+down <- diag(4) * 0.7
+down[cbind(1:3, 2:4)] <- 0.3
+down[4, 4] <- 1
+start <- cbind(sp1 = c(20, 20, 0, 0), sp2 = c(0, 0, 20, 20))
+sim4 <- simulate_individuals(
+  line, traits, start, n_steps = 30, record_steps = 30,
+  stage_kernels = list(adult = up, offspring = down),
+  control = individual_control(selection = "fecundity", inheritance = "clonal",
+                               microsites = 40, recruitment = "soft_viability",
+                               fecundity_draw = "fixed", recruit_survival = TRUE,
+                               recruit_mortality = 0.2))
+sim4$abundance
+sim4$demography
 }
 \references{
 Leibold, M. A., Urban, M. C., De Meester, L., Klausmeier, C. A., & Vanoverbeke, J.
@@ -660,6 +769,11 @@ Efraimidis, P. S., & Spirakis, P. G. (2006). Weighted random sampling with a res
 
 Lande, R., & Arnold, S. J. (1983). The measurement of selection on correlated characters.
 \emph{Evolution}, 37, 1210--1226. \doi{10.1111/j.1558-5646.1983.tb00236.x}
+
+Durães, L., Roque, F. O., Siqueira, T., Santos, A. M., Borges, M. A., & Rezende, R. S.
+(2016). Simulating the role of connectivity in shaping stream insect metacommunities
+under colonization cycle dynamics. \emph{Ecological Modelling}, 334, 19--26.
+\doi{10.1016/j.ecolmodel.2016.04.020}
 }
 \seealso{
 \code{\link[=individual_control]{individual_control()}} for the life cycle and \code{\link[=evolution_control]{evolution_control()}} for the

@@ -15,7 +15,10 @@ individual_control(
   omega = NULL,
   snapshots = FALSE,
   plasticity = c("developmental", "labile", "natal"),
-  recruitment = c("lottery", "viability", "soft_viability")
+  recruitment = c("lottery", "viability", "soft_viability"),
+  recruit_survival = FALSE,
+  recruit_mortality = 0,
+  fecundity_draw = c("poisson", "fixed")
 )
 }
 \arguments{
@@ -90,6 +93,26 @@ microsites whatever their phenotypes (soft selection), where \code{"viability"} 
 microsites empty when few offspring survive (hard selection). With
 \code{selection = "survival"}, \code{"viability"} and \code{"soft_viability"} stop. See the section
 Selection on fecundity of \code{\link[=simulate_individuals]{simulate_individuals()}}.}
+
+\item{recruit_survival}{With \code{selection = "fecundity"}, should each recruit, once the
+microsites are filled, survive with probability \eqn{f(z, E)}{f(z, E)} of its phenotype
+in its site? \code{TRUE} or \code{FALSE} (the default). The microsites of those that die stay
+empty (hard selection after recruitment) and the survivors are the adults of the next
+step. With any \code{recruitment}; with \code{selection = "survival"}, \code{TRUE} stops. See the
+section Stage kernels and survival after recruitment of \code{\link[=simulate_individuals]{simulate_individuals()}}.}
+
+\item{recruit_mortality}{With \code{selection = "fecundity"}, the probability that a recruit
+dies after the microsites are filled whatever its phenotype: one number from 0 (the
+default, for none) and less than 1. With \code{recruit_survival}, a recruit survives with
+the product of the two probabilities. It is apart from \code{mortality}, which is that of
+\code{selection = "survival"}; with that selection, a value above 0 stops.}
+
+\item{fecundity_draw}{With \code{selection = "fecundity"}, how the number of offspring of an
+adult is drawn from its expected number \eqn{w}{w} (\code{r_max} times its fitness with
+\code{recruitment = "lottery"}, \code{r_max} otherwise): \code{"poisson"} (the default), a Poisson
+number with mean \eqn{w}{w}; or \code{"fixed"}, the whole part of \eqn{w}{w} plus one with
+probability equal to its fractional part, which is exactly \eqn{w}{w} when it is whole.
+With \code{selection = "survival"}, \code{"fixed"} stops.}
 }
 \value{
 A list of class \code{individual_control} with the settings, to pass as \code{control}.
@@ -105,6 +128,10 @@ individual_control()
 individual_control(selection = "fecundity", inheritance = "clonal", microsites = 100)
 individual_control(selection = "fecundity", recruitment = "viability")
 individual_control(selection = "fecundity", recruitment = "soft_viability")
+# every adult leaves exactly `r_max` offspring; a recruit survives with 0.2 f(z, E)
+individual_control(selection = "fecundity", recruitment = "soft_viability",
+                   fecundity_draw = "fixed", recruit_survival = TRUE,
+                   recruit_mortality = 0.8)
 # a capacity for each of three sites
 individual_control(capacity = c(100, 200, 400))
 }
