@@ -1,5 +1,15 @@
 # comdynamite (development version)
 
+- `individual_control()` gains `microsite_draw`. With `recruitment = "soft_viability"`,
+  `"with_replacement"` fills each microsite of a site with more offspring than microsites
+  by an independent draw weighted by fitness, so that the recruits of a species follow the
+  multinomial of the lottery of Durães et al. (2016). The default, `"without_replacement"`,
+  gives the runs of before. In the comparison with their published code
+  (`data-raw/equivalence_duraes2016.R`), the draw without replacement raised local richness
+  by up to a third of a species; with `"with_replacement"`, the runs agree with theirs
+  within Monte Carlo error. The appendix of "Replications" reports this comparison and D3
+  rerun on the network and kernels of their code (four or five of six criteria).
+
 - `simulate_individuals()` gains `stage_kernels`, for the life cycle with selection on
   fecundity: a list with the matrices `adult`, `offspring` or both, of sites x sites, whose
   rows sum to 1 and whose diagonal is the probability of staying. With `adult`, every adult

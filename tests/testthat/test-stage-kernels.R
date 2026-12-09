@@ -167,6 +167,85 @@ test_that("SK0: the defaults given by name are the run without them, bit for bit
   expect_output(print(old), "selection on fecundity")
 })
 
+test_that("`microsite_draw` is checked and kept, and its default is the run of before", {
+  expect_error(sk_fec(microsite_draw = "with_replacement"),
+               "`microsite_draw = \"with_replacement\"` needs `recruitment = \"soft_viability\"`")
+  expect_error(sk_fec(recruitment = "soft_viability", microsite_draw = "both"),
+               "should be one of")
+  expect_identical(individual_control()$microsite_draw, "without_replacement")
+  ctl <- sk_fec(recruitment = "soft_viability", microsite_draw = "with_replacement")
+  expect_identical(ctl$microsite_draw, "with_replacement")
+  expect_output(print(ctl), "weighted by the fitness of the offspring, with replacement")
+  shown <- utils::capture.output(print(sk_fec(recruitment = "soft_viability")))
+  expect_false(any(grepl("with replacement", shown)))
+  # the default given by name, and a control saved before the setting existed
+  base <- sk_run(sk_fec(snapshots = TRUE, recruitment = "soft_viability"))
+  named <- sk_run(sk_fec(snapshots = TRUE, recruitment = "soft_viability",
+                         microsite_draw = "without_replacement"))
+  expect_identical(named, base)
+  old <- sk_fec(snapshots = TRUE, recruitment = "soft_viability")
+  old <- structure(unclass(old)[setdiff(names(old), "microsite_draw")],
+                   class = "individual_control")
+  expect_identical(sk_digest(sk_run(old)),
+                   sk_digest(sk_run(sk_fec(snapshots = TRUE, recruitment = "soft_viability"))))
+})
+
+test_that("the draw with replacement gives the multinomial of the species", {
+  # one site, two neutral species with fitness 1 and 0.25 there: 30 and 10 adults leave
+  # 300 and 100 offspring for 100 microsites, so that the recruits of sp1 are binomial with
+  # p = 300 / (300 + 0.25 x 100) = 12 / 13 with replacement, and the site is full
+  ls <- landscape_implicit(2, env_range = c(0, 1))
+  ls$env <- c(0, 0)
+  sp <- c("sp1", "sp2")
+  traits <- data.frame(optimum = c(0, 1), sigma = c(Inf, 1 / sqrt(2 * log(4))),
+                       r_max = 10, row.names = sp)
+  init <- rbind(c(30, 10), c(0, 0))
+  colnames(init) <- sp
+  stay <- diag(2)
+  run <- function(draw) {
+    ctl <- individual_control(selection = "fecundity", inheritance = "clonal",
+                              microsites = 100, recruitment = "soft_viability",
+                              fecundity_draw = "fixed", microsite_draw = draw)
+    vapply(seq_len(400), function(i) {
+      sim <- simulate_individuals(ls, traits, init, n_steps = 1, control = ctl,
+                                  stage_kernels = list(adult = stay, offspring = stay))
+      sim$abundance[1, ]
+    }, numeric(2))
+  }
+  set.seed(11)
+  got <- run("with_replacement")
+  expect_true(all(colSums(got) == 100))
+  p <- 12 / 13
+  expect_lt(abs(mean(got[1, ]) - 100 * p), 4 * sqrt(100 * p * (1 - p) / 400))
+  # binomial variance with replacement; without replacement it is smaller
+  expect_gt(stats::var(got[1, ]), 0.6 * 100 * p * (1 - p))
+  set.seed(11)
+  without <- run("without_replacement")
+  expect_lt(stats::var(without[1, ]), stats::var(got[1, ]))
+  # a site with no more offspring than microsites keeps them all
+  set.seed(3)
+  small <- simulate_individuals(ls, traits, `colnames<-`(rbind(c(3, 2), c(0, 0)), sp), n_steps = 1,
+                                stage_kernels = list(adult = stay, offspring = stay),
+                                control = individual_control(
+                                  selection = "fecundity", inheritance = "clonal",
+                                  microsites = 100, recruitment = "soft_viability",
+                                  fecundity_draw = "fixed",
+                                  microsite_draw = "with_replacement"))
+  expect_identical(as.numeric(small$abundance[1, ]), c(30, 20))
+  # fitness that underflows to 0 for every offspring of the site: equal weights, site full
+  far <- data.frame(optimum = c(1e3, 2e3), sigma = 1e-3, r_max = 10, row.names = sp)
+  set.seed(5)
+  zero <- simulate_individuals(ls, far, init, n_steps = 1,
+                               stage_kernels = list(adult = stay, offspring = stay),
+                               control = individual_control(
+                                 selection = "fecundity", inheritance = "clonal",
+                                 microsites = 100, recruitment = "soft_viability",
+                                 fecundity_draw = "fixed",
+                                 microsite_draw = "with_replacement"))
+  expect_equal(sum(zero$abundance[1, ]), 100)
+  expect_true(all(zero$abundance[1, ] > 0))
+})
+
 test_that("identity kernels keep every adult and every offspring at home", {
   cs <- sk_case()
   # each species starts in its sites only, and no kernel takes it elsewhere

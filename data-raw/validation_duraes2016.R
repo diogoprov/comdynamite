@@ -72,11 +72,44 @@
 #   text supports, since their claim for Fig. 6A does not separate the dispersal levels; it is
 #   still reported as a failure. Our network has 5 confluences, and theirs is not available.
 #
+# Post hoc (2026-12-09), D3 on their network (THEIR_NETWORK = TRUE). The code of the model,
+# archived with Valente-Neto et al. (Freshwater Biology, doi 10.1111/fwb.13050, Supporting
+# Information S2, no license, read and run from the user's disk and never copied here),
+# became available after the run above. It holds their hypothetical 30-node network, the
+# environment of its nodes (1.4 at the outlet to 0.1 at the four headwaters), and kernels
+# unlike our reading: adults exp(-a d) in both directions with a = 0.01 (high dispersal,
+# here "strong") and 0.5 (low, here "weak"), larvae exp(-10 d) downstream and exp(-d)
+# elsewhere. data-raw/equivalence_duraes2016.R showed that simulate_individuals() with
+# microsite_draw = "with_replacement" reproduces their code (strict R0 passed). D3 is rerun
+# with their network, environment and kernels, that draw, and closeness from their
+# distances; the criteria (a) to (f) are unchanged. Optima: uniform on the range of their
+# environment (whole gradient) or on its lowest 30% (headwaters). Niche breadth 0.3 as in
+# the article (Table 1), and 0.7 as in their code, both reported. The first run is not
+# replaced.
+#
+# Results of the post hoc run (2026-12-09; slope [95% CI], mean richness; strong / weak):
+#   niche breadth 0.3: (a) passed 0.036 [0.032, 0.041]; (b) passed, interaction 0.023;
+#     (c) failed, 0.014 against 0.25 x 0.036 = 0.009; (d) passed, 0.229 and 0.200; (e)
+#     passed, interactions -0.348 and -0.268; (f) failed, whole gradient 5.177 / 5.180,
+#     headwaters 7.09 / 7.33. Four of six.
+#   niche breadth 0.7: (a) passed 0.036; (b) passed, 0.027; (c) passed, 0.008 against 0.009;
+#     (d) passed, 0.128 and 0.030; (e) passed, -0.127 and -0.031; (f) failed, whole gradient
+#     6.98 / 8.19. Five of six.
+#   The failure of (d) on our network seems to come from our reading of the kernels (a
+#   nearly flat "strong" kernel); (f) fails with their own network and kernels, so the
+#   higher richness with strong dispersal of their Fig. 5 does not hold in every niche
+#   scenario of the model as coded (interpretation, not tested). Their larval kernel sends
+#   almost no larvae downstream (from node 6: 42% stay, 58% go upstream).
+#
 # Run from the root of the package: Rscript data-raw/validation_duraes2016.R
 # The results are saved in data-raw/validation_duraes2016.rds.
 
 # Settings ----
-out_file <- "data-raw/validation_duraes2016.rds"
+their_network <- identical(Sys.getenv("THEIR_NETWORK"), "TRUE")
+their_file <- Sys.getenv("DURAES_SCRIPT",
+                         "~/Downloads/fwb13050-sup-0002-simulation_function.r")
+out_file <- if (their_network) "data-raw/validation_duraes2016_theirnet.rds" else
+  "data-raw/validation_duraes2016.rds"
 seed <- 20161  # one seed for the whole study
 n_sites <- 30
 n_species <- 10
@@ -107,17 +140,43 @@ make_network <- function() {
     k / rowSums(k)
   }
   dist <- as.matrix(land$dist)
-  list(land = land, v = v, confluence = n_up >= 2,
+  list(land = land, v = v, confluence = n_up >= 2, env_range = c(0, 1),
        closeness = 1 / rowSums(dist),
        offspring = kern(1, 0.25),
        adult = list(weak = kern(0.25, 1), strong = kern(10000, 2500)))
 }
 
-duraes_control <- function(omega, K, microsites = J, survival = TRUE) {
+duraes_control <- function(omega, K, microsites = J, survival = TRUE,
+                           draw = "without_replacement") {
   individual_control(selection = "fecundity", inheritance = "clonal",
                      microsites = microsites, recruitment = "soft_viability",
                      fecundity_draw = "fixed", recruit_survival = survival,
-                     recruit_mortality = K, omega = omega)
+                     recruit_mortality = K, omega = omega, microsite_draw = draw)
+}
+
+# their network, environment and kernels, read from their file at run time (post hoc)
+read_their_network <- function() {
+  src <- readLines(path.expand(their_file), encoding = "latin1", warn = FALSE)
+  e <- new.env()
+  stop_at <- grep("^#Larval colonization probability", src) - 1
+  kernels <- function(alpha, beta) {
+    e$phi.a <- 0.5
+    e$alpha.a <- alpha
+    e$beta.a <- beta
+    i <- grep("^##Dispersal probability between patches", src)
+    j <- grep("^##Dispersion function", src) - 1
+    eval(parse(text = src[i:j]), envir = e)
+    k <- t(e$Pda)  # their column = source; our row = source
+    k / rowSums(k)
+  }
+  suppressWarnings(suppressMessages(eval(parse(text = src[seq_len(stop_at)]), envir = e)))
+  np <- e$np
+  env <- e$env[seq_len(np)]  # one value more than nodes in their vector; they use 1..np
+  adult <- list(weak = kernels(0.5, -0.5), strong = kernels(0.01, -0.01))
+  offspring <- t(e$Pdl) / rowSums(t(e$Pdl))
+  land <- landscape_matrix(adult$weak, env = env, dist = e$d)
+  list(land = land, v = env, confluence = NULL, env_range = range(env),
+       closeness = 1 / rowSums(e$d), offspring = offspring, adult = adult)
 }
 
 species_names <- paste0("sp", seq_len(n_species))
@@ -182,20 +241,22 @@ scenarios <- expand.grid(dispersal = c("weak", "strong"),
                          assembly = c("dispersal", "niche_whole", "niche_headwater"),
                          stringsAsFactors = FALSE)
 
-run_scenario <- function(nw, assembly, dispersal) {
-  omega <- if (assembly == "dispersal") 1000 else 0.3
+run_scenario <- function(nw, assembly, dispersal, niche_sigma = 0.3,
+                         draw = "without_replacement") {
+  omega <- if (assembly == "dispersal") 1000 else niche_sigma
   K <- if (assembly == "dispersal") 0.8 else 0
-  upper <- if (assembly == "niche_headwater") 0.3 else 1
+  lo <- nw$env_range[1]
+  upper <- lo + diff(nw$env_range) * (if (assembly == "niche_headwater") 0.3 else 1)
   rows <- vector("list", n_reps)
   for (r in seq_len(n_reps)) {
-    traits <- data.frame(optimum = stats::runif(n_species, 0, upper), sigma = omega,
+    traits <- data.frame(optimum = stats::runif(n_species, lo, upper), sigma = omega,
                          r_max = N, row.names = species_names)
     init <- t(stats::rmultinom(n_sites, J, rep(1, n_species)))
     dimnames(init) <- list(rownames(nw$land$env), species_names)
     sim <- simulate_individuals(nw$land, traits, init, n_steps = n_steps,
                                 stage_kernels = list(adult = nw$adult[[dispersal]],
                                                      offspring = nw$offspring),
-                                control = duraes_control(omega, K))
+                                control = duraes_control(omega, K, draw = draw))
     rows[[r]] <- data.frame(rep = r, site = seq_len(n_sites),
                             richness = rowSums(sim$abundance > 0),
                             abundance = rowSums(sim$abundance))
@@ -251,7 +312,30 @@ judge_d3 <- function(res) {
        interaction_e = stats::setNames(int_e, c("weak", "strong")), criteria = crit)
 }
 
-if (sys.nframe() == 0) {
+if (sys.nframe() == 0 && their_network) {
+  devtools::load_all(quiet = TRUE)
+  options(comdynamite.cite = FALSE)
+  stopifnot(file.exists(path.expand(their_file)))
+  set.seed(seed + 1)
+  nw <- read_their_network()
+  out <- lapply(c(0.3, 0.7), function(ns) {
+    res <- do.call(rbind, lapply(seq_len(nrow(scenarios)), function(i) {
+      stamp("D3 (their network, sigma ", ns, "): ", scenarios$assembly[i], ", ",
+            scenarios$dispersal[i], " dispersal")
+      run_scenario(nw, scenarios$assembly[i], scenarios$dispersal[i], niche_sigma = ns,
+                   draw = "with_replacement")
+    }))
+    d3 <- judge_d3(res)
+    print(d3$slopes)
+    print(d3$criteria)
+    list(niche_sigma = ns, d3 = d3, richness = res)
+  })
+  tmp <- paste0(out_file, ".tmp")
+  saveRDS(list(network = nw[c("v", "closeness")], runs = out, seed = seed + 1,
+               date = Sys.time()), tmp)
+  file.rename(tmp, out_file)
+  stamp("saved ", out_file)
+} else if (sys.nframe() == 0) {
   devtools::load_all(quiet = TRUE)
   set.seed(seed)
   nw <- make_network()

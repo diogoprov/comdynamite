@@ -1090,6 +1090,16 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    plano com dispersão forte, -0,001); (f) falhou só no nicho de cabeceira (4,67 contra 4,86).
    Leitura não testada: a dispersão forte apaga o efeito da conectividade também sob nicho.
    Falta, se houver interesse: a rede e os dados de campo de Valente-Neto et al.
+2zzi. **Equivalência com o código publicado de Durães et al. (2016), feita em 2026-12-09**
+   (após 2zzh; código no SI de Valente-Neto et al. 2018, sem licença, lido e rodado do disco
+   do usuário, nunca copiado; `data-raw/equivalence_duraes2016.R`, critérios em 4a547a35).
+   R0 com nosso sorteio sem reposição falhou (riqueza 45,9% dentro, +0,07 a +0,35 espécie;
+   abundância 94,4%). Post hoc 1 (o sorteio deles trocado por sem reposição, 89bd985d):
+   tudo passou. Nova opção `individual_control(microsite_draw = "with_replacement")`; post
+   hoc 2, estrito (956d78ef): tudo passou (100%, 99,6%, 9/9). D3 refeito na rede, ambiente e
+   kernels do código deles (post hoc, `THEIR_NETWORK=TRUE`): 4/6 com amplitude 0,3 e 5/6 com
+   0,7; (d) passa, (f) falha nas duas. O kernel larval do código deles quase não manda larvas
+   rio abaixo. Falta: os dados de campo de Valente-Neto et al. (não estão no SI).
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.
