@@ -235,11 +235,16 @@
 #' The cycle of Durães et al. (2016) is `stage_kernels` with both kernels,
 #' `inheritance = "clonal"`, `fecundity_draw = "fixed"` with `r_max` = 10,
 #' `recruitment = "soft_viability"`, `recruit_survival = TRUE` and their \eqn{K}{K} as
-#' `recruit_mortality`, without genetic or environmental variance. One difference remains:
-#' their microsites are filled with the probabilities
-#' \eqn{f n / \sum f n}{f n / sum(f n)} of the species, while here the recruits are drawn
-#' without replacement among the offspring that arrived, with the same weights, which is
-#' the same when the offspring are many for each microsite.
+#' `recruit_mortality`, without genetic or environmental variance, and
+#' `microsite_draw = "with_replacement"`. Their microsites are filled by a multinomial draw
+#' with the probabilities \eqn{f n / \sum f n}{f n / sum(f n)} of the species, which is
+#' an independent draw for each microsite among the offspring that arrived, weighted by
+#' \eqn{f}{f}; a site with no more offspring than microsites keeps them all. The default
+#' draw without replacement gives each offspring at most one microsite, which spreads the
+#' recruits more evenly among species when there are few offspring for each microsite (with
+#' about two per microsite, local richness rose by up to a third of a species in the
+#' comparison with their code). With genetic variance, an offspring drawn more than once
+#' leaves identical recruits.
 #'
 #' With `selection = "survival"` these settings stop: its life cycle has no separate
 #' stages.
@@ -807,6 +812,14 @@ simulate_individuals <- function(landscape, traits, initial, dispersal = 0.01, n
 #'   number with mean \eqn{w}{w}; or `"fixed"`, the whole part of \eqn{w}{w} plus one with
 #'   probability equal to its fractional part, which is exactly \eqn{w}{w} when it is whole.
 #'   With `selection = "survival"`, `"fixed"` stops.
+#' @param microsite_draw With `recruitment = "soft_viability"`, how the microsites of a site
+#'   with more offspring than microsites are filled: `"without_replacement"` (the default),
+#'   a draw weighted by \eqn{f(z, E)}{f(z, E)} among the offspring, each taking at most one
+#'   microsite; or `"with_replacement"`, an independent weighted draw for each microsite, so
+#'   that an offspring can take several and leaves as many identical recruits, as in the
+#'   lottery of Durães et al. (2016). With another `recruitment`, `"with_replacement"`
+#'   stops. See the section Stage kernels and survival after recruitment of
+#'   [simulate_individuals()].
 #' @return A list of class `individual_control` with the settings, to pass as `control`.
 #' @references Leibold, M. A., Urban, M. C., De Meester, L., Klausmeier, C. A., & Vanoverbeke, J.
 #'   (2019). Regional neutrality evolves through local adaptive niche evolution.
@@ -832,12 +845,18 @@ individual_control <- function(selection = c("survival", "fecundity"),
                                plasticity = c("developmental", "labile", "natal"),
                                recruitment = c("lottery", "viability", "soft_viability"),
                                recruit_survival = FALSE, recruit_mortality = 0,
-                               fecundity_draw = c("poisson", "fixed")) {
+                               fecundity_draw = c("poisson", "fixed"),
+                               microsite_draw = c("without_replacement", "with_replacement")) {
   selection <- match.arg(selection)
   inheritance <- match.arg(inheritance)
   plasticity <- match.arg(plasticity)
   recruitment <- match.arg(recruitment)
   fecundity_draw <- match.arg(fecundity_draw)
+  microsite_draw <- match.arg(microsite_draw)
+  if (microsite_draw != "without_replacement" && recruitment != "soft_viability") {
+    stop("`microsite_draw = \"with_replacement\"` needs `recruitment = \"soft_viability\"`: ",
+         "it is the draw of that lottery", call. = FALSE)
+  }
   check_flag(recruit_survival, "recruit_survival")
   check_number(recruit_mortality, "recruit_mortality", lower = 0, upper = 1,
                open = c(FALSE, TRUE))
@@ -903,7 +922,7 @@ individual_control <- function(selection = c("survival", "fecundity"),
                  mortality = mortality, microsite_sd = microsite_sd, omega = if (!is.null(omega)) unname(omega),
                  snapshots = snapshots, plasticity = plasticity, recruitment = recruitment,
                  recruit_survival = recruit_survival, recruit_mortality = recruit_mortality,
-                 fecundity_draw = fecundity_draw),
+                 fecundity_draw = fecundity_draw, microsite_draw = microsite_draw),
             class = "individual_control")
 }
 
@@ -926,7 +945,9 @@ print.individual_control <- function(x, ...) {
   }
   if (identical(x$recruitment, "soft_viability")) {
     cat("soft viability selection at recruitment: neutral fecundity, microsites filled by ",
-        "a draw weighted by the fitness of the offspring\n", sep = "")
+        "a draw weighted by the fitness of the offspring",
+        if (identical(x$microsite_draw, "with_replacement")) ", with replacement",
+        "\n", sep = "")
   }
   # a control saved before these settings existed has none of them
   if (identical(x$fecundity_draw, "fixed")) {
@@ -1739,6 +1760,8 @@ individuals_fecundity <- function(st) {
   # soft viability selection: neutral fecundity too, but every offspring is made and the
   # microsites are filled by a draw weighted by the fitness of the offspring
   soft <- individuals_soft_viability(st$control)
+  # its draw with replacement (a control saved before this setting existed has none)
+  soft_replace <- soft && identical(st$control$microsite_draw, "with_replacement")
   # the share of the offspring of each site that survived at the last step, which sizes the
   # batches of offspring made at the next (1 at the start: the first batch is `cap`)
   if (viability) survived <- rep(1, m)
@@ -2033,10 +2056,27 @@ individuals_fecundity <- function(st) {
         # has an infinite key: it recruits only when the offspring of positive fitness of
         # its site do not fill the microsites, and those of fitness 0 are then taken in the
         # random order of their X, so that the microsites are filled all the same
-        draw <- -log(stats::runif(n_off))
-        ord <- order(dest, draw / c_fit, draw)
-        rank <- seq_len(n_off) - rep.int(cumsum(present) - present, present)
-        winner <- ord[rank <= rep.int(cap, present)]
+        if (soft_replace) {
+          # with replacement: a site with more offspring than microsites fills each of them
+          # by an independent draw weighted by f, so that an offspring can take several
+          # (its copies are identical recruits) and the recruits of a species follow the
+          # multinomial f n / sum(f n) of Duraes et al. (2016); a site with no more
+          # offspring than microsites keeps them all. Fitness 0 everywhere in a site: equal
+          # weights
+          by_dest <- split(seq_len(n_off), factor(dest, levels = seq_len(m)))
+          winner <- unlist(lapply(seq_len(m), function(j) {
+            idx <- by_dest[[j]]
+            if (length(idx) <= cap[j]) return(idx)
+            w <- c_fit[idx]
+            if (!any(w > 0)) w <- NULL
+            idx[sample.int(length(idx), cap[j], replace = TRUE, prob = w)]
+          }), use.names = FALSE)
+        } else {
+          draw <- -log(stats::runif(n_off))
+          ord <- order(dest, draw / c_fit, draw)
+          rank <- seq_len(n_off) - rep.int(cumsum(present) - present, present)
+          winner <- ord[rank <= rep.int(cap, present)]
+        }
         mother <- parent[winner]
         n_new <- length(winner)
         new_sp <- c_sp[winner]

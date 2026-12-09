@@ -18,7 +18,8 @@ individual_control(
   recruitment = c("lottery", "viability", "soft_viability"),
   recruit_survival = FALSE,
   recruit_mortality = 0,
-  fecundity_draw = c("poisson", "fixed")
+  fecundity_draw = c("poisson", "fixed"),
+  microsite_draw = c("without_replacement", "with_replacement")
 )
 }
 \arguments{
@@ -113,6 +114,15 @@ adult is drawn from its expected number \eqn{w}{w} (\code{r_max} times its fitne
 number with mean \eqn{w}{w}; or \code{"fixed"}, the whole part of \eqn{w}{w} plus one with
 probability equal to its fractional part, which is exactly \eqn{w}{w} when it is whole.
 With \code{selection = "survival"}, \code{"fixed"} stops.}
+
+\item{microsite_draw}{With \code{recruitment = "soft_viability"}, how the microsites of a site
+with more offspring than microsites are filled: \code{"without_replacement"} (the default),
+a draw weighted by \eqn{f(z, E)}{f(z, E)} among the offspring, each taking at most one
+microsite; or \code{"with_replacement"}, an independent weighted draw for each microsite, so
+that an offspring can take several and leaves as many identical recruits, as in the
+lottery of Durães et al. (2016). With another \code{recruitment}, \code{"with_replacement"}
+stops. See the section Stage kernels and survival after recruitment of
+\code{\link[=simulate_individuals]{simulate_individuals()}}.}
 }
 \value{
 A list of class \code{individual_control} with the settings, to pass as \code{control}.

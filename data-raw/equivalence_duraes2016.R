@@ -45,6 +45,11 @@
 # a weighted draw of J larvae without replacement (sample.int with prob), compared with
 # ours by the same criteria, both sides rerun with new streams (POSTHOC = TRUE).
 #
+# Post hoc 2 (2026-12-09, after the first post hoc passed R0a-c): individual_control()
+# gained microsite_draw = "with_replacement", the lottery of their code. R0 is rerun with
+# their code unchanged and ours with that draw (STRICT = TRUE), by the same criteria, with
+# new streams. This is the equivalence of the published model.
+#
 # Run from the root of the package: Rscript data-raw/equivalence_duraes2016.R
 # Results are saved in data-raw/equivalence_duraes2016.rds.
 
@@ -52,8 +57,11 @@
 their_file <- Sys.getenv("DURAES_SCRIPT",
                          "~/Downloads/fwb13050-sup-0002-simulation_function.r")
 posthoc <- identical(Sys.getenv("POSTHOC"), "TRUE")  # their lottery without replacement
+strict <- identical(Sys.getenv("STRICT"), "TRUE")    # ours with their draw, theirs as is
+stopifnot(!(posthoc && strict))
 out_file <- if (posthoc) "data-raw/equivalence_duraes2016_norep.rds" else
-  "data-raw/equivalence_duraes2016.rds"
+  if (strict) "data-raw/equivalence_duraes2016_strict.rds" else
+    "data-raw/equivalence_duraes2016.rds"
 seed <- 20162   # one seed for the study; L'Ecuyer streams per cell and implementation
 n_reps <- 1000  # replicates per cell and implementation (theirs: 1000)
 workers <- 9    # one cell per worker
@@ -131,7 +139,9 @@ run_ours <- function(sc, reps) {
   ctrl <- individual_control(selection = "fecundity", inheritance = "clonal",
                              microsites = e$J, recruitment = "soft_viability",
                              fecundity_draw = "fixed", recruit_survival = TRUE,
-                             recruit_mortality = e$K, omega = e$sigma)
+                             recruit_mortality = e$K, omega = e$sigma,
+                             microsite_draw = if (strict) "with_replacement" else
+                               "without_replacement")
   rich <- abund <- matrix(NA_real_, reps, np)
   regional <- numeric(reps)
   for (r in seq_len(reps)) {
@@ -187,7 +197,7 @@ if (sys.nframe() == 0) {
   devtools::load_all(quiet = TRUE)
   options(comdynamite.cite = FALSE)
   RNGkind("L'Ecuyer-CMRG")
-  set.seed(if (posthoc) seed + 1 else seed)
+  set.seed(seed + posthoc + 2 * strict)
   streams <- vector("list", 2 * nrow(scenarios))
   s <- .Random.seed
   for (k in seq_along(streams)) {
@@ -219,7 +229,7 @@ if (sys.nframe() == 0) {
   print(r0$regional)
   tmp <- paste0(out_file, ".tmp")
   saveRDS(list(r0 = r0, scenarios = scenarios, n_reps = n_reps, seed = seed,
-               posthoc = posthoc, date = Sys.time()), tmp)
+               posthoc = posthoc, strict = strict, date = Sys.time()), tmp)
   file.rename(tmp, out_file)
   stamp("saved ", out_file)
 }
