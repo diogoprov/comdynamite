@@ -51,6 +51,27 @@
 #         assembly types.
 # Everything is reported, failures included.
 #
+# Results (run 2026-12-08; criteria unchanged after the run):
+#   D1 passed, 9 of 9 (e.g. K = 0.8: 17.53 expected and 17.34 observed survivors, se 0.16).
+#   D2 passed, 3 of 3 (p = 0.75, 0.96, 0.47; chisq.test warned of small expected counts in the
+#       pooled cell of two source sites).
+#   D3, slope of richness on standardised closeness (95% CI) and mean richness at step 10:
+#       dispersal assembly, weak         0.115 [0.110, 0.121]    6.56
+#       dispersal assembly, strong       0.031 [0.027, 0.035]    7.66
+#       niche, whole gradient, weak      0.092 [0.083, 0.100]    4.98
+#       niche, whole gradient, strong   -0.001 [-0.006, 0.005]   6.69
+#       niche, headwaters, weak         -0.152 [-0.168, -0.136]  4.86
+#       niche, headwaters, strong       -0.077 [-0.086, -0.069]  4.67
+#     (a) passed. (b) passed, interaction 0.085 [0.078, 0.091]. (c) failed narrowly: 0.031
+#     against 0.25 x 0.115 = 0.029. (d) failed: the slope is flat with strong dispersal.
+#     (e) passed, interactions -0.244 (weak) and -0.076 (strong). (f) failed in the headwater
+#     niche scenario only (4.67 strong against 4.86 weak). Three of six criteria passed.
+#   Interpretation, not tested: with strong dispersal adults reach every site, which seems to
+#   erase the effect of connectivity also under niche assembly, and it sends the offspring of
+#   headwater specialists to unsuitable sites downstream. Criterion (d) asked more than their
+#   text supports, since their claim for Fig. 6A does not separate the dispersal levels; it is
+#   still reported as a failure. Our network has 5 confluences, and theirs is not available.
+#
 # Run from the root of the package: Rscript data-raw/validation_duraes2016.R
 # The results are saved in data-raw/validation_duraes2016.rds.
 

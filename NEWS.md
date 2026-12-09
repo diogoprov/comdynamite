@@ -18,6 +18,12 @@
   <https://doi.org/10.1016/j.ecolmodel.2016.04.020>). With the defaults, runs are those of
   before, draw for draw.
 
+- The article "Replications" and its appendix gain the model of Durães et al. (2016),
+  run with `stage_kernels` (`data-raw/validation_duraes2016.R`, criteria fixed before the
+  run): the two mechanical checks passed, and three of six qualitative criteria on their
+  Figs. 5 and 6 passed. With strong dispersal, connectivity had no effect under niche
+  assembly, and richness of headwater specialists fell slightly.
+
 # comdynamite 0.17.0
 
 - `vignette("abc")` has a new section, "Can the data tell whether niches evolve?", from
