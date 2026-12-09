@@ -22,7 +22,10 @@ individual_control(
   omega = NULL,
   snapshots = FALSE,
   plasticity = c("developmental", "labile", "natal"),
-  recruitment = c("lottery", "viability", "soft_viability")
+  recruitment = c("lottery", "viability", "soft_viability"),
+  recruit_survival = FALSE,
+  recruit_mortality = 0,
+  fecundity_draw = c("poisson", "fixed")
 )
 ```
 
@@ -135,6 +138,36 @@ individual_control(
   `"soft_viability"` stop. See the section Selection on fecundity of
   [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md).
 
+- recruit_survival:
+
+  With `selection = "fecundity"`, should each recruit, once the
+  microsites are filled, survive with probability \\f(z, E)\\ of its
+  phenotype in its site? `TRUE` or `FALSE` (the default). The microsites
+  of those that die stay empty (hard selection after recruitment) and
+  the survivors are the adults of the next step. With any `recruitment`;
+  with `selection = "survival"`, `TRUE` stops. See the section Stage
+  kernels and survival after recruitment of
+  [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md).
+
+- recruit_mortality:
+
+  With `selection = "fecundity"`, the probability that a recruit dies
+  after the microsites are filled whatever its phenotype: one number
+  from 0 (the default, for none) and less than 1. With
+  `recruit_survival`, a recruit survives with the product of the two
+  probabilities. It is apart from `mortality`, which is that of
+  `selection = "survival"`; with that selection, a value above 0 stops.
+
+- fecundity_draw:
+
+  With `selection = "fecundity"`, how the number of offspring of an
+  adult is drawn from its expected number \\w\\ (`r_max` times its
+  fitness with `recruitment = "lottery"`, `r_max` otherwise):
+  `"poisson"` (the default), a Poisson number with mean \\w\\; or
+  `"fixed"`, the whole part of \\w\\ plus one with probability equal to
+  its fractional part, which is exactly \\w\\ when it is whole. With
+  `selection = "survival"`, `"fixed"` stops.
+
 ## Value
 
 A list of class `individual_control` with the settings, to pass as
@@ -189,6 +222,14 @@ individual_control(selection = "fecundity", recruitment = "viability")
 individual_control(selection = "fecundity", recruitment = "soft_viability")
 #> <individual_control> selection on fecundity | sexual inheritance | 600 microsites per site
 #> soft viability selection at recruitment: neutral fecundity, microsites filled by a draw weighted by the fitness of the offspring
+# every adult leaves exactly `r_max` offspring; a recruit survives with 0.2 f(z, E)
+individual_control(selection = "fecundity", recruitment = "soft_viability",
+                   fecundity_draw = "fixed", recruit_survival = TRUE,
+                   recruit_mortality = 0.8)
+#> <individual_control> selection on fecundity | sexual inheritance | 600 microsites per site
+#> soft viability selection at recruitment: neutral fecundity, microsites filled by a draw weighted by the fitness of the offspring
+#> fixed fecundity: the whole part of the expected offspring, plus one with the probability of its fractional part
+#> survival after recruitment: fitness of the recruit x (1 - 0.8)
 # a capacity for each of three sites
 individual_control(capacity = c(100, 200, 400))
 #> <individual_control> selection on survival | sexual inheritance | 600 microsites per site

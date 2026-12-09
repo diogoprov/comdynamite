@@ -32,7 +32,8 @@ simulate_individuals(
   env_time = NULL,
   omega_scale = NULL,
   env_var_scale = NULL,
-  canalization = NULL
+  canalization = NULL,
+  stage_kernels = NULL
 )
 ```
 
@@ -73,7 +74,8 @@ simulate_individuals(
 
   Probability that an offspring is born or settles in a site other than
   that of its mother (\\m\\ above): one number between 0 and 1, or one
-  per species in the order of `traits`.
+  per species in the order of `traits`. Not used for the offspring with
+  an `offspring` kernel in `stage_kernels`.
 
 - n_steps:
 
@@ -162,6 +164,19 @@ simulate_individuals(
   matrix per axis, named with the axes (or an array of sites x steps x
   axes). `NULL` (the default) for none. See the section Canalization.
 
+- stage_kernels:
+
+  With `selection = "fecundity"`, optional kernels of the stages of the
+  life cycle: `NULL` (the default) for none, or a list with `adult`,
+  `offspring` or both, each a numeric matrix of sites x sites, finite
+  and without negative values, whose rows sum to 1 (within 1e-8); the
+  diagonal is the probability of staying. With `adult`, every adult
+  draws its site from the row of the site it is in before it reproduces;
+  with `offspring`, every offspring draws its site from the row of the
+  site of its mother, in place of `dispersal` and of the kernel of the
+  landscape. See the section Stage kernels and survival after
+  recruitment.
+
 ## Value
 
 An `mc_sim` object, as from
@@ -170,8 +185,8 @@ a list with `abundance` (sites x species at the last step), `history`
 (sites x species x recorded steps, or `NULL` without `record_steps`),
 `record_steps`, `n_steps`, the `landscape`, `traits`, `dispersal`,
 `disturbance` and `control` used, the `microsites` as given,
-`omega_scale`, `env_var_scale` and `canalization` when they were given,
-`tree` when the traits carry one, and
+`omega_scale`, `env_var_scale`, `canalization` and `stage_kernels` when
+they were given, `tree` when the traits carry one, and
 
 - `evolution`: a list with the mean breeding value of each population at
   the last step (`genetic`) and at `record_steps` (`history`), the
@@ -199,7 +214,9 @@ a list with `abundance` (sites x species at the last step), `history`
   (recruits whose mother was in another site) and the `extinctions`
   (sites disturbed); with selection on survival, also `occupied_adults`
   (sites with survivors) and `deaths`; with selection on fecundity, also
-  `offspring`. `NULL` without `record_steps`;
+  `offspring`, with an `adult` kernel in `stage_kernels` `adults_moved`,
+  and with survival after recruitment `recruit_deaths`. `NULL` without
+  `record_steps`;
 
 - `individuals`: with `snapshots = TRUE`, a list with one data frame per
   recorded step, one row per individual, with its `id` (an integer that
@@ -215,15 +232,15 @@ a list with `abundance` (sites x species at the last step), `history`
   number of offspring) and `recruits` (those of them that win a
   microsite, before disturbance; with `recruitment = "viability"`, those
   that survive and win one; with `"soft_viability"`, those drawn for
-  one). The fitness is `NA` at the last step. The last column,
-  `natal_site`, is the site in which the individual was born: that of
-  its mother (with selection on survival, of her microsite; with
-  selection on fecundity, hers at reproduction, before the dispersal of
-  the offspring), and its own for a founder, so that the recruits with
-  `natal_site` different from `site` are the `immigrants` of
-  `demography`. Without `snapshots`, `NULL`. The relative fitness of
-  these columns is the one of the selection gradients of Lande and
-  Arnold (1983).
+  one; with survival after recruitment, those that also survive it). The
+  fitness is `NA` at the last step. The last column, `natal_site`, is
+  the site in which the individual was born: that of its mother (with
+  selection on survival, of her microsite; with selection on fecundity,
+  hers at reproduction, before the dispersal of the offspring), and its
+  own for a founder, so that the recruits with `natal_site` different
+  from `site` are the `immigrants` of `demography`. Without `snapshots`,
+  `NULL`. The relative fitness of these columns is the one of the
+  selection gradients of Lande and Arnold (1983).
 
 [`summary_stats()`](https://provetelab.org/comdynamite/reference/summary_stats.md),
 [`persistence()`](https://provetelab.org/comdynamite/reference/persistence.md),
@@ -454,6 +471,96 @@ fitness 0 being then taken with equal probabilities, so that the count
 of recruits holds. The fathers, the snapshots and the factors by site
 and step are those of `"viability"`; in the snapshots, `recruits` are
 the offspring of an individual that were drawn for a microsite.
+
+## Stage kernels and survival after recruitment
+
+With `selection = "fecundity"`, three settings add stages to the life
+cycle above, so that it can be that of organisms whose adults and
+offspring move in different ways, such as the stream insects of Durães
+et al. (2016), in which adults fly along the channel, lay a fixed number
+of eggs and die, the larvae drift, compete for the microsites of the
+patch they reach, and the recruits then pass an environmental filter and
+a mortality that does not depend on the species.
+
+**Stage kernels.** `stage_kernels` is a list with the matrices `adult`,
+`offspring` or both, of sites x sites, in which row \\i\\ holds the
+probabilities that an individual of site \\i\\ goes to each site. Unlike
+the kernel of the landscape, whose diagonal is zero, the diagonal is the
+probability of staying, so that an asymmetric kernel that includes the
+site of origin can be given as it is.
+
+- `adult`: at the start of each step, before reproduction, every adult
+  draws its site from the row of the site it is in. It reproduces there:
+  its fecundity (with `recruitment = "lottery"`) follows its phenotype
+  in the environment of the site it reached, all its offspring start
+  from that site, which is their `natal_site`, and with sexual
+  inheritance mating follows the move, the father being drawn among the
+  adults of the species that are in that site after the move. An adult
+  keeps the environmental deviation, the plastic part and the
+  canalization with which it developed; with `plasticity = "labile"` the
+  last two follow the site it reached. Adults are not limited by the
+  `microsites`, which limit the recruits only, so that a site can hold
+  more adults than microsites between the move and reproduction. The
+  site of an individual in a snapshot is the one in which it recruited,
+  before this move.
+
+- `offspring`: every offspring draws its site from the row of the site
+  of its mother, in place of step 2 above: `dispersal` and the kernel of
+  the landscape are then not used for the offspring. The `immigrants` of
+  `demography` are still the recruits whose mother reproduced in another
+  site.
+
+As with `dispersal`, an individual drawn to a site that `pool_from` has
+not yet opened to its species stays where it is. With `adult`,
+`demography` has the column `adults_moved`, the adults that changed
+site.
+
+**Fixed fecundity.** With `fecundity_draw = "fixed"` in
+[`individual_control()`](https://provetelab.org/comdynamite/reference/individual_control.md),
+an adult with an expected number of offspring \\w\\ leaves the whole
+part of \\w\\, plus one with probability equal to its fractional part,
+in place of a Poisson number. With `recruitment = "viability"` or
+`"soft_viability"`, \\w\\ is `r_max`, so that a whole `r_max` gives
+every adult exactly that number of offspring. With
+`recruitment = "lottery"`, \\w = r\_{max} f(z, E)\\ is seldom whole, and
+the rule keeps its mean with the least variance that whole numbers
+allow.
+
+**Survival after recruitment.** With `recruit_survival = TRUE` or
+`recruit_mortality` above 0 in
+[`individual_control()`](https://provetelab.org/comdynamite/reference/individual_control.md),
+once the microsites of a site are filled each recruit survives,
+independently of the others, with probability \\f(z, E_j) (1 - K)\\,
+with \\f(z, E_j)\\ the fitness of its phenotype in its site at that step
+(1 without `recruit_survival`) and \\K\\ the `recruit_mortality`. The
+two are one draw, so that neither comes first. The microsites of those
+that die stay empty until the next step (hard selection after
+recruitment) and the survivors are the adults of the next step. This
+comes after the lottery and before disturbance, with any `recruitment`:
+after `"soft_viability"` it is the competition for space weighted by
+fitness followed by the environmental filter of Durães et al. (2016);
+after `"lottery"` selection acts on the fecundity of the parents and on
+the survival of their offspring; after `"viability"` an offspring is
+selected twice with the same function. With genetic variance this
+survival is viability selection on the recruits, so that the individuals
+recorded have been selected in their own generation, as with
+`recruitment = "viability"`. In `demography`, `recruits` and
+`immigrants` then count the survivors, and the column `recruit_deaths`
+those that won a microsite and died; in the snapshots, `recruits` are
+the offspring of an individual that won a microsite and survived.
+
+The cycle of Durães et al. (2016) is `stage_kernels` with both kernels,
+`inheritance = "clonal"`, `fecundity_draw = "fixed"` with `r_max` = 10,
+`recruitment = "soft_viability"`, `recruit_survival = TRUE` and their
+\\K\\ as `recruit_mortality`, without genetic or environmental variance.
+One difference remains: their microsites are filled with the
+probabilities \\f n / \sum f n\\ of the species, while here the recruits
+are drawn without replacement among the offspring that arrived, with the
+same weights, which is the same when the offspring are many for each
+microsite.
+
+With `selection = "survival"` these settings stop: its life cycle has no
+separate stages.
 
 ## Inheritance
 
@@ -806,6 +913,12 @@ Lande, R., & Arnold, S. J. (1983). The measurement of selection on
 correlated characters. *Evolution*, 37, 1210–1226.
 [doi:10.1111/j.1558-5646.1983.tb00236.x](https://doi.org/10.1111/j.1558-5646.1983.tb00236.x)
 
+Durães, L., Roque, F. O., Siqueira, T., Santos, A. M., Borges, M. A., &
+Rezende, R. S. (2016). Simulating the role of connectivity in shaping
+stream insect metacommunities under colonization cycle dynamics.
+*Ecological Modelling*, 334, 19–26.
+[doi:10.1016/j.ecolmodel.2016.04.020](https://doi.org/10.1016/j.ecolmodel.2016.04.020)
+
 ## See also
 
 [`individual_control()`](https://provetelab.org/comdynamite/reference/individual_control.md)
@@ -922,4 +1035,33 @@ sim3 <- simulate_individuals(
 round(sim3$evolution$genetic["site1", "sp1", ], 1)
 #> axis1 axis2 
 #>  46.1  -1.6 
+# stages with their own kernels on a line of four sites: adults go up one site with
+# probability 0.5, offspring go down one site with probability 0.3; every adult leaves
+# exactly 5 offspring, and a recruit survives with probability 0.8 f(z, E)
+line <- landscape_matrix(1 - diag(4), env = c(40, 45, 55, 60))
+up <- diag(4) * 0.5
+up[cbind(2:4, 1:3)] <- 0.5
+up[1, 1] <- 1
+down <- diag(4) * 0.7
+down[cbind(1:3, 2:4)] <- 0.3
+down[4, 4] <- 1
+start <- cbind(sp1 = c(20, 20, 0, 0), sp2 = c(0, 0, 20, 20))
+sim4 <- simulate_individuals(
+  line, traits, start, n_steps = 30, record_steps = 30,
+  stage_kernels = list(adult = up, offspring = down),
+  control = individual_control(selection = "fecundity", inheritance = "clonal",
+                               microsites = 40, recruitment = "soft_viability",
+                               fecundity_draw = "fixed", recruit_survival = TRUE,
+                               recruit_mortality = 0.2))
+sim4$abundance
+#>       sp1 sp2
+#> site1  28   2
+#> site2  22   9
+#> site3   3  24
+#> site4   0  25
+sim4$demography
+#>        steps individuals occupied adults offspring recruits immigrants
+#> step30    30        3658      120   3625     18125     3658       1009
+#>        extinctions adults_moved recruit_deaths
+#> step30           0         1393           1142
 ```

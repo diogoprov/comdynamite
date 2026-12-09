@@ -2,6 +2,37 @@
 
 ## comdynamite (development version)
 
+- [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md)
+  gains `stage_kernels`, for the life cycle with selection on fecundity:
+  a list with the matrices `adult`, `offspring` or both, of sites x
+  sites, whose rows sum to 1 and whose diagonal is the probability of
+  staying. With `adult`, every adult draws its site before it reproduces
+  (with sexual inheritance, mating follows the move); with `offspring`,
+  every offspring draws its site from the row of the site of its mother,
+  in place of `dispersal` and of the kernel of the landscape.
+  `demography` then has the column `adults_moved`.
+
+- [`individual_control()`](https://provetelab.org/comdynamite/reference/individual_control.md)
+  gains `recruit_survival` and `recruit_mortality`, a survival of the
+  recruits after the microsites are filled, with probability `f(z, E)`
+  of their phenotype in their site times `1 - recruit_mortality` (the
+  microsites of the dead stay empty, and `demography` has the column
+  `recruit_deaths`), and `fecundity_draw = "fixed"`, which gives an
+  adult the whole part of its expected number of offspring plus one with
+  the probability of its fractional part, in place of a Poisson number.
+  With `stage_kernels`, these are the stages of the stream insect model
+  of Durães et al. (2016,
+  <https://doi.org/10.1016/j.ecolmodel.2016.04.020>). With the defaults,
+  runs are those of before, draw for draw.
+
+- The article “Replications” and its appendix gain the model of Durães
+  et al. (2016), run with `stage_kernels`
+  (`data-raw/validation_duraes2016.R`, criteria fixed before the run):
+  the two mechanical checks passed, and three of six qualitative
+  criteria on their Figs. 5 and 6 passed. With strong dispersal,
+  connectivity had no effect under niche assembly, and richness of
+  headwater specialists fell slightly.
+
 ## comdynamite 0.17.0
 
 - [`vignette("abc")`](https://provetelab.org/comdynamite/articles/abc.md)

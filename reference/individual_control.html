@@ -85,7 +85,10 @@ values are inherited, and the demography of a site. The defaults of <code>select
 <span>  omega <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  snapshots <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  plasticity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"developmental"</span>, <span class="st">"labile"</span>, <span class="st">"natal"</span><span class="op">)</span>,</span>
-<span>  recruitment <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lottery"</span>, <span class="st">"viability"</span>, <span class="st">"soft_viability"</span><span class="op">)</span></span>
+<span>  recruitment <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lottery"</span>, <span class="st">"viability"</span>, <span class="st">"soft_viability"</span><span class="op">)</span>,</span>
+<span>  recruit_survival <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  recruit_mortality <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  fecundity_draw <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"poisson"</span>, <span class="st">"fixed"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -186,6 +189,32 @@ microsites empty when few offspring survive (hard selection). With
 <code>selection = "survival"</code>, <code>"viability"</code> and <code>"soft_viability"</code> stop. See the section
 Selection on fecundity of <code><a href="simulate_individuals.html">simulate_individuals()</a></code>.</p></dd>
 
+
+<dt id="arg-recruit-survival">recruit_survival<a class="anchor" aria-label="anchor" href="#arg-recruit-survival"></a></dt>
+<dd><p>With <code>selection = "fecundity"</code>, should each recruit, once the
+microsites are filled, survive with probability \(f(z, E)\) of its phenotype
+in its site? <code>TRUE</code> or <code>FALSE</code> (the default). The microsites of those that die stay
+empty (hard selection after recruitment) and the survivors are the adults of the next
+step. With any <code>recruitment</code>; with <code>selection = "survival"</code>, <code>TRUE</code> stops. See the
+section Stage kernels and survival after recruitment of <code><a href="simulate_individuals.html">simulate_individuals()</a></code>.</p></dd>
+
+
+<dt id="arg-recruit-mortality">recruit_mortality<a class="anchor" aria-label="anchor" href="#arg-recruit-mortality"></a></dt>
+<dd><p>With <code>selection = "fecundity"</code>, the probability that a recruit
+dies after the microsites are filled whatever its phenotype: one number from 0 (the
+default, for none) and less than 1. With <code>recruit_survival</code>, a recruit survives with
+the product of the two probabilities. It is apart from <code>mortality</code>, which is that of
+<code>selection = "survival"</code>; with that selection, a value above 0 stops.</p></dd>
+
+
+<dt id="arg-fecundity-draw">fecundity_draw<a class="anchor" aria-label="anchor" href="#arg-fecundity-draw"></a></dt>
+<dd><p>With <code>selection = "fecundity"</code>, how the number of offspring of an
+adult is drawn from its expected number \(w\) (<code>r_max</code> times its fitness with
+<code>recruitment = "lottery"</code>, <code>r_max</code> otherwise): <code>"poisson"</code> (the default), a Poisson
+number with mean \(w\); or <code>"fixed"</code>, the whole part of \(w\) plus one with
+probability equal to its fractional part, which is exactly \(w\) when it is whole.
+With <code>selection = "survival"</code>, <code>"fixed"</code> stops.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -239,6 +268,14 @@ Selection on fecundity of <code><a href="simulate_individuals.html">simulate_ind
 <span class="r-in"><span><span class="fu">individual_control</span><span class="op">(</span>selection <span class="op">=</span> <span class="st">"fecundity"</span>, recruitment <span class="op">=</span> <span class="st">"soft_viability"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;individual_control&gt; selection on fecundity | sexual inheritance | 600 microsites per site</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> soft viability selection at recruitment: neutral fecundity, microsites filled by a draw weighted by the fitness of the offspring</span>
+<span class="r-in"><span><span class="co"># every adult leaves exactly `r_max` offspring; a recruit survives with 0.2 f(z, E)</span></span></span>
+<span class="r-in"><span><span class="fu">individual_control</span><span class="op">(</span>selection <span class="op">=</span> <span class="st">"fecundity"</span>, recruitment <span class="op">=</span> <span class="st">"soft_viability"</span>,</span></span>
+<span class="r-in"><span>                   fecundity_draw <span class="op">=</span> <span class="st">"fixed"</span>, recruit_survival <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
+<span class="r-in"><span>                   recruit_mortality <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;individual_control&gt; selection on fecundity | sexual inheritance | 600 microsites per site</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> soft viability selection at recruitment: neutral fecundity, microsites filled by a draw weighted by the fitness of the offspring</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> fixed fecundity: the whole part of the expected offspring, plus one with the probability of its fractional part</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> survival after recruitment: fitness of the recruit x (1 - 0.8)</span>
 <span class="r-in"><span><span class="co"># a capacity for each of three sites</span></span></span>
 <span class="r-in"><span><span class="fu">individual_control</span><span class="op">(</span>capacity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">200</span>, <span class="fl">400</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;individual_control&gt; selection on survival | sexual inheritance | 600 microsites per site</span>

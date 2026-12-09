@@ -814,6 +814,88 @@ which seems to explain why the propensity fell under both strategies.
 
 Scripts: `replication_mcpeek2024.R` and `validation_mcpeek2024.R`.
 
+## Durães et al. (2016)
+
+Durães et al. (2016) simulated stream insects whose adults fly along the
+channel and whose larvae drift with the current, on a dendritic network
+of 30 patches with an environmental gradient from the headwaters to the
+outlet. In each step, adults disperse, each lays 10 offspring and dies,
+the offspring drift, the 100 microsites of a patch are filled by a
+lottery weighted by the Gaussian fitness of each species times its
+number of arriving offspring, and each recruit then survives with a
+probability equal to its fitness times 1 - K. They compared dispersal
+assembly (flat fitness, K = 0.8) with niche assembly (narrow fitness, K
+= 0), with optima across the whole gradient or in the headwaters, each
+with weak and strong adult dispersal. They found that local richness
+increased with closeness centrality under dispersal assembly with weak
+dispersal, that this effect weakened with strong dispersal, and that
+headwater specialists reversed the relationship.
+
+Three options of
+[`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md)
+were added to build this cycle:
+`stage_kernels = list(adult, offspring)`, with one kernel for the adults
+before they reproduce and another for their offspring;
+`recruit_survival` and `recruit_mortality` in
+[`individual_control()`](https://provetelab.org/comdynamite/reference/individual_control.md),
+for the survival after the microsites are filled; and
+`fecundity_draw = "fixed"`, which gives each adult its expected number
+of offspring instead of a Poisson number. With
+`recruitment = "soft_viability"`, clonal inheritance, and `r_max = 10`,
+these give the cycle of the article. The one remaining difference is
+that the microsites are filled by drawing among the arriving offspring
+without replacement, which matters little when there are many offspring
+per microsite. The equations and Table 1 of the article disagree in the
+signs and directions of the kernel constants, so we read them as rates
+of an exponential kernel of the distance travelled downstream and
+upstream, with rows normalised.
+
+Their network is hypothetical and shown only in a figure, so the
+replication (`validation_duraes2016.R`) is qualitative. It used a
+network of 30 sites from
+[`river_network()`](https://provetelab.org/comdynamite/reference/river_network.md),
+with an environment that rises from the headwaters to the outlet and has
+a larger variance at confluences, 10 species, 10 steps, and 200
+replicates per scenario (theirs: 1000). Local richness at the last step
+was regressed on standardised closeness with a quasi-Poisson GLM. The
+criteria were fixed and committed before any run. D1 required the mean
+number of survivors after recruitment to match its expectation within
+three Monte Carlo standard errors, and D2 required the destinations of
+offspring to follow the product of the two kernels. D3 tested six
+qualitative results of their Figs. 5 and 6.
+
+D1 passed in 9 of 9 cases, and D2 in 3 of 3 (p = 0.47 to 0.96). D3
+passed in three of six criteria:
+
+| Scenario | Slope with weak dispersal | Slope with strong dispersal | Mean richness, weak and strong |
+|----|----|----|----|
+| Dispersal assembly | 0.115 \[0.110, 0.121\] | 0.031 \[0.027, 0.035\] | 6.56 and 7.66 |
+| Niche assembly, whole gradient | 0.092 \[0.083, 0.100\] | -0.001 \[-0.006, 0.005\] | 4.98 and 6.69 |
+| Niche assembly, headwaters | -0.152 \[-0.168, -0.136\] | -0.077 \[-0.086, -0.069\] | 4.86 and 4.67 |
+
+| Criterion | Outcome |
+|----|----|
+| \(a\) Dispersal assembly, weak dispersal: slope \> 0 | Passed |
+| \(b\) Dispersal assembly: slope weaker with strong dispersal | Passed, interaction 0.085 \[0.078, 0.091\] |
+| \(c\) Dispersal assembly, strong dispersal: \|slope\| \< 0.25 of the slope with weak dispersal | Failed narrowly, 0.031 against 0.029 |
+| \(d\) Niche assembly, whole gradient: slope \> 0 with both dispersal levels | Failed: flat with strong dispersal |
+| \(e\) Headwater optima: slope lower than with whole-gradient optima | Passed with both dispersal levels |
+| \(f\) Richness higher with strong dispersal in all three assembly types | Failed in the headwater scenario only |
+
+The results of the article appear under dispersal assembly and under
+niche assembly with weak dispersal: richness increased with
+connectivity, and the effect weakened with strong dispersal. With strong
+dispersal, adults reach nearly every site, which seems to erase the
+effect of connectivity under niche assembly as well, and seems to send
+the offspring of headwater specialists to unsuitable sites downstream,
+so that their richness fell slightly. Criterion (d) asked more than the
+article supports, because its claim for niche assembly does not separate
+the two dispersal levels, but it is reported as a failure. Our network
+has only five confluences, and we cannot tell how much of the remaining
+difference comes from the network.
+
+Script: `validation_duraes2016.R`.
+
 ## Methods of Leibold et al. (2010) and Peres-Neto et al. (2012)
 
 The functions
@@ -957,6 +1039,12 @@ Dray, S., Legendre, P., & Peres-Neto, P. R. (2006). Spatial modelling: a
 comprehensive framework for principal coordinate analysis of neighbour
 matrices (PCNM). *Ecological Modelling*, 196, 483–493.
 <https://doi.org/10.1016/j.ecolmodel.2006.02.015>
+
+Durães, L., Roque, F. O., Siqueira, T., Santos, A. M., Borges, M. A., &
+Rezende, R. S. (2016). Simulating the role of connectivity in shaping
+stream insect metacommunities under colonization cycle dynamics.
+*Ecological Modelling*, 334, 19–26.
+<https://doi.org/10.1016/j.ecolmodel.2016.04.020>
 
 Freedman, D., & Lane, D. (1983). A nonstochastic interpretation of
 reported significance levels. *Journal of Business & Economic

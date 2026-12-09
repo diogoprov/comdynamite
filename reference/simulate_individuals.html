@@ -101,7 +101,8 @@ fate of the individuals rather than from equations for the mean. The output has 
 <span>  env_time <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  omega_scale <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  env_var_scale <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  canalization <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  canalization <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  stage_kernels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -134,7 +135,8 @@ species absent from
 <dt id="arg-dispersal">dispersal<a class="anchor" aria-label="anchor" href="#arg-dispersal"></a></dt>
 <dd><p>Probability that an offspring is born or settles in a site other than
 that of its mother (\(m\) above): one number between 0 and 1, or one per species in
-the order of <code>traits</code>.</p></dd>
+the order of <code>traits</code>. Not used for the offspring with an <code>offspring</code> kernel in
+<code>stage_kernels</code>.</p></dd>
 
 
 <dt id="arg-n-steps">n_steps<a class="anchor" aria-label="anchor" href="#arg-n-steps"></a></dt>
@@ -213,6 +215,17 @@ matrix for every axis, or a list with one matrix per axis, named with the axes (
 array of sites x steps x axes). <code>NULL</code> (the default) for none. See the section
 Canalization.</p></dd>
 
+
+<dt id="arg-stage-kernels">stage_kernels<a class="anchor" aria-label="anchor" href="#arg-stage-kernels"></a></dt>
+<dd><p>With <code>selection = "fecundity"</code>, optional kernels of the stages of the
+life cycle: <code>NULL</code> (the default) for none, or a list with <code>adult</code>, <code>offspring</code> or both,
+each a numeric matrix of sites x sites, finite and without negative values, whose rows
+sum to 1 (within 1e-8); the diagonal is the probability of staying. With <code>adult</code>, every
+adult draws its site from the row of the site it is in before it reproduces; with
+<code>offspring</code>, every offspring draws its site from the row of the site of its mother, in
+place of <code>dispersal</code> and of the kernel of the landscape. See the section Stage kernels
+and survival after recruitment.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -220,8 +233,8 @@ Canalization.</p></dd>
 (sites x species at the last step), <code>history</code> (sites x species x recorded steps, or <code>NULL</code>
 without <code>record_steps</code>), <code>record_steps</code>, <code>n_steps</code>, the <code>landscape</code>, <code>traits</code>, <code>dispersal</code>,
 <code>disturbance</code> and <code>control</code> used, the <code>microsites</code> as given, <code>omega_scale</code>,
-<code>env_var_scale</code> and <code>canalization</code> when they were given, <code>tree</code> when the traits carry
-one, and</p><ul><li><p><code>evolution</code>: a list with the mean breeding value of each population at the last step
+<code>env_var_scale</code>, <code>canalization</code> and <code>stage_kernels</code> when they were given, <code>tree</code> when the
+traits carry one, and</p><ul><li><p><code>evolution</code>: a list with the mean breeding value of each population at the last step
 (<code>genetic</code>) and at <code>record_steps</code> (<code>history</code>), the variance of the breeding values among
 its individuals (\(n - 1\) in the denominator; <code>genetic_variance</code> and
 <code>variance_history</code>; <code>NA</code> for fewer than two individuals), the mean phenotype
@@ -243,8 +256,9 @@ the previous record, of the number of <code>steps</code>, the <code>individuals<
 sites at the end of each step, the <code>adults</code> that could reproduce, the <code>recruits</code>, the
 <code>immigrants</code> (recruits whose mother was in another site) and the <code>extinctions</code> (sites
 disturbed); with selection on survival, also <code>occupied_adults</code> (sites with survivors)
-and <code>deaths</code>; with selection on fecundity, also <code>offspring</code>. <code>NULL</code> without
-<code>record_steps</code>;</p></li>
+and <code>deaths</code>; with selection on fecundity, also <code>offspring</code>, with an <code>adult</code> kernel
+in <code>stage_kernels</code> <code>adults_moved</code>, and with survival after recruitment
+<code>recruit_deaths</code>. <code>NULL</code> without <code>record_steps</code>;</p></li>
 <li><p><code>individuals</code>: with <code>snapshots = TRUE</code>, a list with one data frame per recorded step,
 one row per individual, with its <code>id</code> (an integer that no other individual of the run
 takes), <code>site</code>, <code>species</code>, <code>breeding_value</code>, <code>phenotype</code> (with <code>canalization</code>, the
@@ -256,7 +270,8 @@ realised fitness over the next time step: with selection on survival, <code>surv
 of which it is the mother that settle in that step); with selection on fecundity,
 <code>offspring</code> (its Poisson number of offspring) and <code>recruits</code> (those of them that win a
 microsite, before disturbance; with <code>recruitment = "viability"</code>, those that survive
-and win one; with <code>"soft_viability"</code>, those drawn for one). The fitness is <code>NA</code> at the last step. The last column,
+and win one; with <code>"soft_viability"</code>, those drawn for one; with survival after
+recruitment, those that also survive it). The fitness is <code>NA</code> at the last step. The last column,
 <code>natal_site</code>, is the site in which the individual was born: that of its mother (with
 selection on survival, of her microsite; with selection on fecundity, hers at
 reproduction, before the dispersal of the offspring), and its own for a founder, so
@@ -422,6 +437,74 @@ being then taken with equal probabilities, so that the count of recruits holds. 
 fathers, the snapshots and the factors by site and step are those of <code>"viability"</code>; in
 the snapshots, <code>recruits</code> are the offspring of an individual that were drawn for a
 microsite.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="stage-kernels-and-survival-after-recruitment">Stage kernels and survival after recruitment<a class="anchor" aria-label="anchor" href="#stage-kernels-and-survival-after-recruitment"></a></h2>
+
+
+<p>With <code>selection = "fecundity"</code>, three settings add stages to the life cycle above, so that
+it can be that of organisms whose adults and offspring move in different ways, such as
+the stream insects of Durães et al. (2016), in which adults fly along the channel,
+lay a fixed number of eggs and die, the larvae drift, compete for the microsites of the
+patch they reach, and the recruits then pass an environmental filter and a mortality that
+does not depend on the species.</p>
+<p><strong>Stage kernels.</strong> <code>stage_kernels</code> is a list with the matrices <code>adult</code>, <code>offspring</code> or
+both, of sites x sites, in which row \(i\) holds the probabilities that an individual
+of site \(i\) goes to each site. Unlike the kernel of the landscape, whose diagonal
+is zero, the diagonal is the probability of staying, so that an asymmetric kernel that
+includes the site of origin can be given as it is.</p><ul><li><p><code>adult</code>: at the start of each step, before reproduction, every adult draws its site
+from the row of the site it is in. It reproduces there: its fecundity (with
+<code>recruitment = "lottery"</code>) follows its phenotype in the environment of the site it
+reached, all its offspring start from that site, which is their <code>natal_site</code>, and with
+sexual inheritance mating follows the move, the father being drawn among the adults of
+the species that are in that site after the move. An adult keeps the environmental
+deviation, the plastic part and the canalization with which it developed; with
+<code>plasticity = "labile"</code> the last two follow the site it reached. Adults are not limited by
+the <code>microsites</code>, which limit the recruits only, so that a site can hold more adults
+than microsites between the move and reproduction. The site of an individual in a
+snapshot is the one in which it recruited, before this move.</p></li>
+<li><p><code>offspring</code>: every offspring draws its site from the row of the site of its mother,
+in place of step 2 above: <code>dispersal</code> and the kernel of the landscape are then not
+used for the offspring. The <code>immigrants</code> of <code>demography</code> are still the recruits whose
+mother reproduced in another site.</p></li>
+</ul><p>As with <code>dispersal</code>, an individual drawn to a site that <code>pool_from</code> has not yet opened
+to its species stays where it is. With <code>adult</code>, <code>demography</code> has the column
+<code>adults_moved</code>, the adults that changed site.</p>
+<p><strong>Fixed fecundity.</strong> With <code>fecundity_draw = "fixed"</code> in <code><a href="individual_control.html">individual_control()</a></code>, an adult
+with an expected number of offspring \(w\) leaves the whole part of \(w\),
+plus one with probability equal to its fractional part, in place of a Poisson number.
+With <code>recruitment = "viability"</code> or <code>"soft_viability"</code>, \(w\) is <code>r_max</code>, so that a
+whole <code>r_max</code> gives every adult exactly that number of offspring. With
+<code>recruitment = "lottery"</code>, \(w = r_{max} f(z, E)\) is seldom whole,
+and the rule keeps its mean with the least variance that whole numbers allow.</p>
+<p><strong>Survival after recruitment.</strong> With <code>recruit_survival = TRUE</code> or <code>recruit_mortality</code>
+above 0 in <code><a href="individual_control.html">individual_control()</a></code>, once the microsites of a site are filled each recruit
+survives, independently of the others, with probability
+\(f(z, E_j) (1 - K)\), with \(f(z, E_j)\) the fitness
+of its phenotype in its site at that step (1 without <code>recruit_survival</code>) and
+\(K\) the <code>recruit_mortality</code>. The two are one draw, so that neither comes first.
+The microsites of those that die stay empty until the next step (hard selection after
+recruitment) and the survivors are the adults of the next step. This comes after the
+lottery and before disturbance, with any <code>recruitment</code>: after <code>"soft_viability"</code> it is
+the competition for space weighted by fitness followed by the environmental filter of
+Durães et al. (2016); after <code>"lottery"</code> selection acts on the fecundity of the
+parents and on the survival of their offspring; after <code>"viability"</code> an offspring is
+selected twice with the same function. With genetic variance this survival is viability
+selection on the recruits, so that the individuals recorded have been selected in their
+own generation, as with <code>recruitment = "viability"</code>. In <code>demography</code>, <code>recruits</code> and
+<code>immigrants</code> then count the survivors, and the column <code>recruit_deaths</code> those that won a
+microsite and died; in the snapshots, <code>recruits</code> are the offspring of an individual
+that won a microsite and survived.</p>
+<p>The cycle of Durães et al. (2016) is <code>stage_kernels</code> with both kernels,
+<code>inheritance = "clonal"</code>, <code>fecundity_draw = "fixed"</code> with <code>r_max</code> = 10,
+<code>recruitment = "soft_viability"</code>, <code>recruit_survival = TRUE</code> and their \(K\) as
+<code>recruit_mortality</code>, without genetic or environmental variance. One difference remains:
+their microsites are filled with the probabilities
+\(f n / \sum f n\) of the species, while here the recruits are drawn
+without replacement among the offspring that arrived, with the same weights, which is
+the same when the offspring are many for each microsite.</p>
+<p>With <code>selection = "survival"</code> these settings stop: its life cycle has no separate
+stages.</p>
     </div>
     <div class="section level2">
     <h2 id="inheritance">Inheritance<a class="anchor" aria-label="anchor" href="#inheritance"></a></h2>
@@ -691,6 +774,10 @@ Naturalist</em>, 105, 201–211. <a href="https://doi.org/10.1086/282718" class=
 <em>Information Processing Letters</em>, 97, 181–185. <a href="https://doi.org/10.1016/j.ipl.2005.11.003" class="external-link">doi:10.1016/j.ipl.2005.11.003</a></p>
 <p>Lande, R., &amp; Arnold, S. J. (1983). The measurement of selection on correlated characters.
 <em>Evolution</em>, 37, 1210–1226. <a href="https://doi.org/10.1111/j.1558-5646.1983.tb00236.x" class="external-link">doi:10.1111/j.1558-5646.1983.tb00236.x</a></p>
+<p>Durães, L., Roque, F. O., Siqueira, T., Santos, A. M., Borges, M. A., &amp; Rezende, R. S.
+(2016). Simulating the role of connectivity in shaping stream insect metacommunities
+under colonization cycle dynamics. <em>Ecological Modelling</em>, 334, 19–26.
+<a href="https://doi.org/10.1016/j.ecolmodel.2016.04.020" class="external-link">doi:10.1016/j.ecolmodel.2016.04.020</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -805,6 +892,35 @@ genetic settings.</p>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">sim3</span><span class="op">$</span><span class="va">evolution</span><span class="op">$</span><span class="va">genetic</span><span class="op">[</span><span class="st">"site1"</span>, <span class="st">"sp1"</span>, <span class="op">]</span>, <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> axis1 axis2 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  46.1  -1.6 </span>
+<span class="r-in"><span><span class="co"># stages with their own kernels on a line of four sites: adults go up one site with</span></span></span>
+<span class="r-in"><span><span class="co"># probability 0.5, offspring go down one site with probability 0.3; every adult leaves</span></span></span>
+<span class="r-in"><span><span class="co"># exactly 5 offspring, and a recruit survives with probability 0.8 f(z, E)</span></span></span>
+<span class="r-in"><span><span class="va">line</span> <span class="op">&lt;-</span> <span class="fu"><a href="landscape_matrix.html">landscape_matrix</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fl">4</span><span class="op">)</span>, env <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">40</span>, <span class="fl">45</span>, <span class="fl">55</span>, <span class="fl">60</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">up</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fl">4</span><span class="op">)</span> <span class="op">*</span> <span class="fl">0.5</span></span></span>
+<span class="r-in"><span><span class="va">up</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="fl">2</span><span class="op">:</span><span class="fl">4</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">0.5</span></span></span>
+<span class="r-in"><span><span class="va">up</span><span class="op">[</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">1</span></span></span>
+<span class="r-in"><span><span class="va">down</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fl">4</span><span class="op">)</span> <span class="op">*</span> <span class="fl">0.7</span></span></span>
+<span class="r-in"><span><span class="va">down</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="fl">2</span><span class="op">:</span><span class="fl">4</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">0.3</span></span></span>
+<span class="r-in"><span><span class="va">down</span><span class="op">[</span><span class="fl">4</span>, <span class="fl">4</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">1</span></span></span>
+<span class="r-in"><span><span class="va">start</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>sp1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">20</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>, sp2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">20</span>, <span class="fl">20</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">sim4</span> <span class="op">&lt;-</span> <span class="fu">simulate_individuals</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">line</span>, <span class="va">traits</span>, <span class="va">start</span>, n_steps <span class="op">=</span> <span class="fl">30</span>, record_steps <span class="op">=</span> <span class="fl">30</span>,</span></span>
+<span class="r-in"><span>  stage_kernels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>adult <span class="op">=</span> <span class="va">up</span>, offspring <span class="op">=</span> <span class="va">down</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  control <span class="op">=</span> <span class="fu"><a href="individual_control.html">individual_control</a></span><span class="op">(</span>selection <span class="op">=</span> <span class="st">"fecundity"</span>, inheritance <span class="op">=</span> <span class="st">"clonal"</span>,</span></span>
+<span class="r-in"><span>                               microsites <span class="op">=</span> <span class="fl">40</span>, recruitment <span class="op">=</span> <span class="st">"soft_viability"</span>,</span></span>
+<span class="r-in"><span>                               fecundity_draw <span class="op">=</span> <span class="st">"fixed"</span>, recruit_survival <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
+<span class="r-in"><span>                               recruit_mortality <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">sim4</span><span class="op">$</span><span class="va">abundance</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       sp1 sp2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> site1  28   2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> site2  22   9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> site3   3  24</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> site4   0  25</span>
+<span class="r-in"><span><span class="va">sim4</span><span class="op">$</span><span class="va">demography</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        steps individuals occupied adults offspring recruits immigrants</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> step30    30        3658      120   3625     18125     3658       1009</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        extinctions adults_moved recruit_deaths</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> step30           0         1393           1142</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

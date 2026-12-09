@@ -77,6 +77,7 @@ et al. (2024) were run with the first one without trait evolution.
 | Leibold et al. (2019) | Individuals with loci, ecological time | Both | Five criteria (individual-based engine); three criteria (quantitative-genetic engine at their realised dispersal) | 5 of 5 with the individual-based engine; 2 of 3 with the quantitative-genetic engine | The quantitative-genetic engine loses one species faster than their model | [Appendix](https://provetelab.org/comdynamite/articles/replication-appendix.html#leibold2019) |
 | Livingston et al. (2017) | Populations of two prey and a predator, weeks of a microcosm experiment | Quantitative-genetic, with the trophic module | Three qualitative criteria (C1 to C3); later, the partition within two standard errors of the observed one | Empirical partition exact to the last digit; simulation partial | The simulated predator spread too easily, and no version reproduced the partition quantitatively | [Appendix](https://provetelab.org/comdynamite/articles/replication-appendix.html#livingston2017) |
 | McPeek et al. (2024) | Populations split into clonal lineages, ecological time | Quantitative-genetic, with the trophic module | Equivalence with a transcription of their code (R0), and R1 to R3 on their Tables 1 and 2 | Exact to numerical precision; all criteria passed | Six cells of “no selection” under passive dispersal, one category of distortion, and one polymorphism | [Appendix](https://provetelab.org/comdynamite/articles/replication-appendix.html#mcpeek2024) |
+| Durães et al. (2016) | Individuals with fixed traits, stream insects with two dispersal stages | Individual-based | Two mechanical checks (D1, D2) and six qualitative criteria (D3) on their Figs. 5 and 6 | D1 and D2 passed; 3 of 6 in D3 | With strong dispersal, connectivity had no effect under niche assembly, and headwater specialists lost richness; the network is not theirs | [Appendix](https://provetelab.org/comdynamite/articles/replication-appendix.html#duraes2016) |
 
 ## Validated analysis methods
 
@@ -174,6 +175,12 @@ Cabral, J. S., Wiegand, K., & Kreft, H. (2019). Interactions between
 ecological, evolutionary and environmental processes unveil complex
 dynamics of insular plant diversity. *Journal of Biogeography*, 46,
 1582–1597. <https://doi.org/10.1111/jbi.13606>
+
+Durães, L., Roque, F. O., Siqueira, T., Santos, A. M., Borges, M. A., &
+Rezende, R. S. (2016). Simulating the role of connectivity in shaping
+stream insect metacommunities under colonization cycle dynamics.
+*Ecological Modelling*, 334, 19–26.
+<https://doi.org/10.1016/j.ecolmodel.2016.04.020>
 
 Hagen, O., Flück, B., Fopp, F., Cabral, J. S., Hartig, F., Pontarp, M.,
 Rangel, T. F., & Pellissier, L. (2021). gen3sis: A general engine for
