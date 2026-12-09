@@ -37,13 +37,23 @@
 # upstream and to other branches, node 1 being the outlet); R0 uses it as it is, because R0
 # tests the implementation, not their choice of kernel. This is reported separately.
 #
+# Post hoc (2026-12-08, after R0 failed): R0a and R0c failed and R0b nearly passed (94.4%):
+# our richness was higher than theirs by 0.07 to 0.35 species in every cell, with the same
+# abundance. The known difference in the lottery (without against with replacement) could
+# explain it, since drawing without replacement among the larvae spreads the recruits more
+# evenly among species. Test: their code with only the lottery line replaced, in memory, by
+# a weighted draw of J larvae without replacement (sample.int with prob), compared with
+# ours by the same criteria, both sides rerun with new streams (POSTHOC = TRUE).
+#
 # Run from the root of the package: Rscript data-raw/equivalence_duraes2016.R
 # Results are saved in data-raw/equivalence_duraes2016.rds.
 
 # Settings ----
 their_file <- Sys.getenv("DURAES_SCRIPT",
                          "~/Downloads/fwb13050-sup-0002-simulation_function.r")
-out_file <- "data-raw/equivalence_duraes2016.rds"
+posthoc <- identical(Sys.getenv("POSTHOC"), "TRUE")  # their lottery without replacement
+out_file <- if (posthoc) "data-raw/equivalence_duraes2016_norep.rds" else
+  "data-raw/equivalence_duraes2016.rds"
 seed <- 20162   # one seed for the study; L'Ecuyer streams per cell and implementation
 n_reps <- 1000  # replicates per cell and implementation (theirs: 1000)
 workers <- 9    # one cell per worker
@@ -68,6 +78,14 @@ stamp <- function(...) {
 their_env <- function(sc) {
   src <- readLines(path.expand(their_file), encoding = "latin1", warn = FALSE)
   src <- src[!grepl("^test\\s*=\\s*metacom", src)]
+  if (posthoc) {
+    # post hoc: their lottery (two lines) replaced by a weighted draw without replacement
+    i <- grep("Col\\[,j\\] = apply\\(rmultinom", src)
+    stopifnot(length(i) == 1, grepl("\\}\\}\\s*$", src[i + 1]))
+    src[i] <- paste0("Col[,j] = tabulate(rep(seq_len(pool), Drift[,j])[sample.int(",
+                     "sum(Drift[,j]), J, prob = rep(Pn[,j], Drift[,j]))], pool)}}")
+    src <- src[-(i + 1)]
+  }
   e <- new.env()
   suppressWarnings(suppressMessages(eval(parse(text = src), envir = e)))
   ap <- assembly_par[[sc$assembly]]
@@ -169,7 +187,7 @@ if (sys.nframe() == 0) {
   devtools::load_all(quiet = TRUE)
   options(comdynamite.cite = FALSE)
   RNGkind("L'Ecuyer-CMRG")
-  set.seed(seed)
+  set.seed(if (posthoc) seed + 1 else seed)
   streams <- vector("list", 2 * nrow(scenarios))
   s <- .Random.seed
   for (k in seq_along(streams)) {
@@ -201,7 +219,7 @@ if (sys.nframe() == 0) {
   print(r0$regional)
   tmp <- paste0(out_file, ".tmp")
   saveRDS(list(r0 = r0, scenarios = scenarios, n_reps = n_reps, seed = seed,
-               date = Sys.time()), tmp)
+               posthoc = posthoc, date = Sys.time()), tmp)
   file.rename(tmp, out_file)
   stamp("saved ", out_file)
 }
