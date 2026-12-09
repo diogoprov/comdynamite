@@ -232,6 +232,18 @@ test_that("the draw with replacement gives the multinomial of the species", {
                                   fecundity_draw = "fixed",
                                   microsite_draw = "with_replacement"))
   expect_identical(as.numeric(small$abundance[1, ]), c(30, 20))
+  # fitness that underflows to 0 for every offspring of the site: equal weights, site full
+  far <- data.frame(optimum = c(1e3, 2e3), sigma = 1e-3, r_max = 10, row.names = sp)
+  set.seed(5)
+  zero <- simulate_individuals(ls, far, init, n_steps = 1,
+                               stage_kernels = list(adult = stay, offspring = stay),
+                               control = individual_control(
+                                 selection = "fecundity", inheritance = "clonal",
+                                 microsites = 100, recruitment = "soft_viability",
+                                 fecundity_draw = "fixed",
+                                 microsite_draw = "with_replacement"))
+  expect_equal(sum(zero$abundance[1, ]), 100)
+  expect_true(all(zero$abundance[1, ] > 0))
 })
 
 test_that("identity kernels keep every adult and every offspring at home", {
