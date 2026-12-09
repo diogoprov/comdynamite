@@ -1047,6 +1047,38 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
 6. **Pendentes de decisão do usuário:** issue #56 do RPANDA e e-mail à Melissa Guzman (não
    enviado); nome final e modos de `simulate_diversification()`; sugestões do ECY25-0086.
 
+
+2zzf. **Forma da árvore como fator do desenho (treeshapesim), feita em 2026-12-08** (após 2zze;
+   `data-raw/abc_lambda_shape.R`, critérios commitados antes de rodar em b1216fbf; Apêndice S1 do
+   manuscrito v2, `paper/appendix-s1.qmd`). Desenho de `abc_lambda.R` numa grade 2 x 2 de beta
+   (0, -1) x c (0, -1), com uma árvore nova por simulação; 10.000 + 200 por célula, cerca de 2,5 min
+   cada em 16 núcleos. T1 falhou: lambda não recuperável em nenhuma célula ou visão (R2 máximo
+   0,28, com os ótimos simulados). T2 falhou: na visão niche, 0,245 (Yule) contra 0,091 (beta -1,
+   c 0), diferença 0,154, mas intervalos de bootstrap sobrepostos. T3 misto: c = -1 aumentou R2 só
+   com beta = -1. B1 passou: as 9 combinações de shape_grid(30) ficaram a até 0,25 dos alvos de
+   gamma e Colless. B2: gamma da árvore de Pyron com 112 espécies (-4,53) nunca em árvores Yule,
+   em 53% com amostragem de 0,2 e em 96% com c = -1; Pyron 248 dá -6,12, Feng 112 dá -1,68 (o
+   arquivo do Feng com 248 não tem comprimentos de ramo). treeshapesim 0.3.0 (DOI
+   10.5281/zenodo.24510552) citado como ferramenta do desenho em 2.2, na Discussão e no Apêndice S1,
+   fora do resumo.
+
+2zzg. **Nulo de forma da árvore para o caso Benício, feito em 2026-12-08** (após 2zzf;
+   `data-raw/benicio_null_shape.R`, critérios commitados antes de rodar em ecbb56ea; seção S1.3
+   do Apêndice S1). Árvores de 248 pontas do treeshapesim (`sim_tree_target()`) com gamma e
+   Colless de Yule ou da árvore de Pyron (-6,12 e 3,02), região como caráter anagenético sem
+   efeito sobre a especiação, demais camadas da etapa 1; 500 nulos por célula; floresta da etapa 1
+   reajustada nas tabelas salvas. R0 passou (erro 0,108; reais fast 0,71 e 0,66). N1: não robusto,
+   falso positivo (fast com P >= 0,67) em 38,9% sob a forma real (IC 34,6–43,2%), 35,4% com
+   P >= 0,72. N2 passou: Yule 23,7% (20,1–27,6%). N3: o gamma carrega o aumento (gamma real com
+   Colless de Yule 37,1%; Colless real com gamma de Yule 26,1%). A linha de base de Yule acima do
+   erro de teste vem do desajuste entre o nulo e os modelos de treino. Resumo, Resultados e
+   Discussão do caso 2 rebaixam "costa mais rápida" para não sustentado.
+   N4 (critério commitado em 7c562474 antes de rodar): nas rodadas eq de teste da etapa 1
+   (n 492), falso positivo geral 9,6%, e por gamma observado 6,5% (< -6), 9,3% (-6 a -3, faixa
+   da árvore de Pyron), 8,0% (-3 a 0), 16,7% (>= 0); poder 81–90% em todas as faixas. Veredito:
+   o excesso do nulo vem do modelo de região mal especificado (anagenético, sem classes ocultas),
+   e a forma real só piora esse erro; o texto foi reenquadrado de "a forma sozinha produz o
+   apoio" para "não robusto à má especificação, agravado pelo gamma real".
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.

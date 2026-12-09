@@ -1,0 +1,98 @@
+---
+title: "Appendix S1. Tree shape as a factor of the design: treeshapesim with comdynamite"
+bibliography: references.bib
+csl: ecology.csl
+execute:
+  echo: false
+  warning: false
+format:
+  docx:
+    number-sections: false
+    reference-doc: reference-14pt.docx
+---
+
+```{r}
+#| include: false
+res <- readRDS("../data-raw/abc_lambda_shape.rds")
+nul <- readRDS("../data-raw/benicio_null_shape.rds")
+nr <- nul$rates
+n4 <- nul$n4
+hg <- nul$n4_held_gamma
+train_rate <- mean(hg$p_fast[hg$model == "eq"] >= 0.67)
+n4r <- function(bin, m = "eq", col = "rate_67") n4[n4$model == m & n4$gamma_bin == bin, col]
+rate <- function(g, cl, col = "rate_67") nr[nr$gamma_target == g & nr$colless_target == cl, col]
+pct <- function(x) fmt(100 * x, 0)
+fmt <- function(x, d = 2) formatC(x, format = "f", digits = d)
+sa <- res$summary_a
+niche <- sa[sa$view == "niche", ]
+get <- function(view, b, cc, col = "r2") sa[sa$view == view & sa$beta == b & sa$c == cc, col]
+shape <- do.call(rbind, lapply(res$part_a, function(x) x$shape))
+b2 <- res$b2
+real <- res$real
+g_real <- function(f) real$gamma[real$file == f]
+share <- function(n, lab) b2$share_at_or_below_real[b2$tips == n & b2$label == lab]
+mg <- function(n, lab) b2$mean_gamma[b2$tips == n & b2$label == lab]
+```
+
+# S1.1 How treeshapesim draws trees
+
+The R package treeshapesim [@Provete_treeshapesim] simulates ultrametric trees in which the imbalance of the topology and the timing of branching are set by separate parameters. The function `sim_tree_shape()` draws the topology under the beta-splitting model of @Aldous_1996, in which each clade splits into subclades of sizes drawn from a beta-binomial distribution with parameter $\beta$, so that $\beta = 0$ gives the topologies of the Yule model and lower values give more imbalanced trees. The internode intervals are drawn independently, with a rate of splitting per lineage proportional to $k^{c}$ when $k$ lineages are present, so that $c = 0$ gives the intervals of the Yule model and negative values concentrate branching near the root. The topology and the intervals are then combined by assigning the ages of the nodes. Since the $\gamma$ statistic [@Pybus_2000] depends only on the intervals and the Colless index only on the topology, the realised $\gamma$ of a complete tree depends only on $c$ and its Colless index only on $\beta$. The function `calibrate_shape()` relates $\beta$ and $c$ to the expected values of the two statistics for a given number of tips, `shape_grid()` inverts this relation for a grid of target values, and `sim_tree_target()` draws trees within a tolerance of both targets by rejecting topologies and intervals separately. Additionally, `sampling_fraction` draws a larger tree and keeps a random subset of its tips, which reproduces the effect of incomplete sampling on $\gamma$ [@Pybus_2000]. I used version 0.3.0 of treeshapesim, and the Colless index throughout is normalised against its expectation under the Yule model, so that both statistics are near zero for Yule trees.
+
+# S1.2 Does treeshapesim reach the targets of $\gamma$ and Colless?
+
+I asked whether the calibrated parameters reach the targets of both statistics without rejection, which is the condition for using `shape_grid()` as a design. For 30 tips, I crossed three levels of $\gamma$ ($-2$, $-1$, and 0) with three levels of the normalised Colless index (0, 0.5, and 1), drew 200 trees with `sim_tree_shape()` from the parameters of each combination, and required, before running, that the mean of each statistic fell within 0.25 of its target. All nine combinations passed (@tbl-targets). The largest departures were `r fmt(max(abs(res$b1$mean_gamma - res$b1$gamma)))` for $\gamma$ and `r fmt(max(abs(res$b1$mean_colless - res$b1$colless)))` for the Colless index, and the means of $\gamma$ did not change with the target of Colless, nor those of Colless with the target of $\gamma$, as expected from the independence of topology and intervals. Drawing 50 trees within a tolerance of 0.5 of both targets with `sim_tree_target()` took less than `r fmt(max(res$b1$seconds_50_targets) * 1000, 0)` ms per combination. Thus, the shape of the tree can be set as a factor of a simulation design at a negligible cost.
+
+```{r}
+#| label: tbl-targets
+#| tbl-cap: "Targets of the $\\gamma$ statistic and the normalised Colless index for trees of 30 tips, the parameters calibrated by `shape_grid()`, and the mean of 200 trees drawn with `sim_tree_shape()` from those parameters. The criterion fixed before running was a mean within 0.25 of each target."
+b1 <- res$b1
+knitr::kable(data.frame(`Target gamma` = b1$gamma, `Target Colless` = b1$colless,
+                        beta = fmt(b1$beta), c = fmt(b1$c),
+                        `Mean gamma` = fmt(b1$mean_gamma), `Mean Colless` = fmt(b1$mean_colless),
+                        check.names = FALSE))
+```
+
+# S1.3 Is faster speciation on the coast robust to a null model with the shape of the real tree?
+
+In the second case study, the first version of the generator simulated a regional pool under GeoSSE, whose trees had $\gamma$ near zero, whereas the tree of the original study, based on the phylogeny of Pyron and pruned to the 112 species observed, had $\gamma$ of `r fmt(g_real("tree_pyron_112_species"))` (`r fmt(g_real("tree_pyron_248_species"))` with the 248 species of the sequenced pool, and `r fmt(g_real("tree_feng_112_species"))` with the tree based on Feng). The real tree fell inside the range of the generator only after a sampling fraction was added. treeshapesim reproduces this gap: for 112 tips, none of 500 Yule trees had $\gamma$ at or below that of the real tree, whereas `r pct(share(112, "sampling 0.2"))`% did when only 20% of a larger clade was sampled and `r pct(share(112, "c = -1"))`% did with branching near the root ($c = -1$). Incomplete sampling and an early concentration of branching thus produce the same $\gamma$, and the generator could not tell which of them shaped the real tree. This matters because the only conclusion that the design supported, faster speciation on the coast, was chosen with posterior probabilities of 0.72 and 0.67, and state-dependent models of diversification are known to give false positives when the shape of the tree arises from processes unrelated to the character [@Caetano_2018].
+
+I therefore asked how often the forest of the second step would conclude that speciation is faster on the coast in data sets in which region did not affect speciation, but the tree had the shape of the real one. The null generator replaced the first layer of the generator of the case study: trees of 248 tips were drawn with `sim_tree_target()` at given values of $\gamma$ and the normalised Colless index and rescaled to the root age of the real tree, and the region of each species (coast, inland, or both) evolved along the tree as an anagenetic character (`trait_mk()`), by dispersal into the other region and loss of one of two regions, at rates relative to the rate of splitting of each tree and with the ratios, asymmetry, and region of the root drawn from the priors of the second step. The other three layers (reproductive mode, assembly in the 14 real areas with the inland filter, and detection) and the 37 statistics were those of the case study. I crossed $\gamma$ at its Yule value (0) or at that of the real pool tree ($-6.12$) with the Colless index at its Yule value (0) or at that of the real tree (3.02), and simulated 500 null data sets per cell. Before running, I fixed four criteria: (R0) the forest of the second step, refitted on its saved reference tables, reproduces its held-out error within 0.02 and chooses faster speciation on the coast for both real trees; (N1) under the real shape, the rate of false positives, i.e., the share of null data sets in which faster speciation on the coast was chosen with a probability of at least 0.67, is at most 0.10 for the result to be considered robust, at least 0.25 for it to be considered producible by tree shape alone, and inconclusive in between; (N2) tree shape matters if the rate under the real shape exceeds that under the Yule shape by at least 0.10, with 95% Wilson intervals that do not overlap; and (N3), descriptively, which component of shape carries any increase. Since a real effect of region on speciation would itself make the real tree more imbalanced, a null that inherits that imbalance is conservative with respect to shape, although not with respect to the model of region.
+
+The refitted forest reproduced the second step (held-out error `r fmt(nul$error_r0, 3)`; probabilities of faster speciation on the coast of `r fmt(nul$chosen_real$probability[1])` and `r fmt(nul$chosen_real$probability[2])` for the two real trees), so R0 passed. Surprisingly, the result of the case study was not robust to tree shape (@fig-null). Under the shape of the real tree, the forest chose faster speciation on the coast with a probability of at least 0.67 in `r pct(rate(-6.12, 3.02))`% of the null data sets (95% interval `r pct(rate(-6.12, 3.02, "rate_67_low"))`–`r pct(rate(-6.12, 3.02, "rate_67_high"))`%), and with a probability of at least 0.72, the value obtained with the Pyron tree, in `r pct(rate(-6.12, 3.02, "rate_72"))`%, so N1 classified the result as not robust. Even with Yule trees, the rate was `r pct(rate(0, 0))`% (`r pct(rate(0, 0, "rate_67_low"))`–`r pct(rate(0, 0, "rate_67_high"))`%), well above the held-out error of the forest on its own reference simulations, which means that the null generator, with anagenetic evolution of region and without hidden rate classes or incomplete sampling, differs from the models on which the forest was trained, and that this difference alone inflates false positives. The real shape added `r pct(rate(-6.12, 3.02) - rate(0, 0))` percentage points to this baseline, with intervals that did not overlap, so N2 was supported. Interestingly, the increase came from the timing of branching rather than from imbalance: real $\gamma$ with Yule imbalance gave `r pct(rate(-6.12, 0))`%, whereas real imbalance with Yule $\gamma$ gave `r pct(rate(0, 3.02))`%, close to the Yule baseline. This is the opposite of the usual concern with state-dependent models, which focuses on imbalance, and it seems to arise because branching concentrated near the root leaves long terminal branches and old splits between regions, which the statistics of tip diversification rates and of the nearest relative in the other region interpret as differences in speciation between regions.
+
+Since the null differed from the training models in more than the shape of the tree, the N1 result alone cannot tell whether the real shape would mislead the forest if the generator were correct. I therefore added a fourth criterion before running it (N4): the held-out runs of the second step in which region did not affect speciation were split by the $\gamma$ of their observed trees, and a rate of false positives of at least 0.25 in the bin of the Pyron tree ($-6$ to $-3$) would mean that negative $\gamma$ inflates false positives within the training model, whereas a rate of at most 0.15 would mean that the excess in the null comes mainly from the misspecified model of region. Overall, `r pct(train_rate)`% of these `r sum(hg$model == "eq")` held-out runs chose faster speciation on the coast with a probability of at least 0.67. The rate was `r pct(n4r("-6 to -3"))`% in the bin of the Pyron tree (95% interval `r pct(n4r("-6 to -3", col = "low"))`–`r pct(n4r("-6 to -3", col = "high"))`%), `r pct(n4r("< -6"))`% below $-6$, `r pct(n4r("-3 to 0"))`% between $-3$ and 0, and `r pct(n4r(">= 0"))`% at or above 0, so N4 attributed the excess to the misspecified model of region. The power of the forest was also similar across bins (`r pct(min(n4$rate_67[n4$model == "fast"]))`–`r pct(max(n4$rate_67[n4$model == "fast"]))`% of held-out runs with faster speciation on the coast chose it). Thus, negative $\gamma$ did not mislead the forest when the data came from the model on which it was trained, and it seems to matter only in interaction with a model of region that departs from the generator.
+
+Taken together, faster speciation on the coast was the only conclusion of the original study that the design could separate, but its support rose from about one in ten data sets without an effect of region under the training model to about one in four under a null in which region evolved as a simple character, and to about two in five when that null also had the shape of the real tree. Consequently, the agreement between the generative model and the original study depends on the generator being correct, which the posterior predictive checks of the case study do not support, and it cannot be interpreted as evidence for that conclusion. Unfortunately, a null with cladogenetic change of region and hidden rate classes on trees of controlled shape, which would separate the two sources of error completely, was beyond the scope of this appendix. This test was only possible because treeshapesim sets $\gamma$ and the Colless index separately and at the values of an empirical tree, and it suggests that any inference of state-dependent diversification from a single tree be accompanied by a null with the shape of that tree and by the same test under the training model.
+
+```{r}
+#| label: fig-null
+#| fig-cap: "Share of null data sets, in which region does not affect speciation, for which the forest of the second case study chose faster speciation on the coast with a posterior probability of at least 0.67 (the value of the Feng tree), for trees with the $\\gamma$ statistic and the normalised Colless index of Yule trees or of the real tree, with 95% Wilson intervals over about 490 data sets per cell. The dashed lines mark the thresholds of 0.10 and 0.25 fixed before running, and the solid line the rate among held-out runs of the training model without an effect of region. Notice that even Yule trees produce more than twice the false positives of the training model, and that the real $\\gamma$, not the real imbalance, raises this share to about two in five."
+#| fig-width: 5.5
+#| fig-height: 3.2
+library(ggplot2)
+nr$g <- factor(ifelse(nr$gamma_target == 0, "Yule gamma (0)", "Real gamma (-6.12)"),
+               levels = c("Yule gamma (0)", "Real gamma (-6.12)"))
+nr$cl <- factor(ifelse(nr$colless_target == 0, "Yule Colless (0)", "Real Colless (3.02)"),
+                levels = c("Yule Colless (0)", "Real Colless (3.02)"))
+ggplot(nr, aes(g, rate_67, colour = cl)) +
+  geom_hline(yintercept = c(0.10, 0.25), linetype = 2, colour = "grey50") +
+  geom_hline(yintercept = train_rate, colour = "grey30") +
+  geom_pointrange(aes(ymin = rate_67_low, ymax = rate_67_high),
+                  position = position_dodge(width = 0.4), size = 0.4) +
+  scale_colour_manual(values = c("#56B4E9", "#D55E00"), name = NULL) +
+  scale_y_continuous(limits = c(0, 0.5)) +
+  labs(x = NULL, y = "Rate of false positives") +
+  theme_bw(base_size = 10) +
+  theme(legend.position = "bottom", panel.grid.minor = element_blank())
+```
+
+# S1.4 Does tree shape change the recovery of phylogenetic signal?
+
+The phylogenetic signal of the niche ($\lambda$ of @Pagel_1999) was not recovered by ABC with random forests in the recovery tests of comdynamite, with a fixed tree of 30 species and 25 sites ($R^2 \leq 0.26$ with statistics that can be measured in the field; script `data-raw/abc_lambda.R`). I repeated that design in a $2 \times 2$ grid of $\beta$ (0 and $-1$) and $c$ (0 and $-1$), with a new tree for every simulation and 10,000 reference simulations and 200 pseudo-observations per cell, and fixed before running that $\lambda$ would be recoverable with $R^2 \geq 0.5$ and coverage of at least 85%. It was not recovered in any cell (highest $R^2$ of `r fmt(max(sa$r2))`, with the simulated optima), and in the view based on abundances and the realised niche, $R^2$ fell from `r fmt(get("niche", 0, 0))` with Yule trees to `r fmt(get("niche", -1, 0))` with imbalanced trees, a difference whose bootstrap intervals overlapped (`r fmt(res$best$r2_low)`–`r fmt(res$best$r2_high)` and `r fmt(res$worst$r2_low)`–`r fmt(res$worst$r2_high)`). Thus, the failure to recover $\lambda$ from community data seems not to be an artefact of the tree used in the original test.
+
+All results were produced by `data-raw/abc_lambda_shape.R` and `data-raw/benicio_null_shape.R`, whose criteria were committed to the repository before each run, with comdynamite 0.17.0.9000, treeshapesim 0.3.0, hisse v. 2.1.11, and abcrf v. 2.0 [@Pudlo_2016; @Raynal_2019], in R v. 4.6.2 [@rcoreteam2026r].
+
+# References {.unnumbered}
+
+::: {#refs}
+:::
