@@ -50,6 +50,17 @@
 # their code unchanged and ours with that draw (STRICT = TRUE), by the same criteria, with
 # new streams. This is the equivalence of the published model.
 #
+# Results (1000 replicates per cell and implementation; criteria unchanged):
+#   R0 (2026-12-08), ours without replacement: R0a failed (45.9% of cell-sites inside; up
+#     to 29 of 30 sites outside in a cell), R0b failed narrowly (94.4%), R0c failed in 2 of
+#     9 cells. Our local richness was higher by 0.07 to 0.35 species in every cell, with the
+#     same abundance.
+#   Post hoc 1 (their lottery without replacement): R0a 99.6%, R0b 99.6%, R0c 9 of 9; all
+#     passed, so the draw explained the gap.
+#   Post hoc 2, strict (2026-12-09; their code unchanged, ours with_replacement): R0a 100%,
+#     R0b 99.6% (1 of 270 outside), R0c 9 of 9; all passed. Largest differences 0.13
+#     species and 0.57 individuals, within 3 standard errors.
+#
 # Run from the root of the package: Rscript data-raw/equivalence_duraes2016.R
 # Results are saved in data-raw/equivalence_duraes2016.rds.
 

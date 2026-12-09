@@ -87,6 +87,20 @@
 # the article (Table 1), and 0.7 as in their code, both reported. The first run is not
 # replaced.
 #
+# Results of the post hoc run (2026-12-09; slope [95% CI], mean richness; strong / weak):
+#   niche breadth 0.3: (a) passed 0.036 [0.032, 0.041]; (b) passed, interaction 0.023;
+#     (c) failed, 0.014 against 0.25 x 0.036 = 0.009; (d) passed, 0.229 and 0.200; (e)
+#     passed, interactions -0.348 and -0.268; (f) failed, whole gradient 5.177 / 5.180,
+#     headwaters 7.09 / 7.33. Four of six.
+#   niche breadth 0.7: (a) passed 0.036; (b) passed, 0.027; (c) passed, 0.008 against 0.009;
+#     (d) passed, 0.128 and 0.030; (e) passed, -0.127 and -0.031; (f) failed, whole gradient
+#     6.98 / 8.19. Five of six.
+#   The failure of (d) on our network seems to come from our reading of the kernels (a
+#   nearly flat "strong" kernel); (f) fails with their own network and kernels, so the
+#   higher richness with strong dispersal of their Fig. 5 does not hold in every niche
+#   scenario of the model as coded (interpretation, not tested). Their larval kernel sends
+#   almost no larvae downstream (from node 6: 42% stay, 58% go upstream).
+#
 # Run from the root of the package: Rscript data-raw/validation_duraes2016.R
 # The results are saved in data-raw/validation_duraes2016.rds.
 
