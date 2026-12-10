@@ -131,7 +131,7 @@ test_that("nested_variance() separates species from populations with crossed fac
   crossed <- suppressWarnings(nested_variance(d, "trait", c("region", "site"),
                                               crossed = "species"))
   expect_identical(crossed$level, c("region", "site", "species", "site:species", "within"))
-  expect_identical(sum(crossed$trait), 1)
+  expect_equal(sum(crossed$trait), 1)  # proportions: equal up to rounding, not identical
   expect_gt(crossed$trait[crossed$level == "site:species"], 0.05)
   expect_gt(crossed$trait[crossed$level == "species"], 0.6)
   expect_identical(unname(attr(crossed, "engine")), "lme4")
