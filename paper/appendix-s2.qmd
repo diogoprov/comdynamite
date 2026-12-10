@@ -1,0 +1,33 @@
+---
+title: "Appendix S2. Validation of the engine and replication of published models"
+bibliography: references.bib
+csl: ecology.csl
+format:
+  docx:
+    number-sections: false
+    reference-doc: reference-14pt.docx
+---
+
+The engine of comdynamite was checked against analytical expectations and against published models before it was used for inference (Table S2.1). The scripts and saved results of each check are in the `data-raw/` folder of the repository, the unit tests in `tests/`, and each replication is documented in an article of the package website, with its criteria committed to the repository before it was run. The two individual-based models were replicated twice: first with the population-level engine, whose population means follow the quantitative genetics of @Lande_1976, and then with the individual-based engine of the package (`simulate_individuals()`), which follows the demography of each original model.
+
+: Table S2.1. Validation of the eco-evolutionary engine and replications of published models.
+
+| Component | Reference | Result |
+|:----------------|:------------------|:-------------------------|
+| Drift of genetic means | @Lande_1976; @Lande_1979 | Variance among populations $G\sum 1/N_e$ (one trait) and $\mathbf G\sum 1/N_e$ (several traits) |
+| Gene flow and selection | Migration–selection balance | Divergence of two populations as predicted |
+| Ecological dynamics | mcomsimr [@Thompson_mcomsimr]; @Thompson_2020 [@Thompson_2020code] | None of 80 comparisons of distributions of diversity and abundance in 16 scenarios significant at a False Discovery Rate of 5%; five of six hypotheses of the original study reproduced |
+| Point speciation | Ewens sampling formula [@Ewens_1972] | Mean richness within 1–4% of the expectation for $\theta$ from 1 to 10 |
+| Protracted speciation | @Etienne_2012 | $\gamma$ statistic of reconstructed trees fell from $-0.98$ to $-4.58$ with completion time; completion rate recovered at intermediate times |
+| Disturbance pulses | Archived simulations of @Hajian_2026 [@Hajian_2025data] | Correlations of mean changes in diversity 0.998–0.999 over 2,268 shared settings |
+| Evolving priority effects, population-level engine | @Urban_2009 | Two results reproduced, with three departures, two of them explained by added mechanisms |
+| Evolving priority effects, individual-based engine | @Urban_2009 | Five of seven hypotheses supported; one failed narrowly (0.747 against a threshold of 0.75) and one failed (loss of the local source population) |
+| Regional neutrality, population-level engine | @Leibold_2019 | Regional neutrality reproduced, but weaker local dominance and faster regional drift |
+| Regional neutrality, individual-based engine | @Leibold_2019 | All five hypotheses supported; both species persisted to generation 10,000 in 28 of 30 runs |
+| Recovery of $G$ | ABC on pseudo-observations (main text, Fig. 2) | $R^2$ 0.63–0.71 from abundances, 0.93–0.95 with species mean traits |
+| Orientation of $\mathbf G$ | ABC on 300 pseudo-observations; @Cheverud_1988 | Median angular error 1.7° with population traits; $\mathbf P$ a good proxy only when $g \gg V_E$ |
+
+# References {.unnumbered}
+
+::: {#refs}
+:::
