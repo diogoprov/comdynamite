@@ -23,6 +23,9 @@ phylogenetic distances between communities, from \code{\link[=phylo_beta]{phylo_
 \item Which phylogenetic axis relates to a predictor? \code{\link[=phylo_vector]{phylo_vector()}}.
 \item How much of trait or phylogenetic variation is due to environment and space?
 \code{\link[=trait_partition]{trait_partition()}} and \code{\link[=plot_trait_partition]{plot_trait_partition()}}.
+\item Is the spatial structure of abundances that of neutral dynamics, or of species
+sharing a response to a missing factor? \code{\link[=neutral_correlograms]{neutral_correlograms()}} and
+\code{\link[=plot_neutral_correlograms]{plot_neutral_correlograms()}}.
 \item Are sites neighbours? \code{\link[=torus_permutations]{torus_permutations()}} gives restricted null models for a
 torus, and \code{\link[=rigid_permutations]{rigid_permutations()}} and \code{\link[=patch_permutations]{patch_permutations()}} for the events of a
 landscape with edges.

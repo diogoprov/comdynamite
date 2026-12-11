@@ -430,3 +430,36 @@ bibentry(
   doi = "10.1098/rstb.2023.0126",
   textVersion = "McPeek, M. A., Resetarits, W. J., Jr, & Holt, R. D. (2024). The evolution of passive dispersal versus habitat selection have differing emergent consequences in metacommunities. Philosophical Transactions of the Royal Society B, 379, 20230126. https://doi.org/10.1098/rstb.2023.0126"
 )
+bibentry(
+  bibtype = "Article",
+  author = c(person("J. A. F.", "Diniz-Filho"), person("T.", "Siqueira"), person("A. A.", "Padial"), person("T. F.", "Rangel"), person("V. L.", "Landeiro"), person("L. M.", "Bini")),
+  year = "2012",
+  title = "Spatial autocorrelation analysis allows disentangling the balance between neutral and niche processes in metacommunities",
+  journal = "Oikos",
+  volume = "121",
+  pages = "201--210",
+  doi = "10.1111/j.1600-0706.2011.19563.x",
+  textVersion = "Diniz-Filho, J. A. F., Siqueira, T., Padial, A. A., Rangel, T. F., Landeiro, V. L., & Bini, L. M. (2012). Spatial autocorrelation analysis allows disentangling the balance between neutral and niche processes in metacommunities. Oikos, 121, 201-210. https://doi.org/10.1111/j.1600-0706.2011.19563.x"
+)
+bibentry(
+  bibtype = "Article",
+  author = c(person("R. R.", "Sokal"), person("D. E.", "Wartenberg")),
+  year = "1983",
+  title = "A test of spatial autocorrelation analysis using an isolation-by-distance model",
+  journal = "Genetics",
+  volume = "105",
+  pages = "219--237",
+  doi = "10.1093/genetics/105.1.219",
+  textVersion = "Sokal, R. R., & Wartenberg, D. E. (1983). A test of spatial autocorrelation analysis using an isolation-by-distance model. Genetics, 105, 219-237. https://doi.org/10.1093/genetics/105.1.219"
+)
+bibentry(
+  bibtype = "Article",
+  author = c(person("D.", "Borcard"), person("P.", "Legendre")),
+  year = "2002",
+  title = "All-scale spatial analysis of ecological data by means of principal coordinates of neighbour matrices",
+  journal = "Ecological Modelling",
+  volume = "153",
+  pages = "51--68",
+  doi = "10.1016/S0304-3800(01)00501-4",
+  textVersion = "Borcard, D., & Legendre, P. (2002). All-scale spatial analysis of ecological data by means of principal coordinates of neighbour matrices. Ecological Modelling, 153, 51-68. https://doi.org/10.1016/S0304-3800(01)00501-4"
+)

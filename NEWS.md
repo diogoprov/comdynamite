@@ -1,5 +1,13 @@
 # comdynamite (development version)
 
+- New `neutral_correlograms()` and `plot_neutral_correlograms()`, the protocol of
+  Diniz-Filho et al. (2012, <https://doi.org/10.1111/j.1600-0706.2011.19563.x>): Moran's I
+  correlograms of each species, Manhattan distances among correlograms, correlations among
+  abundances, and a Mantel test between the two, on the abundances and, with `env`, on
+  those predicted by the pure spatial fraction of a variation partitioning with PCNM
+  eigenvectors. Moran's I and its test match `spdep::moran.test()`, and the fractions match
+  `vegan::varpart()`.
+
 - `individual_control()` gains `microsite_draw`. With `recruitment = "soft_viability"`,
   `"with_replacement"` fills each microsite of a site with more offspring than microsites
   by an independent draw weighted by fitness, so that the recruits of a species follow the

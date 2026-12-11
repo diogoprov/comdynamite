@@ -79,8 +79,10 @@ multiple regression and canonical analysis. \emph{Journal of Plant Ecology}, 1, 
 }
 \seealso{
 Other environment and space:
+\code{\link[=neutral_correlograms]{neutral_correlograms()}},
 \code{\link[=phylo_vector]{phylo_vector()}},
 \code{\link[=plot.mc_phylo_vector]{plot.mc_phylo_vector()}},
+\code{\link[=plot_neutral_correlograms]{plot_neutral_correlograms()}},
 \code{\link[=trait_partition]{trait_partition()}}
 }
 \concept{environment and space}
