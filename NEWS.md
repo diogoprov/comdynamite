@@ -1,5 +1,13 @@
 # comdynamite (development version)
 
+- `observe_detection()` gains `availability`, the probability that a species present in a site
+  is available (for example calling or active) in a visit, one value or one per species (#270).
+  Its individuals are detected with `detection` only in the visits in which it is available,
+  so that a species is recorded with probability 1 - (1 - a (1 - (1 - p)^N))^V, as in surveys
+  of anurans, which are missed mostly because a species is not active on a given night. The
+  default of 1 draws no random number, and results are as before for a seed. The criteria of
+  the validation were fixed before implementing (`data-raw/validation_detection_availability.R`).
+
 - New `neutral_correlograms()` and `plot_neutral_correlograms()`, the protocol of
   Diniz-Filho et al. (2012, <https://doi.org/10.1111/j.1600-0706.2011.19563.x>): Moran's I
   correlograms of each species, Manhattan distances among correlograms, correlations among

@@ -46,3 +46,47 @@ test_that("observe_detection works on simulations and checks its input", {
   data$comm[1, 1] <- 0.5
   expect_error(observe_detection(data, 0.5), "counts")
 })
+
+test_that("availability 1 is the run without it, and availability 0 records nothing", {
+  # A0 and A3 of data-raw/validation_detection_availability.R (#270)
+  comm <- matrix(c(5, 0, 2, 10, 1, 0, 30, 4), 2,
+                 dimnames = list(c("s1", "s2"), c("a", "b", "c", "d")))
+  data <- mc_data(comm, series = array(c(comm, comm * 2, comm + 1), c(2, 4, 3),
+                                       dimnames = c(dimnames(comm), list(NULL))))
+  for (record in c("counts", "presence")) {
+    set.seed(11)
+    plain <- observe_detection(data, 0.3, visits = 2, record = record)
+    set.seed(11)
+    one <- observe_detection(data, 0.3, visits = 2, record = record, availability = 1)
+    expect_identical(one$comm, plain$comm)
+    expect_identical(one$series, plain$series)
+  }
+  expect_identical(attr(plain, "detection")$availability, c(a = 1, b = 1, c = 1, d = 1))
+  expect_true(all(observe_detection(data, 1, availability = 0)$comm == 0))
+  # by species: the species always available keeps all its individuals
+  seen <- observe_detection(data, 1, visits = 2,
+                            availability = c(a = 0, b = 1, c = 0, d = 1))
+  expect_identical(unname(seen$comm[, c("a", "c")]), matrix(0, 2, 2))
+  expect_identical(seen$comm[, c("b", "d")], comm[, c("b", "d")])
+})
+
+test_that("availability sets the share of visits in which a species can be recorded", {
+  set.seed(27)
+  comm <- matrix(50, 20000, 1, dimnames = list(NULL, "sp"))
+  data <- mc_data(comm)
+  # with detection 1 a species is recorded whenever it is available in some visit
+  one <- observe_detection(data, 1, visits = 1, record = "presence", availability = 0.3)
+  three <- observe_detection(data, 1, visits = 3, record = "presence", availability = 0.3)
+  expect_equal(mean(one$comm), 0.3, tolerance = 0.05)
+  expect_equal(mean(three$comm), 1 - 0.7^3, tolerance = 0.05)
+  counts <- observe_detection(data, 0.2, visits = 1, availability = 0.5)
+  expect_equal(mean(counts$comm), 0.5 * 50 * 0.2, tolerance = 0.05)
+})
+
+test_that("availability is checked", {
+  data <- mc_data(matrix(c(1, 2), 1, dimnames = list(NULL, c("a", "b"))))
+  expect_error(observe_detection(data, 0.5, availability = 1.5), "between 0 and 1")
+  expect_error(observe_detection(data, 0.5, availability = NA_real_), "between 0 and 1")
+  expect_error(observe_detection(data, 0.5, availability = c(a = 0.5)),
+               "`availability` needs one value per species")
+})

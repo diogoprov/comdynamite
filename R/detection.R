@@ -9,17 +9,34 @@
 #' `simulate` in [abc_table()], with `detection` drawn from a prior, so that the reference table
 #' carries the same observation error as the data.
 #'
+#' With per-individual detection alone, a population of tens of individuals is found in almost
+#' every visit. Many taxa surveyed by calling or activity, such as anurans, are missed mostly
+#' because the species is not active on a given night. `availability` adds that step: in each
+#' visit, each species present in a site is available with probability `availability`,
+#' independently among sites, species and visits, and only then are its individuals detected,
+#' as in models that separate availability from detection (e.g. Chandler et al. 2011). With
+#' \eqn{N}{N} individuals, detection \eqn{p}{p}, availability \eqn{a}{a} and \eqn{V}{V} visits,
+#' a species is recorded with probability
+#' \eqn{1 - (1 - a (1 - (1 - p)^N))^V}{1 - (1 - a (1 - (1 - p)^N))^V}. With `availability = 1`,
+#' the default, no random number is drawn for it, and results are as before for a seed.
+#'
 #' @param x An `mc_sim` object or an [mc_data()] object with true abundances.
 #' @param detection Probability that an individual is detected in a visit, between 0 and 1:
 #'   one number, or one per species, named by species.
 #' @param visits Number of visits to each site, one whole number, 1 or more.
+#' @param availability Probability that a species present in a site is available (for
+#'   example calling or active) in a visit, between 0 and 1: one number, or one per species,
+#'   named by species. 1, the default, for always available.
 #' @param record `"counts"` for the largest count over visits or `"presence"` for detected at
 #'   least once (1) or not (0).
 #' @return An [mc_data()] object with the recorded `comm` and `series`, and the attribute
-#'   `detection`.
+#'   `detection`, a list with `detection`, `visits`, `record` and `availability`.
 #' @references
 #' Royle, J. A., & Nichols, J. D. (2003). Estimating abundance from repeated presence–absence
 #' data or point counts. *Ecology*, 84, 777–790. \doi{10.1890/0012-9658(2003)084[0777:EAFRPA]2.0.CO;2}
+#'
+#' Chandler, R. B., Royle, J. A., & King, D. I. (2011). Inference about density and temporary
+#' emigration in unmarked populations. *Ecology*, 92, 1429–1435. \doi{10.1890/10-2433.1}
 #'
 #' Royle, J. A. (2004). N-mixture models for estimating population size from spatially
 #' replicated counts. *Biometrics*, 60, 108–115. \doi{10.1111/j.0006-341X.2004.00142.x}
@@ -32,49 +49,67 @@
 #' seen <- observe_detection(sim, detection = 0.1, visits = 3)
 #' c(true = sum(sim$abundance > 0), recorded = sum(seen$comm > 0))
 #' @export
-observe_detection <- function(x, detection, visits = 3, record = c("counts", "presence")) {
+observe_detection <- function(x, detection, visits = 3, record = c("counts", "presence"),
+                              availability = 1) {
   record <- match.arg(record)
-  bad <- !is.numeric(detection) || length(detection) == 0
-  if (bad || anyNA(detection) || any(detection < 0 | detection > 1)) {
-    stop("`detection` must hold probabilities between 0 and 1", call. = FALSE)
-  }
+  check_probabilities(detection, "detection")
+  check_probabilities(availability, "availability")
   check_count(visits, "visits")
   data <- if (inherits(x, "mc_data")) x else as_mc_data(x)
   detection <- detection_by_species(detection, colnames(data$comm))
+  availability <- detection_by_species(availability, colnames(data$comm), "availability")
   if (any(data$comm != round(data$comm) | data$comm < 0)) {
     stop("Detection needs abundances as counts of individuals.", call. = FALSE)
   }
-  data$comm <- detection_survey(data$comm, detection, visits, record)
+  data$comm <- detection_survey(data$comm, detection, visits, record, availability)
   if (!is.null(data$series)) {
     for (t in seq_len(dim(data$series)[3])) {
-      data$series[, , t] <- detection_survey(data$series[, , t], detection, visits, record)
+      data$series[, , t] <- detection_survey(data$series[, , t], detection, visits, record,
+                                             availability)
     }
   }
-  attr(data, "detection") <- list(detection = detection, visits = visits, record = record)
+  attr(data, "detection") <- list(detection = detection, visits = visits, record = record,
+                                  availability = availability)
   data
+}
+
+#' stops unless `value` holds probabilities between 0 and 1
+#' @noRd
+check_probabilities <- function(value, name) {
+  bad <- !is.numeric(value) || length(value) == 0
+  if (bad || anyNA(value) || any(value < 0 | value > 1)) {
+    stop("`", name, "` must hold probabilities between 0 and 1", call. = FALSE)
+  }
 }
 
 #' detection probabilities in the order of `species`: one value for all, or one per species
 #' matched by name; returns a named vector
 #' @noRd
-detection_by_species <- function(detection, species) {
+detection_by_species <- function(detection, species, name = "detection") {
   if (length(detection) == 1 && is.null(names(detection))) {
     return(stats::setNames(rep(detection, length(species)), species))
   }
   if (is.null(names(detection)) || !all(species %in% names(detection))) {
-    stop("`detection` needs one value per species, named by species.", call. = FALSE)
+    stop("`", name, "` needs one value per species, named by species.", call. = FALSE)
   }
   detection[species]
 }
 
 #' the largest count over `visits` binomial surveys of `abundance` (sites x species), or the
-#' presences with `record = "presence"`; returns a matrix like `abundance`
+#' presences with `record = "presence"`; in each visit a species is available in a site with
+#' probability `availability` (by species), and counted 0 otherwise; returns a matrix like
+#' `abundance`
 #' @noRd
-detection_survey <- function(abundance, detection, visits, record) {
+detection_survey <- function(abundance, detection, visits, record, availability) {
   p <- matrix(detection, nrow(abundance), ncol(abundance), byrow = TRUE)
+  a <- as.vector(matrix(availability, nrow(abundance), ncol(abundance), byrow = TRUE))
+  # with every species always available, no random number is drawn for availability, so
+  # that the run is that of the code before the option
+  partial <- any(a < 1)
   best <- matrix(0, nrow(abundance), ncol(abundance), dimnames = dimnames(abundance))
   for (v in seq_len(visits)) {
     counts <- stats::rbinom(length(abundance), as.vector(abundance), as.vector(p))
+    if (partial) counts[stats::runif(length(abundance)) >= a] <- 0
     best <- pmax(best, matrix(counts, nrow(abundance)))
   }
   if (record == "presence") best <- (best > 0) * 1
