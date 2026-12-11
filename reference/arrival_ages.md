@@ -50,6 +50,7 @@ species is absent or where its tip is in another region.
 
 Other species traits:
 [`as_herodotools()`](https://provetelab.org/comdynamite/reference/as_herodotools.md),
+[`draw_trait_means()`](https://provetelab.org/comdynamite/reference/draw_trait_means.md),
 [`food_web_rates()`](https://provetelab.org/comdynamite/reference/food_web_rates.md),
 [`history_rates()`](https://provetelab.org/comdynamite/reference/history_rates.md),
 [`niche_correlation()`](https://provetelab.org/comdynamite/reference/niche_correlation.md),

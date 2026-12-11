@@ -57,6 +57,7 @@ with a correlation.
 Other species traits:
 [`arrival_ages()`](https://provetelab.org/comdynamite/reference/arrival_ages.md),
 [`as_herodotools()`](https://provetelab.org/comdynamite/reference/as_herodotools.md),
+[`draw_trait_means()`](https://provetelab.org/comdynamite/reference/draw_trait_means.md),
 [`food_web_rates()`](https://provetelab.org/comdynamite/reference/food_web_rates.md),
 [`history_rates()`](https://provetelab.org/comdynamite/reference/history_rates.md),
 [`paint_regimes()`](https://provetelab.org/comdynamite/reference/paint_regimes.md),

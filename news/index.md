@@ -28,6 +28,21 @@
   (`data-raw/validation_detection_availability.R`).
 
 - New
+  [`draw_trait_means()`](https://provetelab.org/comdynamite/reference/draw_trait_means.md)
+  draws one value per species from its trait mean and standard error, on
+  the identity scale (normal) or on the log scale (lognormal with the
+  same mean and standard deviation, for positive traits such as body
+  size), so that measurement error of species means propagates into the
+  reference tables of
+  [`abc_table()`](https://provetelab.org/comdynamite/reference/abc_table.md)
+  ([\#274](https://github.com/diogoprov/comdynamite/issues/274)). It
+  works for any input of the simulators, such as an allometric
+  `dispersal` or the `optima`, `sigma` or `r_max` of
+  [`species_traits()`](https://provetelab.org/comdynamite/reference/species_traits.md).
+  A species without a standard error (measured on one individual) needs
+  an explicit `se_missing`, and is listed in an attribute of the result.
+
+- New
   [`neutral_correlograms()`](https://provetelab.org/comdynamite/reference/neutral_correlograms.md)
   and
   [`plot_neutral_correlograms()`](https://provetelab.org/comdynamite/reference/plot_neutral_correlograms.md),

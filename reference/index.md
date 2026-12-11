@@ -106,6 +106,8 @@ Traits with phylogenetic signal and evolutionary regimes.
 
 - [`species_traits()`](https://provetelab.org/comdynamite/reference/species_traits.md)
   : Species traits, with or without phylogenetic signal
+- [`draw_trait_means()`](https://provetelab.org/comdynamite/reference/draw_trait_means.md)
+  : Draw species trait values from their means and standard errors
 - [`niche_correlation()`](https://provetelab.org/comdynamite/reference/niche_correlation.md)
   : Correlation between the axes of a niche
 - [`trait_bm()`](https://provetelab.org/comdynamite/reference/trait_bm.md)

@@ -89,6 +89,7 @@ Biogeography*, 51, 533–543.
 
 Other species traits:
 [`arrival_ages()`](https://provetelab.org/comdynamite/reference/arrival_ages.md),
+[`draw_trait_means()`](https://provetelab.org/comdynamite/reference/draw_trait_means.md),
 [`food_web_rates()`](https://provetelab.org/comdynamite/reference/food_web_rates.md),
 [`history_rates()`](https://provetelab.org/comdynamite/reference/history_rates.md),
 [`niche_correlation()`](https://provetelab.org/comdynamite/reference/niche_correlation.md),
