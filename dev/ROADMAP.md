@@ -1100,6 +1100,14 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    kernels do código deles (post hoc, `THEIR_NETWORK=TRUE`): 4/6 com amplitude 0,3 e 5/6 com
    0,7; (d) passa, (f) falha nas duas. O kernel larval do código deles quase não manda larvas
    rio abaixo. Falta: os dados de campo de Valente-Neto et al. (não estão no SI).
+2zzj. **`neutral_correlograms()`, protocolo de Diniz-Filho et al. (2012, Oikos), feito em
+   2026-12-10** (função, não validação, a pedido do usuário). Correlogramas de Moran's I por
+   espécie (teste por aleatorização, igual a `spdep::moran.test()`), distância de Manhattan
+   entre correlogramas, correlação entre abundâncias e Mantel entre as duas, nas
+   abundâncias e, com `env`, nas preditas pela fração espacial pura de uma partição por RDA
+   com PCNM (truncamento padrão na maior aresta da árvore geradora mínima, autovetores com
+   I > 0,1 na primeira classe; frações iguais a `vegan::varpart()`). `plot_neutral_correlograms()`
+   em ggplot2. Sem dependências novas.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.

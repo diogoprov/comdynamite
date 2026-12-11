@@ -269,8 +269,11 @@ and Evolution}, 6, 1169--1178. \doi{10.1111/2041-210X.12407}
 \code{\link[=plot_trait_partition]{plot_trait_partition()}}
 
 Other environment and space:
+\code{\link[=neutral_correlograms]{neutral_correlograms()}},
 \code{\link[=phylo_vector]{phylo_vector()}},
 \code{\link[=plot.mc_phylo_vector]{plot.mc_phylo_vector()}},
-\code{\link[=plot_trait_partition]{plot_trait_partition()}}
+\code{\link[=plot_neutral_correlograms]{plot_neutral_correlograms()}},
+\code{\link[=plot_trait_partition]{plot_trait_partition()}},
+\code{\link[=summary.neutral_correlograms]{summary.neutral_correlograms()}}
 }
 \concept{environment and space}

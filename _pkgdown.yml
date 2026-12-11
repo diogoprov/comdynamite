@@ -108,12 +108,15 @@ reference:
   - phylo_beta
   - plot_phylo_beta
 - title: Environment and space
-  desc: Phylogenetic vectors and the partition of trait variation.
+  desc: Phylogenetic vectors, the partition of trait variation, and spatial autocorrelation of abundances.
   contents:
   - phylo_vector
   - plot.mc_phylo_vector
   - trait_partition
   - plot_trait_partition
+  - neutral_correlograms
+  - summary.neutral_correlograms
+  - plot_neutral_correlograms
 - title: Restricted null models
   desc: Permutations and surrogates for sites that are neighbours.
   contents:

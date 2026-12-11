@@ -10,6 +10,9 @@
 #'   \item Which phylogenetic axis relates to a predictor? [phylo_vector()].
 #'   \item How much of trait or phylogenetic variation is due to environment and space?
 #'     [trait_partition()] and [plot_trait_partition()].
+#'   \item Is the spatial structure of abundances that of neutral dynamics, or of species
+#'     sharing a response to a missing factor? [neutral_correlograms()] and
+#'     [plot_neutral_correlograms()].
 #'   \item Are sites neighbours? [torus_permutations()] gives restricted null models for a
 #'     torus, and [rigid_permutations()] and [patch_permutations()] for the events of a
 #'     landscape with edges.

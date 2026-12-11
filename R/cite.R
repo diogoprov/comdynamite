@@ -203,6 +203,28 @@ method_papers <- list(
     authors = c("Goldberg, E. E.", "Lande, R."), year = 2006,
     title = "Ecological and reproductive character displacement on an environmental gradient",
     journal = "Evolution", volume = "60", pages = "1344--1357", doi = "10.1554/05-696.1"),
+  dinizfilho2012 = list(
+    authors = c("Diniz-Filho, J. A. F.", "Siqueira, T.", "Padial, A. A.", "Rangel, T. F.",
+                "Landeiro, V. L.", "Bini, L. M."), year = 2012,
+    title = paste("Spatial autocorrelation analysis allows disentangling the balance",
+                  "between neutral and niche processes in metacommunities"),
+    journal = "Oikos", volume = "121", pages = "201--210",
+    doi = "10.1111/j.1600-0706.2011.19563.x"),
+  sokal1983 = list(
+    authors = c("Sokal, R. R.", "Wartenberg, D. E."), year = 1983,
+    title = "A test of spatial autocorrelation analysis using an isolation-by-distance model",
+    journal = "Genetics", volume = "105", pages = "219--237",
+    doi = "10.1093/genetics/105.1.219"),
+  clifford1989 = list(
+    authors = c("Clifford, P.", "Richardson, S.", "H\u00e9mon, D."), year = 1989,
+    title = "Assessing the significance of the correlation between two spatial processes",
+    journal = "Biometrics", volume = "45", pages = "123--134", doi = "10.2307/2532039"),
+  borcard2002 = list(
+    authors = c("Borcard, D.", "Legendre, P."), year = 2002,
+    title = paste("All-scale spatial analysis of ecological data by means of principal",
+                  "coordinates of neighbour matrices"),
+    journal = "Ecological Modelling", volume = "153", pages = "51--68",
+    doi = "10.1016/S0304-3800(01)00501-4"),
   adams2007 = list(
     authors = c("Adams, D. C.", "Collyer, M. L."), year = 2007,
     title = "Analysis of character divergence along environmental gradients and other covariates",
@@ -216,6 +238,8 @@ method_functions <- list(
   node_test = c("leibold2010", "peresneto2012"),
   phylo_vector = "peresneto2012",
   trait_partition = c("peresneto2012", "peresneto2006"),
+  neutral_correlograms = c("dinizfilho2012", "sokal1983", "borcard2002", "peresneto2006",
+                           "clifford1989"),
   phylo_beta = "peresneto2015",
   phylo_beta_test = "peresneto2015",
   pcc_test = "peresneto2015",
