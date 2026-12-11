@@ -2,6 +2,19 @@
 
 ## comdynamite (development version)
 
+- [`observe_detection()`](https://provetelab.org/comdynamite/reference/observe_detection.md)
+  gains `availability`, the probability that a species present in a site
+  is available (for example calling or active) in a visit, one value or
+  one per species
+  ([\#270](https://github.com/diogoprov/comdynamite/issues/270)). Its
+  individuals are detected with `detection` only in the visits in which
+  it is available, so that a species is recorded with probability 1 -
+  (1 - a (1 - (1 - p)^(N)))V, as in surveys of anurans, which are missed
+  mostly because a species is not active on a given night. The default
+  of 1 draws no random number, and results are as before for a seed. The
+  criteria of the validation were fixed before implementing
+  (`data-raw/validation_detection_availability.R`).
+
 - New
   [`neutral_correlograms()`](https://provetelab.org/comdynamite/reference/neutral_correlograms.md)
   and

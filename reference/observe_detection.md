@@ -15,7 +15,13 @@ the same observation error as the data.
 ## Usage
 
 ``` r
-observe_detection(x, detection, visits = 3, record = c("counts", "presence"))
+observe_detection(
+  x,
+  detection,
+  visits = 3,
+  record = c("counts", "presence"),
+  availability = 1
+)
 ```
 
 ## Arguments
@@ -40,18 +46,44 @@ observe_detection(x, detection, visits = 3, record = c("counts", "presence"))
   `"counts"` for the largest count over visits or `"presence"` for
   detected at least once (1) or not (0).
 
+- availability:
+
+  Probability that a species present in a site is available (for example
+  calling or active) in a visit, between 0 and 1: one number, or one per
+  species, named by species. 1, the default, for always available.
+
 ## Value
 
 An
 [`mc_data()`](https://provetelab.org/comdynamite/reference/mc_data.md)
 object with the recorded `comm` and `series`, and the attribute
-`detection`.
+`detection`, a list with `detection`, `visits`, `record` and
+`availability`.
+
+## Details
+
+With per-individual detection alone, a population of tens of individuals
+is found in almost every visit. Many taxa surveyed by calling or
+activity, such as anurans, are missed mostly because the species is not
+active on a given night. `availability` adds that step: in each visit,
+each species present in a site is available with probability
+`availability`, independently among sites, species and visits, and only
+then are its individuals detected, as in models that separate
+availability from detection (e.g. Chandler et al. 2011). With \\N\\
+individuals, detection \\p\\, availability \\a\\ and \\V\\ visits, a
+species is recorded with probability \\1 - (1 - a (1 - (1 - p)^N))^V\\.
+With `availability = 1`, the default, no random number is drawn for it,
+and results are as before for a seed.
 
 ## References
 
 Royle, J. A., & Nichols, J. D. (2003). Estimating abundance from
 repeated presence–absence data or point counts. *Ecology*, 84, 777–790.
 [doi:10.1890/0012-9658(2003)084\[0777:EAFRPA\]2.0.CO;2](https://doi.org/10.1890/0012-9658%282003%29084%5B0777%3AEAFRPA%5D2.0.CO%3B2)
+
+Chandler, R. B., Royle, J. A., & King, D. I. (2011). Inference about
+density and temporary emigration in unmarked populations. *Ecology*, 92,
+1429–1435. [doi:10.1890/10-2433.1](https://doi.org/10.1890/10-2433.1)
 
 Royle, J. A. (2004). N-mixture models for estimating population size
 from spatially replicated counts. *Biometrics*, 60, 108–115.

@@ -86,7 +86,13 @@ carries the same observation error as the data.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">observe_detection</span><span class="op">(</span><span class="va">x</span>, <span class="va">detection</span>, visits <span class="op">=</span> <span class="fl">3</span>, record <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"counts"</span>, <span class="st">"presence"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">observe_detection</span><span class="op">(</span></span>
+<span>  <span class="va">x</span>,</span>
+<span>  <span class="va">detection</span>,</span>
+<span>  visits <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>  record <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"counts"</span>, <span class="st">"presence"</span><span class="op">)</span>,</span>
+<span>  availability <span class="op">=</span> <span class="fl">1</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -110,16 +116,37 @@ one number, or one per species, named by species.</p></dd>
 <dd><p><code>"counts"</code> for the largest count over visits or <code>"presence"</code> for detected at
 least once (1) or not (0).</p></dd>
 
+
+<dt id="arg-availability">availability<a class="anchor" aria-label="anchor" href="#arg-availability"></a></dt>
+<dd><p>Probability that a species present in a site is available (for
+example calling or active) in a visit, between 0 and 1: one number, or one per species,
+named by species. 1, the default, for always available.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An <code><a href="mc_data.html">mc_data()</a></code> object with the recorded <code>comm</code> and <code>series</code>, and the attribute
-<code>detection</code>.</p>
+<code>detection</code>, a list with <code>detection</code>, <code>visits</code>, <code>record</code> and <code>availability</code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>With per-individual detection alone, a population of tens of individuals is found in almost
+every visit. Many taxa surveyed by calling or activity, such as anurans, are missed mostly
+because the species is not active on a given night. <code>availability</code> adds that step: in each
+visit, each species present in a site is available with probability <code>availability</code>,
+independently among sites, species and visits, and only then are its individuals detected,
+as in models that separate availability from detection (e.g. Chandler et al. 2011). With
+\(N\) individuals, detection \(p\), availability \(a\) and \(V\) visits,
+a species is recorded with probability
+\(1 - (1 - a (1 - (1 - p)^N))^V\). With <code>availability = 1</code>,
+the default, no random number is drawn for it, and results are as before for a seed.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Royle, J. A., &amp; Nichols, J. D. (2003). Estimating abundance from repeated presence–absence
 data or point counts. <em>Ecology</em>, 84, 777–790. <a href="https://doi.org/10.1890/0012-9658%282003%29084%5B0777%3AEAFRPA%5D2.0.CO%3B2" class="external-link">doi:10.1890/0012-9658(2003)084[0777:EAFRPA]2.0.CO;2</a></p>
+<p>Chandler, R. B., Royle, J. A., &amp; King, D. I. (2011). Inference about density and temporary
+emigration in unmarked populations. <em>Ecology</em>, 92, 1429–1435. <a href="https://doi.org/10.1890/10-2433.1" class="external-link">doi:10.1890/10-2433.1</a></p>
 <p>Royle, J. A. (2004). N-mixture models for estimating population size from spatially
 replicated counts. <em>Biometrics</em>, 60, 108–115. <a href="https://doi.org/10.1111/j.0006-341X.2004.00142.x" class="external-link">doi:10.1111/j.0006-341X.2004.00142.x</a></p>
     </div>
