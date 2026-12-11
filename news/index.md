@@ -1,6 +1,6 @@
 # Changelog
 
-## comdynamite (development version)
+## comdynamite 0.18.0
 
 - New
   [`temporal_null()`](https://provetelab.org/comdynamite/reference/temporal_null.md),
