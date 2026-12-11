@@ -28,6 +28,23 @@ test_that("the inputs of neutral_correlograms() are checked", {
   expect_error(run(space = g$env), "`space` needs `env`")
   expect_error(neutral_correlograms(g$comm, rbind(g$coords[1, ], g$coords[-36, ])),
                "same position")
+  chars <- g$comm
+  chars[] <- as.character(chars)
+  expect_error(neutral_correlograms(chars, g$coords), "must be numbers")
+  inf <- g$comm
+  inf[2, 2] <- Inf
+  expect_error(neutral_correlograms(inf, g$coords), "infinite values")
+  set.seed(1)
+  many <- matrix(stats::rnorm(36 * 34), 36, dimnames = list(NULL, paste0("s", 1:34)))
+  expect_error(neutral_correlograms(g$comm, g$coords, env = g$env, space = many, n_perm = 9),
+               "too few sites")
+  # space that adds nothing to env leaves no pure spatial variation to analyse
+  expect_warning(out <- neutral_correlograms(g$comm, g$coords, env = g$env,
+                                             space = cbind(s = 2 * g$env[, 1]), n_classes = 4,
+                                             n_perm = 9),
+                 "predicts no variation")
+  expect_null(out$spatial)
+  expect_equal(sum(out$partition$r2_adjusted), 1, tolerance = 1e-10)
   flat <- cbind(g$comm, sp5 = 1)
   expect_warning(out <- neutral_correlograms(flat, g$coords, n_classes = 4, n_perm = 9),
                  "1 species without variation in abundance left out: sp5")

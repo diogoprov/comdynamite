@@ -289,8 +289,9 @@ pcnm_vectors <- function(dist, truncation, cls, mem_moran) {
   a <- sweep(a, 1, rowMeans(a))
   a <- sweep(a, 2, colMeans(a))
   e <- eigen(a, symmetric = TRUE)
+  # the largest eigenvalue is positive, since the trace of the double-centred matrix is the
+  # sum of the squared distances of the sites to their centroid
   keep <- e$values > max(e$values) * 1e-8
-  if (!any(keep)) return(NULL)
   vec <- e$vectors[, keep, drop = FALSE]
   colnames(vec) <- paste0("PCNM", seq_len(ncol(vec)))
   first <- moran_classes(vec, cls)$coef[, cls$used[1]]
