@@ -27,6 +27,36 @@
   criteria of the validation were fixed before implementing
   (`data-raw/validation_detection_availability.R`).
 
+- [`summary_stats()`](https://provetelab.org/comdynamite/reference/summary_stats.md)
+  gains incidence-based temporal statistics, all off by default, so the
+  vector of before is unchanged
+  ([\#272](https://github.com/diogoprov/comdynamite/issues/272)).
+  `temporal_pairs` (`"consecutive"`, `"all"` or a matrix of pairs of
+  steps) adds the mean over sites of the Sørensen dissimilarity of each
+  site between two steps, one statistic per pair (`sor_<a>_<b>`, named
+  by the step labels), for surveys that are not evenly spaced;
+  `temporal_index = "jaccard"` gives the Jaccard dissimilarity (`jac_`).
+  `baseline`, a second observation of the same sites, species and steps
+  such as another call of
+  [`observe_detection()`](https://provetelab.org/comdynamite/reference/observe_detection.md),
+  adds `sor_within`, the dissimilarity expected from detection alone.
+  `trajectory = TRUE` adds the mean path length, net change and
+  directionality of the trajectory of each site (`traj_length`,
+  `traj_net`, `traj_directionality`), as defined in community trajectory
+  analysis (De Cáceres et al. 2019, <https://doi.org/10.1002/ecm.1350>).
+  Two samples without species have no dissimilarity: they are left out
+  of the means and the share left out is reported (`sor_undefined`,
+  `sor_within_undefined`, `traj_undefined`). In
+  `data-raw/validation_temporal_incidence.R`, the dissimilarities match
+  [`vegan::vegdist()`](https://vegandevs.github.io/vegan/reference/vegdist.html)
+  and the path length and net change match ecotraj 1.2.2; the
+  directionality matches it with the Jaccard dissimilarity, and with the
+  Sørensen dissimilarity except in triplets of steps that turn back
+  fully after the correction of the triangle inequality, which ecotraj
+  leaves out when rounding makes their angle undefined and
+  [`summary_stats()`](https://provetelab.org/comdynamite/reference/summary_stats.md)
+  always counts.
+
 - New
   [`draw_trait_means()`](https://provetelab.org/comdynamite/reference/draw_trait_means.md)
   draws one value per species from its trait mean and standard error, on

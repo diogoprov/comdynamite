@@ -14,7 +14,11 @@ summary_stats(
   trait = NULL,
   env = NULL,
   coords = NULL,
-  n_null = 99
+  n_null = 99,
+  temporal_pairs = NULL,
+  temporal_index = c("sorensen", "jaccard"),
+  baseline = NULL,
+  trajectory = FALSE
 )
 ```
 
@@ -60,9 +64,36 @@ summary_stats(
   Number of shuffles of species for `ses_mpd` and `ses_mntd`. One whole
   number, 2 or more.
 
+- temporal_pairs:
+
+  Pairs of steps for the incidence dissimilarity between steps. `NULL`
+  (the default) for none, `"consecutive"`, `"all"`, or a matrix with one
+  row per pair and two columns, with the positions of the steps (whole
+  numbers) or their names in the third `dimnames` of the series
+  (character).
+
+- temporal_index:
+
+  `"sorensen"` (the default) or `"jaccard"`, the incidence dissimilarity
+  of `temporal_pairs`, `baseline` and `trajectory`.
+
+- baseline:
+
+  Optional second observation of the same sites, species and steps as
+  `x`, in the same order: an array of sites x species x steps, a matrix
+  when `x` has one step, an
+  [`mc_data()`](https://provetelab.org/comdynamite/reference/mc_data.md)
+  object or an `mc_sim`. `NULL` (the default) for none.
+
+- trajectory:
+
+  Add the trajectory statistics of each site (`TRUE` or `FALSE`, the
+  default)?
+
 ## Value
 
-Named numeric vector.
+Named numeric vector. Without `temporal_pairs`, `baseline` and
+`trajectory`, it has the same names whatever the inputs.
 
 ## Details
 
@@ -119,12 +150,78 @@ dissimilarity of a site between consecutive steps. Guzman et al. (2022)
 found that temporal statistics added explanatory power, and that
 dispersal depended on them.
 
+Three groups of temporal statistics from incidences are off by default
+and are added to the end of the vector when asked for. They turn
+abundances into presences (more than zero) and use the dissimilarity of
+`temporal_index`: Sørensen, \\1 - 2a / (r_1 + r_2)\\, or Jaccard, \\1 -
+a / (r_1 + r_2 - a)\\, with \\a\\ the number of species shared and
+\\r_1\\ and \\r_2\\ the richness of the two samples. Their prefix is
+`sor` or `jac`. The dissimilarity between two samples without species is
+undefined (0 / 0): it is `NA` and left out of every mean, never counted
+as 0 or 1, and the share of comparisons left out is itself a statistic.
+A sample without species against one with species has dissimilarity 1.
+
+With `temporal_pairs`, `sor_<a>_<b>` is the mean over sites of the
+dissimilarity of each site between steps `a` and `b`, one statistic per
+pair, which suits surveys that are not evenly spaced. The steps are
+named by the third `dimnames` of the series when present, and by their
+position otherwise. `sor_undefined` is the share of the comparisons
+(sites x pairs) left out.
+
+With `baseline`, a second and independent observation of the same sites,
+species and steps, such as another call of
+[`observe_detection()`](https://provetelab.org/comdynamite/reference/observe_detection.md)
+on the same simulation or a second visit, `sor_within` is the mean over
+sites and steps of the dissimilarity between the two observations of the
+same site and step: the change expected from detection alone, against
+which the change between steps can be read. `sor_within_undefined` is
+the share of the comparisons (sites x steps) left out.
+
+With `trajectory = TRUE`, each site is a trajectory among its steps in
+the space of the dissimilarity, as in community trajectory analysis (De
+Cáceres et al. 2019). `traj_length` is the mean over sites of the path
+length, the sum of the dissimilarities between consecutive steps;
+`traj_net` that of the net change, the dissimilarity between the first
+and the last step; and `traj_directionality` that of the directionality,
+which needs three steps or more. The three follow the definitions of the
+R package ecotraj (`trajectoryLengths()` and
+`trajectoryDirectionality()` with `add = TRUE`), against which they are
+compared in `data-raw/validation_temporal_incidence.R`. For every
+triplet of steps \\i \< j \< k\\ of a site, with \\a = d\_{ij}\\, \\b =
+d\_{jk}\\ and \\c = d\_{ik}\\, the angle between the two segments is
+\\\theta = 180 - \arccos((a^2 + b^2 - c^2) / 2ab)\\ degrees, and the
+directionality is the mean of \\(180 - \theta) / 180\\ weighted by \\a +
+b\\: 1 for a straight path and lower for one that turns back. When a
+triplet fails the triangle inequality, which the Sørensen dissimilarity
+allows and the Jaccard does not, the smallest constant that restores it
+is added to its three dissimilarities before the angle is computed; the
+directionality of ecotraj then differs in one case, a triplet in which
+one of the two segments is longer than the sum of the other two sides,
+where the path turns back fully: here it always counts as an angle of
+180 degrees, while ecotraj 1.2.2 leaves it out when rounding makes its
+angle undefined. As in ecotraj, a triplet in which a dissimilarity is
+zero has no angle and is left out, including one that returns to the
+composition of its first step; a site whose triplets are all left out,
+such as one that never changes, has no directionality and is left out of
+that mean only. A site without species in two or more steps has
+undefined dissimilarities and is left out of the three means;
+`traj_undefined` is the share of such sites.
+
+With these options the names depend only on the arguments and on the
+steps of `x`, never on the values, so results with the same design can
+still be bound by rows.
+
 ## References
 
 Blomberg, S. P., Garland, T., & Ives, A. R. (2003). Testing for
 phylogenetic signal in comparative data: behavioral traits are more
 labile. *Evolution*, 57, 717–745.
 [doi:10.1111/j.0014-3820.2003.tb00285.x](https://doi.org/10.1111/j.0014-3820.2003.tb00285.x)
+
+De Cáceres, M., Coll, L., Legendre, P., Allen, R. B., Wiser, S. K.,
+Fortin, M.-J., Condit, R., & Hubbell, S. (2019). Trajectory analysis in
+community ecology. *Ecological Monographs*, 89, e01350.
+[doi:10.1002/ecm.1350](https://doi.org/10.1002/ecm.1350)
 
 Harmon, L. J., & Glor, R. E. (2010). Poor statistical performance of the
 Mantel test in phylogenetic comparative analyses. *Evolution*, 64,
@@ -166,4 +263,16 @@ round(summary_stats(sim, tree, n_null = 19), 3)
 #>             0.201             0.771             0.082             0.275 
 #>          turnover 
 #>             0.107 
+# incidence between chosen steps, a baseline from two observations and trajectories
+first <- observe_detection(sim, detection = 0.3)
+second <- observe_detection(sim, detection = 0.3)
+out <- summary_stats(first, temporal_pairs = rbind(c(1, 3), c(3, 5)), baseline = second,
+                     trajectory = TRUE)
+round(out[!names(out) %in% names(summary_stats(first))], 3)
+#>    sor_step40_step50    sor_step50_step60        sor_undefined 
+#>                0.136                0.137                0.000 
+#>           sor_within sor_within_undefined          traj_length 
+#>                0.040                0.000                0.481 
+#>             traj_net  traj_directionality       traj_undefined 
+#>                0.165                0.389                0.000 
 ```
