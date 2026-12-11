@@ -1,4 +1,4 @@
-# comdynamite (development version)
+# comdynamite 0.18.0
 
 - New `temporal_null()`, null models for the temporal change in composition of each site
   (#273), for an array of sites x species x steps, an `mc_data` with series or an `mc_sim`
