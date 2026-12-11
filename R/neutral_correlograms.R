@@ -371,11 +371,20 @@ print.neutral_correlograms <- function(x, digits = 3, ...) {
 #'
 #' Draws the Moran's I correlogram of each species, for the observed abundances and, when
 #' [neutral_correlograms()] was given `env`, for the abundances predicted by the pure
-#' spatial fraction. Filled points are significant at `level`.
+#' spatial fraction. Filled points are significant at `level`. Each correlogram is labelled
+#' with its species name at its last distance class; the labels are placed by ggrepel when
+#' it is installed, so that they do not overlap, and drawn in place otherwise.
 #'
 #' @param x The result of [neutral_correlograms()].
 #' @param level Significance level for the filled points.
-#' @param colour Colour of the lines and points.
+#' @param colour Colour of the lines and points, when `colour_species` is `FALSE`.
+#' @param colour_species Give each species its own colour, in its line, points and label?
+#'   The colours come from the default discrete scale of ggplot2; add
+#'   [ggplot2::scale_colour_manual()] to the plot to choose them. Without `labels`, a legend
+#'   shows the species.
+#' @param labels Label each correlogram with its species name? Underscores in the names are
+#'   shown as spaces.
+#' @param label_size Size of the labels, in mm.
 #' @return A ggplot object.
 #' @family environment and space
 #' @examplesIf requireNamespace("ggplot2", quietly = TRUE)
@@ -386,7 +395,8 @@ print.neutral_correlograms <- function(x, digits = 3, ...) {
 #' colnames(comm) <- paste0("sp", 1:6)
 #' plot_neutral_correlograms(neutral_correlograms(comm, coords, n_classes = 8, n_perm = 9))
 #' @export
-plot_neutral_correlograms <- function(x, level = 0.05, colour = "#0072B2") {
+plot_neutral_correlograms <- function(x, level = 0.05, colour = "#0072B2",
+                                      colour_species = FALSE, labels = TRUE, label_size = 3) {
   need_ggplot("plot_neutral_correlograms()")
   .data <- ggplot2::.data
   if (!inherits(x, "neutral_correlograms")) {
@@ -394,6 +404,9 @@ plot_neutral_correlograms <- function(x, level = 0.05, colour = "#0072B2") {
   }
   check_number(level, "level", lower = 0, upper = 1, open = TRUE)
   check_colours(colour, 1)
+  check_flag(colour_species, "colour_species")
+  check_flag(labels, "labels")
+  check_number(label_size, "label_size", lower = 0, open = TRUE)
   long <- function(a, label) {
     used <- which(x$classes$pairs > 0)
     cg <- a$correlograms[, used, drop = FALSE]
@@ -405,13 +418,49 @@ plot_neutral_correlograms <- function(x, level = 0.05, colour = "#0072B2") {
   df <- long(x$observed, "Abundances")
   if (!is.null(x$spatial)) df <- rbind(df, long(x$spatial, "Pure spatial fraction [c]"))
   df$panel <- factor(df$panel, levels = unique(df$panel))
-  ggplot2::ggplot(df, ggplot2::aes(.data$distance, .data$moran, group = .data$species)) +
+  df$label <- gsub("_", " ", df$species, fixed = TRUE)
+  # with colour_species the colour is mapped to the species; otherwise it is fixed
+  fixed <- if (colour_species) list() else list(colour = colour)
+  text_colour <- if (colour_species) list() else list(colour = "grey20")
+  p <- ggplot2::ggplot(df, ggplot2::aes(.data$distance, .data$moran, group = .data$species)) +
     ggplot2::geom_hline(yintercept = 0, colour = "grey60") +
-    ggplot2::geom_line(colour = colour, alpha = 0.6) +
-    ggplot2::geom_point(ggplot2::aes(shape = .data$significant), colour = colour) +
+    do.call(ggplot2::geom_line, c(list(alpha = if (colour_species) 0.8 else 0.6), fixed)) +
+    do.call(ggplot2::geom_point,
+            c(list(mapping = ggplot2::aes(shape = .data$significant)), fixed)) +
     ggplot2::scale_shape_manual(values = c(`FALSE` = 1, `TRUE` = 16),
                                 name = paste0("p <= ", level)) +
     ggplot2::facet_wrap(~panel) +
     ggplot2::labs(x = "Distance", y = "Moran's I") +
     ggplot2::theme_bw()
+  if (colour_species) {
+    p <- p + ggplot2::aes(colour = .data$label) +
+      ggplot2::labs(colour = "Species") +
+      if (labels) ggplot2::guides(colour = "none")
+  }
+  if (!labels) return(p)
+  # one label per species and panel, at the end of its correlogram, with room on the right
+  ends <- df[df$distance == max(df$distance), ]
+  span <- diff(range(df$distance))
+  # room on the right that grows with the longest name, so that the labels need not be
+  # pushed back over the lines
+  room <- min(1.5, 0.1 + 0.022 * max(nchar(ends$label)) * label_size / 3)
+  ticks <- pretty(range(df$distance))
+  p <- p + ggplot2::scale_x_continuous(breaks = ticks[ticks <= max(df$distance)],
+                                       expand = ggplot2::expansion(mult = c(0.05, room)))
+  if (has_ggrepel()) {
+    p + do.call(ggrepel::geom_text_repel, c(list(
+      mapping = ggplot2::aes(label = .data$label), data = ends, size = label_size,
+      direction = "y", hjust = 0, nudge_x = 0.04 * span,
+      xlim = c(max(df$distance) + 0.03 * span, NA), segment.colour = "grey60",
+      segment.size = 0.3, min.segment.length = 0, max.overlaps = Inf, seed = 1,
+      show.legend = FALSE), text_colour))
+  } else {
+    p + do.call(ggplot2::geom_text, c(list(
+      mapping = ggplot2::aes(label = .data$label), data = ends, size = label_size, hjust = 0,
+      nudge_x = 0.02 * span, show.legend = FALSE), text_colour))
+  }
 }
+
+#' whether ggrepel is installed (a function, so that tests can mock it)
+#' @noRd
+has_ggrepel <- function() requireNamespace("ggrepel", quietly = TRUE)

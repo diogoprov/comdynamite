@@ -156,4 +156,55 @@ test_that("plot_neutral_correlograms() draws both sets of correlograms", {
   expect_identical(levels(p$data$panel), c("Abundances", "Pure spatial fraction [c]"))
   expect_identical(nrow(p$data), 2L * 4L * 6L)
   expect_error(plot_neutral_correlograms(list()), "must come from neutral_correlograms")
+  expect_error(plot_neutral_correlograms(out, labels = NA), "labels")
+  expect_error(plot_neutral_correlograms(out, label_size = 0), "label_size")
+})
+
+test_that("plot_neutral_correlograms() labels each correlogram with its species", {
+  skip_if_not_installed("ggplot2")
+  g <- nc_grid(side = 8, n_species = 4, n_env = 2)
+  colnames(g$comm) <- paste0("Genus_species", 1:4)
+  out <- neutral_correlograms(g$comm, g$coords, env = g$env, n_classes = 6, n_perm = 9)
+  geoms <- function(p) unname(vapply(p$layers, function(l) class(l$geom)[1], character(1)))
+  expect_false(any(grepl("Text", geoms(plot_neutral_correlograms(out, labels = FALSE)))))
+  # without ggrepel the labels are drawn in place
+  local_mocked_bindings(has_ggrepel = function() FALSE)
+  p <- plot_neutral_correlograms(out)
+  expect_identical(geoms(p)[4], "GeomText")
+  ends <- p$layers[[4]]$data
+  expect_identical(nrow(ends), 2L * 4L)
+  expect_setequal(ends$label, paste("Genus", paste0("species", 1:4)))
+  expect_true(all(ends$distance == max(out$classes$midpoint)))
+})
+
+test_that("plot_neutral_correlograms() repels the labels with ggrepel", {
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggrepel")
+  g <- nc_grid(side = 8, n_species = 4)
+  out <- neutral_correlograms(g$comm, g$coords, n_classes = 6, n_perm = 9)
+  p <- plot_neutral_correlograms(out, label_size = 2.5)
+  expect_identical(class(p$layers[[4]]$geom)[1], "GeomTextRepel")
+  expect_identical(nrow(p$layers[[4]]$data), 4L)
+  expect_silent(ggplot2::ggplot_build(p))
+})
+
+test_that("plot_neutral_correlograms() can colour each species", {
+  skip_if_not_installed("ggplot2")
+  g <- nc_grid(side = 8, n_species = 4)
+  out <- neutral_correlograms(g$comm, g$coords, n_classes = 6, n_perm = 9)
+  expect_error(plot_neutral_correlograms(out, colour_species = "yes"), "colour_species")
+  p <- plot_neutral_correlograms(out, colour_species = TRUE)
+  built <- ggplot2::ggplot_build(p)
+  expect_identical(length(unique(built$data[[2]]$colour)), 4L)
+  # the label of a species has the colour of its line
+  line <- unique(built$data[[2]][, c("group", "colour")])
+  text <- built$data[[4]]
+  expect_setequal(text$colour, line$colour)
+  # the legend shows the species only without labels
+  expect_identical(p$guides$guides$colour, "none")
+  q <- plot_neutral_correlograms(out, colour_species = TRUE, labels = FALSE)
+  expect_identical(q$labels$colour, "Species")
+  expect_null(q$guides$guides$colour)
+  expect_identical(unique(ggplot2::ggplot_build(plot_neutral_correlograms(out))$data[[2]]$colour),
+                   "#0072B2")
 })

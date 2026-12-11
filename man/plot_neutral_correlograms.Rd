@@ -4,14 +4,31 @@
 \alias{plot_neutral_correlograms}
 \title{Plot the correlograms of neutral_correlograms()}
 \usage{
-plot_neutral_correlograms(x, level = 0.05, colour = "#0072B2")
+plot_neutral_correlograms(
+  x,
+  level = 0.05,
+  colour = "#0072B2",
+  colour_species = FALSE,
+  labels = TRUE,
+  label_size = 3
+)
 }
 \arguments{
 \item{x}{The result of \code{\link[=neutral_correlograms]{neutral_correlograms()}}.}
 
 \item{level}{Significance level for the filled points.}
 
-\item{colour}{Colour of the lines and points.}
+\item{colour}{Colour of the lines and points, when \code{colour_species} is \code{FALSE}.}
+
+\item{colour_species}{Give each species its own colour, in its line, points and label?
+The colours come from the default discrete scale of ggplot2; add
+\code{\link[ggplot2:scale_colour_manual]{ggplot2::scale_colour_manual()}} to the plot to choose them. Without \code{labels}, a legend
+shows the species.}
+
+\item{labels}{Label each correlogram with its species name? Underscores in the names are
+shown as spaces.}
+
+\item{label_size}{Size of the labels, in mm.}
 }
 \value{
 A ggplot object.
@@ -19,7 +36,9 @@ A ggplot object.
 \description{
 Draws the Moran's I correlogram of each species, for the observed abundances and, when
 \code{\link[=neutral_correlograms]{neutral_correlograms()}} was given \code{env}, for the abundances predicted by the pure
-spatial fraction. Filled points are significant at \code{level}.
+spatial fraction. Filled points are significant at \code{level}. Each correlogram is labelled
+with its species name at its last distance class; the labels are placed by ggrepel when
+it is installed, so that they do not overlap, and drawn in place otherwise.
 }
 \examples{
 \dontshow{if (requireNamespace("ggplot2", quietly = TRUE)) withAutoprint(\{ # examplesIf}

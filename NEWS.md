@@ -6,7 +6,8 @@
   abundances, and a Mantel test between the two, on the abundances and, with `env`, on
   those predicted by the pure spatial fraction of a variation partitioning with PCNM
   eigenvectors. Moran's I and its test match `spdep::moran.test()`, and the fractions match
-  `vegan::varpart()`.
+  `vegan::varpart()`. The plot labels each correlogram with its species (placed by ggrepel
+  when installed) and can colour each species (`colour_species = TRUE`).
 
 - `individual_control()` gains `microsite_draw`. With `recruitment = "soft_viability"`,
   `"with_replacement"` fills each microsite of a site with more offspring than microsites
