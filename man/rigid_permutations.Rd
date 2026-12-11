@@ -150,6 +150,7 @@ gives a torus. \code{\link[=biogeography_matrix]{biogeography_matrix()}} codes t
 Other restricted null models:
 \code{\link[=env_surrogates]{env_surrogates()}},
 \code{\link[=patch_permutations]{patch_permutations()}},
+\code{\link[=temporal_null]{temporal_null()}},
 \code{\link[=torus_permutations]{torus_permutations()}}
 }
 \concept{restricted null models}

@@ -448,13 +448,13 @@ baseline_series <- function(baseline, dims) {
 }
 
 #' Pairs of steps as a matrix of positions with two columns, from "consecutive", "all" or a
-#' matrix of positions or of labels
+#' matrix of positions or of labels; `name` is the argument named in the errors
 #' @noRd
-step_pairs <- function(pairs, labels) {
+step_pairs <- function(pairs, labels, name = "temporal_pairs") {
   steps <- length(labels)
   if (is.character(pairs) && length(pairs) == 1 && is.null(dim(pairs))) {
     if (!pairs %in% c("consecutive", "all")) {
-      stop("`temporal_pairs` must be \"consecutive\", \"all\" or a matrix with two columns",
+      stop("`", name, "` must be \"consecutive\", \"all\" or a matrix with two columns",
            call. = FALSE)
     }
     if (steps < 2) return(matrix(integer(), 0, 2))
@@ -463,17 +463,17 @@ step_pairs <- function(pairs, labels) {
   }
   if (is.data.frame(pairs)) pairs <- as.matrix(pairs)
   if (!is.matrix(pairs) || ncol(pairs) != 2 || !nrow(pairs) || anyNA(pairs)) {
-    stop("`temporal_pairs` must be \"consecutive\", \"all\" or a matrix with two columns",
+    stop("`", name, "` must be \"consecutive\", \"all\" or a matrix with two columns",
          call. = FALSE)
   }
   at <- if (is.character(pairs)) match(pairs, as.character(labels)) else pairs
   if (!is.numeric(at) || anyNA(at) || any(at != round(at)) || any(at < 1) || any(at > steps)) {
-    stop("`temporal_pairs` has steps that `x` does not have", call. = FALSE)
+    stop("`", name, "` has steps that `x` does not have", call. = FALSE)
   }
   at <- matrix(as.integer(at), ncol = 2)
-  if (any(at[, 1] == at[, 2])) stop("`temporal_pairs` needs two different steps in each pair",
+  if (any(at[, 1] == at[, 2])) stop("`", name, "` needs two different steps in each pair",
                                     call. = FALSE)
-  if (anyDuplicated(at)) stop("`temporal_pairs` has the same pair twice", call. = FALSE)
+  if (anyDuplicated(at)) stop("`", name, "` has the same pair twice", call. = FALSE)
   at
 }
 

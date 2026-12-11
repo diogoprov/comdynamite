@@ -119,12 +119,13 @@ reference:
   - summary.neutral_correlograms
   - plot_neutral_correlograms
 - title: Restricted null models
-  desc: Permutations and surrogates for sites that are neighbours.
+  desc: Permutations and surrogates for sites that are neighbours, and for series in time.
   contents:
   - torus_permutations
   - rigid_permutations
   - patch_permutations
   - env_surrogates
+  - temporal_null
 - title: Simulation studies
   desc: Grids of scenarios, summaries and checks.
   contents:

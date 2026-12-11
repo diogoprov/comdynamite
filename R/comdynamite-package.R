@@ -16,6 +16,8 @@
 #'   \item Are sites neighbours? [torus_permutations()] gives restricted null models for a
 #'     torus, and [rigid_permutations()] and [patch_permutations()] for the events of a
 #'     landscape with edges.
+#'   \item Does the composition of the sites change through time more than when the same
+#'     records are rearranged in time within each site? [temporal_null()].
 #' }
 #'
 #' @section Simulate data:

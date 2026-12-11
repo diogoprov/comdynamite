@@ -45,6 +45,7 @@ Ecology}, 89, 947--959.
 Other restricted null models:
 \code{\link[=env_surrogates]{env_surrogates()}},
 \code{\link[=patch_permutations]{patch_permutations()}},
-\code{\link[=rigid_permutations]{rigid_permutations()}}
+\code{\link[=rigid_permutations]{rigid_permutations()}},
+\code{\link[=temporal_null]{temporal_null()}}
 }
 \concept{restricted null models}
