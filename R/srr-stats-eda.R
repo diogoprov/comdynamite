@@ -75,7 +75,9 @@
 #'   and returns one table of statistics.
 #' @srrstats {EA3.1} `summary_stats()` (`R/summary_stats.R`) returns the same named vector
 #'   of statistics for simulated and observed data, with `NA` for statistics that lack
-#'   their inputs, so results can be bound by rows and compared. `run_scenarios()`
+#'   their inputs, so results can be bound by rows and compared; with its optional incidence
+#'   statistics (`temporal_pairs`, `baseline`, `trajectory`) the names depend only on the
+#'   arguments and on the steps, not on the values. `run_scenarios()`
 #'   (`R/workflow.R`) compares scenarios on the same tree and landscape within each
 #'   replicate, with one seed per cell. `trait_gradient_weights()` puts the results of the
 #'   combinations of weights side by side. The `as.data.frame()` methods of the whole-tree

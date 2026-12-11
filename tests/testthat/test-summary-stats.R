@@ -149,3 +149,220 @@ test_that("wrong inputs stop", {
   expect_error(summary_stats(small, trait = c(t1 = 1)), "no value")
   expect_error(summary_stats(small, n_null = 1))
 })
+
+test_that("the incidence statistics are off by default and do not change the vector", {
+  set.seed(4)
+  series <- array(rpois(6 * 5 * 4, 1), c(6, 5, 4),
+                  dimnames = list(paste0("s", 1:6), paste0("t", 1:5), NULL))
+  before <- summary_stats(series)
+  expect_named(before, c("alpha", "gamma", "beta", "occupancy", "occupancy_sd", "abundance",
+                         "evenness", "evenness_regional", "sad_sd", "ses_mpd", "ses_mntd", "decay",
+                         "trait_env", "trait_sd", "trait_k", "niche_k", "niche_dist_cor",
+                         "cv_population", "cv_site", "cv_regional", "turnover"))
+  with <- summary_stats(series, temporal_pairs = "all", baseline = series, trajectory = TRUE)
+  expect_identical(with[names(before)], before)
+  expect_identical(summary_stats(series, temporal_pairs = NULL, temporal_index = "jaccard",
+                                 baseline = NULL, trajectory = FALSE), before)
+  expect_length(incidence_stats(series), 0)
+  # the values of the commit before these options (40209988), for a fixed input
+  flat <- matrix(c(4, 1, 0, 0, 0, 2, 2, 0, 1, 0, 0, 5), 3, byrow = TRUE,
+                 dimnames = list(NULL, paste0("t", 1:4)))
+  fixed <- array(c(flat, flat[c(2, 3, 1), ], flat[, c(4, 1, 2, 3)]), c(3, 4, 3),
+                 dimnames = list(NULL, colnames(flat), NULL))
+  out <- summary_stats(fixed)
+  expect_equal(out[!is.na(out)],
+               c(alpha = 2, gamma = 4, beta = 2, occupancy = 0.5, occupancy_sd = 0.19245008972987526,
+                 abundance = 5, evenness = 0.79065017217857214,
+                 evenness_regional = 0.95430634943635628, sad_sd = 0.44398432783169473,
+                 cv_population = 1.2017955284859454, cv_site = 0.15767969536691459,
+                 cv_regional = 0.24884171504845071, turnover = 0.60336700336700333),
+               tolerance = 1e-14)
+})
+
+test_that("the dissimilarity between pairs of steps follows its definition", {
+  series <- array(0, c(3, 4, 3), dimnames = list(NULL, paste0("t", 1:4), c("2018", "2021", "2023")))
+  series[1, , ] <- c(1, 1, 0, 0,  1, 0, 1, 0,  0, 0, 1, 1)
+  series[2, , ] <- c(5, 0, 0, 0,  0, 0, 0, 0,  2, 3, 0, 0)
+  series[3, , ] <- c(0, 0, 0, 0,  0, 0, 0, 0,  1, 1, 1, 1)
+  out <- summary_stats(series, temporal_pairs = "all")
+  # site 3 has no species in 2018 and 2021, so it is left out of that pair
+  expect_equal(out[["sor_2018_2021"]], mean(c(1 - 2 / 4, 1)))
+  expect_equal(out[["sor_2018_2023"]], mean(c(1, 1 - 2 / 3, 1)))
+  expect_equal(out[["sor_2021_2023"]], mean(c(1 - 2 / 4, 1, 1)))
+  expect_equal(out[["sor_undefined"]], 1 / 9)
+  jac <- summary_stats(series, temporal_pairs = "consecutive", temporal_index = "jaccard")
+  expect_equal(jac[["jac_2018_2021"]], mean(c(1 - 1 / 3, 1)))
+  expect_equal(jac[["jac_2021_2023"]], mean(c(1 - 1 / 3, 1, 1)))
+  expect_false("jac_2018_2023" %in% names(jac))
+  expect_equal(jac[["jac_undefined"]], 1 / 6)
+  # pairs by label and by position, in the order given
+  by_label <- summary_stats(series, temporal_pairs = rbind(c("2023", "2018"), c("2018", "2021")))
+  by_position <- summary_stats(series, temporal_pairs = rbind(c(3, 1), 1:2))
+  expect_identical(by_label, by_position)
+  expect_identical(tail(names(by_label), 3), c("sor_2023_2018", "sor_2018_2021", "sor_undefined"))
+  expect_equal(by_label[["sor_2023_2018"]], out[["sor_2018_2023"]])
+  # positions name the steps without labels; abundances count as presences
+  dimnames(series)[[3]] <- NULL
+  expect_identical(unname(summary_stats(series * 7, temporal_pairs = "all")[names(out) == "sor_2018_2023"]),
+                   out[["sor_2018_2023"]])
+  expect_true("sor_1_3" %in% names(summary_stats(series, temporal_pairs = "all")))
+})
+
+test_that("the incidence statistics match vegan", {
+  skip_if_not_installed("vegan")
+  set.seed(8)
+  series <- array(rbinom(7 * 9 * 4, 1, 0.6), c(7, 9, 4))
+  other <- array(rbinom(7 * 9 * 4, 1, 0.6), c(7, 9, 4))
+  expect_true(all(apply(series, c(1, 3), sum) > 0) && all(apply(other, c(1, 3), sum) > 0))
+  for (index in c("sorensen", "jaccard")) {
+    method <- if (index == "sorensen") "bray" else "jaccard"
+    prefix <- substr(index, 1, 3)
+    between <- function(a, b) mean(vapply(1:7, function(s) {
+      as.numeric(vegan::vegdist(rbind(a[s, ], b[s, ]), method, binary = TRUE))
+    }, numeric(1)))
+    out <- summary_stats(series, temporal_pairs = "all", temporal_index = index, baseline = other)
+    expect_equal(out[[paste0(prefix, "_1_4")]], between(series[, , 1], series[, , 4]))
+    expect_equal(out[[paste0(prefix, "_2_3")]], between(series[, , 2], series[, , 3]))
+    expect_equal(out[[paste0(prefix, "_within")]],
+                 mean(vapply(1:4, function(t) between(series[, , t], other[, , t]), numeric(1))))
+    expect_identical(out[[paste0(prefix, "_within_undefined")]], 0)
+  }
+})
+
+test_that("the baseline takes a matrix, an mc_data and an mc_sim, and leaves out empty pairs", {
+  first <- small
+  second <- small[c(2, 1, 3, 4), ]
+  rownames(second) <- rownames(small)
+  out <- summary_stats(first, baseline = second)
+  # sites 1 and 2 share t2 (richness 2 and 2), site 3 is the same, site 4 is empty in both
+  expect_equal(out[["sor_within"]], mean(c(0.5, 0.5, 0)))
+  expect_equal(out[["sor_within_undefined"]], 1 / 4)
+  expect_identical(summary_stats(first, baseline = mc_data(second)), out)
+  expect_identical(summary_stats(first, baseline = as.data.frame(second)), out)
+  expect_identical(summary_stats(first, baseline = first)[["sor_within"]], 0)
+  set.seed(5)
+  sim <- simulate_metacommunity(landscape_grid(side = 3), species_traits(tree),
+                                competition_matrix(tree, "phylo"), n_steps = 12,
+                                seed_steps = 1:3, record_steps = c(8, 10, 12))
+  seen <- observe_detection(sim, detection = 0.5)
+  again <- observe_detection(sim, detection = 0.5)
+  both <- summary_stats(seen, baseline = again, temporal_pairs = "consecutive", trajectory = TRUE)
+  expect_true(both[["sor_within"]] > 0)
+  expect_identical(summary_stats(sim, baseline = sim)[["sor_within"]], 0)
+  expect_true(all(c("sor_step8_step10", "sor_step10_step12") %in% names(both)))
+  expect_error(summary_stats(first, baseline = first[1:3, ]), "sites, species and steps")
+  expect_error(summary_stats(seen, baseline = first), "sites, species and steps")
+  expect_error(summary_stats(first, baseline = replace(first, 1, NA)), "missing")
+  expect_error(summary_stats(first, baseline = "a"), "sites, species and steps")
+})
+
+test_that("trajectory statistics match ecotraj", {
+  skip_if_not_installed("ecotraj")
+  skip_if_not_installed("vegan")
+  set.seed(11)
+  series <- array(rbinom(5 * 10 * 5, 1, 0.4), c(5, 10, 5))
+  long <- do.call(rbind, lapply(1:5, function(s) t(series[s, , ])))
+  # Jaccard is a metric, so no triplet needs the correction in which ecotraj drops triplets
+  d <- vegan::vegdist(long, "jaccard", binary = TRUE)
+  traj <- ecotraj::defineTrajectories(d, sites = rep(1:5, each = 5), surveys = rep(1:5, 5))
+  out <- summary_stats(series, trajectory = TRUE, temporal_index = "jaccard")
+  expect_equal(out[["traj_length"]], mean(ecotraj::trajectoryLengths(traj)$Path))
+  expect_equal(out[["traj_net"]],
+               mean(ecotraj::trajectoryLengths(traj, relativeToInitial = TRUE)[, 4]))
+  expect_equal(out[["traj_directionality"]],
+               mean(ecotraj::trajectoryDirectionality(traj, add = TRUE)))
+  expect_identical(out[["traj_undefined"]], 0)
+  d <- vegan::vegdist(long, "bray", binary = TRUE)
+  traj <- ecotraj::defineTrajectories(d, sites = rep(1:5, each = 5), surveys = rep(1:5, 5))
+  out <- summary_stats(series, trajectory = TRUE)
+  expect_equal(out[["traj_length"]], mean(ecotraj::trajectoryLengths(traj)$Path))
+  expect_equal(out[["traj_net"]],
+               mean(ecotraj::trajectoryLengths(traj, relativeToInitial = TRUE)[, 4]))
+})
+
+test_that("directionality follows its definition, with the triangle correction", {
+  # sides ab, bc and ac of one triplet, as a site with three steps
+  one <- function(ab, bc, ac) {
+    among <- array(c(0, ab, ac, ab, 0, bc, ac, bc, 0), c(1, 3, 3))
+    trajectory_sites(among)
+  }
+  expect_equal(one(1, 1, 2)[[1, "directionality"]], 1)                 # straight
+  expect_equal(one(3, 4, 5)[[1, "directionality"]], 0.5)               # right angle
+  expect_equal(one(1, 1, 1)[[1, "directionality"]], 1 / 3)             # 120 degrees
+  expect_equal(one(1, 1, 3)[[1, "directionality"]], 1)                 # corrected: straight
+  expect_equal(one(1, 2, 0.5)[[1, "directionality"]], 0)               # corrected: turns back
+  expect_true(is.na(one(1, 1, 0)[[1, "directionality"]]))              # returns to the start
+  expect_true(is.na(one(0, 1, 1)[[1, "directionality"]]))
+  expect_equal(unname(one(3, 4, 5)[, c("length", "net")]), c(7, 5))
+  # triplets are weighted by the length of their two segments
+  among <- array(0, c(1, 4, 4))
+  among[1, , ] <- as.matrix(dist(cbind(c(0, 1, 1, 3), c(0, 0, 2, 2))))
+  theta <- function(ab, bc, ac) acos((ab^2 + bc^2 - ac^2) / (2 * ab * bc)) / pi
+  d <- among[1, , ]
+  triplets <- combn(4, 3)
+  weight <- apply(triplets, 2, function(v) d[v[1], v[2]] + d[v[2], v[3]])
+  straight <- apply(triplets, 2, function(v) theta(d[v[1], v[2]], d[v[2], v[3]], d[v[1], v[3]]))
+  expect_equal(trajectory_sites(among)[[1, "directionality"]], sum(weight * straight) / sum(weight))
+})
+
+test_that("degenerate trajectories are left out and reported", {
+  series <- array(0, c(4, 3, 4))
+  series[1, , ] <- c(1, 1, 0)                                   # never changes
+  series[2, , ] <- c(1, 0, 0,  0, 0, 0,  0, 0, 0,  0, 1, 1)     # empty in two steps
+  series[3, , ] <- c(1, 0, 0,  1, 1, 0,  1, 1, 1,  0, 1, 1)
+  series[4, , ] <- c(1, 1, 1,  0, 0, 0,  1, 1, 0,  1, 0, 0)     # empty in one step
+  sites <- trajectory_sites(step_dissimilarity(series, "sorensen"))
+  expect_identical(unname(sites[1, ]), c(0, 0, NA_real_))
+  expect_true(all(is.na(sites[2, ])))
+  expect_equal(sites[[3, "length"]], 1 / 3 + 1 / 5 + 1 / 5)
+  expect_equal(sites[[3, "net"]], 1)
+  expect_equal(sites[[4, "length"]], 1 + 1 + 1 / 3)
+  out <- summary_stats(series, trajectory = TRUE)
+  expect_equal(out[["traj_length"]], mean(sites[c(1, 3, 4), "length"]))
+  expect_equal(out[["traj_net"]], mean(sites[c(1, 3, 4), "net"]))
+  expect_equal(out[["traj_directionality"]], mean(sites[3:4, "directionality"]))
+  expect_equal(out[["traj_undefined"]], 1 / 4)
+  two <- summary_stats(series[, , 3:4], trajectory = TRUE)
+  expect_true(is.na(two[["traj_directionality"]]))
+  expect_equal(two[["traj_length"]], two[["traj_net"]])
+  flat <- summary_stats(series[, , 1], trajectory = TRUE, temporal_pairs = "all")
+  expect_true(all(is.na(flat[c("traj_length", "traj_net", "traj_directionality", "traj_undefined",
+                               "sor_undefined")])))
+  # one site and one species keep their dimensions
+  single <- summary_stats(series[3, , , drop = FALSE], trajectory = TRUE, temporal_pairs = "all")
+  expect_equal(single[["traj_length"]], sites[[3, "length"]])
+  expect_equal(single[["sor_1_4"]], 1)
+  expect_identical(summary_stats(series[, 1, , drop = FALSE], temporal_pairs = "all")[["sor_1_2"]], 0.5)
+})
+
+test_that("with the options on, names depend on the arguments and the steps, not on the values", {
+  set.seed(6)
+  series <- array(rbinom(5 * 6 * 4, 1, 0.5), c(5, 6, 4))
+  arguments <- list(temporal_pairs = "all", baseline = series, trajectory = TRUE)
+  full <- do.call(summary_stats, c(list(series), arguments))
+  arguments$baseline <- series * 0
+  empty <- do.call(summary_stats, c(list(series * 0), arguments))
+  expect_named(empty, names(full))
+  expect_identical(tail(names(full), 13),
+                   c("sor_1_2", "sor_1_3", "sor_1_4", "sor_2_3", "sor_2_4", "sor_3_4",
+                     "sor_undefined", "sor_within", "sor_within_undefined", "traj_length", "traj_net",
+                     "traj_directionality", "traj_undefined"))
+  expect_true(all(is.na(empty[c("sor_1_2", "sor_within", "traj_length")])))
+  expect_identical(empty[["sor_undefined"]], 1)
+  expect_identical(empty[["traj_undefined"]], 1)
+})
+
+test_that("wrong incidence options stop", {
+  series <- array(1, c(2, 3, 3))
+  expect_error(summary_stats(series, temporal_pairs = "some"), "consecutive")
+  expect_error(summary_stats(series, temporal_pairs = 1:2), "two columns")
+  expect_error(summary_stats(series, temporal_pairs = cbind(1, 4)), "does not have")
+  expect_error(summary_stats(series, temporal_pairs = cbind(1.5, 2)), "does not have")
+  expect_error(summary_stats(series, temporal_pairs = cbind("a", "b")), "does not have")
+  expect_error(summary_stats(series, temporal_pairs = cbind(2, 2)), "different steps")
+  expect_error(summary_stats(series, temporal_pairs = rbind(1:2, 1:2)), "twice")
+  expect_error(summary_stats(series, temporal_index = "bray"))
+  expect_error(summary_stats(series, trajectory = NA), "TRUE or FALSE")
+  expect_identical(tail(names(summary_stats(series, temporal_pairs = data.frame(a = 1, b = 3))), 2),
+                   c("sor_1_3", "sor_undefined"))
+})
