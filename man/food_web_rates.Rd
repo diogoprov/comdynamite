@@ -70,6 +70,7 @@ Press. \doi{10.23943/princeton/9780691088778.001.0001}
 Other species traits:
 \code{\link[=arrival_ages]{arrival_ages()}},
 \code{\link[=as_herodotools]{as_herodotools()}},
+\code{\link[=draw_trait_means]{draw_trait_means()}},
 \code{\link[=history_rates]{history_rates()}},
 \code{\link[=niche_correlation]{niche_correlation()}},
 \code{\link[=paint_regimes]{paint_regimes()}},

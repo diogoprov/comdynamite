@@ -1,5 +1,13 @@
 # comdynamite (development version)
 
+- New `draw_trait_means()` draws one value per species from its trait mean and standard error,
+  on the identity scale (normal) or on the log scale (lognormal with the same mean and
+  standard deviation, for positive traits such as body size), so that measurement error of
+  species means propagates into the reference tables of `abc_table()` (#274). It works for any
+  input of the simulators, such as an allometric `dispersal` or the `optima`, `sigma` or
+  `r_max` of `species_traits()`. A species without a standard error (measured on one
+  individual) needs an explicit `se_missing`, and is listed in an attribute of the result.
+
 - New `neutral_correlograms()` and `plot_neutral_correlograms()`, the protocol of
   Diniz-Filho et al. (2012, <https://doi.org/10.1111/j.1600-0706.2011.19563.x>): Moran's I
   correlograms of each species, Manhattan distances among correlograms, correlations among

@@ -110,6 +110,7 @@ Evolution}, 6, 1311--1319. \doi{10.1111/2041-210X.12420}
 Other species traits:
 \code{\link[=arrival_ages]{arrival_ages()}},
 \code{\link[=as_herodotools]{as_herodotools()}},
+\code{\link[=draw_trait_means]{draw_trait_means()}},
 \code{\link[=food_web_rates]{food_web_rates()}},
 \code{\link[=history_rates]{history_rates()}},
 \code{\link[=niche_correlation]{niche_correlation()}},
