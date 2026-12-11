@@ -20,6 +20,21 @@
   the path length, the net change and the directionality of series that were autocorrelated
   but not circular, so it is not a general way of keeping temporal autocorrelation.
 
+- `observe_detection()` takes `visits` as one value per recorded step or as a matrix of sites x
+  recorded steps, for surveys of unequal effort (#271). Each step of `series` is surveyed with
+  its own visits and `comm` with those of the last recorded step; one number, or the same number
+  everywhere, gives the run as before for a seed. `observe_detection()` also no longer fails on
+  `series` with one site or one species. The criteria of the validation were fixed before
+  implementing (`data-raw/validation_detection_visits.R`).
+
+- `observe_detection()` gains `availability`, the probability that a species present in a site
+  is available (for example calling or active) in a visit, one value or one per species (#270).
+  Its individuals are detected with `detection` only in the visits in which it is available,
+  so that a species is recorded with probability 1 - (1 - a (1 - (1 - p)^N))^V, as in surveys
+  of anurans, which are missed mostly because a species is not active on a given night. The
+  default of 1 draws no random number, and results are as before for a seed. The criteria of
+  the validation were fixed before implementing (`data-raw/validation_detection_availability.R`).
+
 - `summary_stats()` gains incidence-based temporal statistics, all off by default, so the
   vector of before is unchanged (#272). `temporal_pairs` (`"consecutive"`, `"all"` or a
   matrix of pairs of steps) adds the mean over sites of the Sørensen dissimilarity of each
