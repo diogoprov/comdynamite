@@ -20,10 +20,19 @@
 #' \eqn{1 - (1 - a (1 - (1 - p)^N))^V}{1 - (1 - a (1 - (1 - p)^N))^V}. With `availability = 1`,
 #' the default, no random number is drawn for it, and results are as before for a seed.
 #'
+#' With a vector or a matrix of `visits`, visits are drawn for all sites up to the largest
+#' number of the step, and those beyond the number of a site are dropped, so the same number
+#' everywhere gives the run of one whole number.
+#'
 #' @param x An `mc_sim` object or an [mc_data()] object with true abundances.
 #' @param detection Probability that an individual is detected in a visit, between 0 and 1:
 #'   one number, or one per species, named by species.
-#' @param visits Number of visits to each site, one whole number, 1 or more.
+#' @param visits Number of visits to each site, 1 or more: one whole number for every site and
+#'   step; a vector with one value per recorded step (the third dimension of `series`), for
+#'   surveys of unequal effort; or a matrix of sites x recorded steps. `comm`, the community at
+#'   the end, is surveyed with the visits of the last recorded step. A site that was not
+#'   surveyed at a step is not a site where nothing was found: set its record to `NA`
+#'   afterwards rather than giving it 0 visits.
 #' @param availability Probability that a species present in a site is available (for
 #'   example calling or active) in a visit, between 0 and 1: one number, or one per species,
 #'   named by species. 1, the default, for always available.
@@ -54,23 +63,50 @@ observe_detection <- function(x, detection, visits = 3, record = c("counts", "pr
   record <- match.arg(record)
   check_probabilities(detection, "detection")
   check_probabilities(availability, "availability")
-  check_count(visits, "visits")
   data <- if (inherits(x, "mc_data")) x else as_mc_data(x)
+  effort <- detection_visits(visits, data)
   detection <- detection_by_species(detection, colnames(data$comm))
   availability <- detection_by_species(availability, colnames(data$comm), "availability")
   if (any(data$comm != round(data$comm) | data$comm < 0)) {
     stop("Detection needs abundances as counts of individuals.", call. = FALSE)
   }
-  data$comm <- detection_survey(data$comm, detection, visits, record, availability)
+  data$comm <- detection_survey(data$comm, detection, effort[, ncol(effort)], record,
+                                availability)
   if (!is.null(data$series)) {
-    for (t in seq_len(dim(data$series)[3])) {
-      data$series[, , t] <- detection_survey(data$series[, , t], detection, visits, record,
-                                             availability)
+    dims <- dim(data$series)
+    for (t in seq_len(dims[3])) {
+      # kept as a matrix, so that one site or one species is not dropped to a vector
+      step <- matrix(data$series[, , t], dims[1], dims[2],
+                     dimnames = dimnames(data$series)[1:2])
+      data$series[, , t] <- detection_survey(step, detection, effort[, t], record, availability)
     }
   }
   attr(data, "detection") <- list(detection = detection, visits = visits, record = record,
                                   availability = availability)
   data
+}
+
+#' the visits of each site (rows) at each recorded step (columns) from `visits`: one number, one
+#' per step of `series` or a matrix of sites x steps; without `series`, one column
+#' @noRd
+detection_visits <- function(visits, data) {
+  n_sites <- nrow(data$comm)
+  n_steps <- if (is.null(data$series)) 1L else dim(data$series)[3]
+  whole <- is.numeric(visits) && length(visits) > 0 && !anyNA(visits) &&
+    all(is.finite(visits)) && all(visits == round(visits)) && all(visits >= 1)
+  if (!whole) stop("`visits` must hold whole numbers, 1 or more", call. = FALSE)
+  if (is.matrix(visits)) {
+    if (!identical(dim(visits), c(n_sites, n_steps))) {
+      stop("A matrix of `visits` needs one row per site and one column per recorded step (",
+           n_sites, " x ", n_steps, ")", call. = FALSE)
+    }
+    return(visits)
+  }
+  if (length(visits) == 1) return(matrix(visits, n_sites, n_steps))
+  if (is.null(data$series) || length(visits) != n_steps) {
+    stop("A vector of `visits` needs one value per recorded step of `series`", call. = FALSE)
+  }
+  matrix(visits, n_sites, n_steps, byrow = TRUE)
 }
 
 #' stops unless `value` holds probabilities between 0 and 1
@@ -96,9 +132,10 @@ detection_by_species <- function(detection, species, name = "detection") {
 }
 
 #' the largest count over `visits` binomial surveys of `abundance` (sites x species), or the
-#' presences with `record = "presence"`; in each visit a species is available in a site with
-#' probability `availability` (by species), and counted 0 otherwise; returns a matrix like
-#' `abundance`
+#' presences with `record = "presence"`; `visits` has one value per site, and the visits of
+#' all sites are drawn up to the largest, those beyond the number of a site being dropped; in
+#' each visit a species is available in a site with probability `availability` (by species),
+#' and counted 0 otherwise; returns a matrix like `abundance`
 #' @noRd
 detection_survey <- function(abundance, detection, visits, record, availability) {
   p <- matrix(detection, nrow(abundance), ncol(abundance), byrow = TRUE)
@@ -107,10 +144,12 @@ detection_survey <- function(abundance, detection, visits, record, availability)
   # that the run is that of the code before the option
   partial <- any(a < 1)
   best <- matrix(0, nrow(abundance), ncol(abundance), dimnames = dimnames(abundance))
-  for (v in seq_len(visits)) {
+  for (v in seq_len(max(visits))) {
     counts <- stats::rbinom(length(abundance), as.vector(abundance), as.vector(p))
     if (partial) counts[stats::runif(length(abundance)) >= a] <- 0
-    best <- pmax(best, matrix(counts, nrow(abundance)))
+    counts <- matrix(counts, nrow(abundance))
+    counts[visits < v, ] <- 0
+    best <- pmax(best, counts)
   }
   if (record == "presence") best <- (best > 0) * 1
   best
