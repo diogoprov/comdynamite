@@ -105,6 +105,7 @@ nonparametric approach. \emph{Biometrics}, 70, 409--418. \doi{10.1111/biom.12139
 Other restricted null models:
 \code{\link[=patch_permutations]{patch_permutations()}},
 \code{\link[=rigid_permutations]{rigid_permutations()}},
+\code{\link[=temporal_null]{temporal_null()}},
 \code{\link[=torus_permutations]{torus_permutations()}}
 }
 \concept{restricted null models}

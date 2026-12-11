@@ -29,6 +29,8 @@ sharing a response to a missing factor? \code{\link[=neutral_correlograms]{neutr
 \item Are sites neighbours? \code{\link[=torus_permutations]{torus_permutations()}} gives restricted null models for a
 torus, and \code{\link[=rigid_permutations]{rigid_permutations()}} and \code{\link[=patch_permutations]{patch_permutations()}} for the events of a
 landscape with edges.
+\item Does the composition of the sites change through time more than when the same
+records are rearranged in time within each site? \code{\link[=temporal_null]{temporal_null()}}.
 }
 }
 

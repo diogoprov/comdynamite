@@ -84,6 +84,7 @@ them, and \code{\link[=torus_permutations]{torus_permutations()}} gives a torus.
 Other restricted null models:
 \code{\link[=env_surrogates]{env_surrogates()}},
 \code{\link[=rigid_permutations]{rigid_permutations()}},
+\code{\link[=temporal_null]{temporal_null()}},
 \code{\link[=torus_permutations]{torus_permutations()}}
 }
 \concept{restricted null models}
