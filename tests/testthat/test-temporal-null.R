@@ -192,6 +192,7 @@ test_that("wrong inputs stop", {
   expect_error(temporal_null("a"), "array of sites x species x steps")
   expect_error(temporal_null(mc_data(counts[, , 1])), "array of sites x species x steps")
   expect_error(temporal_null(replace(counts, 1, NA)), "missing values")
+  expect_error(temporal_null(counts[0, , , drop = FALSE]), "needs sites, species and steps")
   expect_error(temporal_null(counts, "swap"))
   expect_error(temporal_null(counts, n = 0), "whole number")
   expect_error(temporal_null(counts, pairs = "some", n = 5), "`pairs` must be")
