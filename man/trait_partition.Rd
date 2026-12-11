@@ -273,6 +273,7 @@ Other environment and space:
 \code{\link[=phylo_vector]{phylo_vector()}},
 \code{\link[=plot.mc_phylo_vector]{plot.mc_phylo_vector()}},
 \code{\link[=plot_neutral_correlograms]{plot_neutral_correlograms()}},
-\code{\link[=plot_trait_partition]{plot_trait_partition()}}
+\code{\link[=plot_trait_partition]{plot_trait_partition()}},
+\code{\link[=summary.neutral_correlograms]{summary.neutral_correlograms()}}
 }
 \concept{environment and space}
