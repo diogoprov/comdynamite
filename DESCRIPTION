@@ -37,6 +37,7 @@ Suggests:
     bayesplot,
     cati,
     cmdstanr,
+    ecotraj,
     future,
     future.apply,
     ggplot2 (>= 3.5.0),
