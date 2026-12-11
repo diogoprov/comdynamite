@@ -82,6 +82,7 @@ plot_traits(x, habitat, traits = 1, regimes = habitat)
 Other species traits:
 \code{\link[=arrival_ages]{arrival_ages()}},
 \code{\link[=as_herodotools]{as_herodotools()}},
+\code{\link[=draw_trait_means]{draw_trait_means()}},
 \code{\link[=food_web_rates]{food_web_rates()}},
 \code{\link[=history_rates]{history_rates()}},
 \code{\link[=niche_correlation]{niche_correlation()}},
