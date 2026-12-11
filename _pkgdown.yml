@@ -58,6 +58,7 @@ reference:
   desc: Traits with phylogenetic signal and evolutionary regimes.
   contents:
   - species_traits
+  - draw_trait_means
   - niche_correlation
   - trait_bm
   - trait_ou
