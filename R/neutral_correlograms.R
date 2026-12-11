@@ -549,7 +549,7 @@ summary.neutral_correlograms <- function(object, threshold = 0.2, level = NULL,
                                          n_perm = 999, ...) {
   correction <- match.arg(correction)
   check_number(threshold, "threshold", lower = 0, open = TRUE)
-  if (is.null(level)) level <- if (is.null(object$level)) 0.05 else object$level
+  if (is.null(level)) level <- object$level
   check_number(level, "level", lower = 0, upper = 1, open = TRUE)
   adjust <- match.arg(adjust, stats::p.adjust.methods)
   check_count(n_perm, "n_perm")
