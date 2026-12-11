@@ -2,6 +2,35 @@
 
 ## comdynamite (development version)
 
+- New
+  [`temporal_null()`](https://provetelab.org/comdynamite/reference/temporal_null.md),
+  null models for the temporal change in composition of each site
+  ([\#273](https://github.com/diogoprov/comdynamite/issues/273)), for an
+  array of sites x species x steps, an `mc_data` with series or an
+  `mc_sim` with history. `"permute"` permutes the series of each species
+  of each site in time, `"shift"` rotates it with wrap-around, and
+  `"communities"` permutes the whole communities of each site, which
+  only changes statistics that depend on the order of the steps. The
+  statistics are the incidence dissimilarities between pairs of steps
+  and the trajectory statistics of
+  [`summary_stats()`](https://provetelab.org/comdynamite/reference/summary_stats.md),
+  or those of a function of the user; the result has the observed value,
+  the mean and standard deviation of the null draws, the standardised
+  effect size, a permutation p value (two-sided by default, with the
+  observed value counted among the draws) and the draws. The built-in
+  statistics need three steps, since with two no algorithm changes an
+  incidence dissimilarity; the number of distinct null configurations is
+  returned, with a warning when it is smaller than the number of draws.
+  In `data-raw/validation_temporal_null.R` (simulated data), the rate of
+  rejection at the 5% level was 0.044 to 0.055 for series exchangeable
+  in time, and a directional change was detected in every data set. With
+  autocorrelated series without a trend, `"permute"` and `"communities"`
+  reject, as tests of exchangeability; `"shift"` kept the nominal level
+  only for circular series (0.036 to 0.061) and rejected in 0.99 or more
+  of the data sets for the path length, the net change and the
+  directionality of series that were autocorrelated but not circular, so
+  it is not a general way of keeping temporal autocorrelation.
+
 - [`observe_detection()`](https://provetelab.org/comdynamite/reference/observe_detection.md)
   takes `visits` as one value per recorded step or as a matrix of sites
   x recorded steps, for surveys of unequal effort

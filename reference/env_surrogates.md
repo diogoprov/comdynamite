@@ -134,6 +134,7 @@ under spatial autocorrelation: a nonparametric approach. *Biometrics*,
 Other restricted null models:
 [`patch_permutations()`](https://provetelab.org/comdynamite/reference/patch_permutations.md),
 [`rigid_permutations()`](https://provetelab.org/comdynamite/reference/rigid_permutations.md),
+[`temporal_null()`](https://provetelab.org/comdynamite/reference/temporal_null.md),
 [`torus_permutations()`](https://provetelab.org/comdynamite/reference/torus_permutations.md)
 
 ## Examples

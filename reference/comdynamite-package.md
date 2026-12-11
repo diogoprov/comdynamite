@@ -72,6 +72,10 @@ the published equations.
   [`patch_permutations()`](https://provetelab.org/comdynamite/reference/patch_permutations.md)
   for the events of a landscape with edges.
 
+- Does the composition of the sites change through time more than when
+  the same records are rearranged in time within each site?
+  [`temporal_null()`](https://provetelab.org/comdynamite/reference/temporal_null.md).
+
 ## Simulate data
 
 - Dynamics with growth, competition and dispersal:

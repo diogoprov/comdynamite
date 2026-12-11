@@ -233,7 +233,8 @@ autocorrelation of abundances.
 
 ## Restricted null models
 
-Permutations and surrogates for sites that are neighbours.
+Permutations and surrogates for sites that are neighbours, and for
+series in time.
 
 - [`torus_permutations()`](https://provetelab.org/comdynamite/reference/torus_permutations.md)
   : Site permutations that keep the structure of a torus
@@ -243,6 +244,8 @@ Permutations and surrogates for sites that are neighbours.
   : Permutations that move the patches of biogeographic events
 - [`env_surrogates()`](https://provetelab.org/comdynamite/reference/env_surrogates.md)
   : Spatial surrogates of predictors
+- [`temporal_null()`](https://provetelab.org/comdynamite/reference/temporal_null.md)
+  : Null models for the temporal change in composition
 
 ## Simulation studies
 
