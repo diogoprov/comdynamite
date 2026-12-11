@@ -18,7 +18,12 @@ observe_detection(
 \item{detection}{Probability that an individual is detected in a visit, between 0 and 1:
 one number, or one per species, named by species.}
 
-\item{visits}{Number of visits to each site, one whole number, 1 or more.}
+\item{visits}{Number of visits to each site, 1 or more: one whole number for every site and
+step; a vector with one value per recorded step (the third dimension of \code{series}), for
+surveys of unequal effort; or a matrix of sites x recorded steps. \code{comm}, the community at
+the end, is surveyed with the visits of the last recorded step. A site that was not
+surveyed at a step is not a site where nothing was found: set its record to \code{NA}
+afterwards rather than giving it 0 visits.}
 
 \item{record}{\code{"counts"} for the largest count over visits or \code{"presence"} for detected at
 least once (1) or not (0).}
@@ -52,6 +57,10 @@ as in models that separate availability from detection (e.g. Chandler et al. 201
 a species is recorded with probability
 \eqn{1 - (1 - a (1 - (1 - p)^N))^V}{1 - (1 - a (1 - (1 - p)^N))^V}. With \code{availability = 1},
 the default, no random number is drawn for it, and results are as before for a seed.
+
+With a vector or a matrix of \code{visits}, visits are drawn for all sites up to the largest
+number of the step, and those beyond the number of a site are dropped, so the same number
+everywhere gives the run of one whole number.
 }
 \examples{
 \dontshow{if (requireNamespace("treeshapesim", quietly = TRUE)) withAutoprint(\{ # examplesIf}

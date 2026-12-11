@@ -1,5 +1,12 @@
 # comdynamite (development version)
 
+- `observe_detection()` takes `visits` as one value per recorded step or as a matrix of sites x
+  recorded steps, for surveys of unequal effort (#271). Each step of `series` is surveyed with
+  its own visits and `comm` with those of the last recorded step; one number, or the same number
+  everywhere, gives the run as before for a seed. `observe_detection()` also no longer fails on
+  `series` with one site or one species. The criteria of the validation were fixed before
+  implementing (`data-raw/validation_detection_visits.R`).
+
 - `observe_detection()` gains `availability`, the probability that a species present in a site
   is available (for example calling or active) in a visit, one value or one per species (#270).
   Its individuals are detected with `detection` only in the visits in which it is available,
