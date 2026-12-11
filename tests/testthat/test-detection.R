@@ -46,3 +46,98 @@ test_that("observe_detection works on simulations and checks its input", {
   data$comm[1, 1] <- 0.5
   expect_error(observe_detection(data, 0.5), "counts")
 })
+
+test_that("availability 1 is the run without it, and availability 0 records nothing", {
+  # A0 and A3 of data-raw/validation_detection_availability.R (#270)
+  comm <- matrix(c(5, 0, 2, 10, 1, 0, 30, 4), 2,
+                 dimnames = list(c("s1", "s2"), c("a", "b", "c", "d")))
+  data <- mc_data(comm, series = array(c(comm, comm * 2, comm + 1), c(2, 4, 3),
+                                       dimnames = c(dimnames(comm), list(NULL))))
+  for (record in c("counts", "presence")) {
+    set.seed(11)
+    plain <- observe_detection(data, 0.3, visits = 2, record = record)
+    set.seed(11)
+    one <- observe_detection(data, 0.3, visits = 2, record = record, availability = 1)
+    expect_identical(one$comm, plain$comm)
+    expect_identical(one$series, plain$series)
+  }
+  expect_identical(attr(plain, "detection")$availability, c(a = 1, b = 1, c = 1, d = 1))
+  expect_true(all(observe_detection(data, 1, availability = 0)$comm == 0))
+  # by species: the species always available keeps all its individuals
+  seen <- observe_detection(data, 1, visits = 2,
+                            availability = c(a = 0, b = 1, c = 0, d = 1))
+  expect_identical(unname(seen$comm[, c("a", "c")]), matrix(0, 2, 2))
+  expect_identical(seen$comm[, c("b", "d")], comm[, c("b", "d")])
+})
+
+test_that("availability sets the share of visits in which a species can be recorded", {
+  set.seed(27)
+  comm <- matrix(50, 20000, 1, dimnames = list(NULL, "sp"))
+  data <- mc_data(comm)
+  # with detection 1 a species is recorded whenever it is available in some visit
+  one <- observe_detection(data, 1, visits = 1, record = "presence", availability = 0.3)
+  three <- observe_detection(data, 1, visits = 3, record = "presence", availability = 0.3)
+  expect_equal(mean(one$comm), 0.3, tolerance = 0.05)
+  expect_equal(mean(three$comm), 1 - 0.7^3, tolerance = 0.05)
+  counts <- observe_detection(data, 0.2, visits = 1, availability = 0.5)
+  expect_equal(mean(counts$comm), 0.5 * 50 * 0.2, tolerance = 0.05)
+})
+
+test_that("availability is checked", {
+  data <- mc_data(matrix(c(1, 2), 1, dimnames = list(NULL, c("a", "b"))))
+  expect_error(observe_detection(data, 0.5, availability = 1.5), "between 0 and 1")
+  expect_error(observe_detection(data, 0.5, availability = NA_real_), "between 0 and 1")
+  expect_error(observe_detection(data, 0.5, availability = c(a = 0.5)),
+               "`availability` needs one value per species")
+})
+
+test_that("visits by step or by site and step: equal visits give the run of one number", {
+  # B0 of data-raw/validation_detection_visits.R (#271)
+  comm <- matrix(c(5, 0, 2, 10, 1, 0, 30, 4), 2,
+                 dimnames = list(c("s1", "s2"), c("a", "b", "c", "d")))
+  data <- mc_data(comm, series = array(c(comm, comm * 2, comm + 1), c(2, 4, 3),
+                                       dimnames = c(dimnames(comm), list(NULL))))
+  for (a in c(1, 0.5)) {
+    set.seed(3)
+    one <- observe_detection(data, 0.3, visits = 2, availability = a)
+    set.seed(3)
+    by_step <- observe_detection(data, 0.3, visits = c(2, 2, 2), availability = a)
+    set.seed(3)
+    by_site <- observe_detection(data, 0.3, visits = matrix(2, 2, 3), availability = a)
+    expect_identical(by_step$comm, one$comm)
+    expect_identical(by_step$series, one$series)
+    expect_identical(by_site$series, one$series)
+  }
+  expect_identical(attr(by_step, "detection")$visits, c(2, 2, 2))
+})
+
+test_that("each step and site is surveyed with its own visits", {
+  set.seed(4)
+  n <- 20000
+  comm <- matrix(5, n, 1, dimnames = list(NULL, "sp"))
+  data <- mc_data(comm, series = array(5, c(n, 1, 3), dimnames = list(NULL, "sp", NULL)))
+  seen <- observe_detection(data, 1, visits = c(1, 3, 2), record = "presence",
+                            availability = 0.3)
+  expected <- 1 - 0.7^c(1, 3, 2)
+  expect_equal(colMeans(seen$series[, 1, ]), expected, tolerance = 0.05)
+  # comm follows the visits of the last step
+  expect_equal(mean(seen$comm), expected[3], tolerance = 0.05)
+  # by site: half the sites with 1 visit, half with 4
+  visits <- cbind(rep(c(1, 4), each = n / 2), 1, 1)
+  seen <- observe_detection(data, 1, visits = visits, record = "presence", availability = 0.3)
+  expect_equal(mean(seen$series[1:(n / 2), 1, 1]), 0.3, tolerance = 0.05)
+  expect_equal(mean(seen$series[(n / 2 + 1):n, 1, 1]), 1 - 0.7^4, tolerance = 0.05)
+})
+
+test_that("visits are checked", {
+  comm <- matrix(c(1, 2, 3, 4), 2, dimnames = list(NULL, c("a", "b")))
+  data <- mc_data(comm, series = array(c(comm, comm), c(2, 2, 2),
+                                       dimnames = list(NULL, c("a", "b"), NULL)))
+  expect_error(observe_detection(data, 0.5, visits = c(1, 2, 3)), "one value per recorded step")
+  expect_error(observe_detection(data, 0.5, visits = matrix(1, 3, 2)), "one row per site")
+  for (bad in list(0, 1.5, NA_real_, c(1, 0), "2")) {
+    expect_error(observe_detection(data, 0.5, visits = bad), "whole numbers, 1 or more")
+  }
+  expect_error(observe_detection(mc_data(comm), 0.5, visits = c(1, 2)),
+               "one value per recorded step")
+})
