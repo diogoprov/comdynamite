@@ -98,8 +98,11 @@ Plant Ecology*, 1, 3–8.
 ## See also
 
 Other environment and space:
+[`neutral_correlograms()`](https://provetelab.org/comdynamite/reference/neutral_correlograms.md),
 [`phylo_vector()`](https://provetelab.org/comdynamite/reference/phylo_vector.md),
 [`plot.mc_phylo_vector()`](https://provetelab.org/comdynamite/reference/plot.mc_phylo_vector.md),
+[`plot_neutral_correlograms()`](https://provetelab.org/comdynamite/reference/plot_neutral_correlograms.md),
+[`summary.neutral_correlograms()`](https://provetelab.org/comdynamite/reference/summary.neutral_correlograms.md),
 [`trait_partition()`](https://provetelab.org/comdynamite/reference/trait_partition.md)
 
 ## Examples

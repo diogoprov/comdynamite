@@ -38,8 +38,11 @@ A ggplot object.
 [`phylo_vector()`](https://provetelab.org/comdynamite/reference/phylo_vector.md)
 
 Other environment and space:
+[`neutral_correlograms()`](https://provetelab.org/comdynamite/reference/neutral_correlograms.md),
 [`phylo_vector()`](https://provetelab.org/comdynamite/reference/phylo_vector.md),
+[`plot_neutral_correlograms()`](https://provetelab.org/comdynamite/reference/plot_neutral_correlograms.md),
 [`plot_trait_partition()`](https://provetelab.org/comdynamite/reference/plot_trait_partition.md),
+[`summary.neutral_correlograms()`](https://provetelab.org/comdynamite/reference/summary.neutral_correlograms.md),
 [`trait_partition()`](https://provetelab.org/comdynamite/reference/trait_partition.md)
 
 ## Examples

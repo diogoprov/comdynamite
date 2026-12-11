@@ -58,6 +58,12 @@ the published equations.
   and
   [`plot_trait_partition()`](https://provetelab.org/comdynamite/reference/plot_trait_partition.md).
 
+- Is the spatial structure of abundances that of neutral dynamics, or of
+  species sharing a response to a missing factor?
+  [`neutral_correlograms()`](https://provetelab.org/comdynamite/reference/neutral_correlograms.md)
+  and
+  [`plot_neutral_correlograms()`](https://provetelab.org/comdynamite/reference/plot_neutral_correlograms.md).
+
 - Are sites neighbours?
   [`torus_permutations()`](https://provetelab.org/comdynamite/reference/torus_permutations.md)
   gives restricted null models for a torus, and

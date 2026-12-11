@@ -340,9 +340,12 @@ methods. *Methods in Ecology and Evolution*, 6, 1169–1178.
 [`plot_trait_partition()`](https://provetelab.org/comdynamite/reference/plot_trait_partition.md)
 
 Other environment and space:
+[`neutral_correlograms()`](https://provetelab.org/comdynamite/reference/neutral_correlograms.md),
 [`phylo_vector()`](https://provetelab.org/comdynamite/reference/phylo_vector.md),
 [`plot.mc_phylo_vector()`](https://provetelab.org/comdynamite/reference/plot.mc_phylo_vector.md),
-[`plot_trait_partition()`](https://provetelab.org/comdynamite/reference/plot_trait_partition.md)
+[`plot_neutral_correlograms()`](https://provetelab.org/comdynamite/reference/plot_neutral_correlograms.md),
+[`plot_trait_partition()`](https://provetelab.org/comdynamite/reference/plot_trait_partition.md),
+[`summary.neutral_correlograms()`](https://provetelab.org/comdynamite/reference/summary.neutral_correlograms.md)
 
 ## Examples
 

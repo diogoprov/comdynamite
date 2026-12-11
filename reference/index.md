@@ -209,7 +209,8 @@ Does phylogenetic composition follow the environment?
 
 ## Environment and space
 
-Phylogenetic vectors and the partition of trait variation.
+Phylogenetic vectors, the partition of trait variation, and spatial
+autocorrelation of abundances.
 
 - [`phylo_vector()`](https://provetelab.org/comdynamite/reference/phylo_vector.md)
   : Represent a phylogeny by one vector related to a predictor
@@ -220,6 +221,13 @@ Phylogenetic vectors and the partition of trait variation.
   space
 - [`plot_trait_partition()`](https://provetelab.org/comdynamite/reference/plot_trait_partition.md)
   : Plot the fractions of a trait partition
+- [`neutral_correlograms()`](https://provetelab.org/comdynamite/reference/neutral_correlograms.md)
+  : Spatial autocorrelation test of neutral and niche patterns in
+  species abundances
+- [`summary(`*`<neutral_correlograms>`*`)`](https://provetelab.org/comdynamite/reference/summary.neutral_correlograms.md)
+  : Per-species diagnostics of neutral_correlograms()
+- [`plot_neutral_correlograms()`](https://provetelab.org/comdynamite/reference/plot_neutral_correlograms.md)
+  : Plot the correlograms of neutral_correlograms()
 
 ## Restricted null models
 

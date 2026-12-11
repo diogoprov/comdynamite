@@ -191,8 +191,11 @@ species traits–environment relationships in the fourth-corner problem.
 ## See also
 
 Other environment and space:
+[`neutral_correlograms()`](https://provetelab.org/comdynamite/reference/neutral_correlograms.md),
 [`plot.mc_phylo_vector()`](https://provetelab.org/comdynamite/reference/plot.mc_phylo_vector.md),
+[`plot_neutral_correlograms()`](https://provetelab.org/comdynamite/reference/plot_neutral_correlograms.md),
 [`plot_trait_partition()`](https://provetelab.org/comdynamite/reference/plot_trait_partition.md),
+[`summary.neutral_correlograms()`](https://provetelab.org/comdynamite/reference/summary.neutral_correlograms.md),
 [`trait_partition()`](https://provetelab.org/comdynamite/reference/trait_partition.md)
 
 ## Examples
@@ -213,5 +216,5 @@ phylo_vector(comm[keep, ], tree, env[keep], n_perm = 99, n_sim = 100)
 #> <mc_phylo_vector> 18 eigenvectors, 2 retained
 #> permutations: 99 free of sites, 99 of species; smallest possible p: 0.01
 #> global test: p (sites): 0.01  p (species): 0.01  p (max): 0.01 
-#> correlation: PEV 0.61  PEV-B -0.595 
+#> correlation: PEV 0.61  PEV-B 0.588 
 ```
