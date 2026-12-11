@@ -463,3 +463,14 @@ bibentry(
   doi = "10.1016/S0304-3800(01)00501-4",
   textVersion = "Borcard, D., & Legendre, P. (2002). All-scale spatial analysis of ecological data by means of principal coordinates of neighbour matrices. Ecological Modelling, 153, 51-68. https://doi.org/10.1016/S0304-3800(01)00501-4"
 )
+bibentry(
+  bibtype = "Article",
+  author = c(person("P.", "Clifford"), person("S.", "Richardson"), person("D.", "H\u00e9mon")),
+  year = "1989",
+  title = "Assessing the significance of the correlation between two spatial processes",
+  journal = "Biometrics",
+  volume = "45",
+  pages = "123--134",
+  doi = "10.2307/2532039",
+  textVersion = "Clifford, P., Richardson, S., & H\u00e9mon, D. (1989). Assessing the significance of the correlation between two spatial processes. Biometrics, 45, 123-134. https://doi.org/10.2307/2532039"
+)

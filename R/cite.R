@@ -215,6 +215,10 @@ method_papers <- list(
     title = "A test of spatial autocorrelation analysis using an isolation-by-distance model",
     journal = "Genetics", volume = "105", pages = "219--237",
     doi = "10.1093/genetics/105.1.219"),
+  clifford1989 = list(
+    authors = c("Clifford, P.", "Richardson, S.", "H\u00e9mon, D."), year = 1989,
+    title = "Assessing the significance of the correlation between two spatial processes",
+    journal = "Biometrics", volume = "45", pages = "123--134", doi = "10.2307/2532039"),
   borcard2002 = list(
     authors = c("Borcard, D.", "Legendre, P."), year = 2002,
     title = paste("All-scale spatial analysis of ecological data by means of principal",
@@ -234,7 +238,8 @@ method_functions <- list(
   node_test = c("leibold2010", "peresneto2012"),
   phylo_vector = "peresneto2012",
   trait_partition = c("peresneto2012", "peresneto2006"),
-  neutral_correlograms = c("dinizfilho2012", "sokal1983", "borcard2002", "peresneto2006"),
+  neutral_correlograms = c("dinizfilho2012", "sokal1983", "borcard2002", "peresneto2006",
+                           "clifford1989"),
   phylo_beta = "peresneto2015",
   phylo_beta_test = "peresneto2015",
   pcc_test = "peresneto2015",

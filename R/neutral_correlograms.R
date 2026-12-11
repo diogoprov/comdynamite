@@ -144,7 +144,8 @@ neutral_correlograms <- function(comm, coords, env = NULL, space = NULL, n_class
     stop("`coords` has sites at the same position", call. = FALSE)
   }
   cls <- correlogram_classes(dist, n_classes, classes)
-  out <- list(classes = cls$table, observed = correlogram_protocol(comm, cls, level, n_perm))
+  out <- list(classes = cls$table, n_sites = nrow(comm), level = level,
+              observed = correlogram_protocol(comm, cls, level, n_perm))
   if (!is.null(env)) {
     if (is.null(space)) {
       space <- pcnm_vectors(dist, truncation, cls, mem_moran)
@@ -159,6 +160,7 @@ neutral_correlograms <- function(comm, coords, env = NULL, space = NULL, n_class
     }
     part <- correlogram_partition(comm, env, space)
     out$partition <- part$fractions
+    out$partition_species <- part$species
     out$n_space <- ncol(space)
     pure <- part$pure
     varies <- apply(pure, 2, stats::var) > 1e-12 * pmax(apply(comm, 2, stats::var), 1)
@@ -337,9 +339,17 @@ correlogram_partition <- function(comm, env, space) {
                           meaning = c("environment alone", "spatially structured environment",
                                       "space alone", "residual"),
                           r2 = frac(raw), r2_adjusted = frac(ad), row.names = NULL)
+  # the same fractions for each species, from the sums of squares of its own column
+  ss <- colSums(y^2)
+  adj_species <- function(f) 1 - (1 - colSums(f$fitted^2) / ss) * (n - 1) / (n - f$rank - 1)
+  ae <- adj_species(fe)
+  as <- adj_species(fs)
+  aes <- adj_species(fes)
+  species <- data.frame(species = colnames(comm), a = aes - as, b = ae + as - aes,
+                        c = aes - ae, d = 1 - aes, row.names = NULL)
   pure <- fes$fitted - fe$fitted
   dimnames(pure) <- dimnames(comm)
-  list(fractions = fractions, pure = pure)
+  list(fractions = fractions, species = species, pure = pure)
 }
 
 #' @export
@@ -459,6 +469,168 @@ plot_neutral_correlograms <- function(x, level = 0.05, colour = "#0072B2",
       mapping = ggplot2::aes(label = .data$label), data = ends, size = label_size, hjust = 0,
       nudge_x = 0.02 * span, show.legend = FALSE), text_colour))
   }
+}
+
+#' Per-species diagnostics of neutral_correlograms()
+#'
+#' Tabulates, for each species, the quantities that enter the protocol of Diniz-Filho et al.
+#' (2012). The protocol tests neutrality at the level of the assemblage: species are the
+#' replicates of one Mantel test, and a single species has no test of its own, since a
+#' species that tracks a spatially structured environment and one limited by dispersal can
+#' have the same correlogram. These diagnostics therefore describe how each species enters
+#' the overall result; they do not classify species as neutral or niche-driven.
+#'
+#' For each species, the table has:
+#'
+#' * `I1`, `p1` and `intercept`: Moran's I in the first distance class, its p-value, and the
+#'   midpoint of the first class whose coefficient is not significant.
+#' * `a`, `b`, `c` and `d` (with `env`): the adjusted fractions of the variation of the
+#'   species explained by environment alone, by spatially structured environment, by space
+#'   alone, and left unexplained, from the same models as the partition of the assemblage.
+#' * `partners` and `partner_names`: the number and names of the other species whose
+#'   correlogram is similar (Manhattan distance below `threshold`) and whose abundances are
+#'   correlated with those of the species (Pearson correlation with a p-value below `level`
+#'   after adjustment by `adjust` over all pairs; see below for the test). Diniz-Filho et al. (2012) expected such
+#'   groups of species when some respond to a common factor, and gave 0.2 as a rough
+#'   critical value of the Manhattan distance among correlograms.
+#' * `mantel_r` and `mantel_p`: the correlation between the row of the species in the matrix
+#'   of Manhattan distances and its row in the matrix of correlations, and its two-sided
+#'   p-value from permutations of the species. A negative value means that the species is
+#'   more correlated with the species whose correlograms resemble its own.
+#'
+#' Spatial autocorrelation reduces the effective number of sites, so that the usual test of
+#' a correlation between two autocorrelated surfaces gives p-values that are too small. With
+#' `correction = "clifford"` (the default), each correlation is tested with the effective
+#' number of sites of Clifford et al. (1989), \eqn{n' = 1 + 1/\hat\sigma^2_r}{n' = 1 +
+#' 1/var(r)}, where \eqn{\hat\sigma^2_r = (n + \sum_k n_k I_{x}(k) I_{y}(k)) / n^2}{var(r) =
+#' (n + sum_k n_k Ix(k) Iy(k)) / n^2}, \eqn{n_k}{n_k} is the number of ordered pairs of sites
+#' in distance class \eqn{k}{k}, and \eqn{I_x(k)}{Ix(k)} and \eqn{I_y(k)}{Iy(k)} are the
+#' Moran's I of the two species in that class, already in the correlograms. `"none"` uses
+#' the number of sites. The same table is given for the abundances predicted by the pure
+#' spatial fraction, where the tests of the correlations are less meaningful, since those
+#' abundances are combinations of a few spatial predictors.
+#'
+#' @param object The result of [neutral_correlograms()].
+#' @param threshold Manhattan distance below which two correlograms are counted as similar.
+#' @param level Significance level of the correlations among abundances. `NULL` (the
+#'   default) uses the level given to [neutral_correlograms()].
+#' @param adjust Method of [stats::p.adjust()] for the p-values of the correlations.
+#' @param correction `"clifford"` (the default) tests the correlations among abundances with
+#'   the effective number of sites of Clifford et al. (1989); `"none"` with the number of
+#'   sites.
+#' @param n_perm Number of permutations of the per-species Mantel correlations.
+#' @param ... Not used.
+#' @return A list of class `summary.neutral_correlograms` with `observed` and, with `env`,
+#'   `spatial`, data frames with one row per species, and the settings used.
+#' @references
+#' Clifford, P., Richardson, S., & Hémon, D. (1989). Assessing the significance of the
+#' correlation between two spatial processes. *Biometrics*, 45, 123--134.
+#' \doi{10.2307/2532039}
+#'
+#' Diniz-Filho, J. A. F., Siqueira, T., Padial, A. A., Rangel, T. F., Landeiro, V. L., &
+#' Bini, L. M. (2012). Spatial autocorrelation analysis allows disentangling the balance
+#' between neutral and niche processes in metacommunities. *Oikos*, 121, 201--210.
+#' \doi{10.1111/j.1600-0706.2011.19563.x}
+#' @family environment and space
+#' @examples
+#' set.seed(2)
+#' coords <- expand.grid(x = 1:12, y = 1:12)
+#' near <- exp(-as.matrix(dist(coords)) / 2)
+#' surface <- function() as.numeric(near %*% rnorm(nrow(coords)))
+#' comm <- sapply(1:8, function(i) surface() + if (i > 5) coords$x else 0)
+#' colnames(comm) <- paste0("sp", 1:8)
+#' out <- neutral_correlograms(comm, coords, env = cbind(east = coords$x), n_classes = 10,
+#'                             n_perm = 99)
+#' summary(out, n_perm = 99)
+#' @export
+summary.neutral_correlograms <- function(object, threshold = 0.2, level = NULL,
+                                         adjust = "holm", correction = c("clifford", "none"),
+                                         n_perm = 999, ...) {
+  correction <- match.arg(correction)
+  check_number(threshold, "threshold", lower = 0, open = TRUE)
+  if (is.null(level)) level <- if (is.null(object$level)) 0.05 else object$level
+  check_number(level, "level", lower = 0, upper = 1, open = TRUE)
+  adjust <- match.arg(adjust, stats::p.adjust.methods)
+  check_count(n_perm, "n_perm")
+  n <- object$n_sites
+  table <- function(a) {
+    s <- a$species
+    m <- a$manhattan
+    r <- a$correlation
+    k <- nrow(m)
+    # p-values of the Pearson correlations among abundances, with the effective number of
+    # sites of Clifford et al. (1989) from the correlograms, adjusted over all pairs
+    eff <- matrix(n, k, k)
+    if (correction == "clifford") {
+      used <- which(object$classes$pairs > 0)
+      cg <- a$correlograms[, used, drop = FALSE]
+      ordered_pairs <- 2 * object$classes$pairs[used]
+      var_r <- (n + cg %*% (ordered_pairs * t(cg))) / n^2
+      eff <- pmin(n, pmax(3, 1 + 1 / var_r))
+    }
+    t <- r * sqrt((eff - 2) / pmax(1 - r^2, .Machine$double.eps))
+    p <- 2 * stats::pt(-abs(t), eff - 2)
+    low <- lower.tri(p)
+    p[low] <- stats::p.adjust(p[low], adjust)
+    p[upper.tri(p)] <- t(p)[upper.tri(p)]
+    diag(p) <- 1
+    linked <- m < threshold & p < level
+    diag(linked) <- FALSE
+    s$partners <- rowSums(linked)
+    s$partner_names <- vapply(seq_len(k), function(i) {
+      toString(colnames(m)[linked[i, ]])
+    }, character(1))
+    # the contribution of each species to the Mantel correlation, against permutations of
+    # the species of the correlation matrix
+    row_cor <- function(rr) {
+      vapply(seq_len(k), function(i) stats::cor(m[i, -i], rr[i, -i]), numeric(1))
+    }
+    s$mantel_r <- row_cor(r)
+    null <- vapply(seq_len(n_perm), function(j) {
+      o <- sample.int(k)
+      row_cor(r[o, o])
+    }, numeric(k))
+    null <- matrix(null, nrow = k)
+    s$mantel_p <- (1 + rowSums(abs(null) >= abs(s$mantel_r) - 1e-12)) / (n_perm + 1)
+    s
+  }
+  out <- list(observed = table(object$observed), threshold = threshold, level = level,
+              adjust = adjust, correction = correction, n_sites = n,
+              mantel = object$observed$mantel)
+  if (!is.null(object$partition_species)) {
+    out$observed <- merge(out$observed, object$partition_species, by = "species",
+                          sort = FALSE)
+  }
+  if (!is.null(object$spatial)) {
+    out$spatial <- table(object$spatial)
+    out$spatial_mantel <- object$spatial$mantel
+  }
+  structure(out, class = "summary.neutral_correlograms")
+}
+
+#' @export
+print.summary.neutral_correlograms <- function(x, digits = 2, ...) {
+  show <- function(s, label, mantel) {
+    cat(label, " (Mantel r ", format(mantel[["r"]], digits = digits), ", p = ",
+        format(mantel[["p_value"]], digits = digits), ")\n", sep = "")
+    cols <- intersect(c("species", "I1", "p1", "intercept", "a", "b", "c", "d", "partners",
+                        "mantel_r", "mantel_p", "partner_names"), names(s))
+    s <- s[, cols]
+    num <- vapply(s, is.numeric, logical(1)) & names(s) != "partners"
+    s[num] <- lapply(s[num], function(v) round(v, digits + 1))
+    print(s, row.names = FALSE)
+  }
+  cat("<summary.neutral_correlograms> ", nrow(x$observed), " species, ", x$n_sites,
+      " sites\n", sep = "")
+  cat("partners: similar correlograms (Manhattan < ", x$threshold,
+      ") and correlated abundances (", x$adjust, "-adjusted p < ", x$level,
+      if (x$correction == "clifford") ", effective number of sites of Clifford et al. 1989",
+      ")\n", sep = "")
+  show(x$observed, "Abundances", x$mantel)
+  if (!is.null(x$spatial)) show(x$spatial, "Pure spatial abundances [c]", x$spatial_mantel)
+  cat("Diagnostics of each species, not tests of neutrality: the protocol tests the",
+      "assemblage as a whole\n")
+  invisible(x)
 }
 
 #' whether ggrepel is installed (a function, so that tests can mock it)

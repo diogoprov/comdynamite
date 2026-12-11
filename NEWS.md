@@ -7,7 +7,11 @@
   those predicted by the pure spatial fraction of a variation partitioning with PCNM
   eigenvectors. Moran's I and its test match `spdep::moran.test()`, and the fractions match
   `vegan::varpart()`. The plot labels each correlogram with its species (placed by ggrepel
-  when installed) and can colour each species (`colour_species = TRUE`).
+  when installed) and can colour each species (`colour_species = TRUE`). `summary()` gives
+  per-species diagnostics (Moran's I, adjusted fractions, species with similar correlograms
+  and correlated abundances, tested with the effective number of sites of Clifford et al.
+  1989, and each species' contribution to the Mantel correlation); they describe the
+  species and do not classify them as neutral or niche-driven.
 
 - `individual_control()` gains `microsite_draw`. With `recruitment = "soft_viability"`,
   `"with_replacement"` fills each microsite of a site with more offspring than microsites

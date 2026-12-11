@@ -115,6 +115,7 @@ reference:
   - trait_partition
   - plot_trait_partition
   - neutral_correlograms
+  - summary.neutral_correlograms
   - plot_neutral_correlograms
 - title: Restricted null models
   desc: Permutations and surrogates for sites that are neighbours.

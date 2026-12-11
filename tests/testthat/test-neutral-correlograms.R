@@ -208,3 +208,62 @@ test_that("plot_neutral_correlograms() can colour each species", {
   expect_identical(unique(ggplot2::ggplot_build(plot_neutral_correlograms(out))$data[[2]]$colour),
                    "#0072B2")
 })
+
+test_that("summary() of neutral_correlograms() follows the definitions of its diagnostics", {
+  g <- nc_grid(side = 10, n_species = 6, n_env = 3)
+  out <- neutral_correlograms(g$comm, g$coords, env = g$env, n_classes = 8, n_perm = 9)
+  expect_error(summary(out, threshold = 0), "threshold")
+  expect_error(summary(out, adjust = "nope"), "should be one of")
+  expect_error(summary(out, correction = "nope"), "should be one of")
+  set.seed(5)
+  s <- summary(out, n_perm = 49)
+  expect_s3_class(s, "summary.neutral_correlograms")
+  obs <- s$observed
+  expect_identical(obs$species, colnames(g$comm))
+  # the fractions of each species add to 1 and match a regression of that species alone
+  expect_equal(obs$a + obs$b + obs$c + obs$d, rep(1, 6), tolerance = 1e-10)
+  env_r2 <- summary(stats::lm(g$comm[, 1] ~ g$env))$adj.r.squared
+  expect_equal(obs$a[1] + obs$b[1], env_r2, tolerance = 1e-10)
+  # the Mantel correlation of a species is that of its rows of the two matrices
+  m <- out$observed$manhattan
+  r <- out$observed$correlation
+  expect_equal(obs$mantel_r[2], stats::cor(m[2, -2], r[2, -2]), tolerance = 1e-10)
+  expect_true(all(obs$mantel_p > 0 & obs$mantel_p <= 1))
+  # partners: similar correlograms and correlated abundances, symmetric among species
+  none <- summary(out, correction = "none", adjust = "none", threshold = 2, n_perm = 9)
+  n <- out$n_sites
+  p <- 2 * stats::pt(-abs(r * sqrt((n - 2) / (1 - r^2))), n - 2)
+  diag(p) <- 1
+  expect_identical(none$observed$partners, unname(rowSums(p < 0.05)))
+  expect_identical(sum(none$observed$partners) %% 2, 0)
+  expect_identical(nrow(s$spatial), 6L)
+  expect_output(print(s), "not tests of neutrality")
+  expect_output(print(s), "Pure spatial abundances")
+})
+
+test_that("the effective number of sites of Clifford et al. keeps false partners rare", {
+  # independent smooth surfaces: with the number of sites, most pairs of species seem
+  # correlated; with the effective number of sites, about `level` of them
+  found <- c(clifford = 0, none = 0)
+  for (seed in 1:6) {
+    g <- nc_grid(side = 12, n_species = 8, seed = seed)
+    out <- neutral_correlograms(g$comm, g$coords, n_classes = 10, n_perm = 9)
+    for (correction in names(found)) {
+      s <- summary(out, threshold = 2, adjust = "none", correction = correction, n_perm = 9)
+      found[correction] <- found[correction] + sum(s$observed$partners) / 2
+    }
+  }
+  rate <- found / (6 * 28)
+  expect_gt(rate[["none"]], 0.4)
+  expect_lt(rate[["clifford"]], 0.1)
+})
+
+test_that("summary() works without env and with the level of the analysis", {
+  g <- nc_grid(side = 8, n_species = 4)
+  out <- neutral_correlograms(g$comm, g$coords, n_classes = 6, n_perm = 9, level = 0.1)
+  s <- summary(out, n_perm = 9)
+  expect_identical(s$level, 0.1)
+  expect_null(s$spatial)
+  expect_false("a" %in% names(s$observed))
+  expect_output(print(s), "4 species, 64 sites")
+})
