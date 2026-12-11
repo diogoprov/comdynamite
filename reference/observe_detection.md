@@ -39,7 +39,13 @@ observe_detection(
 
 - visits:
 
-  Number of visits to each site, one whole number, 1 or more.
+  Number of visits to each site, 1 or more: one whole number for every
+  site and step; a vector with one value per recorded step (the third
+  dimension of `series`), for surveys of unequal effort; or a matrix of
+  sites x recorded steps. `comm`, the community at the end, is surveyed
+  with the visits of the last recorded step. A site that was not
+  surveyed at a step is not a site where nothing was found: set its
+  record to `NA` afterwards rather than giving it 0 visits.
 
 - record:
 
@@ -74,6 +80,11 @@ individuals, detection \\p\\, availability \\a\\ and \\V\\ visits, a
 species is recorded with probability \\1 - (1 - a (1 - (1 - p)^N))^V\\.
 With `availability = 1`, the default, no random number is drawn for it,
 and results are as before for a seed.
+
+With a vector or a matrix of `visits`, visits are drawn for all sites up
+to the largest number of the step, and those beyond the number of a site
+are dropped, so the same number everywhere gives the run of one whole
+number.
 
 ## References
 

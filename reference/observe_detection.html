@@ -109,7 +109,12 @@ one number, or one per species, named by species.</p></dd>
 
 
 <dt id="arg-visits">visits<a class="anchor" aria-label="anchor" href="#arg-visits"></a></dt>
-<dd><p>Number of visits to each site, one whole number, 1 or more.</p></dd>
+<dd><p>Number of visits to each site, 1 or more: one whole number for every site and
+step; a vector with one value per recorded step (the third dimension of <code>series</code>), for
+surveys of unequal effort; or a matrix of sites x recorded steps. <code>comm</code>, the community at
+the end, is surveyed with the visits of the last recorded step. A site that was not
+surveyed at a step is not a site where nothing was found: set its record to <code>NA</code>
+afterwards rather than giving it 0 visits.</p></dd>
 
 
 <dt id="arg-record">record<a class="anchor" aria-label="anchor" href="#arg-record"></a></dt>
@@ -140,6 +145,9 @@ as in models that separate availability from detection (e.g. Chandler et al. 201
 a species is recorded with probability
 \(1 - (1 - a (1 - (1 - p)^N))^V\). With <code>availability = 1</code>,
 the default, no random number is drawn for it, and results are as before for a seed.</p>
+<p>With a vector or a matrix of <code>visits</code>, visits are drawn for all sites up to the largest
+number of the step, and those beyond the number of a site are dropped, so the same number
+everywhere gives the run of one whole number.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
