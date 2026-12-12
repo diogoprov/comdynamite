@@ -135,3 +135,90 @@ test_that("print() describes the settings", {
   expect_output(print(x), "half-saturation 3")
   expect_identical(out, x)
 })
+
+test_that("an environmental cue with a floor equal to germination changes nothing", {
+  land <- landscape_grid(side = 5)
+  tr <- species_traits(4)
+  set.seed(1)
+  env_time <- matrix(rep(stats::runif(50, 20, 80), each = 25), 25, 50)
+  run <- function(dormancy) {
+    set.seed(3)
+    simulate_metacommunity(land, tr, alpha = matrix(0.05, 4, 4), n_steps = 50,
+                           env_time = env_time, dormancy = dormancy)
+  }
+  a <- run(dormancy_control(0.4, 0.9, env_cue = TRUE, germination_min = 0.4))
+  b <- run(dormancy_control(0.4, 0.9))
+  expect_identical(a$abundance, b$abundance)
+  expect_identical(a$bank, b$bank)
+  # with a floor of 0 the cue changes the run, and the settings are returned unchanged
+  c <- run(dormancy_control(0.4, 0.9, env_cue = TRUE))
+  expect_false(identical(c$bank, b$bank))
+  expect_null(c$dormancy$r_max)
+})
+
+test_that("germination follows the niche response scaled to a maximum of 1", {
+  dorm <- list(g = c(0.5, 0.8), env_cue = list(r_max = c(2, 4), g_min = c(0.1, 0)))
+  r_now <- matrix(c(2, 1, 0, 4, 1, 0), 3, 2)
+  g <- dormancy_germination(dorm, matrix(1, 3, 2), NULL, 1:2, r_now)
+  expect_equal(g, cbind(0.1 + 0.4 * c(1, 0.5, 0), 0.8 * c(1, 0.25, 0)), tolerance = 1e-12)
+  # a growth rate above the maximum (no niche response above 1) is capped
+  expect_equal(dormancy_germination(dorm, matrix(1, 1, 2), NULL, 1:2, cbind(3, 5)),
+               cbind(0.5, 0.8), tolerance = 1e-12)
+  # with a food cue the two factors multiply
+  dorm$cue <- c(NA, 2)
+  troph <- list(attack = matrix(c(0, 1, 0, 0), 2, 2))
+  n <- matrix(c(2, 2, 2, 1, 1, 1), 3, 2)
+  g2 <- dormancy_germination(dorm, n, troph, 1:2, r_now)
+  expect_equal(g2[, 2], 0.8 * c(1, 0.25, 0) * 2 / (2 + 2), tolerance = 1e-12)
+})
+
+test_that("species recruit in the steps that suit their niche", {
+  # two species with optima at the two ends of a fluctuating environment: each germinates
+  # mostly in its own kind of step
+  land <- landscape_implicit(n_sites = 10)
+  tr <- data.frame(optimum = c(20, 80), sigma = c(10, 10), r_max = c(3, 3),
+                   row.names = c("low", "high"))
+  steps <- rep(c(20, 80), 20)
+  env_time <- matrix(steps, 10, 40, byrow = TRUE)
+  set.seed(2)
+  sim <- simulate_metacommunity(land, tr, alpha = matrix(0.01, 2, 2), n_steps = 40,
+                                env_time = env_time, seed_steps = 1:2, seed_mean = 20,
+                                record_steps = 30:40,
+                                dormancy = dormancy_control(0.6, 0.95, env_cue = TRUE))
+  active <- apply(sim$history, c(2, 3), sum)
+  low_steps <- steps[30:40] == 20
+  expect_gt(mean(active["low", low_steps]), mean(active["low", !low_steps]))
+  expect_gt(mean(active["high", !low_steps]), mean(active["high", low_steps]))
+})
+
+test_that("the environmental cue works with several niche axes", {
+  land <- landscape_grid(side = 4)
+  set.seed(6)
+  tr <- list(temperature = species_traits(3), rain = species_traits(3))
+  env <- cbind(temperature = land$env, rain = rev(land$env))
+  sim <- simulate_metacommunity(land, tr, alpha = matrix(0.05, 3, 3), env = env,
+                                n_steps = 30,
+                                dormancy = dormancy_control(0.5, 0.9, env_cue = TRUE))
+  expect_identical(dim(sim$bank), dim(sim$abundance))
+})
+
+test_that("the environmental cue checks its settings", {
+  expect_error(dormancy_control(0.5, env_cue = NA), "env_cue")
+  expect_error(dormancy_control(0.5, env_cue = TRUE, germination_min = 0.6),
+               "must not exceed")
+  expect_error(dormancy_control(0.5, env_cue = TRUE, germination_min = -0.1),
+               "germination_min")
+  start <- matrix(5, 2, 2, dimnames = list(NULL, c("a", "b")))
+  expect_error(mc_dynamics(matrix(1.5, 2, 2), diag(0.01, 2), dispersal = 0, n_steps = 2,
+                           seed_steps = numeric(0), initial = start, species = c("a", "b"),
+                           dormancy = dormancy_control(0.5, env_cue = TRUE)),
+               "simulate_metacommunity")
+  land <- landscape_grid(side = 3)
+  expect_error(simulate_metacommunity(land, species_traits(2), alpha = matrix(0.05, 2, 2),
+                                      n_steps = 5,
+                                      dormancy = dormancy_control(c(0.5, 0.2), env_cue = TRUE,
+                                                                  germination_min = c(0.1, 0.3))),
+               "must not exceed")
+  expect_output(print(dormancy_control(0.5, env_cue = TRUE, germination_min = 0.05)),
+                "depends on the environment, from 0.05")
+})

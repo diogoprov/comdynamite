@@ -260,6 +260,7 @@ articles:
   contents:
   - articles/replication
   - articles/replication-appendix
+  - articles/experimental
 
 # Pages merged or archived on 2026-12-07; the old URLs land on the new sections.
 redirects:

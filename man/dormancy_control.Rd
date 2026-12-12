@@ -8,7 +8,9 @@ dormancy_control(
   germination,
   survival = 1,
   cue_half = NULL,
-  bank_disturbance = 0
+  bank_disturbance = 0,
+  env_cue = FALSE,
+  germination_min = 0
 )
 }
 \arguments{
@@ -26,6 +28,14 @@ only to consumers. \code{NULL} (the default) for germination that does not depen
 \item{bank_disturbance}{Probability that a dormant population is lost when its site is
 disturbed (see \code{disturbance} in \code{\link[=simulate_metacommunity]{simulate_metacommunity()}}), between 0 and 1: one value or
 one per species.}
+
+\item{env_cue}{Should germination depend on how well the environment of the site in each
+step matches the niche of the species? \code{FALSE} (the default) for germination that does
+not depend on the environment.}
+
+\item{germination_min}{With \code{env_cue}, the germination probability in an environment where
+the niche response is 0, between 0 and \code{germination}: one value or one per species. 0 (the
+default) lets the bank close completely in poor steps.}
 }
 \value{
 A list of class \code{dormancy_control} with the settings.
@@ -53,6 +63,20 @@ population is lost with probability \code{bank_disturbance}: 0 (the default) kee
 in disturbances that kill only active individuals (Wisnoski et al. 2019), and 1 removes it,
 as when a habitat is replaced.
 
+With \code{env_cue = TRUE}, germination also depends on the environment, as when rain,
+hydroperiod or temperature cue the end of dormancy: the probability that an individual of
+species \eqn{i} becomes active at site \eqn{x} in step \eqn{t} is
+\deqn{g_i(x, t) = g_{\min} + (g_i - g_{\min}) f_i(E(x, t)),}{g_i(x, t) = g_min + (g_i - g_min) f_i(E(x, t)),}
+where \eqn{f_i}{f_i} is the niche response of the species used for growth, scaled to a
+maximum of 1 (its growth rate divided by \code{r_max}), \eqn{E(x, t)}{E(x, t)} is the
+environment of the site in that step (from \code{env_time} when it changes), and
+\eqn{g_{\min}}{g_min} is \code{germination_min}. Species then differ in the steps in which they
+leave the bank, and a long-lived bank (high \code{survival}) buffers the years in which they do
+not, the two ingredients of the storage effect (Chesson 2000) that come from recruitment.
+The cue needs the niche traits, so it works with \code{\link[=simulate_metacommunity]{simulate_metacommunity()}} and not with
+\code{\link[=mc_dynamics]{mc_dynamics()}} called directly; with a food cue as well (\code{cue_half}), the two factors
+multiply.
+
 With \code{germination = 1} for every species the bank stays empty and results are the same as
 without \code{dormancy}, for the same seed. With \code{deterministic = TRUE} in \code{trophic}, the
 transitions use expected values.
@@ -66,8 +90,19 @@ sim <- simulate_metacommunity(land, tr, alpha = matrix(0.05, 4, 4), n_steps = 50
                               dormancy = bank)
 colSums(sim$abundance)
 colSums(sim$bank)
+
+# germination cued by an environment that fluctuates from step to step
+env_time <- matrix(rep(stats::runif(50, 20, 80), each = 25), 25, 50)
+cued <- dormancy_control(germination = 0.5, survival = 0.95, env_cue = TRUE)
+sim <- simulate_metacommunity(land, tr, alpha = matrix(0.05, 4, 4), n_steps = 50,
+                              env_time = env_time, dormancy = cued)
+colSums(sim$bank)
 }
 \references{
+Chesson, P. (2000). Mechanisms of maintenance of species diversity. \emph{Annual
+Review of Ecology and Systematics}, 31, 343--366.
+\doi{10.1146/annurev.ecolsys.31.1.343}
+
 Wisnoski, N. I., Leibold, M. A., & Lennon, J. T. (2019). Dormancy in
 metacommunities. \emph{The American Naturalist}, 194, 135--151. \doi{10.1086/704168}
 

@@ -1,5 +1,17 @@
 # comdynamite (development version)
 
+- `dormancy_control()` gains `env_cue` and `germination_min` (#284): germination can depend on
+  how well the environment of each site and step matches the niche of each species, scaled
+  from `germination_min` in poor steps to `germination` at the optimum, so that species leave
+  the bank in different steps, the recruitment side of the storage effect (Chesson 2000). It
+  works with `simulate_metacommunity()`, including several niche axes and `env_time`.
+
+- New article, "Experimental functions and how they become stable", with six criteria (E1 to
+  E6) a function must meet to lose the label, and the assessment of `dormancy_control()`: it
+  meets documentation and tests, but not interoperability (no `evolution`, lottery or habitat
+  selection), validation (two of five criteria of the replication of Wisnoski & Shoemaker
+  2022 failed or were badly specified) or conventions.
+
 # comdynamite 0.18.0
 
 - New `temporal_null()`, null models for the temporal change in composition of each site
