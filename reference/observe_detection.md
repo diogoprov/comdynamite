@@ -20,7 +20,8 @@ observe_detection(
   detection,
   visits = 3,
   record = c("counts", "presence"),
-  availability = 1
+  availability = 1,
+  step_availability = 1
 )
 ```
 
@@ -58,13 +59,20 @@ observe_detection(
   calling or active) in a visit, between 0 and 1: one number, or one per
   species, named by species. 1, the default, for always available.
 
+- step_availability:
+
+  Probability that a species present in a site is available in a step,
+  for all its visits, between 0 and 1: one number, one per species named
+  by species, or a matrix of sites x species (columns named by species,
+  or in their order). 1, the default, for always available.
+
 ## Value
 
 An
 [`mc_data()`](https://provetelab.org/comdynamite/reference/mc_data.md)
 object with the recorded `comm` and `series`, and the attribute
-`detection`, a list with `detection`, `visits`, `record` and
-`availability`.
+`detection`, a list with `detection`, `visits`, `record`, `availability`
+and `step_availability`.
 
 ## Details
 
@@ -81,6 +89,19 @@ species is recorded with probability \\1 - (1 - a (1 - (1 - p)^N))^V\\.
 With `availability = 1`, the default, no random number is drawn for it,
 and results are as before for a seed.
 
+`step_availability` is availability shared by all the visits of a step,
+such as a population that does not breed at a pond in a season
+(temporary emigration in robust-design occupancy models, e.g. Kendall et
+al. 1997). In each surveyed step, each species of each site is available
+with probability \\\phi\\ = `step_availability`, once for all the
+visits, independently among sites, species and steps, and recorded as 0
+when it is not. A species is then recorded in a step with probability
+\\\phi \[1 - (1 - a (1 - (1 - p)^N))^V\]\\. These absences are
+reversible and observational: the true abundances are not changed, so
+they do not feed back into the dynamics, unlike the extinctions of a
+simulation. With `step_availability = 1`, the default, no random number
+is drawn for it.
+
 With a vector or a matrix of `visits`, visits are drawn for all sites up
 to the largest number of the step, and those beyond the number of a site
 are dropped, so the same number everywhere gives the run of one whole
@@ -95,6 +116,11 @@ repeated presence–absence data or point counts. *Ecology*, 84, 777–790.
 Chandler, R. B., Royle, J. A., & King, D. I. (2011). Inference about
 density and temporary emigration in unmarked populations. *Ecology*, 92,
 1429–1435. [doi:10.1890/10-2433.1](https://doi.org/10.1890/10-2433.1)
+
+Kendall, W. L., Nichols, J. D., & Hines, J. E. (1997). Estimating
+temporary emigration using capture–recapture data with Pollock's robust
+design. *Ecology*, 78, 563–578.
+[doi:10.1890/0012-9658(1997)078\[0563:ETEUCR\]2.0.CO;2](https://doi.org/10.1890/0012-9658%281997%29078%5B0563%3AETEUCR%5D2.0.CO%3B2)
 
 Royle, J. A. (2004). N-mixture models for estimating population size
 from spatially replicated counts. *Biometrics*, 60, 108–115.
