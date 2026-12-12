@@ -1134,7 +1134,13 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    preserva o nível com séries trocáveis ou circulares; PR #279). Critérios commitados antes
    de implementar em `data-raw/validation_detection_*.R`, `validation_temporal_incidence.R`
    e `validation_temporal_null.R`. `ecotraj` em Suggests. #272 e #273 por subagente Fable.
-2zzl. **Critérios para deixar de ser experimental e germinação com sinal ambiental, feitos em
+2zzl. **`observe_detection(step_availability = )`, issue #282, feito em 2026-12-12.** Disponibilidade
+   por passo, comum a todas as visitas do passo (emigração temporária do robust design; Kendall et
+   al. 1997), um valor, um por espécie ou uma matriz sítios x espécies; ausências reversíveis, sem
+   mudar as abundâncias verdadeiras. Substitui a edição de `sim$history` à mão no ABC dos anuros de
+   poça. Critérios S0 a S4 commitados antes de implementar
+   (`data-raw/validation_detection_step_availability.R`); todos passam.
+2zzm. **Critérios para deixar de ser experimental e germinação com sinal ambiental, feitos em
    2026-12-12** (pedido do usuário). Artigo `experimental` com seis critérios fixados antes de
    avaliar qualquer função: E1 documentação, E2 testes (100% das linhas, erros de entrada, um
    resultado exato), E3 interoperabilidade (ou recusa documentada com razão, não "not yet"),

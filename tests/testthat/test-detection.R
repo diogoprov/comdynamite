@@ -141,3 +141,32 @@ test_that("visits are checked", {
   expect_error(observe_detection(mc_data(comm), 0.5, visits = c(1, 2)),
                "one value per recorded step")
 })
+
+test_that("step_availability is shared by the visits of a step and checked", {
+  comm <- matrix(c(50, 50, 0, 50), 2, dimnames = list(c("s1", "s2"), c("a", "b")))
+  data <- mc_data(comm, series = array(c(comm, comm), c(2, 2, 2),
+                                       dimnames = c(dimnames(comm), list(NULL))))
+  set.seed(1)
+  default <- observe_detection(data, 0.4, visits = 2)
+  set.seed(1)
+  one <- observe_detection(data, 0.4, visits = 2, step_availability = 1)
+  expect_identical(one$comm, default$comm)
+  expect_identical(one$series, default$series)
+  none <- observe_detection(data, 1, visits = 4, step_availability = c(a = 0, b = 1))
+  expect_true(all(none$comm[, "a"] == 0) && all(none$series[, "a", ] == 0))
+  expect_identical(unname(none$comm[, "b"]), c(0, 50))
+  by_site <- matrix(c(1, 0, 1, 1), 2, dimnames = list(NULL, c("b", "a")))
+  seen <- observe_detection(data, 1, visits = 1, step_availability = by_site)
+  expect_identical(unname(seen$comm), matrix(c(50, 50, 0, 0), 2))
+  expect_identical(attr(seen, "detection")$step_availability,
+                   matrix(c(1, 1, 1, 0), 2, dimnames = dimnames(comm)))
+  unnamed <- observe_detection(data, 1, visits = 1, step_availability = unname(by_site))
+  expect_identical(unname(unnamed$comm), matrix(c(50, 0, 0, 50), 2))
+  expect_identical(data$comm, comm)
+  expect_error(observe_detection(data, 0.5, step_availability = 2), "between 0 and 1")
+  expect_error(observe_detection(data, 0.5, step_availability = NA_real_), "between 0 and 1")
+  expect_error(observe_detection(data, 0.5, step_availability = c(a = 0.5)), "named by species")
+  expect_error(observe_detection(data, 0.5, step_availability = matrix(0.5, 3, 2)), "2 x 2")
+  expect_error(observe_detection(data, 0.5, step_availability = matrix(0.5, 2, 2,
+                                 dimnames = list(NULL, c("a", "z")))), "named by the species")
+})

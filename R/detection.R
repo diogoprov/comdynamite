@@ -20,6 +20,17 @@
 #' \eqn{1 - (1 - a (1 - (1 - p)^N))^V}{1 - (1 - a (1 - (1 - p)^N))^V}. With `availability = 1`,
 #' the default, no random number is drawn for it, and results are as before for a seed.
 #'
+#' `step_availability` is availability shared by all the visits of a step, such as a population
+#' that does not breed at a pond in a season (temporary emigration in robust-design occupancy
+#' models, e.g. Kendall et al. 1997). In each surveyed step, each species of each site is
+#' available with probability \eqn{\phi}{phi} = `step_availability`, once for all the visits,
+#' independently among sites, species and steps, and recorded as 0 when it is not. A species is
+#' then recorded in a step with probability
+#' \eqn{\phi [1 - (1 - a (1 - (1 - p)^N))^V]}{phi [1 - (1 - a (1 - (1 - p)^N))^V]}. These
+#' absences are reversible and observational: the true abundances are not changed, so they do
+#' not feed back into the dynamics, unlike the extinctions of a simulation. With
+#' `step_availability = 1`, the default, no random number is drawn for it.
+#'
 #' With a vector or a matrix of `visits`, visits are drawn for all sites up to the largest
 #' number of the step, and those beyond the number of a site are dropped, so the same number
 #' everywhere gives the run of one whole number.
@@ -36,16 +47,25 @@
 #' @param availability Probability that a species present in a site is available (for
 #'   example calling or active) in a visit, between 0 and 1: one number, or one per species,
 #'   named by species. 1, the default, for always available.
+#' @param step_availability Probability that a species present in a site is available in a
+#'   step, for all its visits, between 0 and 1: one number, one per species named by species,
+#'   or a matrix of sites x species (columns named by species, or in their order). 1, the
+#'   default, for always available.
 #' @param record `"counts"` for the largest count over visits or `"presence"` for detected at
 #'   least once (1) or not (0).
 #' @return An [mc_data()] object with the recorded `comm` and `series`, and the attribute
-#'   `detection`, a list with `detection`, `visits`, `record` and `availability`.
+#'   `detection`, a list with `detection`, `visits`, `record`, `availability` and
+#'   `step_availability`.
 #' @references
 #' Royle, J. A., & Nichols, J. D. (2003). Estimating abundance from repeated presence–absence
 #' data or point counts. *Ecology*, 84, 777–790. \doi{10.1890/0012-9658(2003)084[0777:EAFRPA]2.0.CO;2}
 #'
 #' Chandler, R. B., Royle, J. A., & King, D. I. (2011). Inference about density and temporary
 #' emigration in unmarked populations. *Ecology*, 92, 1429–1435. \doi{10.1890/10-2433.1}
+#'
+#' Kendall, W. L., Nichols, J. D., & Hines, J. E. (1997). Estimating temporary emigration using
+#' capture–recapture data with Pollock's robust design. *Ecology*, 78, 563–578.
+#' \doi{10.1890/0012-9658(1997)078[0563:ETEUCR]2.0.CO;2}
 #'
 #' Royle, J. A. (2004). N-mixture models for estimating population size from spatially
 #' replicated counts. *Biometrics*, 60, 108–115. \doi{10.1111/j.0006-341X.2004.00142.x}
@@ -59,7 +79,7 @@
 #' c(true = sum(sim$abundance > 0), recorded = sum(seen$comm > 0))
 #' @export
 observe_detection <- function(x, detection, visits = 3, record = c("counts", "presence"),
-                              availability = 1) {
+                              availability = 1, step_availability = 1) {
   record <- match.arg(record)
   check_probabilities(detection, "detection")
   check_probabilities(availability, "availability")
@@ -67,22 +87,25 @@ observe_detection <- function(x, detection, visits = 3, record = c("counts", "pr
   effort <- detection_visits(visits, data)
   detection <- detection_by_species(detection, colnames(data$comm))
   availability <- detection_by_species(availability, colnames(data$comm), "availability")
+  step_availability <- step_availability_matrix(step_availability, data$comm)
   if (any(data$comm != round(data$comm) | data$comm < 0)) {
     stop("Detection needs abundances as counts of individuals.", call. = FALSE)
   }
   data$comm <- detection_survey(data$comm, detection, effort[, ncol(effort)], record,
-                                availability)
+                                availability, step_availability)
   if (!is.null(data$series)) {
     dims <- dim(data$series)
     for (t in seq_len(dims[3])) {
       # kept as a matrix, so that one site or one species is not dropped to a vector
       step <- matrix(data$series[, , t], dims[1], dims[2],
                      dimnames = dimnames(data$series)[1:2])
-      data$series[, , t] <- detection_survey(step, detection, effort[, t], record, availability)
+      data$series[, , t] <- detection_survey(step, detection, effort[, t], record, availability,
+                                                step_availability)
     }
   }
   attr(data, "detection") <- list(detection = detection, visits = visits, record = record,
-                                  availability = availability)
+                                  availability = availability,
+                                  step_availability = step_availability)
   data
 }
 
@@ -107,6 +130,30 @@ detection_visits <- function(visits, data) {
     stop("A vector of `visits` needs one value per recorded step of `series`", call. = FALSE)
   }
   matrix(visits, n_sites, n_steps, byrow = TRUE)
+}
+
+#' `step_availability` as a matrix of sites x species like `comm`: one number, one per species
+#' named by species, or a matrix of sites x species, its columns matched by name when named
+#' @noRd
+step_availability_matrix <- function(step_availability, comm) {
+  check_probabilities(step_availability, "step_availability")
+  species <- colnames(comm)
+  if (!is.matrix(step_availability)) {
+    by_species <- detection_by_species(step_availability, species, "step_availability")
+    return(matrix(by_species, nrow(comm), ncol(comm), byrow = TRUE, dimnames = dimnames(comm)))
+  }
+  if (!identical(dim(step_availability), dim(comm))) {
+    stop("A matrix of `step_availability` needs one row per site and one column per species (",
+         nrow(comm), " x ", ncol(comm), ")", call. = FALSE)
+  }
+  if (!is.null(colnames(step_availability))) {
+    if (!setequal(colnames(step_availability), species)) {
+      stop("The columns of `step_availability` must be named by the species", call. = FALSE)
+    }
+    step_availability <- step_availability[, species, drop = FALSE]
+  }
+  dimnames(step_availability) <- dimnames(comm)
+  step_availability
 }
 
 #' stops unless `value` holds probabilities between 0 and 1
@@ -135,9 +182,16 @@ detection_by_species <- function(detection, species, name = "detection") {
 #' presences with `record = "presence"`; `visits` has one value per site, and the visits of
 #' all sites are drawn up to the largest, those beyond the number of a site being dropped; in
 #' each visit a species is available in a site with probability `availability` (by species),
-#' and counted 0 otherwise; returns a matrix like `abundance`
+#' and counted 0 otherwise; before the visits, each species of each site is available in the
+#' step with probability `step_availability` (sites x species), and counted 0 in every visit
+#' otherwise; returns a matrix like `abundance`
 #' @noRd
-detection_survey <- function(abundance, detection, visits, record, availability) {
+detection_survey <- function(abundance, detection, visits, record, availability,
+                             step_availability = 1) {
+  # one draw for all the visits of the step, and none when every species is always available,
+  # so that the run is that of the code before the option
+  phi <- as.vector(step_availability)
+  if (any(phi < 1)) abundance[stats::runif(length(abundance)) >= phi] <- 0
   p <- matrix(detection, nrow(abundance), ncol(abundance), byrow = TRUE)
   a <- as.vector(matrix(availability, nrow(abundance), ncol(abundance), byrow = TRUE))
   # with every species always available, no random number is drawn for availability, so
