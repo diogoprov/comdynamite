@@ -148,3 +148,8 @@ results <- list(s0 = s0, s1 = grid, s2 = s2, s3 = s3, s4 = s4,
                                s4[["pass"]] == 1))
 saveRDS(results, "data-raw/validation_detection_step_availability.rds")
 cat("✅ all pass:", results$all_pass, "\n⏱️", stamp(), "end\n")
+
+# RUN LOG 2026-12-11 23:45 America/Campo_Grande: S0 identical() in the 5 cases; S1 16 of 16 cells
+# within 0.012 (largest deviation 0.0048); S2 share 0.399 (expected 0.4); S3 both steps 0.252
+# (0.25), step 2 after absence 0.505 (0.5); S4 sp1 0.194 and 0.803 (0.2, 0.8), sp2 1. All criteria
+# pass.

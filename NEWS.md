@@ -1,5 +1,15 @@
 # comdynamite (development version)
 
+- `observe_detection()` gains `step_availability`, the probability that a species present in a
+  site is available in a step for all its visits (one value, one per species, or a matrix of
+  sites x species; #282), such as a population that does not breed at a pond in a season
+  (temporary emigration of robust-design occupancy models). A species is then recorded in a step
+  with probability phi (1 - (1 - a (1 - (1 - p)^N))^V). These absences are reversible and do not
+  change the true abundances, so they do not feed back into the dynamics; this replaces editing
+  `sim$history` by hand before observation. The default of 1 draws no random number, and results
+  are as before for a seed. The criteria of the validation were fixed before implementing
+  (`data-raw/validation_detection_step_availability.R`); all pass.
+
 # comdynamite 0.18.0
 
 - New `temporal_null()`, null models for the temporal change in composition of each site

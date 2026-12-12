@@ -1134,6 +1134,12 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    preserva o nível com séries trocáveis ou circulares; PR #279). Critérios commitados antes
    de implementar em `data-raw/validation_detection_*.R`, `validation_temporal_incidence.R`
    e `validation_temporal_null.R`. `ecotraj` em Suggests. #272 e #273 por subagente Fable.
+2zzl. **`observe_detection(step_availability = )`, issue #282, feito em 2026-12-12.** Disponibilidade
+   por passo, comum a todas as visitas do passo (emigração temporária do robust design; Kendall et
+   al. 1997), um valor, um por espécie ou uma matriz sítios x espécies; ausências reversíveis, sem
+   mudar as abundâncias verdadeiras. Substitui a edição de `sim$history` à mão no ABC dos anuros de
+   poça. Critérios S0 a S4 commitados antes de implementar
+   (`data-raw/validation_detection_step_availability.R`); todos passam.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.
