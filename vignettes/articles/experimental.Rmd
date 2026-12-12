@@ -1,0 +1,121 @@
+---
+title: "Experimental functions and how they become stable"
+---
+
+Some functions of comdynamite are marked **Experimental** in their documentation and in what
+they print. The label means that the function runs and has unit tests, but that we do not yet
+consider its results ready to be relied on without checking them: it may not work with every
+option of the engines it plugs into, its validation against published results may be partial,
+or its interface may still change. This article states the criteria a function must meet to
+lose the label, and records where each experimental function stands. The criteria were fixed on
+2026-12-12, before any function was assessed against them.
+
+The package as a whole is still in the experimental stage of the lifecycle of r-lib
+(<https://lifecycle.r-lib.org/articles/stages.html>), so a function without the label is not a
+promise that its interface will never change before version 1.0.0. It is a statement that the
+function meets the criteria below, and renamed functions or arguments keep working with a
+deprecation warning until 1.0.0.
+
+## Criteria
+
+A function stops being experimental when it meets all six criteria. Each is checked against the
+code, the tests and the documentation as they are on the main branch, and the assessment is
+recorded in this article and in `NEWS.md`.
+
+**E1. Documentation.** The help page gives the equations of what the function does, the meaning
+and admissible range of every argument, the assumptions of the model, and the limits of the
+implementation. Every reference has been checked against its digital object identifier.
+
+**E2. Unit tests.** The tests cover every line of the function's code, check every input error
+the function can raise, and include at least one exact result: an equivalence with the engine
+when the feature is switched off, an analytical value, or a value from independent software.
+
+**E3. Interoperability.** The function works with every option of the engines it plugs into
+(for instance `evolution`, the lottery, `trophic` and `dispersal_rule` in
+`simulate_metacommunity()`), or each combination it refuses is a documented design decision
+with its reason, not a limitation marked "not yet". A combination that is refused must stop with
+an informative error, never run silently.
+
+**E4. Validation.** At least one published result has been reproduced with criteria of success
+fixed before running the simulations, as in [Validation and replication of published
+models](replication.html), and the replication is registered in the [technical
+appendix](replication-appendix.html). Every criterion passes, or each failure is traced to a
+difference between the implementation and the source that is verified and documented; a
+criterion that turns out to be badly specified does not count as passed and must be replaced by
+a new criterion fixed before a new run. A function that implements a method without a published
+model to reproduce (a statistic, a plot) meets E4 with tests against an analytical result or
+independent software instead.
+
+**E5. Conventions.** Where the published article and the authors' code disagree, or where the
+source leaves a choice open, the function either offers the alternatives as an argument or
+documents which one it follows and why.
+
+**E6. Stable interface.** The names and defaults of the arguments and the structure of the
+output have not changed for one minor release after E1 to E5 were met. Changes that only add an
+argument with a default that keeps the previous behaviour do not restart this period.
+
+When a function meets the six criteria, the label is removed from its help page, its print
+method and the help pages of the functions that mention it, and `NEWS.md` records the change
+and points to this article.
+
+## Status of the experimental functions
+
+| Function | Assessed | Criteria not yet met |
+|---|---|---|
+| `dormancy_control()` | 2026-12-12 | E3, E4, E5, E6 (see below) |
+| `trophic_control()`, including `trait_attack` | not yet | |
+| `trophic_levels()` and `trophic_stats()` | not yet | |
+| `adaptive_dynamics()` | not yet | |
+| `dispersal_lineages()` | not yet | |
+
+### `dormancy_control()`
+
+Assessed on 2026-12-12, against the main branch after version 0.18.0.
+
+**E1, met.** The help page gives the binomial transitions of germination and survival, the
+food-dependent germination of consumers, the germination cued by the environment (`env_cue`,
+added on 2026-12-12 for issue #284), the effect of disturbance on the bank, and what the bank
+does not do (it neither disperses nor counts in the abundances). The references were checked
+against their digital object identifiers.
+
+**E2, met.** The tests of `tests/testthat/test-dormancy.R` cover every line of
+`R/dormancy.R`, check each input error, and include exact results: with `germination = 1` the
+results are identical to those without `dormancy`, and with `env_cue` and `germination_min`
+equal to `germination` they are identical to those of constant germination, for the same seed;
+the cued probabilities are also compared with their formula.
+
+**E3, not met.** `dormancy` stops with `evolution` and with `recruitment = "lottery"`, and
+habitat selection (`dispersal_rule = "habitat_selection"`) stops with `dormancy`; the three are
+documented as "not yet available". The environmental cue works only through
+`simulate_metacommunity()`, since `mc_dynamics()` receives growth rates without the niche
+traits that scale them. The individual-based engine, `simulate_individuals()`, has no bank.
+Each combination must either be implemented or be refused for a stated reason.
+
+**E4, not met.** The replication of Wisnoski & Shoemaker (2022), in
+`data-raw/replication_wisnoski2022.R` with criteria fixed before the run, passed three of its
+five criteria (W1 to W3: the relationships between dispersal and local, between-site and
+regional diversity without a bank, and the gain of local and regional diversity with a
+persistent bank at high dispersal). W4 failed: regional diversity did not fall with a bank at
+low dispersal (29 species with and without it). W5 was badly specified: with germination 0.1
+and survival 0.5, no population grows even at its optimum, so the criterion tested nothing. The
+replication is also not yet registered in the technical appendix. W4 must be explained or
+passed, W5 replaced by a criterion fixed before a new run, and the whole registered.
+
+**E5, not met.** The survival of dormant individuals is \(s\) in equation 4 of Wisnoski &
+Shoemaker (2022) and \(s(1 - g)\) in their code. The function follows the article, but its help
+page does not mention the alternative. The food cue for consumers (`cue_half`) and the
+environmental cue (`env_cue`) have no published counterpart against which their forms were
+chosen; the environmental cue reuses the niche response of growth, a choice that should be
+stated as such and checked against a model of cued germination, such as the storage effect
+with a seed bank (Chesson 2000), when E4 is addressed.
+
+**E6, not yet assessable.** The period starts once E3 to E5 are met.
+
+## References
+
+Chesson, P. (2000). Mechanisms of maintenance of species diversity. *Annual Review of Ecology
+and Systematics*, 31, 343--366. <https://doi.org/10.1146/annurev.ecolsys.31.1.343>
+
+Wisnoski, N. I., & Shoemaker, L. G. (2022). Seed banks alter metacommunity diversity: the
+interactive effects of competition, dispersal and dormancy. *Ecology Letters*, 25, 740--753.
+<https://doi.org/10.1111/ele.13944>

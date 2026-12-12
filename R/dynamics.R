@@ -317,6 +317,14 @@ simulate_metacommunity <- function(landscape, traits, alpha, dispersal = 0.01,
   recruitment <- match.arg(recruitment)
   dispersal_rule <- match.arg(dispersal_rule)
   inp <- mc_sim_inputs(landscape, traits, alpha, env, env_time, evolution, n_steps)
+  # an environmental cue of germination scales growth by the maximum rate of each species
+  dormancy_in <- dormancy
+  if (isTRUE(dormancy$env_cue)) {
+    niche <- if (is.data.frame(inp$niche)) list(inp$niche) else inp$niche
+    sp <- rownames(inp$traits)
+    dormancy_in$r_max <- stats::setNames(
+      Reduce(`*`, lapply(niche, function(x) as_traits(x)[sp, "r_max"])), sp)
+  }
   out <- mc_dynamics(inp$r, inp$alpha, dispersal, n_steps = n_steps, seed_steps = seed_steps,
                      seed_mean = seed_mean, disp_matrix = landscape$dispersal,
                      record_steps = record_steps, sites = inp$sites,
@@ -329,7 +337,7 @@ simulate_metacommunity <- function(landscape, traits, alpha, dispersal = 0.01,
                      kernel_step = kernel_step, kernel_group = kernel_group,
                      dispersal_site = dispersal_site,
                      disturbance_sensitivity = disturbance_sensitivity,
-                     trophic = trophic, dormancy = dormancy,
+                     trophic = trophic, dormancy = dormancy_in,
                      dispersal_rule = dispersal_rule,
                      disperser_survival = disperser_survival)
   structure(c(out, list(landscape = landscape, env = inp$env, traits = inp$niche,

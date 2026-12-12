@@ -23,6 +23,20 @@
 #' in disturbances that kill only active individuals (Wisnoski et al. 2019), and 1 removes it,
 #' as when a habitat is replaced.
 #'
+#' With `env_cue = TRUE`, germination also depends on the environment, as when rain,
+#' hydroperiod or temperature cue the end of dormancy: the probability that an individual of
+#' species \eqn{i} becomes active at site \eqn{x} in step \eqn{t} is
+#' \deqn{g_i(x, t) = g_{\min} + (g_i - g_{\min}) f_i(E(x, t)),}{g_i(x, t) = g_min + (g_i - g_min) f_i(E(x, t)),}
+#' where \eqn{f_i}{f_i} is the niche response of the species used for growth, scaled to a
+#' maximum of 1 (its growth rate divided by `r_max`), \eqn{E(x, t)}{E(x, t)} is the
+#' environment of the site in that step (from `env_time` when it changes), and
+#' \eqn{g_{\min}}{g_min} is `germination_min`. Species then differ in the steps in which they
+#' leave the bank, and a long-lived bank (high `survival`) buffers the years in which they do
+#' not, the two ingredients of the storage effect (Chesson 2000) that come from recruitment.
+#' The cue needs the niche traits, so it works with [simulate_metacommunity()] and not with
+#' [mc_dynamics()] called directly; with a food cue as well (`cue_half`), the two factors
+#' multiply.
+#'
 #' With `germination = 1` for every species the bank stays empty and results are the same as
 #' without `dormancy`, for the same seed. With `deterministic = TRUE` in `trophic`, the
 #' transitions use expected values.
@@ -35,11 +49,21 @@
 #'   numbers in the units of attack rate times abundance: one value or one per species, with
 #'   `NA` for species whose germination does not depend on food. Needs `trophic`, and applies
 #'   only to consumers. `NULL` (the default) for germination that does not depend on food.
+#' @param env_cue Should germination depend on how well the environment of the site in each
+#'   step matches the niche of the species? `FALSE` (the default) for germination that does
+#'   not depend on the environment.
+#' @param germination_min With `env_cue`, the germination probability in an environment where
+#'   the niche response is 0, between 0 and `germination`: one value or one per species. 0 (the
+#'   default) lets the bank close completely in poor steps.
 #' @param bank_disturbance Probability that a dormant population is lost when its site is
 #'   disturbed (see `disturbance` in [simulate_metacommunity()]), between 0 and 1: one value or
 #'   one per species.
 #' @return A list of class `dormancy_control` with the settings.
-#' @references Wisnoski, N. I., Leibold, M. A., & Lennon, J. T. (2019). Dormancy in
+#' @references Chesson, P. (2000). Mechanisms of maintenance of species diversity. *Annual
+#'   Review of Ecology and Systematics*, 31, 343--366.
+#'   \doi{10.1146/annurev.ecolsys.31.1.343}
+#'
+#'   Wisnoski, N. I., Leibold, M. A., & Lennon, J. T. (2019). Dormancy in
 #'   metacommunities. *The American Naturalist*, 194, 135--151. \doi{10.1086/704168}
 #'
 #'   Wisnoski, N. I., & Shoemaker, L. G. (2022). Seed banks alter metacommunity diversity: the
@@ -55,8 +79,16 @@
 #'                               dormancy = bank)
 #' colSums(sim$abundance)
 #' colSums(sim$bank)
+#'
+#' # germination cued by an environment that fluctuates from step to step
+#' env_time <- matrix(rep(stats::runif(50, 20, 80), each = 25), 25, 50)
+#' cued <- dormancy_control(germination = 0.5, survival = 0.95, env_cue = TRUE)
+#' sim <- simulate_metacommunity(land, tr, alpha = matrix(0.05, 4, 4), n_steps = 50,
+#'                               env_time = env_time, dormancy = cued)
+#' colSums(sim$bank)
 #' @export
-dormancy_control <- function(germination, survival = 1, cue_half = NULL, bank_disturbance = 0) {
+dormancy_control <- function(germination, survival = 1, cue_half = NULL, bank_disturbance = 0,
+                             env_cue = FALSE, germination_min = 0) {
   cite_method("dormancy_control")
   prob <- function(x, name, open = FALSE) {
     ok <- is.numeric(x) && length(x) >= 1 && !anyNA(x) && all(x <= 1) &&
@@ -70,6 +102,13 @@ dormancy_control <- function(germination, survival = 1, cue_half = NULL, bank_di
   germination <- prob(germination, "germination", open = TRUE)
   survival <- prob(survival, "survival")
   bank_disturbance <- prob(bank_disturbance, "bank_disturbance")
+  check_flag(env_cue, "env_cue")
+  germination_min <- prob(germination_min, "germination_min")
+  # with one value on either side the bound is checked here; per species, in the engine
+  if (min(length(germination), length(germination_min)) == 1 &&
+      any(germination_min > germination)) {
+    stop("`germination_min` must not exceed `germination`", call. = FALSE)
+  }
   if (!is.null(cue_half)) {
     ok <- is.numeric(cue_half) && length(cue_half) >= 1 && !all(is.na(cue_half)) &&
       all(cue_half[!is.na(cue_half)] > 0) && all(is.finite(cue_half[!is.na(cue_half)]))
@@ -79,7 +118,8 @@ dormancy_control <- function(germination, survival = 1, cue_half = NULL, bank_di
     }
   }
   structure(list(germination = germination, survival = survival, cue_half = cue_half,
-                 bank_disturbance = bank_disturbance),
+                 bank_disturbance = bank_disturbance, env_cue = env_cue,
+                 germination_min = germination_min),
             class = "dormancy_control")
 }
 
@@ -93,6 +133,8 @@ print.dormancy_control <- function(x, ...) {
       rng(x$survival), "| loss to disturbance", rng(x$bank_disturbance), "\n")
   if (!is.null(x$cue_half)) cat("Germination of consumers depends on food, half-saturation",
                                 rng(x$cue_half), "\n")
+  if (isTRUE(x$env_cue)) cat("Germination depends on the environment, from",
+                             rng(x$germination_min), "in poor steps\n")
   invisible(x)
 }
 
@@ -132,10 +174,22 @@ mc_setup_dormancy <- function(st) {
         cue <- per_species(dormancy$cue_half, "cue_half")
         cue[!troph$consumer] <- NA
       }
+      env_cue <- NULL
+      if (isTRUE(dormancy$env_cue)) {
+        if (is.null(dormancy$r_max)) {
+          stop("`env_cue` of `dormancy` needs the niche traits: use ",
+               "`simulate_metacommunity()`", call. = FALSE)
+        }
+        env_cue <- list(r_max = per_species(dormancy$r_max, "r_max"),
+                        g_min = per_species(dormancy$germination_min, "germination_min"))
+      }
       dorm <- list(g = per_species(dormancy$germination, "germination"),
                    s = per_species(dormancy$survival, "survival"),
                    loss = per_species(dormancy$bank_disturbance, "bank_disturbance"),
-                   cue = cue)
+                   cue = cue, env_cue = env_cue)
+      if (!is.null(env_cue) && any(env_cue$g_min > dorm$g)) {
+        stop("`germination_min` must not exceed `germination`", call. = FALSE)
+      }
       bank <- matrix(0, m, k_all)
       if (!is.null(history)) bank_history <- array(0, dim(history), dimnames(history))
     }
@@ -144,10 +198,18 @@ mc_setup_dormancy <- function(st) {
 }
 
 #' germination probabilities of this step (sites x alive species), from the settings `dorm`,
-#' the active abundances `n` and the trophic settings `troph`
+#' the active abundances `n`, the trophic settings `troph` and, with an environmental cue, the
+#' growth rates of the step `r_now`
 #' @noRd
-dormancy_germination <- function(dorm, n, troph, alive) {
+dormancy_germination <- function(dorm, n, troph, alive, r_now = NULL) {
   g <- matrix(dorm$g[alive], nrow(n), length(alive), byrow = TRUE)
+  if (!is.null(dorm$env_cue)) {
+    # the niche response scaled to a maximum of 1, between the floor and the full probability
+    f <- sweep(r_now, 2, dorm$env_cue$r_max[alive], "/")
+    f <- pmin(pmax(f, 0), 1)
+    g_min <- matrix(dorm$env_cue$g_min[alive], nrow(n), length(alive), byrow = TRUE)
+    g <- g_min + (g - g_min) * f
+  }
   if (is.null(dorm$cue)) return(g)
   cue <- dorm$cue[alive]
   for (i in which(!is.na(cue))) {
@@ -168,7 +230,8 @@ dormancy_germination <- function(dorm, n, troph, alive) {
 mc_step_dormancy <- function(st) {
   eval(quote({
     if (!is.null(dorm)) {
-      g <- dormancy_germination(dorm, n, troph, alive)
+      r_cue <- if (!is.null(dorm$env_cue)) r_fun(step)[, alive, drop = FALSE]
+      g <- dormancy_germination(dorm, n, troph, alive, r_cue)
       s <- matrix(dorm$s[alive], m, k, byrow = TRUE)
       tot <- n + bank
       if (all(g == 1) && all(bank == 0)) {

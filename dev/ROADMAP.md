@@ -1140,6 +1140,18 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    mudar as abundâncias verdadeiras. Substitui a edição de `sim$history` à mão no ABC dos anuros de
    poça. Critérios S0 a S4 commitados antes de implementar
    (`data-raw/validation_detection_step_availability.R`); todos passam.
+2zzm. **Critérios para deixar de ser experimental e germinação com sinal ambiental, feitos em
+   2026-12-12** (pedido do usuário). Artigo `experimental` com seis critérios fixados antes de
+   avaliar qualquer função: E1 documentação, E2 testes (100% das linhas, erros de entrada, um
+   resultado exato), E3 interoperabilidade (ou recusa documentada com razão, não "not yet"),
+   E4 validação com critérios prévios registrada no apêndice, E5 convenções artigo × código,
+   E6 interface estável por uma versão menor. `dormancy_control()` cumpre E1 e E2; falta E3
+   (sem `evolution`, loteria, seleção de hábitat, IBM), E4 (Wisnoski & Shoemaker 2022: W4
+   falha, W5 mal especificado, não está no apêndice), E5 (s versus s(1−g); formas dos sinais
+   sem contraparte publicada). Issue #284: `env_cue` e `germination_min`, g_i(x,t) = g_min +
+   (g_i − g_min)·r_i(x,t)/r_max,i, só via `simulate_metacommunity()`. Validação do storage
+   effect (taxas de invasão com e sem banco sob ambiente flutuante) e covariância ℰ–𝒞 ficam
+   para depois, com critérios a fixar. Demais funções experimentais ainda não avaliadas.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.

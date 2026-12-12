@@ -219,6 +219,11 @@ method_papers <- list(
     authors = c("Clifford, P.", "Richardson, S.", "H\u00e9mon, D."), year = 1989,
     title = "Assessing the significance of the correlation between two spatial processes",
     journal = "Biometrics", volume = "45", pages = "123--134", doi = "10.2307/2532039"),
+  chesson2000 = list(
+    authors = "Chesson, P.", year = 2000,
+    title = "Mechanisms of maintenance of species diversity",
+    journal = "Annual Review of Ecology and Systematics", volume = "31", pages = "343--366",
+    doi = "10.1146/annurev.ecolsys.31.1.343"),
   borcard2002 = list(
     authors = c("Borcard, D.", "Legendre, P."), year = 2002,
     title = paste("All-scale spatial analysis of ecological data by means of principal",
@@ -249,7 +254,7 @@ method_functions <- list(
   trait_flex = "leps2011",
   trait_change = c("ellner2011", "hairston2005", "price1970", "leps2011"),
   trophic_control = c("haegeman2014", "beddington1975", "deangelis1975"),
-  dormancy_control = c("wisnoski2022", "wisnoski2019"),
+  dormancy_control = c("wisnoski2022", "wisnoski2019", "chesson2000"),
   adaptive_dynamics = c("geritz1998", "guariento2026"),
   wright = "richardson2014",
   nested_variance = "messier2010",
