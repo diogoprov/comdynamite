@@ -2,6 +2,26 @@
 
 ## comdynamite (development version)
 
+- [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md)
+  gains `env_cue` and `germination_min`
+  ([\#284](https://github.com/diogoprov/comdynamite/issues/284)):
+  germination can depend on how well the environment of each site and
+  step matches the niche of each species, scaled from `germination_min`
+  in poor steps to `germination` at the optimum, so that species leave
+  the bank in different steps, the recruitment side of the storage
+  effect (Chesson 2000). It works with
+  [`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md),
+  including several niche axes and `env_time`.
+
+- New article, “Experimental functions and how they become stable”, with
+  six criteria (E1 to E6) a function must meet to lose the label, and
+  the assessment of
+  [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md):
+  it meets documentation and tests, but not interoperability (no
+  `evolution`, lottery or habitat selection), validation (two of five
+  criteria of the replication of Wisnoski & Shoemaker 2022 failed or
+  were badly specified) or conventions.
+
 - [`observe_detection()`](https://provetelab.org/comdynamite/reference/observe_detection.md)
   gains `step_availability`, the probability that a species present in a
   site is available in a step for all its visits (one value, one per

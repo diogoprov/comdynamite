@@ -8,6 +8,7 @@ articles:
   articles/defence-gradient: defence-gradient.html
   evaluating-methods: evaluating-methods.html
   articles/evolution-ecological-time: evolution-ecological-time.html
+  articles/experimental: experimental.html
   articles/landscapes-time: landscapes-time.html
   articles/preparing-data: preparing-data.html
   articles/replication-appendix: replication-appendix.html
@@ -18,7 +19,7 @@ articles:
   articles/traits-tree: traits-tree.html
   articles/urban-gradient: urban-gradient.html
   articles/whole-tree: whole-tree.html
-last_built: 2026-12-12T04:13Z
+last_built: 2026-12-12T04:45Z
 urls:
   reference: https://provetelab.org/comdynamite/reference
   article: https://provetelab.org/comdynamite/articles

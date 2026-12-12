@@ -632,3 +632,17 @@ Biometrics, 45, 123-134. https://doi.org/10.2307/2532039
       pages = {123--134},
       doi = {10.2307/2532039},
     }
+
+Chesson, P. (2000). Mechanisms of maintenance of species diversity.
+Annual Review of Ecology and Systematics, 31, 343-366.
+https://doi.org/10.1146/annurev.ecolsys.31.1.343
+
+    @Article{,
+      author = {P. Chesson},
+      year = {2000},
+      title = {Mechanisms of maintenance of species diversity},
+      journal = {Annual Review of Ecology and Systematics},
+      volume = {31},
+      pages = {343--366},
+      doi = {10.1146/annurev.ecolsys.31.1.343},
+    }

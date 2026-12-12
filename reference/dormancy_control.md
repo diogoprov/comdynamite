@@ -30,6 +30,24 @@ disturbed, each dormant population is lost with probability
 that kill only active individuals (Wisnoski et al. 2019), and 1 removes
 it, as when a habitat is replaced.
 
+With `env_cue = TRUE`, germination also depends on the environment, as
+when rain, hydroperiod or temperature cue the end of dormancy: the
+probability that an individual of species \\i\\ becomes active at site
+\\x\\ in step \\t\\ is \$\$g_i(x, t) = g\_{\min} + (g_i - g\_{\min})
+f_i(E(x, t)),\$\$ where \\f_i\\ is the niche response of the species
+used for growth, scaled to a maximum of 1 (its growth rate divided by
+`r_max`), \\E(x, t)\\ is the environment of the site in that step (from
+`env_time` when it changes), and \\g\_{\min}\\ is `germination_min`.
+Species then differ in the steps in which they leave the bank, and a
+long-lived bank (high `survival`) buffers the years in which they do
+not, the two ingredients of the storage effect (Chesson 2000) that come
+from recruitment. The cue needs the niche traits, so it works with
+[`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md)
+and not with
+[`mc_dynamics()`](https://provetelab.org/comdynamite/reference/mc_dynamics.md)
+called directly; with a food cue as well (`cue_half`), the two factors
+multiply.
+
 With `germination = 1` for every species the bank stays empty and
 results are the same as without `dormancy`, for the same seed. With
 `deterministic = TRUE` in `trophic`, the transitions use expected
@@ -42,7 +60,9 @@ dormancy_control(
   germination,
   survival = 1,
   cue_half = NULL,
-  bank_disturbance = 0
+  bank_disturbance = 0,
+  env_cue = FALSE,
+  germination_min = 0
 )
 ```
 
@@ -74,11 +94,28 @@ dormancy_control(
   [`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md)),
   between 0 and 1: one value or one per species.
 
+- env_cue:
+
+  Should germination depend on how well the environment of the site in
+  each step matches the niche of the species? `FALSE` (the default) for
+  germination that does not depend on the environment.
+
+- germination_min:
+
+  With `env_cue`, the germination probability in an environment where
+  the niche response is 0, between 0 and `germination`: one value or one
+  per species. 0 (the default) lets the bank close completely in poor
+  steps.
+
 ## Value
 
 A list of class `dormancy_control` with the settings.
 
 ## References
+
+Chesson, P. (2000). Mechanisms of maintenance of species diversity.
+*Annual Review of Ecology and Systematics*, 31, 343–366.
+[doi:10.1146/annurev.ecolsys.31.1.343](https://doi.org/10.1146/annurev.ecolsys.31.1.343)
 
 Wisnoski, N. I., Leibold, M. A., & Lennon, J. T. (2019). Dormancy in
 metacommunities. *The American Naturalist*, 194, 135–151.
@@ -126,6 +163,7 @@ bank <- dormancy_control(germination = 0.3, survival = 0.9)
 #> dormancy_control() implements the method of:
 #>   Wisnoski, N. I., & Shoemaker, L. G. (2022). Seed banks alter metacommunity diversity: the interactive effects of competition, dispersal and dormancy. Ecology Letters, 25, 740-753. https://doi.org/10.1111/ele.13944
 #>   Wisnoski, N. I., Leibold, M. A., & Lennon, J. T. (2019). Dormancy in metacommunities. The American Naturalist, 194, 135-151. https://doi.org/10.1086/704168
+#>   Chesson, P. (2000). Mechanisms of maintenance of species diversity. Annual Review of Ecology and Systematics, 31, 343-366. https://doi.org/10.1146/annurev.ecolsys.31.1.343
 #> Please cite these papers together with comdynamite (citation("comdynamite")).
 #> This message is shown once per session; options(comdynamite.cite = FALSE) turns it off.
 sim <- simulate_metacommunity(land, tr, alpha = matrix(0.05, 4, 4), n_steps = 50,
@@ -136,4 +174,13 @@ colSums(sim$abundance)
 colSums(sim$bank)
 #>  sp1  sp2  sp3  sp4 
 #>  751 1914   20   43 
+
+# germination cued by an environment that fluctuates from step to step
+env_time <- matrix(rep(stats::runif(50, 20, 80), each = 25), 25, 50)
+cued <- dormancy_control(germination = 0.5, survival = 0.95, env_cue = TRUE)
+sim <- simulate_metacommunity(land, tr, alpha = matrix(0.05, 4, 4), n_steps = 50,
+                              env_time = env_time, dormancy = cued)
+colSums(sim$bank)
+#>  sp1  sp2  sp3  sp4 
+#>  169 1357   24   18 
 ```
