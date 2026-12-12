@@ -9,7 +9,8 @@ observe_detection(
   detection,
   visits = 3,
   record = c("counts", "presence"),
-  availability = 1
+  availability = 1,
+  step_availability = 1
 )
 }
 \arguments{
@@ -31,10 +32,16 @@ least once (1) or not (0).}
 \item{availability}{Probability that a species present in a site is available (for
 example calling or active) in a visit, between 0 and 1: one number, or one per species,
 named by species. 1, the default, for always available.}
+
+\item{step_availability}{Probability that a species present in a site is available in a
+step, for all its visits, between 0 and 1: one number, one per species named by species,
+or a matrix of sites x species (columns named by species, or in their order). 1, the
+default, for always available.}
 }
 \value{
 An \code{\link[=mc_data]{mc_data()}} object with the recorded \code{comm} and \code{series}, and the attribute
-\code{detection}, a list with \code{detection}, \code{visits}, \code{record} and \code{availability}.
+\code{detection}, a list with \code{detection}, \code{visits}, \code{record}, \code{availability} and
+\code{step_availability}.
 }
 \description{
 Turns the true abundances of a simulation into what a survey would record. Each individual
@@ -58,6 +65,17 @@ a species is recorded with probability
 \eqn{1 - (1 - a (1 - (1 - p)^N))^V}{1 - (1 - a (1 - (1 - p)^N))^V}. With \code{availability = 1},
 the default, no random number is drawn for it, and results are as before for a seed.
 
+\code{step_availability} is availability shared by all the visits of a step, such as a population
+that does not breed at a pond in a season (temporary emigration in robust-design occupancy
+models, e.g. Kendall et al. 1997). In each surveyed step, each species of each site is
+available with probability \eqn{\phi}{phi} = \code{step_availability}, once for all the visits,
+independently among sites, species and steps, and recorded as 0 when it is not. A species is
+then recorded in a step with probability
+\eqn{\phi [1 - (1 - a (1 - (1 - p)^N))^V]}{phi [1 - (1 - a (1 - (1 - p)^N))^V]}. These
+absences are reversible and observational: the true abundances are not changed, so they do
+not feed back into the dynamics, unlike the extinctions of a simulation. With
+\code{step_availability = 1}, the default, no random number is drawn for it.
+
 With a vector or a matrix of \code{visits}, visits are drawn for all sites up to the largest
 number of the step, and those beyond the number of a site are dropped, so the same number
 everywhere gives the run of one whole number.
@@ -78,6 +96,10 @@ data or point counts. \emph{Ecology}, 84, 777–790. \doi{10.1890/0012-9658(2003
 
 Chandler, R. B., Royle, J. A., & King, D. I. (2011). Inference about density and temporary
 emigration in unmarked populations. \emph{Ecology}, 92, 1429–1435. \doi{10.1890/10-2433.1}
+
+Kendall, W. L., Nichols, J. D., & Hines, J. E. (1997). Estimating temporary emigration using
+capture–recapture data with Pollock's robust design. \emph{Ecology}, 78, 563–578.
+\doi{10.1890/0012-9658(1997)078[0563:ETEUCR]2.0.CO;2}
 
 Royle, J. A. (2004). N-mixture models for estimating population size from spatially
 replicated counts. \emph{Biometrics}, 60, 108–115. \doi{10.1111/j.0006-341X.2004.00142.x}
