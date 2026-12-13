@@ -1152,6 +1152,20 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    (g_i − g_min)·r_i(x,t)/r_max,i, só via `simulate_metacommunity()`. Validação do storage
    effect (taxas de invasão com e sem banco sob ambiente flutuante) e covariância ℰ–𝒞 ficam
    para depois, com critérios a fixar. Demais funções experimentais ainda não avaliadas.
+2zzn. **Validação do storage effect da germinação com sinal ambiental (#284), feita em
+   2026-12-13** (pedido do usuário). Critérios D0–D5 fixados e commitados antes de rodar
+   (6ced65f4), em `data-raw/validation_dormancy_storage_effect.R`: duas espécies espelhadas
+   (ótimos 35/65, sigma 15, r_max 20), α = 0,01 intra = inter, E iid Uniform(20, 80), dois
+   sítios sem dispersão, transições determinísticas. Storage effect medido por permutação da
+   competição no tempo (Ellner et al. 2016), invasor menos residente. Todos passam: D0
+   equivalência com ambiente constante (diferença 0, sorteios idênticos); D1 engine = modelo
+   de planta anual de Chesson (1994), erro 1e-15; D2 Δ ≈ 0,41 e taxas de invasão ≈ 0,41 nas
+   duas espécies; D3 germinação constante na média: |Δ| ≤ 0,0012; D4 Δ = 0 exato com s = 0 e
+   sem banco, Δ(0,5) = 0,37 < Δ(0,9); D5 espécies idênticas Δ = 0, distância 10 Δ = 0,07.
+   Observações: com s = 0 o residente cai abaixo de 1e-6 em alguns passos (não era critério;
+   taxa de longo prazo ≈ 0); sem banco a taxa de invasão 0,031 passou perto do limite 0,042.
+   Teste novo em test-dormancy.R (equivalência com a recursão). Fora: ruído demográfico,
+   storage effect espacial, helper da covariância ℰ–𝒞 (fica aberto na #284).
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.
