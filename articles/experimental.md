@@ -132,17 +132,33 @@ follows the article, but its help page does not mention the alternative.
 The food cue for consumers (`cue_half`) and the environmental cue
 (`env_cue`) have no published counterpart against which their forms were
 chosen; the environmental cue reuses the niche response of growth, a
-choice that should be stated as such and checked against a model of cued
-germination, such as the storage effect with a seed bank (Chesson 2000),
-when E4 is addressed.
+choice that should be stated as such. It has been checked against a
+model of cued germination: in
+`data-raw/validation_dormancy_storage_effect.R`, with criteria fixed
+before the run, one site with deterministic transitions follows the
+annual plant model with a seed bank of Chesson (1994) to a relative
+difference of about 1e-15, and two species with different optima coexist
+by the storage effect (Chesson 2000), measured by permuting competition
+in time (Ellner et al. 2016). The effect is 0 without a bank or with
+constant germination, and it grows with the survival of the bank and
+with the difference between optima; all six criteria pass. This answers
+the form of the cue, not the rest of E5.
 
 **E6, not yet assessable.** The period starts once E3 to E5 are met.
 
 ## References
 
+Chesson, P. (1994). Multispecies competition in variable environments.
+*Theoretical Population Biology*, 45, 227–276.
+<https://doi.org/10.1006/tpbi.1994.1013>
+
 Chesson, P. (2000). Mechanisms of maintenance of species diversity.
 *Annual Review of Ecology and Systematics*, 31, 343–366.
 <https://doi.org/10.1146/annurev.ecolsys.31.1.343>
+
+Ellner, S. P., Snyder, R. E., & Adler, P. B. (2016). How to quantify the
+temporal storage effect using simulations instead of math. *Ecology
+Letters*, 19, 1333–1342. <https://doi.org/10.1111/ele.12672>
 
 Wisnoski, N. I., & Shoemaker, L. G. (2022). Seed banks alter
 metacommunity diversity: the interactive effects of competition,
