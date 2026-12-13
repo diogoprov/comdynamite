@@ -5,6 +5,13 @@
   from `germination_min` in poor steps to `germination` at the optimum, so that species leave
   the bank in different steps, the recruitment side of the storage effect (Chesson 2000). It
   works with `simulate_metacommunity()`, including several niche axes and `env_time`.
+  A validation with criteria fixed before the run (`data-raw/validation_dormancy_storage_effect.R`)
+  shows that one site is then the annual plant model of Chesson (1994) with a seed bank, and that
+  the cue produces a storage effect: with two species of different optima, a long-lived bank and
+  competition equal within and between species, both invade (invasion growth rates of about 0.4
+  per step), and the storage effect, measured by permuting competition in time as in Ellner et
+  al. (2016), is 0 without a bank or with constant germination and grows with bank survival and
+  with the difference between optima. All six criteria pass.
 
 - New article, "Experimental functions and how they become stable", with six criteria (E1 to
   E6) a function must meet to lose the label, and the assessment of `dormancy_control()`: it

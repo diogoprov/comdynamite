@@ -222,3 +222,30 @@ test_that("the environmental cue checks its settings", {
   expect_output(print(dormancy_control(0.5, env_cue = TRUE, germination_min = 0.05)),
                 "depends on the environment, from 0.05")
 })
+
+test_that("with the environmental cue one site is the annual plant model of Chesson (1994)", {
+  # deterministic transitions, no dispersal or seeding: the totals (active + dormant) follow
+  # T(t+1) = s (1 - g(t)) T(t) + lambda(t) g(t) T(t) / (1 + sum_k alpha g_k(t) T_k(t))
+  sp <- c("A", "B")
+  tr <- data.frame(optimum = c(35, 65), sigma = 15, r_max = 20, row.names = sp)
+  alpha <- matrix(0.01, 2, 2, dimnames = list(sp, sp))
+  set.seed(29101)
+  env_time <- matrix(stats::runif(2 * 30, 20, 80), 2, 30)
+  start <- matrix(10, 2, 2, dimnames = list(NULL, sp))
+  sim <- simulate_metacommunity(landscape_implicit(2, c(20, 80)), tr, alpha, dispersal = 0,
+                                n_steps = 30, env_time = env_time, seed_steps = numeric(0),
+                                initial = start, record_steps = 1:30,
+                                dormancy = dormancy_control(0.5, 0.5, env_cue = TRUE,
+                                                            germination_min = 0.02),
+                                trophic = trophic_control(matrix(0, 2, 2, dimnames = list(sp, sp)),
+                                                          deterministic = TRUE,
+                                                          threshold = 1e-300))
+  total <- sim$history + sim$bank_history
+  tot <- start
+  for (t in 1:30) {
+    f <- exp(-outer(env_time[, t], tr$optimum, "-")^2 / (2 * 15^2))
+    g <- 0.02 + 0.48 * f
+    tot <- 0.5 * (1 - g) * tot + 20 * f * g * tot / c(1 + (g * tot) %*% alpha)
+    expect_equal(unname(total[, , t]), unname(tot), tolerance = 1e-10)
+  }
+})
