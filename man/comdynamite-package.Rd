@@ -40,6 +40,8 @@ records are rearranged in time within each site? \code{\link[=temporal_null]{tem
 \item Dynamics with growth, competition and dispersal: \code{\link[=simulate_metacommunity]{simulate_metacommunity()}}, from
 \code{\link[=landscape_implicit]{landscape_implicit()}} or \code{\link[=landscape_grid]{landscape_grid()}}, \code{\link[=species_traits]{species_traits()}} and
 \code{\link[=competition_matrix]{competition_matrix()}}.
+\item The environment-competition covariance and the temporal storage effect of a run:
+\code{\link[=storage_effect]{storage_effect()}}.
 \item Static communities along gradients: \code{\link[=simulate_static]{simulate_static()}} and \code{\link[=simulate_logistic]{simulate_logistic()}}.
 \item Assembly by rules, without dynamics: \code{\link[=assemble_community]{assemble_community()}}.
 \item Traits on a tree: \code{\link[=species_traits]{species_traits()}}, \code{\link[=trait_bm]{trait_bm()}} and \code{\link[=trait_ou]{trait_ou()}}, with

@@ -1166,6 +1166,18 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    taxa de longo prazo ≈ 0); sem banco a taxa de invasão 0,031 passou perto do limite 0,042.
    Teste novo em test-dormancy.R (equivalência com a recursão). Fora: ruído demográfico,
    storage effect espacial, helper da covariância ℰ–𝒞 (fica aberto na #284).
+2zzo. **`storage_effect()`, helper da covariância ℰ–𝒞 e do storage effect (#284), feito em
+   2026-12-13** (pedido do usuário). Critérios H1–H6 fixados e commitados antes de implementar
+   (1199d99d), em `data-raw/validation_storage_effect_helper.R`. A função calcula, por espécie
+   e a partir do estado registrado, ℰ = log(λg), 𝒞 = log(1 + Σ α g T) e log ρ do modelo de
+   planta anual com banco; devolve cov e cor de ℰ e 𝒞, r̄, r̄# (competição permutada no tempo
+   dentro de cada sítio) e a componente r̄ − r̄#. Todos passam: H1 reproduz o Δ do D2 da
+   validação anterior (diferença 1,7e-16); H2 ρ = T(t+1)/T(t) do motor (4e-16); H3 componente
+   ≤ 1,5e-16 com s = 0 e sem banco, 0 com ambiente constante (cov = 0); H4 cov do residente
+   ≈ +1,7 contra ≈ −1,1 do invasor; H5 entradas recusadas (loteria, evolução, distúrbio,
+   perda do banco, ataque trófico, `cue_half`); H6 testes, pkgdown, srr G5.4a, Chesson 1994 e
+   Ellner et al. 2016 em CITATION. Fora: fatores de escala de Ellner para espécies
+   assimétricas (com o usuário), passos com semeadura, storage effect espacial. Fecha a #284.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.

@@ -184,6 +184,7 @@ Other simulate metacommunities:
 \code{\link[=simulate_logistic]{simulate_logistic()}},
 \code{\link[=simulate_metacommunity]{simulate_metacommunity()}},
 \code{\link[=simulate_static]{simulate_static()}},
+\code{\link[=storage_effect]{storage_effect()}},
 \code{\link[=trophic_control]{trophic_control()}},
 \code{\link[=trophic_levels]{trophic_levels()}},
 \code{\link[=trophic_stats]{trophic_stats()}}

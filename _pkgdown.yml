@@ -23,6 +23,7 @@ reference:
   - loci_effects_for_G
   - trophic_control
   - dormancy_control
+  - storage_effect
   - dispersal_lineages
   - summary.dispersal_lineages
   - adaptive_dynamics

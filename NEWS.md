@@ -13,6 +13,19 @@
   al. (2016), is 0 without a bank or with constant germination and grows with bank survival and
   with the difference between optima. All six criteria pass.
 
+- New `storage_effect()` (#284) measures, from a run of `simulate_metacommunity()`, the
+  covariance between the environmental and competitive responses of each species (Chesson
+  1994, 2000) and the storage-effect component of its growth rate: the mean log per capita rate
+  minus the same mean with competition permuted in time within each site (Ellner et al. 2016).
+  For an absent species the mean is its invasion growth rate, so the storage effect of an
+  invader is its component minus that of the residents (with the scaling factors of Ellner et
+  al. 2016 when the species are not symmetric). It needs Beverton-Holt recruitment and refuses
+  runs with evolution, disturbance, losses of the bank or trophic interactions. A validation
+  with criteria fixed before implementing (`data-raw/validation_storage_effect_helper.R`)
+  shows that it reproduces the storage effect of the earlier validation of `env_cue` and the
+  per capita rates of the engine to about 1e-16, and gives exact zeros without a bank or
+  without fluctuations; all six criteria pass.
+
 - New article, "Experimental functions and how they become stable", with six criteria (E1 to
   E6) a function must meet to lose the label, and the assessment of `dormancy_control()`: it
   meets documentation and tests, but not interoperability (no `evolution`, lottery or habitat
