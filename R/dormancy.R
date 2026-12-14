@@ -41,6 +41,28 @@
 #' without `dormancy`, for the same seed. With `deterministic = TRUE` in `trophic`, the
 #' transitions use expected values.
 #'
+#' @section Conventions:
+#' The survival of dormant individuals follows equation 4 of Wisnoski & Shoemaker (2022): an
+#' individual that does not germinate survives in the bank with probability \eqn{s}. Their code
+#' (`metacom-seedbank`) uses \eqn{s(1 - g)}{s (1 - g)} instead. With constant germination the two
+#' give the same transitions when `survival` is set to \eqn{s(1 - g)}{s (1 - g)}, so no argument
+#' switches between them; the replication of their article
+#' (`data-raw/replication_wisnoski2022.R` in the source of the package) checks both. Their code
+#' also adds the seeds of the first steps to the bank, while here seeds arrive among the active
+#' and dormant individuals before germination (see `seed_steps` in [simulate_metacommunity()]),
+#' so that they germinate with probability \eqn{g} like the rest.
+#'
+#' The two cues have no published counterpart against which their forms were chosen, and their
+#' forms are choices of this package. The food cue (`cue_half`) is a saturating function of the
+#' encounter rate with prey, of the same form as the type II functional response of
+#' [trophic_control()]. The environmental cue (`env_cue`) reuses the niche response of growth
+#' rather than a separate response of germination, so that a species germinates most where it
+#' grows best; germination and growth then respond to the environment together, which is the
+#' case the storage effect needs, but not the only one found in nature. The environmental cue
+#' follows the annual plant model with a seed bank of Chesson (1994) in one site without
+#' dispersal or seeding, and produces a storage effect that [storage_effect()] measures
+#' (`data-raw/validation_dormancy_storage_effect.R`).
+#'
 #' @param germination Probability that an individual is active in a step, greater than 0 and
 #'   up to 1: one value or one per species (named, or in the order of the species).
 #' @param survival Probability that a dormant individual survives a step in the bank, between 0
@@ -59,7 +81,10 @@
 #'   disturbed (see `disturbance` in [simulate_metacommunity()]), between 0 and 1: one value or
 #'   one per species.
 #' @return A list of class `dormancy_control` with the settings.
-#' @references Chesson, P. (2000). Mechanisms of maintenance of species diversity. *Annual
+#' @references Chesson, P. (1994). Multispecies competition in variable environments.
+#'   *Theoretical Population Biology*, 45, 227--276. \doi{10.1006/tpbi.1994.1013}
+#'
+#'   Chesson, P. (2000). Mechanisms of maintenance of species diversity. *Annual
 #'   Review of Ecology and Systematics*, 31, 343--366.
 #'   \doi{10.1146/annurev.ecolsys.31.1.343}
 #'

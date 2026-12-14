@@ -81,6 +81,30 @@ With \code{germination = 1} for every species the bank stays empty and results a
 without \code{dormancy}, for the same seed. With \code{deterministic = TRUE} in \code{trophic}, the
 transitions use expected values.
 }
+\section{Conventions}{
+
+The survival of dormant individuals follows equation 4 of Wisnoski & Shoemaker (2022): an
+individual that does not germinate survives in the bank with probability \eqn{s}. Their code
+(\code{metacom-seedbank}) uses \eqn{s(1 - g)}{s (1 - g)} instead. With constant germination the two
+give the same transitions when \code{survival} is set to \eqn{s(1 - g)}{s (1 - g)}, so no argument
+switches between them; the replication of their article
+(\code{data-raw/replication_wisnoski2022.R} in the source of the package) checks both. Their code
+also adds the seeds of the first steps to the bank, while here seeds arrive among the active
+and dormant individuals before germination (see \code{seed_steps} in \code{\link[=simulate_metacommunity]{simulate_metacommunity()}}),
+so that they germinate with probability \eqn{g} like the rest.
+
+The two cues have no published counterpart against which their forms were chosen, and their
+forms are choices of this package. The food cue (\code{cue_half}) is a saturating function of the
+encounter rate with prey, of the same form as the type II functional response of
+\code{\link[=trophic_control]{trophic_control()}}. The environmental cue (\code{env_cue}) reuses the niche response of growth
+rather than a separate response of germination, so that a species germinates most where it
+grows best; germination and growth then respond to the environment together, which is the
+case the storage effect needs, but not the only one found in nature. The environmental cue
+follows the annual plant model with a seed bank of Chesson (1994) in one site without
+dispersal or seeding, and produces a storage effect that \code{\link[=storage_effect]{storage_effect()}} measures
+(\code{data-raw/validation_dormancy_storage_effect.R}).
+}
+
 \examples{
 set.seed(1)
 land <- landscape_grid(side = 5)
@@ -99,6 +123,9 @@ sim <- simulate_metacommunity(land, tr, alpha = matrix(0.05, 4, 4), n_steps = 50
 colSums(sim$bank)
 }
 \references{
+Chesson, P. (1994). Multispecies competition in variable environments.
+\emph{Theoretical Population Biology}, 45, 227--276. \doi{10.1006/tpbi.1994.1013}
+
 Chesson, P. (2000). Mechanisms of maintenance of species diversity. \emph{Annual
 Review of Ecology and Systematics}, 31, 343--366.
 \doi{10.1146/annurev.ecolsys.31.1.343}

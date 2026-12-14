@@ -264,7 +264,7 @@ method_functions <- list(
   trait_flex = "leps2011",
   trait_change = c("ellner2011", "hairston2005", "price1970", "leps2011"),
   trophic_control = c("haegeman2014", "beddington1975", "deangelis1975"),
-  dormancy_control = c("wisnoski2022", "wisnoski2019", "chesson2000"),
+  dormancy_control = c("wisnoski2022", "wisnoski2019", "chesson1994", "chesson2000"),
   storage_effect = c("chesson1994", "chesson2000", "ellner2016"),
   adaptive_dynamics = c("geritz1998", "guariento2026"),
   wright = "richardson2014",
