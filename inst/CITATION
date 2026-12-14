@@ -15,6 +15,22 @@ bibentry(
 )
 
 bibentry(
+  header = "The article that describes the package (preprint, not peer reviewed):",
+  bibtype = "Misc",
+  title = "comdynamite: an R package to simulate and infer eco-evolutionary metacommunity dynamics, from populations to biogeographic regions",
+  author = person("Diogo B.", "Provete", comment = c(ORCID = "0000-0002-0097-0651")),
+  year = "2026",
+  howpublished = "EcoEvoRxiv",
+  doi = "10.32942/X2PH68",
+  url = "https://ecoevorxiv.org/repository/view/16622/",
+  textVersion = paste0(
+    "Provete, D. B. (2026). comdynamite: an R package to simulate and infer ",
+    "eco-evolutionary metacommunity dynamics, from populations to biogeographic ",
+    "regions. EcoEvoRxiv. https://doi.org/10.32942/X2PH68"
+  )
+)
+
+bibentry(
   header = "Please also cite the original papers of the methods you use; method_references() gives the papers of each function:",
   bibtype = "Article",
   author = c(person("M. A.", "Leibold"), person("E. P.", "Economo"), person("P.", "Peres-Neto")),

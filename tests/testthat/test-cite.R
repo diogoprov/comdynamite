@@ -80,8 +80,10 @@ test_that("inst/CITATION has the package and every method paper", {
   skip_if(path == "")
   entries <- utils::readCitationFile(path, meta = list(Version = "0.0.0", Encoding = "UTF-8"))
   dois <- vapply(unclass(entries), function(x) x$doi, character(1))
-  expect_true("10.5281/zenodo.23993533" %in% dois)
-  expect_setequal(setdiff(dois, "10.5281/zenodo.23993533"),
+  # the package (Zenodo) and the article that describes it (EcoEvoRxiv preprint)
+  own <- c("10.5281/zenodo.23993533", "10.32942/X2PH68")
+  expect_true(all(own %in% dois))
+  expect_setequal(setdiff(dois, own),
                   vapply(method_papers, `[[`, character(1), "doi"))
 })
 

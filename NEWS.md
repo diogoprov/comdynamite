@@ -1,5 +1,8 @@
 # comdynamite (development version)
 
+- The README and `citation("comdynamite")` cite the article that describes the package, now a
+  preprint on EcoEvoRxiv (https://doi.org/10.32942/X2PH68).
+
 - `dispersal_rule = "habitat_selection"` now works with `dormancy`: emigrants compare sites by
   their expected per capita change at the next step including the bank, g w + (1 - g) s, with
   competition from the active part of the population and its bank. `dormancy` with
