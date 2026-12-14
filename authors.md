@@ -23,6 +23,19 @@ https://doi.org/10.5281/zenodo.23993533
       doi = {10.5281/zenodo.23993533},
     }
 
+Provete, D. B. (2026). comdynamite: an R package to simulate and infer
+eco-evolutionary metacommunity dynamics, from populations to
+biogeographic regions. EcoEvoRxiv. https://doi.org/10.32942/X2PH68
+
+    @Misc{,
+      title = {comdynamite: an R package to simulate and infer eco-evolutionary metacommunity dynamics, from populations to biogeographic regions},
+      author = {Diogo B. Provete},
+      year = {2026},
+      howpublished = {EcoEvoRxiv},
+      doi = {10.32942/X2PH68},
+      url = {https://ecoevorxiv.org/repository/view/16622/},
+    }
+
 Leibold, M. A., Economo, E. P., & Peres-Neto, P. (2010). Metacommunity
 phylogenetics: separating the roles of environmental filters and
 historical biogeography. Ecology Letters, 13, 1290-1299.

@@ -229,6 +229,13 @@ This DOI always points to the latest version; each release also has its
 own DOI on Zenodo. In R, `citation("comdynamite")` gives the entry with
 the installed version.
 
+The article that describes the package is available as a preprint, not
+yet peer reviewed:
+
+Provete, D. B. (2026). comdynamite: an R package to simulate and infer
+eco-evolutionary metacommunity dynamics, from populations to
+biogeographic regions. EcoEvoRxiv. <https://doi.org/10.32942/X2PH68>
+
 Many functions implement methods published by other authors. Please cite
 those original papers too: each such function shows them the first time
 it runs in a session,
