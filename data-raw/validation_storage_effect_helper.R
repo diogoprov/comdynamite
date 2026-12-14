@@ -64,3 +64,114 @@
 #
 # Run from the root of the package: Rscript data-raw/validation_storage_effect_helper.R
 # The results are saved in data-raw/validation_storage_effect_helper.rds.
+
+# ⚙️ Settings ----
+# =================================================================================================
+n_burn <- 500            # steps of burn-in of the resident alone
+n_eval <- 5000           # steps evaluated after the burn-in
+n_perm <- 200            # permutations of the competition series
+g_top <- 0.5             # germination at the optimum
+g_floor <- 0.02          # germination_min
+sigma <- 15              # niche breadth
+r_max <- 20              # growth rate at the optimum
+alpha_all <- 0.01        # competition, every pair
+env_range <- c(20, 80)   # the environment of each step, Uniform
+tol_exact <- 1e-10       # H1, H2, H3
+
+devtools::load_all(quiet = TRUE)
+options(comdynamite.cite = FALSE)
+stamp <- function() format(Sys.time(), "%Y-%m-%d %H:%M:%S %Z", tz = "America/Campo_Grande")
+cat("⏱️", stamp(), "start\n")
+sp <- c("A", "B")
+alpha <- matrix(alpha_all, 2, 2, dimnames = list(sp, sp))
+traits <- data.frame(optimum = 50 + c(-15, 15), sigma = sigma, r_max = r_max, row.names = sp)
+n_steps <- n_burn + n_eval
+# the same environment as the earlier validation (seed 29101)
+set.seed(29101)
+env_series <- matrix(stats::runif(2 * n_steps, env_range[1], env_range[2]), 2, n_steps)
+deterministic <- trophic_control(attack = matrix(0, 2, 2, dimnames = list(sp, sp)),
+                                 deterministic = TRUE, threshold = 1e-300)
+land <- landscape_implicit(n_sites = 2, env_range = env_range)
+
+# one deterministic run in two sites without dispersal or seeding; `bank` is "cue" or "none"
+run <- function(env_time, initial, s, bank = "cue") {
+  dorm <- if (bank == "cue") {
+    dormancy_control(g_top, s, env_cue = TRUE, germination_min = g_floor)
+  }
+  k <- ncol(env_time)
+  simulate_metacommunity(land, traits, alpha, dispersal = 0, n_steps = k,
+                         env_time = env_time, seed_steps = numeric(0), initial = initial,
+                         record_steps = seq_len(k), dormancy = dorm, trophic = deterministic)
+}
+resident_alone <- function(res) {
+  initial <- matrix(0, 2, 2, dimnames = list(NULL, sp))
+  initial[, res] <- 10
+  initial
+}
+
+# 1. H1 and H4: the D2 design of the earlier validation ----
+# =================================================================================================
+# The earlier script used the initial state as the state at the start of step 1 and evaluated
+# steps 501 to 5500, each with the state recorded at the end of the step before.
+cat("\U0001f9ea", stamp(), "H1, H4\n")
+eval_steps <- n_burn + seq_len(n_eval)
+d2_saved <- readRDS("data-raw/validation_dormancy_storage_effect.rds")$conditions$cue_s0.9
+h1 <- list()
+for (res in sp) {
+  inv <- setdiff(sp, res)
+  sim <- run(env_series, resident_alone(res), 0.9)
+  # the earlier script drew the permutations once, before both residents (seed 29201)
+  set.seed(29201)
+  se <- storage_effect(sim, env_series, steps = eval_steps, n_perm = n_perm)
+  h1[[inv]] <- c(delta = se[inv, "component"] - se[res, "component"],
+                 delta_saved = d2_saved[inv, "delta"],
+                 rbar = se[inv, "rbar"], rbar_saved = d2_saved[inv, "rbar"],
+                 cov_resident = se[res, "cov_ec"], cov_invader = se[inv, "cov_ec"])
+}
+h1 <- do.call(rbind, h1)
+print(signif(h1, 6))
+res_h1 <- list(table = h1, max_abs = max(abs(h1[, "delta"] - h1[, "delta_saved"])),
+               pass = all(abs(h1[, "delta"] - h1[, "delta_saved"]) < tol_exact))
+res_h4 <- list(pass = all(h1[, "cov_resident"] > 0) &&
+                 all(h1[, "cov_resident"] > h1[, "cov_invader"]))
+
+# 2. H2: the per capita rates are those of the engine ----
+# =================================================================================================
+cat("\U0001f9ea", stamp(), "H2\n")
+init10 <- matrix(10, 2, 2, dimnames = list(NULL, sp))
+sim2 <- run(env_series[, 1:300], init10, 0.5)
+se2 <- storage_effect(sim2, env_series[, 1:300], n_perm = 2)
+total2 <- sim2$history + sim2$bank_history
+# rho of step t (states at the end of t - 1) against T(t) / T(t - 1), steps 2 to 299
+ratio <- total2[, , 2:299] / total2[, , 1:298]
+rho <- exp(attr(se2, "series")$log_rho[, , 1:298])
+h2_rel <- max(abs(rho - ratio) / ratio)
+res_h2 <- list(max_rel = h2_rel, pass = h2_rel < tol_exact)
+
+# 3. H3: exact nulls ----
+# =================================================================================================
+cat("\U0001f9ea", stamp(), "H3\n")
+null_component <- function(env_time, s, bank) {
+  sim <- run(env_time, resident_alone("A"), s, bank)
+  se <- storage_effect(sim, env_time, steps = eval_steps, n_perm = 50)
+  se
+}
+h3_s0 <- null_component(env_series, 0, "cue")
+h3_none <- null_component(env_series, 0.9, "none")
+h3_const <- null_component(matrix(50, 2, n_steps), 0.9, "cue")
+h3 <- rbind(s0 = h3_s0$component, no_bank = h3_none$component, constant = h3_const$component)
+colnames(h3) <- sp
+print(signif(h3, 4))
+cat("cov(E, C) in the constant environment:", signif(h3_const$cov_ec, 4), "\n")
+res_h3 <- list(components = h3, cov_constant = h3_const$cov_ec,
+               pass = all(abs(h3) < tol_exact) && all(abs(h3_const$cov_ec) < tol_exact))
+
+# 4. Report ----
+# =================================================================================================
+verdict <- c(H1 = res_h1$pass, H2 = res_h2$pass, H3 = res_h3$pass, H4 = res_h4$pass)
+cat("\n\U0001f4cb H1 max |Delta - saved|", signif(res_h1$max_abs, 3), "\n")
+cat("\U0001f4cb H2 max relative difference", signif(res_h2$max_rel, 3), "\n")
+print(verdict)
+saveRDS(list(h1 = res_h1, h2 = res_h2, h3 = res_h3, h4 = res_h4, verdict = verdict),
+        "data-raw/validation_storage_effect_helper.rds")
+cat("⏱️", stamp(), "done\n")

@@ -224,6 +224,16 @@ method_papers <- list(
     title = "Mechanisms of maintenance of species diversity",
     journal = "Annual Review of Ecology and Systematics", volume = "31", pages = "343--366",
     doi = "10.1146/annurev.ecolsys.31.1.343"),
+  chesson1994 = list(
+    authors = "Chesson, P.", year = 1994,
+    title = "Multispecies competition in variable environments",
+    journal = "Theoretical Population Biology", volume = "45", pages = "227--276",
+    doi = "10.1006/tpbi.1994.1013"),
+  ellner2016 = list(
+    authors = c("Ellner, S. P.", "Snyder, R. E.", "Adler, P. B."), year = 2016,
+    title = "How to quantify the temporal storage effect using simulations instead of math",
+    journal = "Ecology Letters", volume = "19", pages = "1333--1342",
+    doi = "10.1111/ele.12672"),
   borcard2002 = list(
     authors = c("Borcard, D.", "Legendre, P."), year = 2002,
     title = paste("All-scale spatial analysis of ecological data by means of principal",
@@ -255,6 +265,7 @@ method_functions <- list(
   trait_change = c("ellner2011", "hairston2005", "price1970", "leps2011"),
   trophic_control = c("haegeman2014", "beddington1975", "deangelis1975"),
   dormancy_control = c("wisnoski2022", "wisnoski2019", "chesson2000"),
+  storage_effect = c("chesson1994", "chesson2000", "ellner2016"),
   adaptive_dynamics = c("geritz1998", "guariento2026"),
   wright = "richardson2014",
   nested_variance = "messier2010",

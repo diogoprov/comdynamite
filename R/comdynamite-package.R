@@ -25,6 +25,8 @@
 #'   \item Dynamics with growth, competition and dispersal: [simulate_metacommunity()], from
 #'     [landscape_implicit()] or [landscape_grid()], [species_traits()] and
 #'     [competition_matrix()].
+#'   \item The environment-competition covariance and the temporal storage effect of a run:
+#'     [storage_effect()].
 #'   \item Static communities along gradients: [simulate_static()] and [simulate_logistic()].
 #'   \item Assembly by rules, without dynamics: [assemble_community()].
 #'   \item Traits on a tree: [species_traits()], [trait_bm()] and [trait_ou()], with

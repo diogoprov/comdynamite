@@ -218,6 +218,9 @@
 #'   tests/testthat/test-extended-sims.R. The individual-based engine is tested against the
 #'   logistic equilibrium of its births and deaths, the response to selection of Lande (1976)
 #'   and the population engine with the same lottery (tests/testthat/test-simulate_individuals.R).
+#'   `storage_effect()` is tested against the per capita rates of the engine and against the
+#'   exact zeros of the storage effect without a buffer or without fluctuations
+#'   (tests/testthat/test-storage-effect.R).
 #' @srrstats {G5.4b} Tests call previous implementations when installed: picante
 #'   (tests/testthat/test-summary-stats.R, test-phylo-beta.R), vegan (test-phylo-beta.R), cati
 #'   (test-individuals.R, test-trait_variation.R) and nlme (test-trait-gradient.R). Stored
