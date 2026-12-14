@@ -1178,6 +1178,12 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    perda do banco, ataque trófico, `cue_half`); H6 testes, pkgdown, srr G5.4a, Chesson 1994 e
    Ellner et al. 2016 em CITATION. Fora: fatores de escala de Ellner para espécies
    assimétricas (com o usuário), passos com semeadura, storage effect espacial. Fecha a #284.
+2zzp. **E5 de `dormancy_control()` cumprido, feito em 2026-12-13** (pedido do usuário). Seção
+   Conventions na ajuda: sobrevivência no banco segue a eq. 4 de Wisnoski & Shoemaker (2022),
+   s, e não o código deles, s(1 − g), reproduzível com `survival = s(1 − g)` e germinação
+   constante; sementes entram antes da germinação, não direto no banco; as formas de
+   `cue_half` e `env_cue` são escolhas do pacote. Artigo experimental: E5 cumprido, faltam
+   E3, E4 e E6.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.
