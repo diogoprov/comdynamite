@@ -1184,6 +1184,16 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    constante; sementes entram antes da germinação, não direto no banco; as formas de
    `cue_half` e `env_cue` são escolhas do pacote. Artigo experimental: E5 cumprido, faltam
    E3, E4 e E6.
+2zzq. **E3 de `dormancy_control()`, parte a, feito em 2026-12-13** (pedido do usuário).
+   `habitat_selection` agora funciona com banco: o emigrante compara g w + (1 − g) s, com
+   competição de g(N + D); teste com caso em que a regra muda o destino (só ativos: sítio 2;
+   com banco: sítio 1), conferido à mão. Recusados por desenho, com razão no erro e na ajuda:
+   loteria (o banco liberaria microsítios de adultos; os adultos sobreviventes já armazenam) e
+   `env_cue` em `mc_dynamics()` direto (recebe taxas, não nichos). `simulate_individuals()` fora
+   do E3 (não é motor em que o banco se encaixa). Opções conferidas que já funcionavam:
+   imigração multinomial, distúrbio, extirpação, `dispersal_time`, `dispersal_site`,
+   `disperser_survival`, `env_time`, `pool_from`, trophic estocástico e Ricker. Falta só
+   `evolution` (E3b, fase 1 com critérios V1–V6 a fixar).
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.
