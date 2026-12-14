@@ -186,8 +186,8 @@
 #'   others (experimental). With `evolution`, the attack rates can depend on the evolving
 #'   trait (`trait_attack`). Not yet available with a lottery.
 #' @param dormancy Optional settings from [dormancy_control()] for a local bank of dormant
-#'   individuals in each population (experimental). Not yet available with `evolution` or a
-#'   lottery.
+#'   individuals in each population (experimental). Not available with a lottery, by design
+#'   (see [dormancy_control()]), and not yet available with `evolution`.
 #' @param dispersal_rule How the emigrants of a species settle: `"passive"` (the default),
 #'   in the sites they reach, or `"habitat_selection"`, after McPeek et al. (2024): the
 #'   emigrants that go from site \eqn{i} to site \eqn{j} (through the dispersal matrix, or to
@@ -202,8 +202,12 @@
 #'   the abundances returned here are those after dispersal and theirs those after
 #'   regulation. Habitat selection works on expected flows, so it needs `trophic` with
 #'   `deterministic = TRUE` (an `attack` matrix of zeros for species without consumers) and
-#'   stops otherwise; it is not yet available with `evolution`, `dormancy`, `pool_from` or a
-#'   lottery.
+#'   stops otherwise; it is not yet available with `evolution`, `pool_from` or a lottery.
+#'   With `dormancy`, an emigrant that settles is active at the next step with the germination
+#'   probability \eqn{g} of that step and otherwise stays dormant and survives with probability
+#'   \eqn{s}, so the rate compared is \eqn{g w + (1 - g) s}{g w + (1 - g) s}, where \eqn{w} is
+#'   the per capita change of the active individuals, with competition from the active part
+#'   \eqn{g (N + D)}{g (N + D)} of the population and its bank.
 #' @param disperser_survival Probability that an emigrant survives dispersal, between 0 and 1:
 #'   one value or one per species. With habitat selection, the emigrants that return to their
 #'   site pay it too, as the cost of testing another site. In runs with random draws, the
@@ -585,7 +589,7 @@ mc_setup_habitat <- function(st) {
     habitat <- dispersal_rule == "habitat_selection"
     if (habitat) {
       mc_check_habitat(isTRUE(troph$deterministic), lottery,
-                       is.null(evolution) && is.null(dormancy) && is.null(pool_from))
+                       is.null(evolution) && is.null(pool_from))
     }
     probabilities_per_species(disperser_survival, "disperser_survival", k_all)
     surv_d <- rep_len(as.numeric(disperser_survival), k_all)
@@ -602,7 +606,7 @@ mc_check_habitat <- function(deterministic, lottery, alone) {
   }
   if (lottery || !alone) {
     stop("`dispersal_rule = \"habitat_selection\"` does not yet work with `evolution`, ",
-         "`dormancy`, `pool_from` or `recruitment = \"lottery\"`", call. = FALSE)
+         "`pool_from` or `recruitment = \"lottery\"`", call. = FALSE)
   }
   invisible(TRUE)
 }
@@ -1433,8 +1437,21 @@ mc_step_emigrate <- function(st) {
     # what habitat selection compares: the rates of the next step at the abundances after
     # reproduction and before dispersal
     if (habitat) {
-      fit <- mc_per_capita(n, r_fun(min(step + 1, n_steps))[, alive, drop = FALSE], at,
-                           trophic_at(troph, min(step + 1, n_steps)), alive)
+      step_next <- min(step + 1, n_steps)
+      r_next <- r_fun(step_next)[, alive, drop = FALSE]
+      troph_next <- trophic_at(troph, step_next)
+      if (is.null(dorm)) {
+        fit <- mc_per_capita(n, r_next, at, troph_next, alive)
+      } else {
+        # with a bank, an individual that arrives is active next step with probability g and
+        # otherwise stays dormant and survives with probability s; competition comes from the
+        # active part of the population and the bank
+        g_next <- dormancy_germination(dorm, n, troph_next, alive,
+                                       if (!is.null(dorm$env_cue)) r_next)
+        s_next <- matrix(dorm$s[alive], m, k, byrow = TRUE)
+        fit <- g_next * mc_per_capita(g_next * (n + bank), r_next, at, troph_next, alive) +
+          (1 - g_next) * s_next
+      }
     }
   }), st)
   invisible(st)

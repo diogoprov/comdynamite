@@ -1,5 +1,13 @@
 # comdynamite (development version)
 
+- `dispersal_rule = "habitat_selection"` now works with `dormancy`: emigrants compare sites by
+  their expected per capita change at the next step including the bank, g w + (1 - g) s, with
+  competition from the active part of the population and its bank. `dormancy` with
+  `recruitment = "lottery"` and the environmental cue in `mc_dynamics()` called directly remain
+  refused, now by design, with the reason in the error and on the help page of
+  `dormancy_control()`; only `evolution` remains "not yet available" (criterion E3 of the
+  article "Experimental functions and how they become stable").
+
 - The help page of `dormancy_control()` gains a section Conventions (#284): survival in the
   bank follows equation 4 of Wisnoski & Shoemaker (2022) rather than their code, which uses
   s (1 - g), reproduced with constant germination by setting `survival` to s (1 - g); seeds

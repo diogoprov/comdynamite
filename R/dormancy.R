@@ -34,8 +34,18 @@
 #' leave the bank, and a long-lived bank (high `survival`) buffers the years in which they do
 #' not, the two ingredients of the storage effect (Chesson 2000) that come from recruitment.
 #' The cue needs the niche traits, so it works with [simulate_metacommunity()] and not with
-#' [mc_dynamics()] called directly; with a food cue as well (`cue_half`), the two factors
-#' multiply.
+#' [mc_dynamics()] called directly, which receives growth rates rather than niches, so that the
+#' niche response that scales germination is not defined there; with a food cue as well
+#' (`cue_half`), the two factors multiply.
+#'
+#' The bank does not work with `recruitment = "lottery"`, by design: it takes individuals out
+#' of the population at the start of each step, which in the lottery would free the microsites
+#' of adults, and the lottery already has a stage that stores recruitment through good and bad
+#' steps, the adults that survive (`mortality` below 1). A bank of propagules that compete for
+#' microsites would be a different model. The bank is not yet available with `evolution`. With
+#' `dispersal_rule = "habitat_selection"`, emigrants compare sites by their expected per capita
+#' change including germination and survival in the bank (see `dispersal_rule` in
+#' [simulate_metacommunity()]).
 #'
 #' With `germination = 1` for every species the bank stays empty and results are the same as
 #' without `dormancy`, for the same seed. With `deterministic = TRUE` in `trophic`, the
@@ -175,9 +185,14 @@ mc_setup_dormancy <- function(st) {
       if (!inherits(dormancy, "dormancy_control")) {
         stop("`dormancy` must come from `dormancy_control()`", call. = FALSE)
       }
-      if (lottery || !is.null(evolution)) {
-        stop("`dormancy` does not yet work with `evolution` or `recruitment = \"lottery\"`",
-             call. = FALSE)
+      if (lottery) {
+        stop("`dormancy` does not work with `recruitment = \"lottery\"`: the bank takes ",
+             "individuals out of the population at the start of a step, which in the lottery ",
+             "would free the microsites of adults, and the lottery already stores through ",
+             "the adults that survive (`mortality` below 1)", call. = FALSE)
+      }
+      if (!is.null(evolution)) {
+        stop("`dormancy` does not yet work with `evolution`", call. = FALSE)
       }
       per_species <- function(x, name) {
         if (length(x) == 1) return(rep(x, k_all))

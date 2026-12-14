@@ -85,12 +85,19 @@ results are identical to those without `dormancy`, and with `env_cue` and `germi
 equal to `germination` they are identical to those of constant germination, for the same seed;
 the cued probabilities are also compared with their formula.
 
-**E3, not met.** `dormancy` stops with `evolution` and with `recruitment = "lottery"`, and
-habitat selection (`dispersal_rule = "habitat_selection"`) stops with `dormancy`; the three are
-documented as "not yet available". The environmental cue works only through
-`simulate_metacommunity()`, since `mc_dynamics()` receives growth rates without the niche
-traits that scale them. The individual-based engine, `simulate_individuals()`, has no bank.
-Each combination must either be implemented or be refused for a stated reason.
+**E3, not met.** `dormancy` works with every other option of `simulate_metacommunity()` and
+`mc_dynamics()` (checked on 2026-12-13: multinomial immigration, disturbance, extirpation,
+`dispersal_time`, `dispersal_site`, `disperser_survival`, `env_time`, `pool_from` and
+`trophic`, with random draws and with the Ricker form), and since 2026-12-13 with habitat
+selection, in which emigrants compare sites by their expected per capita change including
+germination and survival in the bank. Two combinations are refused by design, with the reason
+on the help page and in the error: the lottery, where the bank would free the microsites of
+adults and where surviving adults already store recruitment, and the environmental cue in
+`mc_dynamics()` called directly, which receives growth rates rather than niches. The
+individual-based engine, `simulate_individuals()`, does not take `dormancy` at all; a bank there
+would be a new feature of that engine rather than a combination this function refuses. What
+remains is `evolution`, refused as "not yet available": a bank that keeps old genotypes is a
+genetic memory of the population, and it will be implemented.
 
 **E4, not met.** The replication of Wisnoski & Shoemaker (2022), in
 `data-raw/replication_wisnoski2022.R` with criteria fixed before the run, passed three of its
