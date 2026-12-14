@@ -281,3 +281,25 @@ test_that("with the environmental cue one site is the annual plant model of Ches
     expect_equal(unname(total[, , t]), unname(tot), tolerance = 1e-10)
   }
 })
+
+test_that("habitat selection works with the environmental cue, and evolution is refused", {
+  sp <- c("A", "B")
+  traits <- data.frame(optimum = c(35, 65), sigma = 15, r_max = 5, row.names = sp)
+  det <- trophic_control(matrix(0, 2, 2, dimnames = list(sp, sp)), deterministic = TRUE)
+  land <- landscape_implicit(n_sites = 3, env_range = c(20, 80))
+  set.seed(3)
+  env_time <- matrix(stats::runif(3 * 10, 20, 80), 3, 10)
+  run <- function(...) {
+    simulate_metacommunity(land, traits, matrix(0.05, 2, 2), dispersal = 0.2, n_steps = 10,
+                           env_time = env_time, seed_steps = numeric(0),
+                           initial = matrix(10, 3, 2, dimnames = list(NULL, sp)),
+                           trophic = det, dispersal_rule = "habitat_selection", ...)
+  }
+  cued <- run(dormancy = dormancy_control(0.5, 0.9, env_cue = TRUE, germination_min = 0.1))
+  expect_true(all(is.finite(cued$abundance)))
+  expect_true(any(cued$bank > 0))
+  expect_error(simulate_metacommunity(land, traits, matrix(0.05, 2, 2), n_steps = 2,
+                                      evolution = evolution_control(genetic_var = 1),
+                                      dormancy = dormancy_control(0.5)),
+               "does not yet work with `evolution`")
+})
