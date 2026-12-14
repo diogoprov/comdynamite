@@ -74,7 +74,7 @@ mention it, and `NEWS.md` records the change and points to this article.
 
 | Function | Assessed | Criteria not yet met |
 |----|----|----|
-| [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md) | 2026-12-12 | E3, E4, E5, E6 (see below) |
+| [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md) | 2026-12-12, E5 2026-12-13 | E3, E4, E6 (see below) |
 | [`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md), including `trait_attack` | not yet |  |
 | [`trophic_levels()`](https://provetelab.org/comdynamite/reference/trophic_levels.md) and [`trophic_stats()`](https://provetelab.org/comdynamite/reference/trophic_stats.md) | not yet |  |
 | [`adaptive_dynamics()`](https://provetelab.org/comdynamite/reference/adaptive_dynamics.md) | not yet |  |
@@ -82,7 +82,8 @@ mention it, and `NEWS.md` records the change and points to this article.
 
 ### `dormancy_control()`
 
-Assessed on 2026-12-12, against the main branch after version 0.18.0.
+Assessed on 2026-12-12, against the main branch after version 0.18.0; E5
+reassessed on 2026-12-13.
 
 **E1, met.** The help page gives the binomial transitions of germination
 and survival, the food-dependent germination of consumers, the
@@ -126,28 +127,30 @@ also not yet registered in the technical appendix. W4 must be explained
 or passed, W5 replaced by a criterion fixed before a new run, and the
 whole registered.
 
-**E5, not met.** The survival of dormant individuals is s in equation 4
-of Wisnoski & Shoemaker (2022) and s(1 - g) in their code. The function
-follows the article, but its help page does not mention the alternative.
-The food cue for consumers (`cue_half`) and the environmental cue
-(`env_cue`) have no published counterpart against which their forms were
-chosen; the environmental cue reuses the niche response of growth, a
-choice that should be stated as such. It has been checked against a
-model of cued germination: in
-`data-raw/validation_dormancy_storage_effect.R`, with criteria fixed
+**E5, met.** The survival of dormant individuals is s in equation 4 of
+Wisnoski & Shoemaker (2022) and s(1 - g) in their code. The function
+follows the article, and the section Conventions of its help page now
+states the alternative and how to reproduce it (with constant
+germination, `survival` set to s(1 - g) gives the transitions of their
+code), as well as the difference in how seeds enter the bank. The food
+cue for consumers (`cue_half`) and the environmental cue (`env_cue`)
+have no published counterpart against which their forms were chosen; the
+same section states that their forms are choices of the package, and
+that the environmental cue reuses the niche response of growth. The
+environmental cue has been checked against a model of cued germination:
+in `data-raw/validation_dormancy_storage_effect.R`, with criteria fixed
 before the run, one site with deterministic transitions follows the
 annual plant model with a seed bank of Chesson (1994) to a relative
 difference of about 1e-15, and two species with different optima coexist
 by the storage effect (Chesson 2000), measured by permuting competition
-in time (Ellner et al. 2016). The effect is 0 without a bank or with
+in time (Ellner et al. 2016). The effect is 0 without a bank or with
 constant germination, and it grows with the survival of the bank and
 with the difference between optima; all six criteria pass. The
 measurement is now in the package as
 [`storage_effect()`](https://provetelab.org/comdynamite/reference/storage_effect.md),
-validated in `data-raw/validation_storage_effect_helper.R`. This answers
-the form of the cue, not the rest of E5.
+validated in `data-raw/validation_storage_effect_helper.R`.
 
-**E6, not yet assessable.** The period starts once E3 to E5 are met.
+**E6, not yet assessable.** The period starts once E3 and E4 are met.
 
 ## References
 

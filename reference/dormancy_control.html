@@ -225,8 +225,34 @@ default) lets the bank close completely in poor steps.</p></dd>
     <p>A list of class <code>dormancy_control</code> with the settings.</p>
     </div>
     <div class="section level2">
+    <h2 id="conventions">Conventions<a class="anchor" aria-label="anchor" href="#conventions"></a></h2>
+
+
+<p>The survival of dormant individuals follows equation 4 of Wisnoski &amp; Shoemaker (2022): an
+individual that does not germinate survives in the bank with probability \(s\). Their code
+(<code>metacom-seedbank</code>) uses \(s(1 - g)\) instead. With constant germination the two
+give the same transitions when <code>survival</code> is set to \(s(1 - g)\), so no argument
+switches between them; the replication of their article
+(<code>data-raw/replication_wisnoski2022.R</code> in the source of the package) checks both. Their code
+also adds the seeds of the first steps to the bank, while here seeds arrive among the active
+and dormant individuals before germination (see <code>seed_steps</code> in <code><a href="simulate_metacommunity.html">simulate_metacommunity()</a></code>),
+so that they germinate with probability \(g\) like the rest.</p>
+<p>The two cues have no published counterpart against which their forms were chosen, and their
+forms are choices of this package. The food cue (<code>cue_half</code>) is a saturating function of the
+encounter rate with prey, of the same form as the type II functional response of
+<code><a href="trophic_control.html">trophic_control()</a></code>. The environmental cue (<code>env_cue</code>) reuses the niche response of growth
+rather than a separate response of germination, so that a species germinates most where it
+grows best; germination and growth then respond to the environment together, which is the
+case the storage effect needs, but not the only one found in nature. The environmental cue
+follows the annual plant model with a seed bank of Chesson (1994) in one site without
+dispersal or seeding, and produces a storage effect that <code><a href="storage_effect.html">storage_effect()</a></code> measures
+(<code>data-raw/validation_dormancy_storage_effect.R</code>).</p>
+    </div>
+    <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Chesson, P. (2000). Mechanisms of maintenance of species diversity. <em>Annual
+    <p>Chesson, P. (1994). Multispecies competition in variable environments.
+<em>Theoretical Population Biology</em>, 45, 227–276. <a href="https://doi.org/10.1006/tpbi.1994.1013" class="external-link">doi:10.1006/tpbi.1994.1013</a></p>
+<p>Chesson, P. (2000). Mechanisms of maintenance of species diversity. <em>Annual
 Review of Ecology and Systematics</em>, 31, 343–366.
 <a href="https://doi.org/10.1146/annurev.ecolsys.31.1.343" class="external-link">doi:10.1146/annurev.ecolsys.31.1.343</a></p>
 <p>Wisnoski, N. I., Leibold, M. A., &amp; Lennon, J. T. (2019). Dormancy in
@@ -273,6 +299,7 @@ interactive effects of competition, dispersal and dormancy. <em>Ecology Letters<
 <span class="r-msg co"><span class="r-pr">#&gt;</span> dormancy_control() implements the method of:</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   Wisnoski, N. I., &amp; Shoemaker, L. G. (2022). Seed banks alter metacommunity diversity: the interactive effects of competition, dispersal and dormancy. Ecology Letters, 25, 740-753. https://doi.org/10.1111/ele.13944</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   Wisnoski, N. I., Leibold, M. A., &amp; Lennon, J. T. (2019). Dormancy in metacommunities. The American Naturalist, 194, 135-151. https://doi.org/10.1086/704168</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   Chesson, P. (1994). Multispecies competition in variable environments. Theoretical Population Biology, 45, 227-276. https://doi.org/10.1006/tpbi.1994.1013</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   Chesson, P. (2000). Mechanisms of maintenance of species diversity. Annual Review of Ecology and Systematics, 31, 343-366. https://doi.org/10.1146/annurev.ecolsys.31.1.343</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Please cite these papers together with comdynamite (citation("comdynamite")).</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> This message is shown once per session; options(comdynamite.cite = FALSE) turns it off.</span>

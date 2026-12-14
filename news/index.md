@@ -2,6 +2,20 @@
 
 ## comdynamite (development version)
 
+- The help page of
+  [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md)
+  gains a section Conventions
+  ([\#284](https://github.com/diogoprov/comdynamite/issues/284)):
+  survival in the bank follows equation 4 of Wisnoski & Shoemaker (2022)
+  rather than their code, which uses s (1 - g), reproduced with constant
+  germination by setting `survival` to s (1 - g); seeds enter before
+  germination rather than into the bank; and the forms of the food and
+  environmental cues are choices of the package without a published
+  counterpart. With this,
+  [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md)
+  meets criterion E5 of the article “Experimental functions and how they
+  become stable”; E3, E4 and E6 remain.
+
 - [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md)
   gains `env_cue` and `germination_min`
   ([\#284](https://github.com/diogoprov/comdynamite/issues/284)):

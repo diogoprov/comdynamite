@@ -162,6 +162,11 @@ this article.</p>
 <h2 id="status-of-the-experimental-functions">Status of the experimental functions<a class="anchor" aria-label="anchor" href="#status-of-the-experimental-functions"></a>
 </h2>
 <table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
 <thead><tr class="header">
 <th>Function</th>
 <th>Assessed</th>
@@ -170,8 +175,8 @@ this article.</p>
 <tbody>
 <tr class="odd">
 <td><code><a href="../reference/dormancy_control.html">dormancy_control()</a></code></td>
-<td>2026-12-12</td>
-<td>E3, E4, E5, E6 (see below)</td>
+<td>2026-12-12, E5 2026-12-13</td>
+<td>E3, E4, E6 (see below)</td>
 </tr>
 <tr class="even">
 <td>
@@ -204,8 +209,8 @@ this article.</p>
 <h3 id="dormancy_control">
 <code>dormancy_control()</code><a class="anchor" aria-label="anchor" href="#dormancy_control"></a>
 </h3>
-<p>Assessed on 2026-12-12, against the main branch after version
-0.18.0.</p>
+<p>Assessed on 2026-12-12, against the main branch after version 0.18.0;
+E5 reassessed on 2026-12-13.</p>
 <p><strong>E1, met.</strong> The help page gives the binomial
 transitions of germination and survival, the food-dependent germination
 of consumers, the germination cued by the environment
@@ -244,30 +249,32 @@ survival 0.5, no population grows even at its optimum, so the criterion
 tested nothing. The replication is also not yet registered in the
 technical appendix. W4 must be explained or passed, W5 replaced by a
 criterion fixed before a new run, and the whole registered.</p>
-<p><strong>E5, not met.</strong> The survival of dormant individuals is
+<p><strong>E5, met.</strong> The survival of dormant individuals is
 <span class="math inline">s</span> in equation 4 of Wisnoski &amp;
 Shoemaker (2022) and <span class="math inline">s(1 - g)</span> in their
-code. The function follows the article, but its help page does not
-mention the alternative. The food cue for consumers
-(<code>cue_half</code>) and the environmental cue (<code>env_cue</code>)
-have no published counterpart against which their forms were chosen; the
-environmental cue reuses the niche response of growth, a choice that
-should be stated as such. It has been checked against a model of cued
-germination: in
+code. The function follows the article, and the section Conventions of
+its help page now states the alternative and how to reproduce it (with
+constant germination, <code>survival</code> set to <span class="math inline">s(1 - g)</span> gives the transitions of their
+code), as well as the difference in how seeds enter the bank. The food
+cue for consumers (<code>cue_half</code>) and the environmental cue
+(<code>env_cue</code>) have no published counterpart against which their
+forms were chosen; the same section states that their forms are choices
+of the package, and that the environmental cue reuses the niche response
+of growth. The environmental cue has been checked against a model of
+cued germination: in
 <code>data-raw/validation_dormancy_storage_effect.R</code>, with
 criteria fixed before the run, one site with deterministic transitions
 follows the annual plant model with a seed bank of Chesson (1994) to a
 relative difference of about 1e-15, and two species with different
 optima coexist by the storage effect (Chesson 2000), measured by
-permuting competition in time (Ellner et al. 2016). The effect is 0
+permuting competition in time (Ellner et al. 2016). The effect is 0
 without a bank or with constant germination, and it grows with the
 survival of the bank and with the difference between optima; all six
 criteria pass. The measurement is now in the package as
 <code><a href="../reference/storage_effect.html">storage_effect()</a></code>, validated in
-<code>data-raw/validation_storage_effect_helper.R</code>. This answers
-the form of the cue, not the rest of E5.</p>
-<p><strong>E6, not yet assessable.</strong> The period starts once E3 to
-E5 are met.</p>
+<code>data-raw/validation_storage_effect_helper.R</code>.</p>
+<p><strong>E6, not yet assessable.</strong> The period starts once E3
+and E4 are met.</p>
 </div>
 </div>
 <div class="section level2">
