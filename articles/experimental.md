@@ -141,7 +141,10 @@ difference of about 1e-15, and two species with different optima coexist
 by the storage effect (Chesson 2000), measured by permuting competition
 in time (Ellner et al. 2016). The effect is 0 without a bank or with
 constant germination, and it grows with the survival of the bank and
-with the difference between optima; all six criteria pass. This answers
+with the difference between optima; all six criteria pass. The
+measurement is now in the package as
+[`storage_effect()`](https://provetelab.org/comdynamite/reference/storage_effect.md),
+validated in `data-raw/validation_storage_effect_helper.R`. This answers
 the form of the cue, not the rest of E5.
 
 **E6, not yet assessable.** The period starts once E3 to E5 are met.

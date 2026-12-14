@@ -646,3 +646,31 @@ https://doi.org/10.1146/annurev.ecolsys.31.1.343
       pages = {343--366},
       doi = {10.1146/annurev.ecolsys.31.1.343},
     }
+
+Chesson, P. (1994). Multispecies competition in variable environments.
+Theoretical Population Biology, 45, 227-276.
+https://doi.org/10.1006/tpbi.1994.1013
+
+    @Article{,
+      author = {P. Chesson},
+      year = {1994},
+      title = {Multispecies competition in variable environments},
+      journal = {Theoretical Population Biology},
+      volume = {45},
+      pages = {227--276},
+      doi = {10.1006/tpbi.1994.1013},
+    }
+
+Ellner, S. P., Snyder, R. E., & Adler, P. B. (2016). How to quantify the
+temporal storage effect using simulations instead of math. Ecology
+Letters, 19, 1333-1342. https://doi.org/10.1111/ele.12672
+
+    @Article{,
+      author = {S. P. Ellner and R. E. Snyder and P. B. Adler},
+      year = {2016},
+      title = {How to quantify the temporal storage effect using simulations instead of math},
+      journal = {Ecology Letters},
+      volume = {19},
+      pages = {1333--1342},
+      doi = {10.1111/ele.12672},
+    }

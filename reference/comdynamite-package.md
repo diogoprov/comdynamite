@@ -88,6 +88,10 @@ the published equations.
   and
   [`competition_matrix()`](https://provetelab.org/comdynamite/reference/competition_matrix.md).
 
+- The environment-competition covariance and the temporal storage effect
+  of a run:
+  [`storage_effect()`](https://provetelab.org/comdynamite/reference/storage_effect.md).
+
 - Static communities along gradients:
   [`simulate_static()`](https://provetelab.org/comdynamite/reference/simulate_static.md)
   and
