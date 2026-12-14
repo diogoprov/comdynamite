@@ -30,8 +30,17 @@ environment of the site in that step (from env_time when it changes), and
 leave the bank, and a long-lived bank (high survival) buffers the years in which they do
 not, the two ingredients of the storage effect (Chesson 2000) that come from recruitment.
 The cue needs the niche traits, so it works with simulate_metacommunity() and not with
-mc_dynamics() called directly; with a food cue as well (cue_half), the two factors
-multiply.
+mc_dynamics() called directly, which receives growth rates rather than niches, so that the
+niche response that scales germination is not defined there; with a food cue as well
+(cue_half), the two factors multiply.
+The bank does not work with recruitment = &quot;lottery&quot;, by design: it takes individuals out
+of the population at the start of each step, which in the lottery would free the microsites
+of adults, and the lottery already has a stage that stores recruitment through good and bad
+steps, the adults that survive (mortality below 1). A bank of propagules that compete for
+microsites would be a different model. The bank is not yet available with evolution. With
+dispersal_rule = &quot;habitat_selection&quot;, emigrants compare sites by their expected per capita
+change including germination and survival in the bank (see dispersal_rule in
+simulate_metacommunity()).
 With germination = 1 for every species the bank stays empty and results are the same as
 without dormancy, for the same seed. With deterministic = TRUE in trophic, the
 transitions use expected values."><meta property="og:description" content="Experimental. Gives each population of simulate_metacommunity() or mc_dynamics() a
@@ -65,8 +74,17 @@ environment of the site in that step (from env_time when it changes), and
 leave the bank, and a long-lived bank (high survival) buffers the years in which they do
 not, the two ingredients of the storage effect (Chesson 2000) that come from recruitment.
 The cue needs the niche traits, so it works with simulate_metacommunity() and not with
-mc_dynamics() called directly; with a food cue as well (cue_half), the two factors
-multiply.
+mc_dynamics() called directly, which receives growth rates rather than niches, so that the
+niche response that scales germination is not defined there; with a food cue as well
+(cue_half), the two factors multiply.
+The bank does not work with recruitment = &quot;lottery&quot;, by design: it takes individuals out
+of the population at the start of each step, which in the lottery would free the microsites
+of adults, and the lottery already has a stage that stores recruitment through good and bad
+steps, the adults that survive (mortality below 1). A bank of propagules that compete for
+microsites would be a different model. The bank is not yet available with evolution. With
+dispersal_rule = &quot;habitat_selection&quot;, emigrants compare sites by their expected per capita
+change including germination and survival in the bank (see dispersal_rule in
+simulate_metacommunity()).
 With germination = 1 for every species the bank stays empty and results are the same as
 without dormancy, for the same seed. With deterministic = TRUE in trophic, the
 transitions use expected values."><meta property="og:image" content="https://provetelab.org/comdynamite/logo.png"></head><body>
@@ -162,8 +180,17 @@ environment of the site in that step (from <code>env_time</code> when it changes
 leave the bank, and a long-lived bank (high <code>survival</code>) buffers the years in which they do
 not, the two ingredients of the storage effect (Chesson 2000) that come from recruitment.
 The cue needs the niche traits, so it works with <code><a href="simulate_metacommunity.html">simulate_metacommunity()</a></code> and not with
-<code><a href="mc_dynamics.html">mc_dynamics()</a></code> called directly; with a food cue as well (<code>cue_half</code>), the two factors
-multiply.</p>
+<code><a href="mc_dynamics.html">mc_dynamics()</a></code> called directly, which receives growth rates rather than niches, so that the
+niche response that scales germination is not defined there; with a food cue as well
+(<code>cue_half</code>), the two factors multiply.</p>
+<p>The bank does not work with <code>recruitment = "lottery"</code>, by design: it takes individuals out
+of the population at the start of each step, which in the lottery would free the microsites
+of adults, and the lottery already has a stage that stores recruitment through good and bad
+steps, the adults that survive (<code>mortality</code> below 1). A bank of propagules that compete for
+microsites would be a different model. The bank is not yet available with <code>evolution</code>. With
+<code>dispersal_rule = "habitat_selection"</code>, emigrants compare sites by their expected per capita
+change including germination and survival in the bank (see <code>dispersal_rule</code> in
+<code><a href="simulate_metacommunity.html">simulate_metacommunity()</a></code>).</p>
 <p>With <code>germination = 1</code> for every species the bank stays empty and results are the same as
 without <code>dormancy</code>, for the same seed. With <code>deterministic = TRUE</code> in <code>trophic</code>, the
 transitions use expected values.</p>

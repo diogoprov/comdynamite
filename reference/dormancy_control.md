@@ -45,8 +45,20 @@ from recruitment. The cue needs the niche traits, so it works with
 [`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md)
 and not with
 [`mc_dynamics()`](https://provetelab.org/comdynamite/reference/mc_dynamics.md)
-called directly; with a food cue as well (`cue_half`), the two factors
-multiply.
+called directly, which receives growth rates rather than niches, so that
+the niche response that scales germination is not defined there; with a
+food cue as well (`cue_half`), the two factors multiply.
+
+The bank does not work with `recruitment = "lottery"`, by design: it
+takes individuals out of the population at the start of each step, which
+in the lottery would free the microsites of adults, and the lottery
+already has a stage that stores recruitment through good and bad steps,
+the adults that survive (`mortality` below 1). A bank of propagules that
+compete for microsites would be a different model. The bank is not yet
+available with `evolution`. With `dispersal_rule = "habitat_selection"`,
+emigrants compare sites by their expected per capita change including
+germination and survival in the bank (see `dispersal_rule` in
+[`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md)).
 
 With `germination = 1` for every species the bank stays empty and
 results are the same as without `dormancy`, for the same seed. With

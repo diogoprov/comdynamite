@@ -2,6 +2,18 @@
 
 ## comdynamite (development version)
 
+- `dispersal_rule = "habitat_selection"` now works with `dormancy`:
+  emigrants compare sites by their expected per capita change at the
+  next step including the bank, g w + (1 - g) s, with competition from
+  the active part of the population and its bank. `dormancy` with
+  `recruitment = "lottery"` and the environmental cue in
+  [`mc_dynamics()`](https://provetelab.org/comdynamite/reference/mc_dynamics.md)
+  called directly remain refused, now by design, with the reason in the
+  error and on the help page of
+  [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md);
+  only `evolution` remains “not yet available” (criterion E3 of the
+  article “Experimental functions and how they become stable”).
+
 - The help page of
   [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md)
   gains a section Conventions

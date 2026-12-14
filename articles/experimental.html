@@ -226,17 +226,26 @@ those without <code>dormancy</code>, and with <code>env_cue</code> and
 <code>germination_min</code> equal to <code>germination</code> they are
 identical to those of constant germination, for the same seed; the cued
 probabilities are also compared with their formula.</p>
-<p><strong>E3, not met.</strong> <code>dormancy</code> stops with
-<code>evolution</code> and with <code>recruitment = "lottery"</code>,
-and habitat selection
-(<code>dispersal_rule = "habitat_selection"</code>) stops with
-<code>dormancy</code>; the three are documented as “not yet available”.
-The environmental cue works only through
-<code><a href="../reference/simulate_metacommunity.html">simulate_metacommunity()</a></code>, since <code><a href="../reference/mc_dynamics.html">mc_dynamics()</a></code>
-receives growth rates without the niche traits that scale them. The
-individual-based engine, <code><a href="../reference/simulate_individuals.html">simulate_individuals()</a></code>, has no
-bank. Each combination must either be implemented or be refused for a
-stated reason.</p>
+<p><strong>E3, not met.</strong> <code>dormancy</code> works with every
+other option of <code><a href="../reference/simulate_metacommunity.html">simulate_metacommunity()</a></code> and
+<code><a href="../reference/mc_dynamics.html">mc_dynamics()</a></code> (checked on 2026-12-13: multinomial
+immigration, disturbance, extirpation, <code>dispersal_time</code>,
+<code>dispersal_site</code>, <code>disperser_survival</code>,
+<code>env_time</code>, <code>pool_from</code> and <code>trophic</code>,
+with random draws and with the Ricker form), and since 2026-12-13 with
+habitat selection, in which emigrants compare sites by their expected
+per capita change including germination and survival in the bank. Two
+combinations are refused by design, with the reason on the help page and
+in the error: the lottery, where the bank would free the microsites of
+adults and where surviving adults already store recruitment, and the
+environmental cue in <code><a href="../reference/mc_dynamics.html">mc_dynamics()</a></code> called directly, which
+receives growth rates rather than niches. The individual-based engine,
+<code><a href="../reference/simulate_individuals.html">simulate_individuals()</a></code>, does not take <code>dormancy</code>
+at all; a bank there would be a new feature of that engine rather than a
+combination this function refuses. What remains is
+<code>evolution</code>, refused as “not yet available”: a bank that
+keeps old genotypes is a genetic memory of the population, and it will
+be implemented.</p>
 <p><strong>E4, not met.</strong> The replication of Wisnoski &amp;
 Shoemaker (2022), in <code>data-raw/replication_wisnoski2022.R</code>
 with criteria fixed before the run, passed three of its five criteria

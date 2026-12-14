@@ -289,8 +289,8 @@ trait (<code>trait_attack</code>). Not yet available with a lottery.</p></dd>
 
 <dt id="arg-dormancy">dormancy<a class="anchor" aria-label="anchor" href="#arg-dormancy"></a></dt>
 <dd><p>Optional settings from <code><a href="dormancy_control.html">dormancy_control()</a></code> for a local bank of dormant
-individuals in each population (experimental). Not yet available with <code>evolution</code> or a
-lottery.</p></dd>
+individuals in each population (experimental). Not available with a lottery, by design
+(see <code><a href="dormancy_control.html">dormancy_control()</a></code>), and not yet available with <code>evolution</code>.</p></dd>
 
 
 <dt id="arg-dispersal-rule">dispersal_rule<a class="anchor" aria-label="anchor" href="#arg-dispersal-rule"></a></dt>
@@ -308,8 +308,12 @@ the populations: the sequence of events is the same and only the census differs,
 the abundances returned here are those after dispersal and theirs those after
 regulation. Habitat selection works on expected flows, so it needs <code>trophic</code> with
 <code>deterministic = TRUE</code> (an <code>attack</code> matrix of zeros for species without consumers) and
-stops otherwise; it is not yet available with <code>evolution</code>, <code>dormancy</code>, <code>pool_from</code> or a
-lottery.</p></dd>
+stops otherwise; it is not yet available with <code>evolution</code>, <code>pool_from</code> or a lottery.
+With <code>dormancy</code>, an emigrant that settles is active at the next step with the germination
+probability \(g\) of that step and otherwise stays dormant and survives with probability
+\(s\), so the rate compared is \(g w + (1 - g) s\), where \(w\) is
+the per capita change of the active individuals, with competition from the active part
+\(g (N + D)\) of the population and its bank.</p></dd>
 
 
 <dt id="arg-disperser-survival">disperser_survival<a class="anchor" aria-label="anchor" href="#arg-disperser-survival"></a></dt>

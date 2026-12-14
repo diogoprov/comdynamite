@@ -281,7 +281,9 @@ simulate_metacommunity(
   Optional settings from
   [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md)
   for a local bank of dormant individuals in each population
-  (experimental). Not yet available with `evolution` or a lottery.
+  (experimental). Not available with a lottery, by design (see
+  [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md)),
+  and not yet available with `evolution`.
 
 - dispersal_rule:
 
@@ -304,7 +306,13 @@ simulate_metacommunity(
   Habitat selection works on expected flows, so it needs `trophic` with
   `deterministic = TRUE` (an `attack` matrix of zeros for species
   without consumers) and stops otherwise; it is not yet available with
-  `evolution`, `dormancy`, `pool_from` or a lottery.
+  `evolution`, `pool_from` or a lottery. With `dormancy`, an emigrant
+  that settles is active at the next step with the germination
+  probability \\g\\ of that step and otherwise stays dormant and
+  survives with probability \\s\\, so the rate compared is \\g w +
+  (1 - g) s\\, where \\w\\ is the per capita change of the active
+  individuals, with competition from the active part \\g (N + D)\\ of
+  the population and its bank.
 
 - disperser_survival:
 
