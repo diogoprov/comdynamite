@@ -140,3 +140,27 @@ test_that("storage_effect() handles named settings, empty records and a zero res
   expect_true(all(is.na(se$cov_ec)))
   expect_true(any(is.infinite(attr(se, "series")$E)))
 })
+
+test_that("storage_effect() works in a constant environment with several niche axes", {
+  old <- options(comdynamite.cite = FALSE)
+  on.exit(options(old))
+  land <- landscape_grid(side = 3)
+  set.seed(6)
+  tr <- list(temperature = species_traits(3), rain = species_traits(3))
+  sp <- rownames(tr$temperature)
+  env <- cbind(temperature = land$env, rain = rev(land$env))
+  det <- trophic_control(matrix(0, 3, 3, dimnames = list(sp, sp)), deterministic = TRUE,
+                         threshold = 1e-300)
+  sim <- simulate_metacommunity(land, tr, alpha = matrix(0.05, 3, 3), env = env,
+                                dispersal = 0, n_steps = 20, seed_steps = numeric(0),
+                                initial = matrix(10, 9, 3, dimnames = list(NULL, sp)),
+                                record_steps = 1:20, trophic = det,
+                                dormancy = dormancy_control(0.5, 0.9, env_cue = TRUE))
+  se <- storage_effect(sim, n_perm = 2)
+  total <- sim$history + sim$bank_history
+  ratio <- total[, , 2:19] / total[, , 1:18]
+  rho <- exp(attr(se, "series")$log_rho[, , 1:18])
+  expect_lt(max(abs(rho - ratio) / ratio), 1e-10)
+  # a constant environment: no covariance to break, so the components are 0
+  expect_lt(max(abs(se$component)), 1e-10)
+})
