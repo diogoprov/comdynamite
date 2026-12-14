@@ -104,3 +104,63 @@ test_that("the inputs of storage_effect() are checked", {
   expect_error(storage_effect(lost, env), "`bank_disturbance`")
   expect_error(storage_effect(sim, env, n_perm = 0), "n_perm")
 })
+
+test_that("storage_effect() handles named settings, empty records and a zero response", {
+  old <- options(comdynamite.cite = FALSE)
+  on.exit(options(old))
+  x <- se_setup()
+  env <- se_env(30)
+  initial <- matrix(10, 2, 2, dimnames = list(NULL, x$sp))
+  # settings named by species give the same result as unnamed ones in the same order
+  named <- dormancy_control(c(B = 0.4, A = 0.5), c(B = 0.8, A = 0.9))
+  plain <- dormancy_control(c(0.5, 0.4), c(0.9, 0.8))
+  set.seed(4)
+  a <- storage_effect(se_run(env, initial, named), env, n_perm = 3)
+  set.seed(4)
+  b <- storage_effect(se_run(env, initial, plain), env, n_perm = 3)
+  expect_equal(a$component, b$component, tolerance = 1e-12)
+  # without recorded steps
+  bare <- simulate_metacommunity(x$land, x$traits, x$alpha, dispersal = 0, n_steps = 5,
+                                 env_time = env[, 1:5], seed_steps = numeric(0),
+                                 initial = initial, trophic = x$det)
+  expect_error(storage_effect(bare, env[, 1:5]), "no recorded steps")
+  # germination cued by food is refused
+  food <- se_run(env, initial, named)
+  food$dormancy$cue_half <- 1
+  expect_error(storage_effect(food, env), "cued by food")
+  # a niche response of 0 gives E = -Inf and no covariance
+  narrow <- x$traits
+  narrow$sigma <- 0.5
+  far <- matrix(c(rep(20, 15), rep(80, 15)), 2, 30, byrow = TRUE)
+  zero <- simulate_metacommunity(x$land, narrow, x$alpha, dispersal = 0, n_steps = 30,
+                                 env_time = far, seed_steps = numeric(0), initial = initial,
+                                 record_steps = 1:30, trophic = x$det,
+                                 dormancy = dormancy_control(0.5, 0.9))
+  se <- storage_effect(zero, far, n_perm = 2)
+  expect_true(all(is.na(se$cov_ec)))
+  expect_true(any(is.infinite(attr(se, "series")$E)))
+})
+
+test_that("storage_effect() works in a constant environment with several niche axes", {
+  old <- options(comdynamite.cite = FALSE)
+  on.exit(options(old))
+  land <- landscape_grid(side = 3)
+  set.seed(6)
+  tr <- list(temperature = species_traits(3), rain = species_traits(3))
+  sp <- rownames(tr$temperature)
+  env <- cbind(temperature = land$env, rain = rev(land$env))
+  det <- trophic_control(matrix(0, 3, 3, dimnames = list(sp, sp)), deterministic = TRUE,
+                         threshold = 1e-300)
+  sim <- simulate_metacommunity(land, tr, alpha = matrix(0.05, 3, 3), env = env,
+                                dispersal = 0, n_steps = 20, seed_steps = numeric(0),
+                                initial = matrix(10, 9, 3, dimnames = list(NULL, sp)),
+                                record_steps = 1:20, trophic = det,
+                                dormancy = dormancy_control(0.5, 0.9, env_cue = TRUE))
+  se <- storage_effect(sim, n_perm = 2)
+  total <- sim$history + sim$bank_history
+  ratio <- total[, , 2:19] / total[, , 1:18]
+  rho <- exp(attr(se, "series")$log_rho[, , 1:18])
+  expect_lt(max(abs(rho - ratio) / ratio), 1e-10)
+  # a constant environment: no covariance to break, so the components are 0
+  expect_lt(max(abs(se$component)), 1e-10)
+})
