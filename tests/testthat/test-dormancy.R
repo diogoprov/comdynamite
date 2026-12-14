@@ -126,7 +126,39 @@ test_that("dormancy_control() checks its arguments", {
   expect_error(run(dormancy = dormancy_control(c(x = 0.5, y = 0.5))), "names")
   expect_error(run(dormancy = dormancy_control(0.5, cue_half = 1)), "trophic")
   expect_error(run(dormancy = dormancy_control(0.5), recruitment = "lottery",
-                   microsites = 20), "lottery")
+                   microsites = 20), "already stores through")
+})
+
+test_that("habitat selection with a bank compares g w + (1 - g) s", {
+  zero <- matrix(0, 1, 1, dimnames = list("a", "a"))
+  det <- trophic_control(zero, deterministic = TRUE, threshold = 1e-300)
+  start <- matrix(c(50, 10), 2, 1, dimnames = list(NULL, "a"))
+  r <- matrix(c(6, 3), 2, 1)
+  run <- function(dormancy) {
+    mc_dynamics(r, matrix(0.05), dispersal = 0.4, n_steps = 1, seed_steps = numeric(0),
+                species = "a", trophic = det, initial = start,
+                dispersal_rule = "habitat_selection", dormancy = dormancy)
+  }
+  # germination of 1 is the same as no bank
+  expect_equal(run(dormancy_control(1, 0.5))$abundance, run(NULL)$abundance)
+  # one step by hand: germination, growth, then emigration. Compared by the active
+  # individuals alone, site 2 would look better; with the bank counted (competition from
+  # g (N + D) and survival of those that stay dormant) site 1 is better, so the emigrants of
+  # site 2 settle in site 1 and those of site 1 return
+  g <- 0.3
+  s <- 0.9
+  out <- run(dormancy_control(g, s))
+  active <- g * start[, 1]
+  bank <- s * (1 - g) * start[, 1]
+  grown <- c(r) * active / (1 + 0.05 * active)
+  fit_active <- c(r) / (1 + 0.05 * grown)
+  fit <- g * c(r) / (1 + 0.05 * g * (grown + bank)) + (1 - g) * s
+  expect_gt(fit_active[2], fit_active[1])
+  expect_gt(fit[1], fit[2])
+  em <- 0.4 * grown
+  expect_equal(unname(out$abundance[, 1]), c(grown[1] + em[2], grown[2] - em[2]),
+               tolerance = 1e-10)
+  expect_equal(unname(out$bank[, 1]), unname(bank), tolerance = 1e-10)
 })
 
 test_that("print() describes the settings", {
@@ -248,4 +280,26 @@ test_that("with the environmental cue one site is the annual plant model of Ches
     tot <- 0.5 * (1 - g) * tot + 20 * f * g * tot / c(1 + (g * tot) %*% alpha)
     expect_equal(unname(total[, , t]), unname(tot), tolerance = 1e-10)
   }
+})
+
+test_that("habitat selection works with the environmental cue, and evolution is refused", {
+  sp <- c("A", "B")
+  traits <- data.frame(optimum = c(35, 65), sigma = 15, r_max = 5, row.names = sp)
+  det <- trophic_control(matrix(0, 2, 2, dimnames = list(sp, sp)), deterministic = TRUE)
+  land <- landscape_implicit(n_sites = 3, env_range = c(20, 80))
+  set.seed(3)
+  env_time <- matrix(stats::runif(3 * 10, 20, 80), 3, 10)
+  run <- function(...) {
+    simulate_metacommunity(land, traits, matrix(0.05, 2, 2), dispersal = 0.2, n_steps = 10,
+                           env_time = env_time, seed_steps = numeric(0),
+                           initial = matrix(10, 3, 2, dimnames = list(NULL, sp)),
+                           trophic = det, dispersal_rule = "habitat_selection", ...)
+  }
+  cued <- run(dormancy = dormancy_control(0.5, 0.9, env_cue = TRUE, germination_min = 0.1))
+  expect_true(all(is.finite(cued$abundance)))
+  expect_true(any(cued$bank > 0))
+  expect_error(simulate_metacommunity(land, traits, matrix(0.05, 2, 2), n_steps = 2,
+                                      evolution = evolution_control(genetic_var = 1),
+                                      dormancy = dormancy_control(0.5)),
+               "does not yet work with `evolution`")
 })

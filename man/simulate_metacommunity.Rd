@@ -179,8 +179,8 @@ others (experimental). With \code{evolution}, the attack rates can depend on the
 trait (\code{trait_attack}). Not yet available with a lottery.}
 
 \item{dormancy}{Optional settings from \code{\link[=dormancy_control]{dormancy_control()}} for a local bank of dormant
-individuals in each population (experimental). Not yet available with \code{evolution} or a
-lottery.}
+individuals in each population (experimental). Not available with a lottery, by design
+(see \code{\link[=dormancy_control]{dormancy_control()}}), and not yet available with \code{evolution}.}
 
 \item{dispersal_rule}{How the emigrants of a species settle: \code{"passive"} (the default),
 in the sites they reach, or \code{"habitat_selection"}, after McPeek et al. (2024): the
@@ -196,8 +196,12 @@ the populations: the sequence of events is the same and only the census differs,
 the abundances returned here are those after dispersal and theirs those after
 regulation. Habitat selection works on expected flows, so it needs \code{trophic} with
 \code{deterministic = TRUE} (an \code{attack} matrix of zeros for species without consumers) and
-stops otherwise; it is not yet available with \code{evolution}, \code{dormancy}, \code{pool_from} or a
-lottery.}
+stops otherwise; it is not yet available with \code{evolution}, \code{pool_from} or a lottery.
+With \code{dormancy}, an emigrant that settles is active at the next step with the germination
+probability \eqn{g} of that step and otherwise stays dormant and survives with probability
+\eqn{s}, so the rate compared is \eqn{g w + (1 - g) s}{g w + (1 - g) s}, where \eqn{w} is
+the per capita change of the active individuals, with competition from the active part
+\eqn{g (N + D)}{g (N + D)} of the population and its bank.}
 
 \item{disperser_survival}{Probability that an emigrant survives dispersal, between 0 and 1:
 one value or one per species. With habitat selection, the emigrants that return to their
