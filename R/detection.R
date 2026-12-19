@@ -35,6 +35,12 @@
 #' number of the step, and those beyond the number of a site are dropped, so the same number
 #' everywhere gives the run of one whole number.
 #'
+#' With `record = "visits"`, `comm` and `series` are the largest counts, as with `"counts"`
+#' and the same for a seed, and the counts of each visit are kept as well, for statistics
+#' that need them, such as the fraction of visits in which a species recorded at a site was
+#' detected. `step_availability` is still drawn once per site, species and step and shared by
+#' all the visits of the step, which repeated calls with `visits = 1` would not do.
+#'
 #' @param x An `mc_sim` object or an [mc_data()] object with true abundances.
 #' @param detection Probability that an individual is detected in a visit, between 0 and 1:
 #'   one number, or one per species, named by species.
@@ -51,11 +57,16 @@
 #'   step, for all its visits, between 0 and 1: one number, one per species named by species,
 #'   or a matrix of sites x species (columns named by species, or in their order). 1, the
 #'   default, for always available.
-#' @param record `"counts"` for the largest count over visits or `"presence"` for detected at
-#'   least once (1) or not (0).
+#' @param record `"counts"` for the largest count over visits, `"presence"` for detected at
+#'   least once (1) or not (0), or `"visits"` for the largest count and, in addition, the
+#'   count of each visit.
 #' @return An [mc_data()] object with the recorded `comm` and `series`, and the attribute
 #'   `detection`, a list with `detection`, `visits`, `record`, `availability` and
-#'   `step_availability`.
+#'   `step_availability`. With `record = "visits"`, it also has `comm_visits`, an array of
+#'   sites x species x visits, and, when there is a `series`, `series_visits`, an array of
+#'   sites x species x recorded steps x visits, with as many visits as the largest number in
+#'   `visits` and `NA` for the visits beyond the number of a site at a step. Subsetting with
+#'   `[` keeps them.
 #' @references
 #' Royle, J. A., & Nichols, J. D. (2003). Estimating abundance from repeated presence–absence
 #' data or point counts. *Ecology*, 84, 777–790. \doi{10.1890/0012-9658(2003)084[0777:EAFRPA]2.0.CO;2}
@@ -77,8 +88,13 @@
 #'                               n_steps = 40)
 #' seen <- observe_detection(sim, detection = 0.1, visits = 3)
 #' c(true = sum(sim$abundance > 0), recorded = sum(seen$comm > 0))
+#' # the fraction of visits with a detection, where the species was recorded
+#' seen <- observe_detection(sim, detection = 0.1, visits = 3, record = "visits")
+#' found <- apply(seen$comm_visits > 0, 1:2, mean)
+#' mean(found[seen$comm > 0])
 #' @export
-observe_detection <- function(x, detection, visits = 3, record = c("counts", "presence"),
+observe_detection <- function(x, detection, visits = 3,
+                              record = c("counts", "presence", "visits"),
                               availability = 1, step_availability = 1) {
   record <- match.arg(record)
   check_probabilities(detection, "detection")
@@ -91,22 +107,48 @@ observe_detection <- function(x, detection, visits = 3, record = c("counts", "pr
   if (any(data$comm != round(data$comm) | data$comm < 0)) {
     stop("Detection needs abundances as counts of individuals.", call. = FALSE)
   }
-  data$comm <- detection_survey(data$comm, detection, effort[, ncol(effort)], record,
-                                availability, step_availability)
+  keep <- record == "visits"
+  survey <- detection_survey(data$comm, detection, effort[, ncol(effort)], record,
+                             availability, step_availability, keep_visits = keep)
+  data$comm <- if (keep) survey$best else survey
+  if (keep) {
+    n_visits <- max(effort)
+    data$comm_visits <- visit_array(survey$visits, n_visits, dimnames(data$comm))
+  }
   if (!is.null(data$series)) {
     dims <- dim(data$series)
+    if (keep) {
+      data$series_visits <- array(NA_real_, c(dims, n_visits),
+                                  dimnames = c(dimnames(data$series), list(NULL)))
+    }
     for (t in seq_len(dims[3])) {
       # kept as a matrix, so that one site or one species is not dropped to a vector
       step <- matrix(data$series[, , t], dims[1], dims[2],
                      dimnames = dimnames(data$series)[1:2])
-      data$series[, , t] <- detection_survey(step, detection, effort[, t], record, availability,
-                                                step_availability)
+      survey <- detection_survey(step, detection, effort[, t], record, availability,
+                                 step_availability, keep_visits = keep)
+      if (keep) {
+        data$series[, , t] <- survey$best
+        data$series_visits[, , t, ] <- visit_array(survey$visits, n_visits)
+      } else {
+        data$series[, , t] <- survey
+      }
     }
   }
   attr(data, "detection") <- list(detection = detection, visits = visits, record = record,
                                   availability = availability,
                                   step_availability = step_availability)
   data
+}
+
+#' the counts of each visit from [detection_survey()] as an array of sites x species x
+#' `n_visits`, `NA` for the visits that were not drawn because no site of the step had that many
+#' @noRd
+visit_array <- function(visits, n_visits, dimnames = NULL) {
+  out <- array(NA_real_, c(nrow(visits[[1]]), ncol(visits[[1]]), n_visits),
+               dimnames = if (!is.null(dimnames)) c(dimnames, list(NULL)))
+  for (v in seq_along(visits)) out[, , v] <- visits[[v]]
+  out
 }
 
 #' the visits of each site (rows) at each recorded step (columns) from `visits`: one number, one
@@ -184,10 +226,12 @@ detection_by_species <- function(detection, species, name = "detection") {
 #' each visit a species is available in a site with probability `availability` (by species),
 #' and counted 0 otherwise; before the visits, each species of each site is available in the
 #' step with probability `step_availability` (sites x species), and counted 0 in every visit
-#' otherwise; returns a matrix like `abundance`
+#' otherwise; returns a matrix like `abundance`, or with `keep_visits`, a list with `best`,
+#' that matrix with the largest counts, and `visits`, a list with the matrix of counts of each
+#' visit, `NA` in the sites with fewer visits
 #' @noRd
 detection_survey <- function(abundance, detection, visits, record, availability,
-                             step_availability = 1) {
+                             step_availability = 1, keep_visits = FALSE) {
   # one draw for all the visits of the step, and none when every species is always available,
   # so that the run is that of the code before the option
   phi <- as.vector(step_availability)
@@ -198,13 +242,19 @@ detection_survey <- function(abundance, detection, visits, record, availability,
   # that the run is that of the code before the option
   partial <- any(a < 1)
   best <- matrix(0, nrow(abundance), ncol(abundance), dimnames = dimnames(abundance))
+  kept <- vector("list", if (keep_visits) max(visits) else 0)
   for (v in seq_len(max(visits))) {
     counts <- stats::rbinom(length(abundance), as.vector(abundance), as.vector(p))
     if (partial) counts[stats::runif(length(abundance)) >= a] <- 0
     counts <- matrix(counts, nrow(abundance))
+    if (keep_visits) {
+      kept[[v]] <- counts
+      kept[[v]][visits < v, ] <- NA
+    }
     counts[visits < v, ] <- 0
     best <- pmax(best, counts)
   }
   if (record == "presence") best <- (best > 0) * 1
+  if (keep_visits) return(list(best = best, visits = kept))
   best
 }
