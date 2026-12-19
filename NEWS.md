@@ -1,5 +1,13 @@
 # comdynamite (development version)
 
+- `observe_detection()` gains `record = "visits"` (#286): `comm` and `series` are the largest
+  counts, as with `"counts"` and the same for a seed, and the result also keeps the count of
+  each visit, in `comm_visits` (sites x species x visits) and `series_visits` (sites x species x
+  steps x visits), with `NA` beyond the visits of a site. Visit-level statistics, such as the
+  fraction of visits in which a recorded species was detected, no longer need one call per
+  visit, which repeated the draw of `step_availability` in every visit. `[` on an `mc_data`
+  object keeps these arrays, and `print()` reports them.
+
 - The README and `citation("comdynamite")` cite the article that describes the package, now a
   preprint on EcoEvoRxiv (https://doi.org/10.32942/X2PH68).
 

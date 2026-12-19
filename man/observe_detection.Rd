@@ -8,7 +8,7 @@ observe_detection(
   x,
   detection,
   visits = 3,
-  record = c("counts", "presence"),
+  record = c("counts", "presence", "visits"),
   availability = 1,
   step_availability = 1
 )
@@ -26,8 +26,9 @@ the end, is surveyed with the visits of the last recorded step. A site that was 
 surveyed at a step is not a site where nothing was found: set its record to \code{NA}
 afterwards rather than giving it 0 visits.}
 
-\item{record}{\code{"counts"} for the largest count over visits or \code{"presence"} for detected at
-least once (1) or not (0).}
+\item{record}{\code{"counts"} for the largest count over visits, \code{"presence"} for detected at
+least once (1) or not (0), or \code{"visits"} for the largest count and, in addition, the
+count of each visit.}
 
 \item{availability}{Probability that a species present in a site is available (for
 example calling or active) in a visit, between 0 and 1: one number, or one per species,
@@ -41,7 +42,11 @@ default, for always available.}
 \value{
 An \code{\link[=mc_data]{mc_data()}} object with the recorded \code{comm} and \code{series}, and the attribute
 \code{detection}, a list with \code{detection}, \code{visits}, \code{record}, \code{availability} and
-\code{step_availability}.
+\code{step_availability}. With \code{record = "visits"}, it also has \code{comm_visits}, an array of
+sites x species x visits, and, when there is a \code{series}, \code{series_visits}, an array of
+sites x species x recorded steps x visits, with as many visits as the largest number in
+\code{visits} and \code{NA} for the visits beyond the number of a site at a step. Subsetting with
+\code{[} keeps them.
 }
 \description{
 Turns the true abundances of a simulation into what a survey would record. Each individual
@@ -79,6 +84,12 @@ not feed back into the dynamics, unlike the extinctions of a simulation. With
 With a vector or a matrix of \code{visits}, visits are drawn for all sites up to the largest
 number of the step, and those beyond the number of a site are dropped, so the same number
 everywhere gives the run of one whole number.
+
+With \code{record = "visits"}, \code{comm} and \code{series} are the largest counts, as with \code{"counts"}
+and the same for a seed, and the counts of each visit are kept as well, for statistics
+that need them, such as the fraction of visits in which a species recorded at a site was
+detected. \code{step_availability} is still drawn once per site, species and step and shared by
+all the visits of the step, which repeated calls with \code{visits = 1} would not do.
 }
 \examples{
 \dontshow{if (requireNamespace("treeshapesim", quietly = TRUE)) withAutoprint(\{ # examplesIf}
@@ -88,6 +99,10 @@ sim <- simulate_metacommunity(landscape_grid(side = 4), species_traits(tree, 0.5
                               n_steps = 40)
 seen <- observe_detection(sim, detection = 0.1, visits = 3)
 c(true = sum(sim$abundance > 0), recorded = sum(seen$comm > 0))
+# the fraction of visits with a detection, where the species was recorded
+seen <- observe_detection(sim, detection = 0.1, visits = 3, record = "visits")
+found <- apply(seen$comm_visits > 0, 1:2, mean)
+mean(found[seen$comm > 0])
 \dontshow{\}) # examplesIf}
 }
 \references{
