@@ -1,5 +1,14 @@
 # comdynamite (development version)
 
+- `summary_stats()` computes `ses_mpd` and `ses_mntd` about twice as fast: MNTD is
+  vectorised over sites instead of looping over them, and each draw of the null model keeps
+  the shuffle of the whole pool but only the distances among the species present. The values
+  are those of before for a seed, to rounding, except in one case: a site with every species
+  of the pool, whose null cannot vary, no longer adds to the mean effect size a ratio of
+  rounding errors (about 1e-16 / 1e-16); it is left out, as sites with fewer than two species
+  are. In the ABC of `vignette("abc")`, the statistics of a simulation took 0.19 s instead of
+  0.36 s (median of 20 draws).
+
 - `observe_detection()` gains `record = "visits"` (#286): `comm` and `series` are the largest
   counts, as with `"counts"` and the same for a seed, and the result also keeps the count of
   each visit, in `comm_visits` (sites x species x visits) and `series_visits` (sites x species x
