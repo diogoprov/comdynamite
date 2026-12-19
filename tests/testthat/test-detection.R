@@ -170,3 +170,64 @@ test_that("step_availability is shared by the visits of a step and checked", {
   expect_error(observe_detection(data, 0.5, step_availability = matrix(0.5, 2, 2,
                                  dimnames = list(NULL, c("a", "z")))), "named by the species")
 })
+
+test_that("record = 'visits' keeps the count of each visit", {
+  comm <- matrix(c(30, 0, 12, 5), 2, dimnames = list(c("s1", "s2"), c("a", "b")))
+  data <- mc_data(comm, series = array(c(comm, comm * 2, comm), c(2, 2, 3),
+                                       dimnames = c(dimnames(comm), list(NULL))))
+  set.seed(3)
+  counts <- observe_detection(data, 0.3, visits = c(2, 4, 3), availability = 0.7,
+                              step_availability = 0.6)
+  set.seed(3)
+  seen <- observe_detection(data, 0.3, visits = c(2, 4, 3), availability = 0.7,
+                            step_availability = 0.6, record = "visits")
+  # the same draws as "counts", so comm and series do not change for a seed
+  expect_identical(seen$comm, counts$comm)
+  expect_identical(seen$series, counts$series)
+  expect_null(counts$comm_visits)
+  expect_identical(dim(seen$comm_visits), c(2L, 2L, 4L))
+  expect_identical(dim(seen$series_visits), c(2L, 2L, 3L, 4L))
+  expect_identical(dimnames(seen$comm_visits)[1:2], dimnames(comm))
+  # NA beyond the visits of the step, and the largest count over the others
+  expect_true(all(is.na(seen$series_visits[, , 1, 3:4])))
+  expect_false(anyNA(seen$series_visits[, , 2, ]))
+  expect_true(all(is.na(seen$comm_visits[, , 4])))
+  largest <- function(x) apply(x, 1:2, max, na.rm = TRUE)
+  expect_equal(largest(seen$comm_visits), seen$comm, ignore_attr = TRUE)
+  for (t in 1:3) {
+    expect_equal(largest(seen$series_visits[, , t, ]), seen$series[, , t], ignore_attr = TRUE)
+  }
+  expect_true(all(seen$series_visits <= c(data$series), na.rm = TRUE))
+  expect_identical(attr(seen, "detection")$record, "visits")
+  # subsetting keeps the visits of the sites and species kept
+  sub <- seen["s2", ]
+  expect_identical(sub$comm_visits, seen$comm_visits["s2", , , drop = FALSE])
+  expect_identical(sub$series_visits, seen$series_visits["s2", , , , drop = FALSE])
+  expect_output(print(seen), "visits: up to 4 per site")
+  # unequal visits by site: NA only for the sites with fewer
+  by_site <- observe_detection(data, 0.5, visits = cbind(c(1, 3), 3, 2), record = "visits")
+  expect_true(all(is.na(by_site$series_visits["s1", , 1, 2:3])))
+  expect_false(anyNA(by_site$series_visits["s2", , 1, ]))
+  # without series, only comm_visits
+  alone <- observe_detection(mc_data(comm), 0.5, visits = 2, record = "visits")
+  expect_identical(dim(alone$comm_visits), c(2L, 2L, 2L))
+  expect_null(alone$series_visits)
+})
+
+test_that("with record = 'visits', step_availability is shared by the visits of a step", {
+  set.seed(7)
+  n <- 4000
+  comm <- matrix(20, n, 1, dimnames = list(NULL, "sp"))
+  data <- mc_data(comm, series = array(20, c(n, 1, 2), dimnames = list(NULL, "sp", NULL)))
+  seen <- observe_detection(data, 1, visits = 3, record = "visits", step_availability = 0.4)
+  steps <- seen$series_visits[, 1, , ]
+  # with detection 1, a population counts 20 in every visit or 0 in every visit
+  agree <- apply(steps, 1:2, function(v) all(v == v[1]))
+  expect_true(all(agree))
+  expect_equal(mean(steps[, , 1] > 0), 0.4, tolerance = 0.05)
+  # per-visit availability is drawn in each visit
+  seen <- observe_detection(data, 1, visits = 3, record = "visits", availability = 0.5)
+  found <- apply(seen$series_visits[, 1, , ] > 0, 1:2, mean)
+  expect_equal(mean(found), 0.5, tolerance = 0.03)
+  expect_false(all(found %in% c(0, 1)))
+})

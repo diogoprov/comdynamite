@@ -110,7 +110,10 @@ print.mc_data <- function(x, ...) {
              env = if (!is.null(x$env)) toString(names(x$env)),
              coords = if (!is.null(x$coords)) paste(ncol(x$coords), "columns"),
              areas = if (!is.null(x$areas)) paste(length(unique(x$areas)), "values"),
-             series = if (!is.null(x$series)) paste(dim(x$series)[3], "steps"))
+             series = if (!is.null(x$series)) paste(dim(x$series)[3], "steps"),
+             visits = if (!is.null(x$comm_visits)) {
+               paste("up to", dim(x$comm_visits)[3], "per site, kept")
+             })
   for (part in names(parts)) cat(part, ": ", parts[[part]], "\n", sep = "")
   invisible(x)
 }
@@ -129,6 +132,11 @@ print.mc_data <- function(x, ...) {
   if (!is.null(x$coords)) x$coords <- x$coords[at, , drop = FALSE]
   if (!is.null(x$areas)) x$areas <- x$areas[at]
   if (!is.null(x$series)) x$series <- x$series[at, species, , drop = FALSE]
+  # the visits kept by observe_detection(record = "visits")
+  if (!is.null(x$comm_visits)) x$comm_visits <- x$comm_visits[at, species, , drop = FALSE]
+  if (!is.null(x$series_visits)) {
+    x$series_visits <- x$series_visits[at, species, , , drop = FALSE]
+  }
   x
 }
 
