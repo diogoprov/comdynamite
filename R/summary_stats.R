@@ -239,18 +239,28 @@ phylo_stats <- function(comm, tree, n_null) {
   matched <- check_phylo_comm(comm, tree, allow_empty = TRUE)
   presence <- (matched$comm > 0) * 1
   distances <- ape::cophenetic.phylo(matched$tree)[colnames(presence), colnames(presence)]
+  # only the species present somewhere enter the statistics, so each draw of the null keeps
+  # the shuffle of the whole pool, distances[moved, moved], but only its rows and columns
+  # for those species
+  used <- which(colSums(presence) > 0)
+  observed <- presence[, used, drop = FALSE]
   null <- lapply(seq_len(n_null), function(r) {
-    moved <- sample.int(ncol(presence))
-    list(mpd = mean_pairwise(presence, distances[moved, moved]),
-         mntd = mean_nearest(presence, distances[moved, moved]))
+    moved <- sample.int(ncol(presence))[used]
+    shuffled <- distances[moved, moved, drop = FALSE]
+    list(mpd = mean_pairwise(observed, shuffled), mntd = mean_nearest(observed, shuffled))
   })
-  effect <- function(observed, statistic) {
-    values <- vapply(null, `[[`, numeric(nrow(presence)), statistic)
-    values <- matrix(values, nrow(presence))
-    mean_or_na((observed - rowMeans(values)) / apply(values, 1, stats::sd))
+  effect <- function(value, statistic) {
+    values <- matrix(vapply(null, `[[`, numeric(nrow(presence)), statistic), nrow(presence))
+    centre <- rowMeans(values)
+    spread <- apply(values, 1, stats::sd)
+    # a null that cannot vary, as in a site with every species of the pool, has no effect
+    # size; summed in another order, its values differ only by rounding errors
+    spread[which(spread <= sqrt(.Machine$double.eps) * abs(centre))] <- NA
+    mean_or_na((value - centre) / spread)
   }
-  c(ses_mpd = effect(mean_pairwise(presence, distances), "mpd"),
-    ses_mntd = effect(mean_nearest(presence, distances), "mntd"))
+  kept <- distances[used, used, drop = FALSE]
+  c(ses_mpd = effect(mean_pairwise(observed, kept), "mpd"),
+    ses_mntd = effect(mean_nearest(observed, kept), "mntd"))
 }
 
 #' per site, from presences; NA with fewer than two species
@@ -261,13 +271,28 @@ mean_pairwise <- function(presence, distances) {
   ifelse(richness > 1, total / (richness * (richness - 1)), NA_real_)
 }
 
-mean_nearest <- function(presence, distances) {
+#' every species present in a site with at least one other is a row of a matrix that holds
+#' its distances to the other species present and Inf elsewhere, and its nearest is the row
+#' minimum; rows are taken in chunks of about `chunk` values
+#' @noRd
+mean_nearest <- function(presence, distances, chunk = 2e6) {
   diag(distances) <- Inf
-  apply(presence, 1, function(site) {
-    members <- which(site > 0)
-    if (length(members) < 2) return(NA_real_)
-    mean(apply(distances[members, members, drop = FALSE], 1, min))
-  })
+  present <- presence > 0
+  richness <- rowSums(present)
+  out <- stats::setNames(rep(NA_real_, nrow(presence)), rownames(presence))
+  pairs <- which(present & richness > 1, arr.ind = TRUE)
+  if (nrow(pairs) == 0) return(out)
+  nearest <- numeric(nrow(pairs))
+  size <- max(1, floor(chunk / ncol(presence)))
+  for (start in seq(1, nrow(pairs), by = size)) {
+    rows <- start:min(start + size - 1, nrow(pairs))
+    masked <- distances[pairs[rows, 2], , drop = FALSE]
+    masked[!present[pairs[rows, 1], , drop = FALSE]] <- Inf
+    nearest[rows] <- masked[cbind(seq_along(rows), max.col(-masked, ties.method = "first"))]
+  }
+  sites <- sort(unique(pairs[, 1]))
+  out[sites] <- rowsum(nearest, pairs[, 1], reorder = TRUE)[, 1] / richness[sites]
+  out
 }
 
 decay_stat <- function(comm, coords) {

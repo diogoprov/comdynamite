@@ -54,6 +54,64 @@ test_that("phylogenetic statistics match picante", {
   expect_lt(abs(ours[["ses_mntd"]] - mean(theirs$mntd.obs.z, na.rm = TRUE)), 0.05)
 })
 
+test_that("the vectorised mean_nearest and the stacked null give the values of the loops", {
+  # the implementations before the vectorisation, kept here as the reference
+  nearest_loop <- function(presence, distances) {
+    diag(distances) <- Inf
+    apply(presence, 1, function(site) {
+      members <- which(site > 0)
+      if (length(members) < 2) return(NA_real_)
+      mean(apply(distances[members, members, drop = FALSE], 1, min))
+    })
+  }
+  phylo_loop <- function(comm, tree, n_null) {
+    matched <- check_phylo_comm(comm, tree, allow_empty = TRUE)
+    presence <- (matched$comm > 0) * 1
+    distances <- ape::cophenetic.phylo(matched$tree)[colnames(presence), colnames(presence)]
+    null <- lapply(seq_len(n_null), function(r) {
+      moved <- sample.int(ncol(presence))
+      list(mpd = mean_pairwise(presence, distances[moved, moved]),
+           mntd = nearest_loop(presence, distances[moved, moved]))
+    })
+    effect <- function(observed, statistic) {
+      values <- matrix(vapply(null, `[[`, numeric(nrow(presence)), statistic), nrow(presence))
+      mean_or_na((observed - rowMeans(values)) / apply(values, 1, stats::sd))
+    }
+    c(ses_mpd = effect(mean_pairwise(presence, distances), "mpd"),
+      ses_mntd = effect(nearest_loop(presence, distances), "mntd"))
+  }
+  set.seed(5)
+  big_tree <- ape::rcoal(30)
+  comm <- matrix(rbinom(25 * 30, 1, 0.3), 25,
+                 dimnames = list(paste0("s", 1:25), big_tree$tip.label))
+  comm[1, ] <- 0                 # empty
+  comm[2, ] <- 0
+  comm[2, 3] <- 1                # one species
+  comm[3, ] <- 1                 # every species
+  distances <- ape::cophenetic.phylo(big_tree)[colnames(comm), colnames(comm)]
+  expect_equal(mean_nearest(comm, distances), nearest_loop(comm, distances))
+  # chunks of a few rows, and ties (an ultrametric tree with equal branch lengths)
+  expect_equal(mean_nearest(comm, distances, chunk = 70), nearest_loop(comm, distances))
+  star <- ape::compute.brlen(ape::stree(8, "balanced"), 1)
+  tied <- matrix(rbinom(8 * 8, 1, 0.6), 8, dimnames = list(NULL, star$tip.label))
+  d_tied <- ape::cophenetic.phylo(star)[colnames(tied), colnames(tied)]
+  expect_equal(mean_nearest(tied, d_tied), nearest_loop(tied, d_tied))
+  expect_identical(mean_nearest(comm[1:2, ], distances), c(s1 = NA_real_, s2 = NA_real_))
+  # the site with every species is left out: its null does not vary, and the loop, which
+  # summed in another order, turned rounding errors into an effect size (0 / 0 now, dropped)
+  for (n_null in c(1, 19)) {
+    set.seed(9)
+    new <- phylo_stats(comm[-3, ], big_tree, n_null)
+    set.seed(9)
+    expect_equal(new, phylo_loop(comm[-3, ], big_tree, n_null))
+  }
+  full <- comm[3:4, ]
+  set.seed(9)
+  with_full <- phylo_stats(full, big_tree, 19)
+  set.seed(9)
+  expect_equal(with_full, phylo_stats(full[2, , drop = FALSE], big_tree, 19))
+})
+
 test_that("trait_k is Blomberg's K, as picante gives it", {
   skip_if_not_installed("picante")
   set.seed(3)
