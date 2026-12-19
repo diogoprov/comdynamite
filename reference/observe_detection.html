@@ -91,7 +91,7 @@ carries the same observation error as the data.</p>
 <span>  <span class="va">x</span>,</span>
 <span>  <span class="va">detection</span>,</span>
 <span>  visits <span class="op">=</span> <span class="fl">3</span>,</span>
-<span>  record <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"counts"</span>, <span class="st">"presence"</span><span class="op">)</span>,</span>
+<span>  record <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"counts"</span>, <span class="st">"presence"</span>, <span class="st">"visits"</span><span class="op">)</span>,</span>
 <span>  availability <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  step_availability <span class="op">=</span> <span class="fl">1</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -120,8 +120,9 @@ afterwards rather than giving it 0 visits.</p></dd>
 
 
 <dt id="arg-record">record<a class="anchor" aria-label="anchor" href="#arg-record"></a></dt>
-<dd><p><code>"counts"</code> for the largest count over visits or <code>"presence"</code> for detected at
-least once (1) or not (0).</p></dd>
+<dd><p><code>"counts"</code> for the largest count over visits, <code>"presence"</code> for detected at
+least once (1) or not (0), or <code>"visits"</code> for the largest count and, in addition, the
+count of each visit.</p></dd>
 
 
 <dt id="arg-availability">availability<a class="anchor" aria-label="anchor" href="#arg-availability"></a></dt>
@@ -141,7 +142,11 @@ default, for always available.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An <code><a href="mc_data.html">mc_data()</a></code> object with the recorded <code>comm</code> and <code>series</code>, and the attribute
 <code>detection</code>, a list with <code>detection</code>, <code>visits</code>, <code>record</code>, <code>availability</code> and
-<code>step_availability</code>.</p>
+<code>step_availability</code>. With <code>record = "visits"</code>, it also has <code>comm_visits</code>, an array of
+sites x species x visits, and, when there is a <code>series</code>, <code>series_visits</code>, an array of
+sites x species x recorded steps x visits, with as many visits as the largest number in
+<code>visits</code> and <code>NA</code> for the visits beyond the number of a site at a step. Subsetting with
+<code>[</code> keeps them.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -168,6 +173,11 @@ not feed back into the dynamics, unlike the extinctions of a simulation. With
 <p>With a vector or a matrix of <code>visits</code>, visits are drawn for all sites up to the largest
 number of the step, and those beyond the number of a site are dropped, so the same number
 everywhere gives the run of one whole number.</p>
+<p>With <code>record = "visits"</code>, <code>comm</code> and <code>series</code> are the largest counts, as with <code>"counts"</code>
+and the same for a seed, and the counts of each visit are kept as well, for statistics
+that need them, such as the fraction of visits in which a species recorded at a site was
+detected. <code>step_availability</code> is still drawn once per site, species and step and shared by
+all the visits of the step, which repeated calls with <code>visits = 1</code> would not do.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -210,6 +220,11 @@ replicated counts. <em>Biometrics</em>, 60, 108–115. <a href="https://doi.org/
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>true <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">abundance</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span>, recorded <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">seen</span><span class="op">$</span><span class="va">comm</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     true recorded </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       84       59 </span>
+<span class="r-in"><span><span class="co"># the fraction of visits with a detection, where the species was recorded</span></span></span>
+<span class="r-in"><span><span class="va">seen</span> <span class="op">&lt;-</span> <span class="fu">observe_detection</span><span class="op">(</span><span class="va">sim</span>, detection <span class="op">=</span> <span class="fl">0.1</span>, visits <span class="op">=</span> <span class="fl">3</span>, record <span class="op">=</span> <span class="st">"visits"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">found</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">seen</span><span class="op">$</span><span class="va">comm_visits</span> <span class="op">&gt;</span> <span class="fl">0</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, <span class="va">mean</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">found</span><span class="op">[</span><span class="va">seen</span><span class="op">$</span><span class="va">comm</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">]</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.7916667</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

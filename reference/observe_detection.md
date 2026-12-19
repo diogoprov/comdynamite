@@ -19,7 +19,7 @@ observe_detection(
   x,
   detection,
   visits = 3,
-  record = c("counts", "presence"),
+  record = c("counts", "presence", "visits"),
   availability = 1,
   step_availability = 1
 )
@@ -50,8 +50,9 @@ observe_detection(
 
 - record:
 
-  `"counts"` for the largest count over visits or `"presence"` for
-  detected at least once (1) or not (0).
+  `"counts"` for the largest count over visits, `"presence"` for
+  detected at least once (1) or not (0), or `"visits"` for the largest
+  count and, in addition, the count of each visit.
 
 - availability:
 
@@ -72,7 +73,12 @@ An
 [`mc_data()`](https://provetelab.org/comdynamite/reference/mc_data.md)
 object with the recorded `comm` and `series`, and the attribute
 `detection`, a list with `detection`, `visits`, `record`, `availability`
-and `step_availability`.
+and `step_availability`. With `record = "visits"`, it also has
+`comm_visits`, an array of sites x species x visits, and, when there is
+a `series`, `series_visits`, an array of sites x species x recorded
+steps x visits, with as many visits as the largest number in `visits`
+and `NA` for the visits beyond the number of a site at a step.
+Subsetting with `[` keeps them.
 
 ## Details
 
@@ -106,6 +112,14 @@ With a vector or a matrix of `visits`, visits are drawn for all sites up
 to the largest number of the step, and those beyond the number of a site
 are dropped, so the same number everywhere gives the run of one whole
 number.
+
+With `record = "visits"`, `comm` and `series` are the largest counts, as
+with `"counts"` and the same for a seed, and the counts of each visit
+are kept as well, for statistics that need them, such as the fraction of
+visits in which a species recorded at a site was detected.
+`step_availability` is still drawn once per site, species and step and
+shared by all the visits of the step, which repeated calls with
+`visits = 1` would not do.
 
 ## References
 
@@ -155,4 +169,9 @@ seen <- observe_detection(sim, detection = 0.1, visits = 3)
 c(true = sum(sim$abundance > 0), recorded = sum(seen$comm > 0))
 #>     true recorded 
 #>       84       59 
+# the fraction of visits with a detection, where the species was recorded
+seen <- observe_detection(sim, detection = 0.1, visits = 3, record = "visits")
+found <- apply(seen$comm_visits > 0, 1:2, mean)
+mean(found[seen$comm > 0])
+#> [1] 0.7916667
 ```
