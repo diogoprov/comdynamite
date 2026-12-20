@@ -1261,6 +1261,17 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    versão de desenvolvimento (some na 1.0.0) e a do pandoc, só local. Faltam `rhub` e
    `win-builder` (enviam ao e-mail do mantenedor: na hora da submissão), e os itens (a), (b),
    (f) e (g).
+2zzx. **`dispersal_lineages()`: E1, E2 e E5, e recusa de `evolution`, em 2026-12-20** (pedido do
+   usuário, item (a) do levantamento da 1.0.0; subagente Fable). Os quatro motores param quando
+   `evolution` vem com linhagens (antes rodava em silêncio, cada linhagem evoluindo seu ótimo;
+   decisão de projeto: as linhagens de uma espécie compartilham o traço), por um atributo
+   `"dispersal_lineages"` em `dispersal`, `alpha` e `traits`. A árvore de `traits` é refeita
+   com as linhagens como politomia de ramos de comprimento zero. Novos erros: nomes de
+   linhagens que colidem, `traits` com nomes de linha errados, `alpha` com NA ou negativo.
+   Help com equações, intervalos, pressupostos, limites e Conventions; DOI de McPeek et al.
+   (2024) conferido. `validation_mcpeek2024.R` refeito em memória: resultados idênticos. O E3
+   fica pendente das combinações de seleção de habitat e loteria, que entram com o E3 de
+   `trophic_control()`; a avaliação no artigo das funções experimentais fica para então.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.

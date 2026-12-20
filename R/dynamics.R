@@ -232,7 +232,9 @@
 #'   all its populations, as before. With a niche of several axes, one trait evolves per axis,
 #'   with covariance matrices \eqn{G}{G} and \eqn{E}{E} (see the section Several traits of
 #'   [evolution_control()] and [genetic_matrices()]); a correlation between the axes of the
-#'   niche ([niche_correlation()]) enters growth and selection.
+#'   niche ([niche_correlation()]) enters growth and selection. It stops with species that are
+#'   lineages from [dispersal_lineages()]: each lineage would evolve its own optimum, and the
+#'   lineages of a species must share it.
 #' @return An `mc_sim` object: a list with `abundance` (sites x species matrix
 #'   at the last step), `history` (sites x species x recorded steps array, or
 #'   `NULL`), and the `landscape`, `traits`, `alpha`, `dispersal`, `extirpation` and `pool`
@@ -329,6 +331,7 @@ simulate_metacommunity <- function(landscape, traits, alpha, dispersal = 0.01,
   immigration <- match.arg(immigration)
   recruitment <- match.arg(recruitment)
   dispersal_rule <- match.arg(dispersal_rule)
+  check_lineages_evolution(evolution, "simulate_metacommunity", traits, alpha, dispersal)
   inp <- mc_sim_inputs(landscape, traits, alpha, env, env_time, evolution, n_steps)
   # an environmental cue of germination scales growth by the maximum rate of each species
   dormancy_in <- dormancy
@@ -559,6 +562,7 @@ mc_dynamics <- function(r, alpha, dispersal, n_steps = 1000,
                         disperser_survival = 1) {
   # the state lives in this frame; the preparation, each step and the end are evaluated in it, so
   # that simulate_evolving_metacommunity() can run the same steps and change species in between
+  check_lineages_evolution(evolution, "mc_dynamics", alpha, dispersal)
   mc_setup(environment())
   for (step in seq_len(n_steps)) mc_step(environment(), step)
   mc_finish(environment())
