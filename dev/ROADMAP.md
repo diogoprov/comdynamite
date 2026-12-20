@@ -2790,6 +2790,30 @@ Objetivo: API estável e pacote no CRAN.
 
 **Concluído quando:** o pacote estiver aceito no CRAN.
 
+**Levantamento de 2026-12-20 (pedido do usuário): o que falta para a 1.0.0 e o CRAN.**
+Situação: versão 0.18.0.9000, 151 funções exportadas, nenhuma issue aberta, R CMD check limpo
+nas cinco plataformas do CI (passo de check de cerca de 15 minutos no GitHub Actions, com
+testes e vignettes). Pré-requisitos da linha "v1.0.0 (CRAN)" acima: bloco A fechado (0.10.0);
+blocos I, K e L fechados; ainda abertos o bloco J (artigo-vitrine, combinado antes da 1.0.0) e
+a Fase 4 do bloco B (só `data-raw`, não muda a API, pode ir depois). O que falta, por ordem:
+(a) as cinco funções experimentais: `dormancy_control()` (E3 fase 2 em andamento em 2026-12-20;
+depois E4, replicação de Wisnoski & Shoemaker com W4 explicado e W5 trocado, e E6),
+`trophic_control()`, `trophic_levels()`/`trophic_stats()`, `adaptive_dynamics()` e
+`dispersal_lineages()`, ainda sem avaliação. Decisão: na 1.0.0, ou cada uma sai do rótulo, ou
+continua exportada como experimental, com o rótulo e o aviso de que a API pode mudar (o CRAN
+aceita); a segunda opção não bloqueia o CRAN. (b) Decidir o nome final de
+`simulate_evolving_metacommunity()` (recomendado manter) e congelar a API: as 7 renomeações com
+`.Deprecated()` saem na 1.0.0, como prometido em CONTRIBUTING. (c) DESCRIPTION: tirar `Remotes`;
+`treeshapesim` e `cmdstanr` não estão no CRAN e ficam em `Suggests` com
+`Additional_repositories` (r-universe), usados só com `requireNamespace()`; conferir que testes,
+exemplos e vignettes passam sem eles (`_R_CHECK_FORCE_SUGGESTS_=false`). (d) Tempo: o CRAN pede
+check de cerca de 10 minutos; medir testes, exemplos e as três vignettes do pacote, e mover o que
+for lento para `skip_on_cran()` ou para os artigos (hoje só um `skip_on_cran()`). (e)
+`cran-comments.md`, `R CMD check --as-cran` local, `rhub` e `win-builder`. (f) Bloco J. (g)
+Submissão e tag `v1.0.0`. Estimativa: (b) a (e) e (g) são cerca de uma semana de trabalho; (a)
+depende de quantas funções saem do rótulo (cada uma é uma rodada de critérios, como a da
+`dormancy_control()`); (f) é um artigo longo.
+
 ## Pendências e decisões
 
 - **Ordenação PCPS na vignette `whole-tree`.** Pedido em 2026-11-08: além de PCPS 1 contra o
