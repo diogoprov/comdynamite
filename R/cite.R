@@ -91,6 +91,14 @@ method_papers <- list(
     title = paste("General relationships between consumer dispersal, resource dispersal and",
                   "metacommunity diversity"),
     journal = "Ecology Letters", volume = "17", pages = "175--184", doi = "10.1111/ele.12214"),
+  templeton1979 = list(
+    authors = c("Templeton, A. R.", "Levin, D. A."), year = 1979,
+    title = "Evolutionary consequences of seed pools", journal = "The American Naturalist",
+    volume = "114", pages = "232--249", doi = "10.1086/283471"),
+  hairston1988 = list(
+    authors = c("Hairston, N. G., Jr.", "De Stasio, B. T., Jr."), year = 1988,
+    title = "Rate of evolution slowed by a dormant propagule pool", journal = "Nature",
+    volume = "336", pages = "239--242", doi = "10.1038/336239a0"),
   wisnoski2019 = list(
     authors = c("Wisnoski, N. I.", "Leibold, M. A.", "Lennon, J. T."), year = 2019,
     title = "Dormancy in metacommunities", journal = "The American Naturalist",
@@ -264,7 +272,8 @@ method_functions <- list(
   trait_flex = "leps2011",
   trait_change = c("ellner2011", "hairston2005", "price1970", "leps2011"),
   trophic_control = c("haegeman2014", "beddington1975", "deangelis1975"),
-  dormancy_control = c("wisnoski2022", "wisnoski2019", "chesson1994", "chesson2000"),
+  dormancy_control = c("wisnoski2022", "wisnoski2019", "chesson1994", "chesson2000",
+                       "templeton1979", "hairston1988"),
   storage_effect = c("chesson1994", "chesson2000", "ellner2016"),
   adaptive_dynamics = c("geritz1998", "guariento2026"),
   wright = "richardson2014",

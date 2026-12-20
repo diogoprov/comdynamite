@@ -170,7 +170,9 @@ trait (\code{trait_attack}). Not yet available with a lottery.}
 
 \item{dormancy}{Optional settings from \code{\link[=dormancy_control]{dormancy_control()}} for a local bank of dormant
 individuals in each population (experimental). Not available with a lottery, by design
-(see \code{\link[=dormancy_control]{dormancy_control()}}), and not yet available with \code{evolution}.}
+(see \code{\link[=dormancy_control]{dormancy_control()}}). With \code{evolution}, the bank keeps its own genetic mean of the
+optimum, for one trait with a fixed genetic variance (without \code{mutation_var}, \code{loci},
+several traits or \code{immigrant_selection}, which are not yet available with a bank).}
 
 \item{dispersal_rule}{How the emigrants of a species settle: \code{"passive"} (the default),
 in the sites they reach, or \code{"habitat_selection"}, after McPeek et al. (2024): the

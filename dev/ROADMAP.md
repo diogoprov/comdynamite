@@ -1194,6 +1194,19 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    imigração multinomial, distúrbio, extirpação, `dispersal_time`, `dispersal_site`,
    `disperser_survival`, `env_time`, `pool_from`, trophic estocástico e Ricker. Falta só
    `evolution` (E3b, fase 1 com critérios V1–V6 a fixar).
+2zzr. **E3 de `dormancy_control()`, parte b (fase 1): banco com evolução, feito em
+   2026-12-19** (pedido do usuário). Critérios V1–V6 fixados e commitados antes de implementar
+   (f864bd90), em `data-raw/validation_dormancy_evolution.R`; implementação por subagente Fable.
+   O banco guarda a própria média genética; no início do passo ativos e dormentes juntam pela
+   média ponderada, a divisão passa a média às duas partes (sem drift da divisão); só os ativos
+   sofrem seleção, drift e fluxo gênico. Todos passam: V1 g = 1 idêntico a sem banco; V2 motor =
+   recursão (médias 6e-14, totais 2e-15); V3 tempo até metade da defasagem 18 passos sem banco,
+   49 com g = 0,3, 96 com g = 0,1 (Templeton & Levin 1979; Hairston & De Stasio 1988); V4
+   população só com banco volta com a média do banco (53,33), não do pool (50,38); V5 recusas
+   nomeadas; V6 ajuda, NEWS, testes, CITATION. Escolhas: drift desligado em V2–V4 (`ne_ratio =
+   Inf`, `founder = FALSE`); V2 em dois sítios desacoplados (landscape_implicit exige 2); V3 com
+   300 passos de burn-in no ótimo inicial. Fase 2 pendente: variância dinâmica, loci, vários
+   traços, `immigrant_selection`; habitat_selection com evolução segue recusado.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.
