@@ -1224,6 +1224,17 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    em `mc_dynamics()`) e limitações de outras funções (habitat_selection com evolução;
    `trophic_control()` com vários traços, loci, `immigrant_selection`, `variance_selection`).
    Faltam E4 (Wisnoski: W4 e W5) e E6.
+2zzt. **E4 de `dormancy_control()`: rodada 2 da replicação de Wisnoski & Shoemaker (2022),
+   feita em 2026-12-20** (pedido do usuário). Lido o código deles (metacom-seedbank, só leitura):
+   além da sobrevivência s(1−g), ótimos igualmente espaçados, abundâncias iniciais Poisson(0,5)+1
+   e semeadura também no banco (não possível no nosso motor). Critérios W4′ e W5′ fixados antes
+   (772cbf9c), 10 paisagens novas, 20 taxas, g 0,1/0,2/0,3/0,5/1, s 0,5/0,99, duas convenções.
+   W4′ passa (convenção do artigo: −3,9 espécies em 10⁻⁵, +20,5 em d ≥ 10⁻²; a falha da rodada 1
+   veio do limite 10⁻⁴); W5′(b) passa; W5′(a) falha com s do artigo (g 0,2: gama zero em 1 de 10
+   paisagens) e passa com s(1−g) do código (10 de 10). O usuário contou o E4 como cumprido em
+   2026-12-20, com a falha explicada pela convenção (E5). Registrado no apêndice técnico
+   (`#wisnoski2022`) e na tabela de replicação. Começa o período do E6: cumprido se a interface
+   não mudar até a minor seguinte à 0.19.0.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.
@@ -2813,8 +2824,8 @@ nas cinco plataformas do CI (passo de check de cerca de 15 minutos no GitHub Act
 testes e vignettes). Pré-requisitos da linha "v1.0.0 (CRAN)" acima: bloco A fechado (0.10.0);
 blocos I, K e L fechados; ainda abertos o bloco J (artigo-vitrine, combinado antes da 1.0.0) e
 a Fase 4 do bloco B (só `data-raw`, não muda a API, pode ir depois). O que falta, por ordem:
-(a) as cinco funções experimentais: `dormancy_control()` (E3 fase 2 em andamento em 2026-12-20;
-depois E4, replicação de Wisnoski & Shoemaker com W4 explicado e W5 trocado, e E6),
+(a) as cinco funções experimentais: `dormancy_control()` (E3 e E4 cumpridos em 2026-12-20; E6 em espera até a minor seguinte à
+0.19.0),
 `trophic_control()`, `trophic_levels()`/`trophic_stats()`, `adaptive_dynamics()` e
 `dispersal_lineages()`, ainda sem avaliação. Decisão: na 1.0.0, ou cada uma sai do rótulo, ou
 continua exportada como experimental, com o rótulo e o aviso de que a API pode mudar (o CRAN
