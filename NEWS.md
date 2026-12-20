@@ -6,6 +6,11 @@
   gradient with interference, and a test compares it with the derivative of the growth rate
   of a mutant written by hand. No registered result used this combination.
 
+- `Remotes` is gone from DESCRIPTION, as CRAN requires: `treeshapesim` and `cmdstanr` stay in
+  `Suggests` and install from r-universe through `Additional_repositories`. Every example and
+  test that uses `treeshapesim` now runs only when it is installed, so the package checks
+  without it.
+
 # comdynamite 0.19.0
 
 - The replication of Wisnoski & Shoemaker (2022) is registered in the technical appendix of

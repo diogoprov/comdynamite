@@ -12,3 +12,5 @@
 ^paper$
 ^\.lintr$
 ^\.git$
+^\.claude$
+^cran-comments\.md$

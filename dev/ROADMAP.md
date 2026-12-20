@@ -1245,6 +1245,22 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    2026-12-20, com a falha explicada pela convenção (E5). Registrado no apêndice técnico
    (`#wisnoski2022`) e na tabela de replicação. Começa o período do E6: cumprido se a interface
    não mudar até a minor seguinte à 0.19.0.
+2zzu. **Bloqueadores técnicos do CRAN, itens (c) a (e) do levantamento da 1.0.0, feitos em
+   2026-12-20** (pedido do usuário). (c) `Remotes` saiu do DESCRIPTION; `treeshapesim` e
+   `cmdstanr` ficam em `Suggests` com `Additional_repositories` (os dois publicados no
+   r-universe, conferido), e os workflows do CI passam a buscá-los com `extra-repositories` do
+   `setup-r`. Dois exemplos sem guarda (`evolution_control()`, `paint_regimes()`) passaram a
+   `@examplesIf`, e seis arquivos de teste ganharam `skip_if_not_installed("treeshapesim")`
+   antes de cada uso. `.Rbuildignore` ganhou `^\.claude$` (o build local levava as worktrees:
+   1,2 GB) e `^cran-comments\.md$`. (d) `R CMD check --as-cran` local, R 4.6.2: com todos os
+   Suggests, 7,5 min (testes 170 s, exemplos 47 s, 138 s com `--run-donttest`; o exemplo mais
+   lento é `plot_node_test()`, 70 s, em `\donttest`); sem `treeshapesim` e `cmdstanr`, 6 min,
+   0 erros e 0 avisos (97 testes pulados). Abaixo dos 10 minutos, então nenhum teste foi movido
+   para `skip_on_cran()`. (e) `cran-comments.md` escrito. As NOTEs: submissão nova (com os dois
+   Suggests fora do CRAN, disponíveis pelo `Additional_repositories`), "large components" da
+   versão de desenvolvimento (some na 1.0.0) e a do pandoc, só local. Faltam `rhub` e
+   `win-builder` (enviam ao e-mail do mantenedor: na hora da submissão), e os itens (a), (b),
+   (f) e (g).
 2zzv. **Erro no gradiente de seleção de `trophic_control()` com `trait_attack` e
    `interference`, corrigido em 2026-12-20** (achado pela auditoria E1–E5 das funções
    experimentais, pedido do usuário). O ganho é c·I/(1 + c·B + qN); sua derivada em c é
@@ -2860,6 +2876,7 @@ for lento para `skip_on_cran()` ou para os artigos (hoje só um `skip_on_cran()`
 Submissão e tag `v1.0.0`. Estimativa: (b) a (e) e (g) são cerca de uma semana de trabalho; (a)
 depende de quantas funções saem do rótulo (cada uma é uma rodada de critérios, como a da
 `dormancy_control()`); (f) é um artigo longo.
+Em 2026-12-20, (c), (d) e (e) feitos, salvo `rhub` e `win-builder` (2zzu).
 
 ## Pendências e decisões
 

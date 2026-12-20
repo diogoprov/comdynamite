@@ -9,6 +9,7 @@ toy <- data.frame(site = c("A", "A", "B", "B", "B", "C"),
 
 tg_sim <- function(seed = 1, n_tips = 20, n_sites = 15, lambda = 1) {
   set.seed(seed)
+  skip_if_not_installed("treeshapesim")
   tree <- treeshapesim::sim_tree_shape(n_tips)
   sim <- simulate_metacommunity(landscape_implicit(n_sites), species_traits(tree, lambda = lambda),
                                 competition_matrix(tree, "none"), n_steps = 100,

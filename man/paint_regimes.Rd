@@ -28,9 +28,11 @@ node in \code{nodes} take a new regime (\code{"1"}, \code{"2"}, ...). Nodes are 
 order, so a later node nested in an earlier one overrides it.
 }
 \examples{
+\dontshow{if (requireNamespace("treeshapesim", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 set.seed(1)
 tr <- treeshapesim::sim_tree_shape(8)
 table(paint_regimes(tr, nodes = 10))
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 Other species traits:

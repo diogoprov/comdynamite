@@ -8,6 +8,7 @@ test_that("clade_regimes takes node numbers", {
 
 test_that("random_regimes keeps the regimes and the sizes of the clades", {
   set.seed(16)
+  skip_if_not_installed("treeshapesim")
   tree <- treeshapesim::sim_tree_shape(50)
   size <- damocles_subtree_size(tree)
   expect_identical(size[tree$edge[, 2] <= ape::Ntip(tree)], rep(1, ape::Ntip(tree)))
@@ -41,6 +42,7 @@ test_that("random_regimes keeps the regimes and the sizes of the clades", {
 
 test_that("damocles_samples fits each configuration and summarises them", {
   set.seed(17)
+  skip_if_not_installed("treeshapesim")
   tree <- treeshapesim::sim_tree_shape(30)
   crown <- ape::Ntip(tree) + 2
   reg <- clade_regimes(tree, list(A = crown))
@@ -76,6 +78,7 @@ test_that("damocles_samples fits each configuration and summarises them", {
 
 test_that("damocles_samples integrates the likelihood over configurations", {
   set.seed(21)
+  skip_if_not_installed("treeshapesim")
   tree <- treeshapesim::sim_tree_shape(30)
   x <- exp(stats::rnorm(nrow(tree$edge), 0, 0.5))
   comm <- simulate_damocles(tree, 2 * x / exp(mean(log(x))), 1, n = 4)
@@ -119,6 +122,7 @@ test_that("damocles_samples integrates the likelihood over configurations", {
 
 test_that("damocles_partition_test compares a partition with random ones", {
   set.seed(18)
+  skip_if_not_installed("treeshapesim")
   tree <- treeshapesim::sim_tree_shape(30)
   reg <- clade_regimes(tree, list(A = ape::Ntip(tree) + 2))
   comm <- simulate_damocles(tree, ifelse(reg == "A", 3, 0.5), 1, n = 5)
@@ -149,6 +153,7 @@ test_that("damocles_partition_test compares a partition with random ones", {
 
 test_that("damocles_partition_test runs a parametric bootstrap under constant rates", {
   set.seed(18)
+  skip_if_not_installed("treeshapesim")
   tree <- treeshapesim::sim_tree_shape(30)
   reg <- clade_regimes(tree, list(A = ape::Ntip(tree) + 2))
   comm <- simulate_damocles(tree, ifelse(reg == "A", 3, 0.5), 1, n = 5)
@@ -171,6 +176,7 @@ test_that("damocles_partition_test runs a parametric bootstrap under constant ra
 
 test_that("bootstrap fits that fail are left out", {
   set.seed(18)
+  skip_if_not_installed("treeshapesim")
   tree <- treeshapesim::sim_tree_shape(30)
   reg <- clade_regimes(tree, list(A = ape::Ntip(tree) + 2))
   comm <- simulate_damocles(tree, ifelse(reg == "A", 3, 0.5), 1, n = 5)
