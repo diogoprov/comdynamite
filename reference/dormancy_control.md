@@ -216,11 +216,8 @@ response to an abrupt change of the optimum is slower with a bank and
 with lower germination (`data-raw/validation_dormancy_evolution.R`); so
 do the variances, the linkage disequilibrium and the vectors of means of
 several traits, and with loci the same slower response is found
-(`data-raw/validation_dormancy_evolution_2.R`). `trophic` does not yet
-work with several traits, `loci`, `immigrant_selection` or
-`variance_selection` in `evolution`, with or without a bank (see
-[`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md)),
-and habitat selection does not yet work with `evolution`.
+(`data-raw/validation_dormancy_evolution_2.R`). Habitat selection does
+not yet work with `evolution`, with or without a bank.
 
 ## References
 

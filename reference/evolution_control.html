@@ -175,8 +175,9 @@ gives less divergence than <code><a href="simulate_individuals.html">simulate_in
 distinct for several generations and gene flow raises the genetic variance within sites
 above <code>genetic_var</code>; neither more classes nor a larger variance alone closes the gap
 (<code>data-raw/validation_two_class_weak.R</code>). With <code>steps_per_generation</code> above 1 the
-fitness weights of the classes apply in full at every step. Not available with <code>loci</code>, <code>trophic</code>,
-<code><a href="simulate_evolving_metacommunity.html">simulate_evolving_metacommunity()</a></code> or <code><a href="simulate_individuals.html">simulate_individuals()</a></code>.</p></dd>
+fitness weights of the classes apply in full at every step. With <code>trophic</code>, the classes
+also differ in their trophic fitness and response (see <code><a href="trophic_control.html">trophic_control()</a></code>). Not
+available with <code>loci</code>, <code><a href="simulate_evolving_metacommunity.html">simulate_evolving_metacommunity()</a></code> or <code><a href="simulate_individuals.html">simulate_individuals()</a></code>.</p></dd>
 
 
 <dt id="arg-mutation-var">mutation_var<a class="anchor" aria-label="anchor" href="#arg-mutation-var"></a></dt>
@@ -319,6 +320,12 @@ response to selection: the genetic mean and, with the options below that have th
 genetic variance (<code>mutation_var</code>), the linkage disequilibrium
 (<code>variance_selection = "sexual"</code>), the allele frequencies (<code>loci</code>) or the vector of means
 (several traits). With <code>immigrant_selection = "two_class"</code> the bank counts as residents.</p>
+<p>With consumers (<code>trophic</code>, experimental; see <code><a href="trophic_control.html">trophic_control()</a></code>), the environment does
+not select the consumers, whatever the option below, and the attack rates can depend on
+the evolving traits (<code>trait_attack</code>): trophic selection then changes the means, of one
+trait or several, and the allele frequencies of <code>loci</code>, but not the genetic variance of
+<code>variance_selection</code>, and it does not filter the immigrants of
+<code>immigrant_selection = TRUE</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="several-traits">Several traits<a class="anchor" aria-label="anchor" href="#several-traits"></a></h2>

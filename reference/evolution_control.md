@@ -131,7 +131,10 @@ evolution_control(
   above `genetic_var`; neither more classes nor a larger variance alone
   closes the gap (`data-raw/validation_two_class_weak.R`). With
   `steps_per_generation` above 1 the fitness weights of the classes
-  apply in full at every step. Not available with `loci`, `trophic`,
+  apply in full at every step. With `trophic`, the classes also differ
+  in their trophic fitness and response (see
+  [`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md)).
+  Not available with `loci`,
   [`simulate_evolving_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_evolving_metacommunity.md)
   or
   [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md).
@@ -319,6 +322,15 @@ and, with the options below that have them, the genetic variance
 (`variance_selection = "sexual"`), the allele frequencies (`loci`) or
 the vector of means (several traits). With
 `immigrant_selection = "two_class"` the bank counts as residents.
+
+With consumers (`trophic`, experimental; see
+[`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md)),
+the environment does not select the consumers, whatever the option
+below, and the attack rates can depend on the evolving traits
+(`trait_attack`): trophic selection then changes the means, of one trait
+or several, and the allele frequencies of `loci`, but not the genetic
+variance of `variance_selection`, and it does not filter the immigrants
+of `immigrant_selection = TRUE`.
 
 ## Several traits
 

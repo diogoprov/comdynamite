@@ -138,8 +138,14 @@ trophic_control(
   that return multipliers, 0 or more, of the attack rates of the species
   on its prey and of its consumers on it, and optionally `range`, the
   two limits of the trait (0 and 1 by default). The functions take a
-  vector of traits and return one value for each. Needs `evolution`; see
-  the section on rates that depend on an evolving trait.
+  vector of traits and return one value for each. With several traits in
+  `evolution`, an optional `trait` gives the trait that the functions
+  read: the name or the number of one axis of the niche (the first by
+  default), or one for each function, as in
+  `trait = c(consumption = "forage", vulnerability = "defence")`;
+  `range` may then be a list with the limits of each, named in the same
+  way. Needs `evolution`; see the section on rates that depend on an
+  evolving trait.
 
 - interference:
 
@@ -162,19 +168,19 @@ A list of class `trophic_control` with the settings.
 ## Rates that depend on an evolving trait
 
 **Experimental.** With `evolution` (from
-[`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md),
-one trait), `trait_attack` makes the attack rates depend on the trait of
-each population, so that the trait evolves through consumption. For a
-species \\i\\ with trait \\x_i\\ in a site, the attack rates of that
-site become \$\$a\_{ij}\\ c_i(x_i)\\ v_j(x_j),\$\$ where \\c_i\\
-(`consumption`) multiplies the rates at which the species eats and
-\\v_j\\ (`vulnerability`) those at which it is eaten; both are 1 for
-species without them. The trait is the phenotype of `evolution` (the
-genetic mean plus the plastic part, if any), kept inside `range`, and
-the optimum of the species in `traits` is the trait of the regional pool
-and of the populations at the start. The rates are those of the mean
-trait of each population: the variance among individuals within a
-population does not enter them.
+[`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md)),
+`trait_attack` makes the attack rates depend on the trait of each
+population, so that the trait evolves through consumption. For a species
+\\i\\ with trait \\x_i\\ in a site, the attack rates of that site become
+\$\$a\_{ij}\\ c_i(x_i)\\ v_j(x_j),\$\$ where \\c_i\\ (`consumption`)
+multiplies the rates at which the species eats and \\v_j\\
+(`vulnerability`) those at which it is eaten; both are 1 for species
+without them. The trait is the phenotype of `evolution` (the genetic
+mean plus the plastic part, if any), kept inside `range`, and the
+optimum of the species in `traits` is the trait of the regional pool and
+of the populations at the start. The rates are those of the mean trait
+of each population: the variance among individuals within a population
+does not enter them.
 
 Selection follows the gradient of the per capita growth rate \\w_i\\ of
 an individual with respect to its own trait, at the mean of its
@@ -197,12 +203,74 @@ variance (`mutation_var`) act as in
 
 With `trophic`, consumers are not selected toward the environment, since
 their growth does not depend on it: without `trait_attack` their trait
-changes by drift and gene flow alone. Basal species are selected toward
-the environment as without `trophic`, and also through their
-`vulnerability`, if they have one. Several traits, `loci`,
-`immigrant_selection` and `variance_selection` are not yet available
-with `trophic`. For a run without random draws, use
-`deterministic = TRUE` with `ne_ratio = Inf` and `founder = FALSE`.
+changes by drift and gene flow alone (and by mutation, with `loci`).
+This holds for every option of
+[`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md):
+the environment does not change the mean, the genetic variance, the
+allele frequencies, the fitness of immigrants or the weights of the
+classes of a consumer. Basal species are selected toward the environment
+as without `trophic`, and also through their `vulnerability`, if they
+have one. For a run without random draws, use `deterministic = TRUE`
+with `ne_ratio = Inf` and `founder = FALSE`.
+
+The other options of
+[`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md)
+work with `trophic` as follows.
+
+- **Several traits.** Each element of `trait_attack` may name the trait
+  that each multiplier reads (`trait`), so that consumption and
+  vulnerability can depend on two traits and trade off through their
+  genetic covariance. The gradient \\\beta\\ is then a vector with each
+  of the two terms above on its trait (0 on the traits that no
+  multiplier reads), and the response is that of Lande (1979),
+  \$\$\Delta \bar z = G \beta \\ \Delta t,\$\$ added to the response to
+  the environment of basal species. Traits that are not read change
+  through their genetic covariances with those that are. Only the traits
+  that are read are kept inside their `range`.
+
+- **`loci`.** Since the rates are those of the mean trait, the mean
+  fitness is \\\ln \bar W = w(\bar x) \Delta t\\, and the formula of
+  Wright (1937) gives, for a locus with effect \\a\\ and frequency
+  \\p_l\\, \$\$\Delta p_l = p_l (1 - p_l)\\ a\\ \frac{\partial
+  w}{\partial x}\\ \Delta t,\$\$ added to the change by the environment
+  in basal species. Summed over loci, the mean changes by \\G\\ \partial
+  w / \partial x\\ \Delta t\\ with \\G = 2 a^2 \sum_l p_l (1 - p_l)\\.
+  The genetic mean cannot be kept inside `range` without distorting the
+  frequencies, so `range` must contain every mean that the loci can
+  give, from `origin` to `origin + 2 * effect * n`.
+
+- **`variance_selection`.** Trophic selection is directional only: the
+  genetic variance and, with `"sexual"`, the linkage disequilibrium
+  respond to the environment (in basal species), to mutation and to
+  drift, and never to the trophic gradient. The curvature of \\w\\ is
+  left out because the demography ignores the variance among individuals
+  too, so that selection and growth come from the same function.
+
+- **`immigrant_selection = TRUE`.** The filter on arrival is the
+  Gaussian fitness of the niche: trophic fitness does not filter
+  immigrants, and consumers pass unfiltered. Consumption acts on the
+  immigrants in the next step, as part of their population. With
+  `deterministic = TRUE`, the immigrants are the expected numbers after
+  the filter.
+
+- **`immigrant_selection = "two_class"`.** Each class (residents,
+  immigrants) with trait \\x\\ has its own trophic growth rate and
+  gradient, against the background set by the mean phenotypes of the
+  populations, i.e. the sums of the equation above, \\I = \sum_j e\_{ij}
+  a\_{ij} v_j N_j\\, \\H = \sum_l a\_{il} h\_{il} v_l N_l\\ and \\Q\\,
+  the sum over its consumers: \$\$w(x) = \frac{c(x)\\ I}{1 + c(x)\\ H +
+  q N} - v(x)\\ Q, \qquad \beta(x) = \frac{c'(x)\\ I\\ (1 + q N)}{(1 +
+  c(x)\\ H + q N)^2} - v'(x)\\ Q.\$\$ The weight of a class is its
+  number times its Gaussian fitness in the site (1 for consumers) times
+  \\\exp(w(x) \Delta t)\\, and the mean of the offspring is the weighted
+  mean of the classes, each shifted by its response to the environment
+  and by \\G \beta(x) \Delta t\\. The attack rates of the population
+  stay those of its merged mean, an approximation: the classes differ
+  within a population, and the variance within populations does not
+  enter the rates.
+
+These combinations follow recursions written apart from the engine
+(`data-raw/validation_trophic_e3.R`).
 
 The example of Guariento et al. (2026) is a prey that allocates \\x\\
 between competition and defence: it eats the resource at the rate \\g
@@ -240,6 +308,11 @@ Lande, R. (1976). Natural selection and random genetic drift in
 phenotypic evolution. *Evolution*, 30, 314–334.
 [doi:10.1111/j.1558-5646.1976.tb00911.x](https://doi.org/10.1111/j.1558-5646.1976.tb00911.x)
 
+Lande, R. (1979). Quantitative genetic analysis of multivariate
+evolution, applied to brain:body size allometry. *Evolution*, 33,
+402–416.
+[doi:10.1111/j.1558-5646.1979.tb04694.x](https://doi.org/10.1111/j.1558-5646.1979.tb04694.x)
+
 McPeek, M. A. (2017). *Evolutionary Community Ecology*. Princeton
 University Press.
 [doi:10.23943/princeton/9780691088778.001.0001](https://doi.org/10.23943/princeton/9780691088778.001.0001)
@@ -249,6 +322,10 @@ evolution of passive dispersal versus habitat selection have differing
 emergent consequences in metacommunities. *Philosophical Transactions of
 the Royal Society B*, 379, 20230126.
 [doi:10.1098/rstb.2023.0126](https://doi.org/10.1098/rstb.2023.0126)
+
+Wright, S. (1937). The distribution of gene frequencies in populations.
+*Proceedings of the National Academy of Sciences*, 23, 307–320.
+[doi:10.1073/pnas.23.6.307](https://doi.org/10.1073/pnas.23.6.307)
 
 ## See also
 
