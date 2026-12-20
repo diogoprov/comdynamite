@@ -57,7 +57,8 @@ value between 0 and 1 (0, the default, for none), or a matrix of sites x steps, 
 \item{evolution}{Genetic settings from \code{\link[=evolution_control]{evolution_control()}}: \code{genetic_var}, \code{env_var},
 \code{plasticity}, \code{mutation_var} and \code{loci} are used (see the sections Inheritance,
 Plasticity and Several traits). \code{NULL} (the default) is
-\code{evolution_control(genetic_var = 0)}: no genetic or environmental variance.}
+\code{evolution_control(genetic_var = 0)}: no genetic or environmental variance. It stops
+with lineages from \code{\link[=dispersal_lineages]{dispersal_lineages()}}, which must share the trait of their species.}
 
 \item{control}{Settings of the individuals and of their life cycle, from
 \code{\link[=individual_control]{individual_control()}}.}

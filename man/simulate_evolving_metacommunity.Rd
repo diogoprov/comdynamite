@@ -44,7 +44,8 @@ table).}
 \item{speciation}{Settings from \code{\link[=speciation_control]{speciation_control()}}.}
 
 \item{evolution}{Settings from \code{\link[=evolution_control]{evolution_control()}}; \code{NULL} keeps the optimum of each
-species fixed (\code{genetic_var = 0}), which rules out ecological speciation.}
+species fixed (\code{genetic_var = 0}), which rules out ecological speciation. It stops with
+lineages from \code{\link[=dispersal_lineages]{dispersal_lineages()}}, which must share the trait of their species.}
 
 \item{dispersal}{Emigration probability, between 0 and 1: one value or one per species.}
 

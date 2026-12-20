@@ -6,6 +6,16 @@
   gradient with interference, and a test compares it with the derivative of the growth rate
   of a mutant written by hand. No registered result used this combination.
 
+- `dispersal_lineages()` (experimental): the engines (`simulate_metacommunity()`,
+  `mc_dynamics()`, `simulate_individuals()` and `simulate_evolving_metacommunity()`) now stop
+  when `evolution` is given with lineages, which used to run silently with each lineage
+  evolving its own optimum; this is a design decision, since the lineages of a species must
+  share its trait. A tree in `traits` is rebuilt with the lineages of each species as a
+  polytomy of zero-length branches, and the attribute `nodes` is dropped. New input errors:
+  propensities whose lineage names collide, `traits` with row names that are not those of the
+  species, and `alpha` with `NA` or negative values. The help page gains the equations, the
+  ranges of the arguments, the assumptions, the limits and a section on conventions.
+
 - `trophic_levels()` and `trophic_stats()` (experimental) meet criteria E1 to E5 of the article
   on experimental functions. `trophic_levels()` now refuses attack rates given directly that
   are negative or not finite, that have a positive diagonal (as `trophic_control()` does) or

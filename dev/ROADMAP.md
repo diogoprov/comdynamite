@@ -1270,6 +1270,17 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    gradiente com a diferença central da taxa de crescimento de um mutante escrita à mão (falha
    com o código antigo nos dois casos com interferência). Nenhum script de `data-raw` nem
    artigo usa `trait_attack` com `interference`, então nenhum resultado registrado muda.
+2zzx. **`dispersal_lineages()`: E1, E2 e E5, e recusa de `evolution`, em 2026-12-20** (pedido do
+   usuário, item (a) do levantamento da 1.0.0; subagente Fable). Os quatro motores param quando
+   `evolution` vem com linhagens (antes rodava em silêncio, cada linhagem evoluindo seu ótimo;
+   decisão de projeto: as linhagens de uma espécie compartilham o traço), por um atributo
+   `"dispersal_lineages"` em `dispersal`, `alpha` e `traits`. A árvore de `traits` é refeita
+   com as linhagens como politomia de ramos de comprimento zero. Novos erros: nomes de
+   linhagens que colidem, `traits` com nomes de linha errados, `alpha` com NA ou negativo.
+   Help com equações, intervalos, pressupostos, limites e Conventions; DOI de McPeek et al.
+   (2024) conferido. `validation_mcpeek2024.R` refeito em memória: resultados idênticos. O E3
+   fica pendente das combinações de seleção de habitat e loteria, que entram com o E3 de
+   `trophic_control()`; a avaliação no artigo das funções experimentais fica para então.
 2zzw. **E1 a E5 de `trophic_levels()` e `trophic_stats()`, cumpridos em 2026-12-20** (pedido do
    usuário, item (a) do levantamento da 1.0.0; auditoria e trabalho por subagente Fable).
    `trophic_levels()` recusa taxas negativas ou não finitas, diagonal positiva e nomes
