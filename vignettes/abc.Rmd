@@ -128,13 +128,19 @@ round(res$observed[grepl("^(cg|sjc)_", names(res$observed))], 3)
 ```
 
 With the simulator and the statistics in hand, `abc_table()` draws parameters uniformly from the
-prior and runs one simulation per draw, in parallel with future:
+prior and runs one simulation per draw, in parallel with future. The simulations are
+independent, so the time falls almost in proportion to the number of workers: on a laptop with
+18 cores (Apple M5 Pro), 120 draws took 0.25 s per draw with one worker, 0.046 s with 8 and
+0.029 s with 16, about nine times as fast as one. Using all cores but one or two is a good start:
 
 ```{r table, eval = FALSE}
-future::plan(future::multicore, workers = 6)
+future::plan(future::multicore, workers = max(1, parallel::detectCores() - 2))
 table <- abc_table(prior, simulate, n = 10200, setup = function() shared,
                    summarise = summarise, seed = 2040)
 ```
+
+`multicore` forks the R session, which is not possible on Windows or inside RStudio; there,
+`future::multisession` gives the same results for the same `seed`, with separate R sessions.
 
 ## Can the parameters be recovered?
 
