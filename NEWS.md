@@ -16,6 +16,20 @@
   species, and `alpha` with `NA` or negative values. The help page gains the equations, the
   ranges of the arguments, the assumptions, the limits and a section on conventions.
 
+- `adaptive_dynamics()` (experimental) meets criteria E1 to E5 of the article on experimental
+  functions. It now finds a singular strategy that lies exactly on the first or last inner
+  value of the grid, which it missed before, and no longer classifies a strategy whose second
+  derivatives are zero by rounding noise: with the new argument `tol`, a derivative within
+  `tol` of zero, relative to the largest second derivative of the fitness, gives `es` or `cs`
+  equal to `NA` and the type `"degenerate"`. The singular strategies come with the derivatives
+  themselves (`curvature` and `convergence`). The function checks its arguments with
+  informative errors and warns when the fitness of a mutant equal to the resident is not zero.
+  Its help page gives the equations, assumptions, limits and a section on conventions. It was
+  validated with criteria fixed beforehand against the branching threshold of Gaussian
+  competition (Dieckmann & Doebeli 1999) and, at new carrying capacities, the singular
+  strategies of Guariento et al. (2026); both are registered in the technical appendix of the
+  replication article.
+
 - `trophic_levels()` and `trophic_stats()` (experimental) meet criteria E1 to E5 of the article
   on experimental functions. `trophic_levels()` now refuses attack rates given directly that
   are negative or not finite, that have a positive diagonal (as `trophic_control()` does) or

@@ -4,26 +4,35 @@
 \alias{adaptive_dynamics}
 \title{Adaptive dynamics of a single trait}
 \usage{
-adaptive_dynamics(fitness, range = c(0, 1), n = 101, h = 1e-04)
+adaptive_dynamics(fitness, range = c(0, 1), n = 101, h = 1e-04, tol = 1e-06)
 }
 \arguments{
 \item{fitness}{A function of the trait of the mutant (\code{invader}, a number) and of the
-residents (\code{resident}, a number), in that order, returning the invasion fitness. It should
-return \code{NA} where the resident population cannot persist.}
+residents (\code{resident}, a number), in that order, returning the invasion fitness, one
+number. It must take two arguments, be zero when the two are equal, and return \code{NA}
+where the resident population cannot persist.}
 
-\item{range}{The range of the trait, two numbers.}
+\item{range}{The range of the trait: two finite, increasing numbers.}
 
-\item{n}{The number of trait values on the grid of the PIP and of the selection gradient.}
+\item{n}{The number of trait values on the grid of the PIP and of the selection gradient:
+a whole number of at least 5. The PIP takes \code{n^2} evaluations of \code{fitness}.}
 
-\item{h}{The step of the numerical derivatives, as a fraction of the width of \code{range}.}
+\item{h}{The step of the numerical derivatives, as a fraction of the width of \code{range}:
+above 0, below 0.1 and below \code{1 / (2 * (n - 1))}.}
+
+\item{tol}{The relative tolerance below which a second derivative, or \eqn{W(x, x)}, counts
+as zero (see Conventions): at least 0 and below 1.}
 }
 \value{
 A list of class \code{adaptive_dynamics} with \code{pip} (a data frame with \code{resident},
-\code{invader} and \code{fitness}), \code{gradient} (a data frame with \code{resident} and \code{gradient}),
-\code{singular} (a data frame with the singular strategies \code{x}, the logical columns \code{es} and
-\code{cs} and their \code{type}), \code{direction} (where selection leads without an interior singular
-strategy: \code{"upper"}, \code{"lower"} or \code{NA}) and \code{range}. Its \code{plot()} method draws the PIP
-with ggplot2: shaded where the mutant invades, with the singular strategies marked.
+\code{invader} and \code{fitness}), \code{gradient} (a data frame with \code{resident} and \code{gradient}, on the
+inner values of the grid), \code{singular} (a data frame with the singular strategies \code{x}, the
+logical columns \code{es} and \code{cs}, \code{NA} when the derivative is zero within the tolerance,
+their \code{type}, one of \code{"CSS"}, \code{"branching point"}, \code{"Garden of Eden"}, \code{"repeller"} or
+\code{"degenerate"}, and the derivatives \code{curvature}, \eqn{E}, and \code{convergence}, \eqn{C}),
+\code{direction} (where selection leads without an interior singular strategy: \code{"upper"},
+\code{"lower"} or \code{NA}) and \code{range}. Its \code{plot()} method draws the PIP with ggplot2: shaded
+where the mutant invades, with the singular strategies marked.
 }
 \description{
 \strong{Experimental.} Analyses the evolution of a continuous trait by small mutations with the
@@ -38,9 +47,82 @@ classified by two conditions: evolutionary stability (ES, no nearby mutant can i
 residents evolve towards it, so \eqn{dD / dx < 0}{dD/dx < 0}). A strategy that is both is a
 continuously stable strategy (CSS), the end point of evolution; CS without ES is a branching
 point, where the population splits into two; ES without CS is a "Garden of Eden" that
-cannot be reached; and neither is a repeller. Without an interior singular strategy,
+cannot be reached; and neither is a repeller. When one of the two derivatives is zero the
+strategy is reported as degenerate (see Conventions). Without an interior singular strategy,
 selection is directional and the trait evolves to a limit of \code{range}.
 }
+\details{
+\strong{Equations.} With \eqn{W(y, x)} the invasion fitness and \eqn{s} the step of the
+derivatives (\code{h} times the width of \code{range}), the function computes by central differences
+\deqn{D(x) = \frac{W(x + s, x) - W(x - s, x)}{2 s}, \quad
+  E(x) = \frac{W(x + s, x) - 2 W(x, x) + W(x - s, x)}{s^2}, \quad
+  C(x) = \frac{D(x + s) - D(x - s)}{2 s},}{D(x) = (W(x + s, x) - W(x - s, x)) / (2 s),
+  E(x) = (W(x + s, x) - 2 W(x, x) + W(x - s, x)) / s^2, C(x) = (D(x + s) - D(x - s)) / (2 s),}
+the estimates of the selection gradient, of
+\eqn{\partial^2 W / \partial y^2}{d2W/dy2} at \eqn{y = x}, and of \eqn{dD / dx}. The
+gradient is computed on the \code{n - 2} inner values of the grid. A singular strategy is located
+where \eqn{D} changes sign between two neighbouring grid values (and refined with
+\code{\link[stats:uniroot]{stats::uniroot()}} to a precision of \eqn{10^{-4} s}{1e-4 s}), or where \eqn{D} is exactly
+zero on a grid value and has opposite signs half a grid interval to each side. It is ES when
+\eqn{E(x^*) < 0}{E(x*) < 0} and CS when \eqn{C(x^*) < 0}{C(x*) < 0}.
+
+\strong{Assumptions.} These are those of adaptive dynamics (Geritz et al. 1998): one scalar
+trait; clonal inheritance; a monomorphic resident population at a point equilibrium of its
+ecological dynamics (not a cycle); a mutant that is rare, so that its growth depends only on
+the resident; and mutations of small effect, so that the local derivatives of \eqn{W}
+decide the outcome. \code{fitness} must satisfy \eqn{W(x, x) = 0}.
+
+\strong{Limits.} The derivatives are numerical, with a fixed step, so \code{fitness} must be smooth
+at that scale. Singular strategies are found by a change of sign of \eqn{D} on the grid:
+one where \eqn{D} touches zero without changing sign, or two closer than a grid interval,
+are missed, and so is one on the limits of \code{range}, where the gradient is not computed. The
+classification is local. The function does not follow the population after a branching
+point (no dimorphic analysis), and it does not simulate the dynamics of the trait.
+
+\strong{Relation to the engines.} The function is standalone by design: it takes any invasion
+fitness as an R function and does not call the simulation engines, so none of their options
+applies to it. The engine can supply \eqn{W}: with \code{\link[=trophic_control]{trophic_control()}} and
+\code{deterministic = TRUE}, \code{\link[=mc_dynamics]{mc_dynamics()}} runs the resident to its equilibrium, and the
+fitness of a mutant added at a very low density is the log of its change over one step,
+divided by the step length (\code{data-raw/validation_adaptive_dynamics.R} in the source of the
+package).
+}
+\section{Conventions}{
+
+Where Geritz et al. (1998) leave a choice open, or a numerical choice had to be made, the
+function follows these conventions.
+\itemize{
+\item A mutant invades when \eqn{W > 0}, strictly; \eqn{W = 0} is drawn as failure in the PIP.
+\item ES and CS are strict inequalities with a tolerance. With
+\eqn{m = \max(|E|, |C|, |C - E|)}{m = max(|E|, |C|, |C - E|)} at the singular strategy
+(\eqn{C - E} is the mixed derivative
+\eqn{\partial^2 W / \partial x \partial y}{d2W/dxdy}), a derivative within \code{tol} times
+\eqn{m} of zero has no sign: \code{es} or \code{cs} is then \code{NA} and the \code{type} is \code{"degenerate"},
+because the second derivatives do not decide the case and the classification of Geritz et
+al. (1998) does not apply. Otherwise ES is \eqn{E < 0} and CS is \eqn{C < 0}. \code{tol = 0}
+treats only exact zeros as degenerate. With \code{h} much smaller than its default, rounding
+errors of the order of \eqn{10^{-16} \max|W| / s^2}{1e-16 max|W| / s^2} in \eqn{E} can
+exceed the tolerance.
+\item CS is taken from the numerical derivative of \eqn{D} along the trait, not from the sum of
+\eqn{\partial^2 W / \partial y^2}{d2W/dy2} and the mixed derivative; the two are equal
+for a smooth \eqn{W}.
+\item The analysis is deterministic and static: it gives the direction of selection and the
+kind of each singular strategy, not the speed of evolution, which in the canonical
+equation of adaptive dynamics also depends on mutation and population size.
+\item \code{fitness} is given by the user, and \code{NA} means that the resident cannot persist at that
+trait value. Such values are left out of the gradient and drawn apart in the PIP.
+\item \eqn{W(x, x) = 0} is checked on the grid: the function warns, and continues, when
+\eqn{|W(x, x)|} exceeds \code{tol} times the largest \eqn{|W|} of the PIP, since a fitness
+obtained by simulation is zero only approximately.
+\item \code{h} is relative to the width of \code{range}, so that the same value suits traits on any
+scale. All evaluations stay inside \code{range}, which requires \code{h} below \code{1 / (2 * (n - 1))}.
+\item \code{direction} is \code{"upper"} or \code{"lower"} only when the gradient has one sign on the whole
+grid where it is defined. It is \code{NA} when a singular strategy was found, and also when
+the gradient changes sign or is zero somewhere without a singular strategy being
+detected (for instance across a gap of \code{NA}).
+}
+}
+
 \examples{
 # A prey that allocates x between consumption of a resource (g x) and defence against a
 # predator (vulnerability f x^2), as in Guariento et al. (2026): the invasion fitness of a
