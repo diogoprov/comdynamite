@@ -848,6 +848,36 @@ sem terminar) para refinar um teste que não será o principal.
     traits do TetrapodTraits (212 das 222 espécies do pool), como covariável de ramo. A
     árvore do ajuste continua datada; só a covariável vem da árvore reescalada;
   - GeoSSE de Benício et al. (2021) como referência da diferença costa contra interior.
+
+  **Andamento do E2 (20/12/2026).** Saídas em `data-raw/` não versionadas (presas à ordem de
+  ramos das árvores do Portik, sem licença aberta), como as árvores do E1.
+  - *DR e mudança fenotípica* (`data-raw/benicio2021_edge_covariates.R`, ~30 s): por ramo, na
+    melhor árvore e nas 100 de bootstrap dos três pools. Traits: log CRC, log tamanho da prole
+    e verticalidade; casam com o TetrapodTraits 211/222 (regional), 237/248 e 102/112, com
+    sinônimos genéricos (Hypsiboas, Ololygon, Pithecopus, Eupemphix). O tamanho da prole falta
+    em ~40% das espécies e vem da reconstrução. Ramos terminais das espécies sem traits (11 no
+    regional) têm mudança zero; a covariável exige valores positivos, então decidir no E4 se
+    esses ramos recebem o valor do ramo pai ou ficam de fora. O Rphylopars avisa de matriz
+    quase singular em algumas árvores de bootstrap. Correlação de Spearman entre log DR e a taxa
+    de mudança fenotípica por ramo: 0,12–0,22, ou seja, a covariável fenotípica traz informação
+    distinta da taxa de diversificação.
+  - *BAMM* (`data-raw/benicio2021_bamm.R`, 20 min em 6 núcleos): 10 amostras do posterior por
+    árvore do Vasquez-Restrepo (1000 no total) e a melhor configuração de cada uma, levadas para
+    a melhor árvore do Portik e para o bootstrap k (pareamento só por índice). Como as
+    topologias diferem, cada ramo do pool recebe o valor do ramo do Vasquez acima do MRCA das
+    suas espécies; espécies sem correspondente (11/222: linhagens não descritas e enxertadas)
+    herdam o valor do ramo pai. Pool regional: mediana de 5 regimes por amostra (2–9); todas as
+    100 melhores configurações têm mais de um regime (3–9). Spearman entre λ médio do BAMM e DR
+    por ramo: 0,26.
+  - *ClaDS2*: o RPANDA foi trocado pelo PANDA.jl, rodado sobre a árvore inteira do Portik (5326
+    pontas), e não sobre o pool podado, porque o pool cobre Hyloidea e Microhylidae. Script em
+    `data-raw/benicio2021_clads.jl`. O PANDA.jl 0.0.8 limita o RCall a 0.13, que falha com R
+    4.6; roda num ambiente com cópia local do PANDA e limite do RCall relaxado para 0.14, sem
+    mudar código. Piloto: ~6,9 s por iteração (3 cadeias). Pendente: (i) a fração amostral `f`
+    precisa do número de anuros descritos de uma fonte verificada [CONFIRMAR]; (ii) custo: com
+    ~3000–5000 iterações até o critério de Gelman, ~6–10 h só na melhor árvore, inviável nas
+    100 de bootstrap. Falta também o script R que leva as taxas aos ramos do pool (mesmo
+    método do BAMM).
 - **E3. Ajuste base:** `damocles_fit(shared = TRUE)` com γ e μ constantes, pools de 248 e
   112, e `sympatry` livre e fixa em 0.
 - **E4. Regimes e covariáveis:**
