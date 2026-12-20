@@ -43,6 +43,7 @@ Suggests:
     ggplot2 (>= 3.5.0),
     ggrepel,
     gifski,
+    igraph,
     knitr,
     lme4,
     nlme,

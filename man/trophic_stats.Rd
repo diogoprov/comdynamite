@@ -7,14 +7,19 @@
 trophic_stats(x, levels = NULL)
 }
 \arguments{
-\item{x}{An \code{mc_sim} object, a matrix with one row per site and one column per species, or
-an array of sites x species x steps. From an \code{mc_sim}, the statistics that are not
-temporal come from \code{abundance} and the temporal ones from \code{history}.}
+\item{x}{An \code{mc_sim} object, an \code{mc_data} object (its \code{comm} and, if present, \code{series}), a
+matrix or data frame with one row per site and one column per species, or an array of
+sites x species x steps. The columns must be named by species, and the abundances must
+be numbers, 0 or more, without missing or infinite values. From an \code{mc_sim}, the
+statistics that are not temporal come from \code{abundance} and the temporal ones from
+\code{history}.}
 
-\item{levels}{The trophic level of each species: a vector named by species (numbers or
-labels), or a \code{trophic_control} object, from which \code{\link[=trophic_levels]{trophic_levels()}} takes them. For an
-\code{mc_sim} simulated with \code{trophic}, the levels of its settings by default. Species without
-a level (\code{NA}) are left out.}
+\item{levels}{The trophic level of each species: a numeric or character vector (finite
+numbers or labels) with unique species names, holding at least every species of \code{x}, or
+a \code{trophic_control} object, from which \code{\link[=trophic_levels]{trophic_levels()}} takes them. For an \code{mc_sim}
+simulated with \code{trophic}, the levels of its settings by default; otherwise required.
+Species without a level (\code{NA}) are left out, and it is an error if no species of \code{x} has
+a level.}
 }
 \value{
 A data frame with one row per level, in increasing order: \code{level}, \code{species},
@@ -32,6 +37,44 @@ species assigned to it and \code{persisting} the share of them with individuals 
 \code{cv_site}, \code{cv_regional} and \code{turnover}. A level without individuals has \code{alpha} and
 \code{gamma} 0 and \code{NA} for the statistics that need individuals.
 }
+\details{
+The function only splits the species: for the species \eqn{S_g} of level \eqn{g}, each
+statistic is the one \code{\link[=summary_stats]{summary_stats()}} gives for the columns \eqn{S_g} of \code{x}, and
+\code{persisting} is the share of \eqn{S_g} whose abundance summed over the sites is above 0.
+}
+\section{Conventions}{
+
+\itemize{
+\item The levels are those of \code{\link[=trophic_levels]{trophic_levels()}} unless given: the shortest chain to a basal
+species, from binary links. This is one of several definitions (see the Conventions of
+\code{\link[=trophic_levels]{trophic_levels()}}); prey-averaged or other fractional levels can be given in \code{levels},
+and then each distinct value is one group, so round or bin them first.
+\item \code{persisting} is judged on the last step alone (\code{abundance} of an \code{mc_sim} or \code{mc_data},
+the last step of an array): a species that went extinct and recolonised counts as
+persisting, and one absent at the last step does not, whatever its history.
+\item \code{species} counts the species assigned to the level, extinct ones included, so that
+\code{persisting} has the same denominator in every run of the same food web.
+\item Species whose level is \code{NA} (consumers that reach no basal species, or species the user
+leaves without a level) are left out of every row instead of forming a group.
+}
+}
+
+\section{Limits}{
+
+\itemize{
+\item From an \code{mc_sim} simulated with \code{trait_attack}, or with attack rates per site, the
+default levels are those of the base rates, with a link counted if present in any site
+(see the Limits of \code{\link[=trophic_levels]{trophic_levels()}}).
+\item \code{\link[=mc_dynamics]{mc_dynamics()}} returns a plain list without species names or settings, which is
+refused: give its \code{history} (or \code{abundance}) with the species named, and \code{levels}.
+\item The result of \code{\link[=food_web_dynamics]{food_web_dynamics()}} is refused by design: that model has one site and
+one population per level, so there is no diversity within a level to summarise; its
+abundances by level are already the columns \code{R}, \code{N} and \code{P}.
+\item The individual-based engine is not covered: give the abundances of
+\code{\link[=simulate_individuals]{simulate_individuals()}} as a matrix or array, with \code{levels}.
+}
+}
+
 \examples{
 set.seed(1)
 sp <- c("R1", "R2", "R3", "C")

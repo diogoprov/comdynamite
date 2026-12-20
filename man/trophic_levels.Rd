@@ -7,11 +7,14 @@
 trophic_levels(x)
 }
 \arguments{
-\item{x}{A \code{trophic_control} object, an \code{mc_sim} object simulated with \code{trophic}, or a matrix
-(or array) of attack rates with consumers on rows and prey on columns, named by species.}
+\item{x}{A \code{trophic_control} object, an \code{mc_sim} object simulated with \code{trophic}, or a
+square matrix of attack rates with consumers on rows and prey on columns, or an array of
+such matrices (consumers x prey x sites). The rates must be finite numbers, 0 or more,
+without missing values and with a diagonal of 0; rows and columns must carry the same
+species names in the same order, each name once.}
 }
 \value{
-An integer vector of levels, named by species.
+An integer vector of levels (1 or more, or \code{NA}), named by species.
 }
 \description{
 \strong{Experimental.} Assigns each species of a food web to a trophic level from the links in
@@ -23,10 +26,49 @@ consumer that reaches no basal species through its prey, for example one of two 
 that eat only each other, gets \code{NA}.
 }
 \details{
-The shortest chain gives whole levels, which can group species for \code{\link[=trophic_stats]{trophic_stats()}}. With
-omnivory, other definitions place a consumer between levels (for example, one plus the
-mean level of its prey); give such levels directly to \code{\link[=trophic_stats]{trophic_stats()}} if needed.
+With \eqn{a_{ij}} the rate at which consumer \eqn{i} attacks prey \eqn{j}, the level of
+species \eqn{i} is
+\deqn{TL_i = 1 \quad \textrm{if } a_{ij} = 0 \textrm{ for every } j, \qquad
+  TL_i = 1 + \min_{j:\, a_{ij} > 0} TL_j \quad \textrm{otherwise,}}
+solved from the basal species upwards. The result is the same as one plus the shortest
+path, in links, from the species to any basal species in the directed graph with one edge
+from each consumer to each of its prey.
 }
+\section{Conventions}{
+
+Trophic level has competing definitions, which agree in a food chain and differ with
+omnivory (Williams & Martinez 2004): the shortest chain to a basal species, used here; the
+prey-averaged level, one plus the mean level of the prey; and the short-weighted level, the
+mean of the two. The shortest chain is the choice of the package because it gives whole
+levels, which can group species for \code{\link[=trophic_stats]{trophic_stats()}}, and needs no diet proportions. For
+fractional levels, compute them elsewhere and give them to \code{levels} of \code{\link[=trophic_stats]{trophic_stats()}}.
+The other conventions follow from this choice:
+\itemize{
+\item links are binary and unweighted: a link exists when its attack rate is above 0, whatever
+its size, and handling times, efficiencies and abundances are not used;
+\item cannibalism is refused: the diagonal of the attack rates must be 0, as in
+\code{\link[=trophic_control]{trophic_control()}};
+\item a species that neither eats nor is eaten counts as basal (level 1);
+\item the levels describe the links that are possible, not those realised: an extinct prey
+still counts for the level of its consumers.
+}
+}
+
+\section{Limits}{
+
+\itemize{
+\item With \code{trait_attack} in \code{\link[=trophic_control]{trophic_control()}}, the levels come from the base rates in
+\code{attack} alone. The functions of \code{trait_attack} scale these rates and can bring a rate to
+0 as a trait evolves, but they cannot create a link whose base rate is 0, so the levels
+are those of the links that the settings allow.
+\item With an array of attack rates, one set of levels is returned for the whole metacommunity,
+from the links present in any site; the levels within one site may be higher, or \code{NA},
+where some links are absent.
+\item \code{\link[=mc_dynamics]{mc_dynamics()}} returns a plain list without its settings: give the attack rates or the
+\code{trophic_control} object used, not its result.
+}
+}
+
 \examples{
 sp <- c("R1", "R2", "N", "P", "O")
 a <- matrix(0, 5, 5, dimnames = list(sp, sp))
@@ -34,6 +76,11 @@ a["N", c("R1", "R2")] <- 0.1
 a["P", "N"] <- 0.1
 a["O", c("R1", "P")] <- 0.1 # an omnivore
 trophic_levels(trophic_control(a))
+}
+\references{
+Williams, R. J., & Martinez, N. D. (2004). Limits to trophic levels and omnivory
+in complex food webs: Theory and data. \emph{The American Naturalist}, 163, 458--468.
+\doi{10.1086/381964}
 }
 \seealso{
 Other simulate metacommunities:
