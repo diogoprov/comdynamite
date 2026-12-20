@@ -5,7 +5,8 @@
   `evolution_control()`. An entry of `trait_attack` may name the trait that each multiplier
   reads (`trait`) and give one `range` for each of them. Trophic selection is directional:
   with several traits the response is G times the gradient, with `loci` each frequency
-  changes by p (1 - p) a beta dt, and the genetic variance changes by the environment alone.
+  changes by p (1 - p) a beta per unit of time, and the genetic variance changes by the
+  environment alone.
   Consumers are not selected toward the environment in any of these options: their
   immigrants are not filtered, and with `"two_class"` each class has its own trophic fitness
   and response. With `deterministic = TRUE`, filtered immigrants are their expected numbers.
