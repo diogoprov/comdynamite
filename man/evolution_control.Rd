@@ -230,10 +230,12 @@ E_2) / (1 - (1 - 2m)(1 - a))}{d* = (1 - 2m) a (E1 - E2) / (1 - (1 - 2m)(1 - a))}
 follows from the recursion of the steps above.
 
 With a bank of dormant individuals (\code{dormancy}, experimental; see \code{\link[=dormancy_control]{dormancy_control()}}),
-the bank of each population carries its own genetic mean, which pools with that of the
-active individuals at the start of each step and slows the response to selection. This
-works with one trait with a fixed genetic variance: \code{mutation_var}, \code{loci}, several traits
-and \code{immigrant_selection} are not yet available with a bank.
+the bank of each population carries its own genetic state, which pools with that of the
+active individuals at the start of each step, weighted by their numbers, and slows the
+response to selection: the genetic mean and, with the options below that have them, the
+genetic variance (\code{mutation_var}), the linkage disequilibrium
+(\code{variance_selection = "sexual"}), the allele frequencies (\code{loci}) or the vector of means
+(several traits). With \code{immigrant_selection = "two_class"} the bank counts as residents.
 }
 \section{Several traits}{
 
