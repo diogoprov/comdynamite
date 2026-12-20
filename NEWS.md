@@ -1,5 +1,11 @@
 # comdynamite (development version)
 
+- Bug fix: in `trophic_control()`, with `trait_attack` and `interference`, the selection
+  gradient on consumption left out the factor \(1 + q_i N_i\) of interference, so the trait
+  evolved at a wrong rate and could evolve in the wrong direction. The help page now gives the
+  gradient with interference, and a test compares it with the derivative of the growth rate
+  of a mutant written by hand. No registered result used this combination.
+
 # comdynamite 0.19.0
 
 - The replication of Wisnoski & Shoemaker (2022) is registered in the technical appendix of

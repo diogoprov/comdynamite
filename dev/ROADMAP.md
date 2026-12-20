@@ -1245,6 +1245,15 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    2026-12-20, com a falha explicada pela convenção (E5). Registrado no apêndice técnico
    (`#wisnoski2022`) e na tabela de replicação. Começa o período do E6: cumprido se a interface
    não mudar até a minor seguinte à 0.19.0.
+2zzv. **Erro no gradiente de seleção de `trophic_control()` com `trait_attack` e
+   `interference`, corrigido em 2026-12-20** (achado pela auditoria E1–E5 das funções
+   experimentais, pedido do usuário). O ganho é c·I/(1 + c·B + qN); sua derivada em c é
+   I(1 + qN)/(...)², mas o código usava I/(...)², certo só sem interferência. Com interferência
+   o gradiente saía errado (−0,64 contra −0,23 numa teia de três espécies; com `handling = 0`,
+   sinal trocado), sem aviso. Corrigido o código e a equação do help; teste novo compara o
+   gradiente com a diferença central da taxa de crescimento de um mutante escrita à mão (falha
+   com o código antigo nos dois casos com interferência). Nenhum script de `data-raw` nem
+   artigo usa `trait_attack` com `interference`, então nenhum resultado registrado muda.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.
