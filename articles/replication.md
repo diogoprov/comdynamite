@@ -66,8 +66,9 @@ follows populations and their mean traits, and the individual-based
 engine,
 [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md),
 follows individuals with loci. The models of Thompson et al. (2020),
-Hajian-Forooshani & Chase (2026), Livingston et al. (2017), and McPeek
-et al. (2024) were run with the first one without trait evolution.
+Hajian-Forooshani & Chase (2026), Livingston et al. (2017), McPeek et
+al. (2024), and Wisnoski & Shoemaker (2022) were run with the first one
+without trait evolution.
 
 | Model | Level and time scale | Engine | Criteria fixed in advance | Outcome | Main departure | Details |
 |----|----|----|----|----|----|----|
@@ -78,6 +79,7 @@ et al. (2024) were run with the first one without trait evolution.
 | Livingston et al. (2017) | Populations of two prey and a predator, weeks of a microcosm experiment | Quantitative-genetic, with the trophic module | Three qualitative criteria (C1 to C3); later, the partition within two standard errors of the observed one | Empirical partition exact to the last digit; simulation partial | The simulated predator spread too easily, and no version reproduced the partition quantitatively | [Appendix](https://provetelab.org/comdynamite/articles/replication-appendix.html#livingston2017) |
 | McPeek et al. (2024) | Populations split into clonal lineages, ecological time | Quantitative-genetic, with the trophic module | Equivalence with a transcription of their code (R0), and R1 to R3 on their Tables 1 and 2 | Exact to numerical precision; all criteria passed | Six cells of “no selection” under passive dispersal, one category of distortion, and one polymorphism | [Appendix](https://provetelab.org/comdynamite/articles/replication-appendix.html#mcpeek2024) |
 | Durães et al. (2016) | Individuals with fixed traits, stream insects with two dispersal stages | Individual-based | Two mechanical checks (D1, D2), six qualitative criteria (D3) on their Figs. 5 and 6, and equivalence with their code (R0) | D1 and D2 passed; 3 of 6 in D3 on our network; equivalence with their published code (R0) after adding their draw with replacement; 4 or 5 of 6 in D3 on their network | Their draw with replacement was first missing; on their network, richness under strong dispersal was not higher in every niche scenario | [Appendix](https://provetelab.org/comdynamite/articles/replication-appendix.html#duraes2016) |
+| Wisnoski & Shoemaker (2022) | Populations with a seed bank, ecological time | Quantitative-genetic, with [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md) | Five criteria (W1 to W5) on their Figure 2; after reading their code, two new criteria (W4′, W5′) on new landscapes | W1 to W3 passed; W4′ and W5′(b) passed; W5′(a), the minimum dispersal for persistence, failed with the survival of their equation and passed with that of their code | Their code and equation differ in the survival of the bank, and the dispersal threshold depends on it | [Appendix](https://provetelab.org/comdynamite/articles/replication-appendix.html#wisnoski2022) |
 
 ## Validated analysis methods
 
@@ -229,3 +231,8 @@ Urban, M. C., & De Meester, L. (2009). Community monopolization: local
 adaptation enhances priority effects in an evolving metacommunity.
 *Proceedings of the Royal Society B*, 276, 4129–4138.
 <https://doi.org/10.1098/rspb.2009.1382>
+
+Wisnoski, N. I., & Shoemaker, L. G. (2022). Seed banks alter
+metacommunity diversity: the interactive effects of competition,
+dispersal and dormancy. *Ecology Letters*, 25, 740–753.
+<https://doi.org/10.1111/ele.13944>

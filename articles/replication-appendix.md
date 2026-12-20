@@ -954,6 +954,95 @@ the article.
 
 Scripts: `validation_duraes2016.R` and `equivalence_duraes2016.R`.
 
+## Wisnoski & Shoemaker (2022)
+
+Wisnoski & Shoemaker (2022) added a local seed bank to the model of
+Thompson et al. (2020). In each step, individuals germinate with
+probability g, those that do not germinate survive in the bank with
+probability s, and only the germinated grow, compete, and disperse;
+dormant seeds do not disperse. With equal intra- and interspecific
+competition (their Figure 2), a bank with high survival and low
+germination increased local and regional diversity at high dispersal,
+decreased regional diversity slightly at low dispersal, and, with lower
+survival, imposed a minimum dispersal rate for any species to persist.
+Their code (metacom-seedbank, GPL-3) was read and not copied. We ran the
+model with
+[`mc_dynamics()`](https://provetelab.org/comdynamite/reference/mc_dynamics.md)
+and
+[`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md):
+100 patches at random on a 100 \times 100 plane, 40 species, niche
+breadth 0.5, r\_{max} = 5, competition 0.05 for every pair, an
+exponential dispersal kernel, the environment of Thompson et al. (2020),
+seeding every 10 steps up to step 100, 3000 steps, and richness at the
+last step, with \alpha the mean number of species per patch, \gamma the
+number in the metacommunity, and \beta = \gamma / \alpha.
+
+The first run used 5 landscapes, 12 dispersal rates from 10^{-5} to 1, g
+in {0.1, 0.5, 1} and s in {0.5, 0.99}, with five criteria fixed before
+it. W1 required g = 1 to give the same result as no bank (a test of the
+package). W2 required, without a bank, \alpha to peak at an intermediate
+dispersal rate and \beta and \gamma to decline with dispersal. W3
+required, with s = 0.99 and g = 0.1 at dispersal above 10^{-2}, \alpha
+at least twice and \gamma at least three times their values without a
+bank. W4 required \gamma to be lower with that bank at dispersal below
+10^{-4}, and W5 required that no species persist with s = 0.5 and g =
+0.1 below 10^{-3} while some persist above. W1 to W3 passed: with the
+bank, \alpha was about 6 times and \gamma about 10 times their values
+without one (about 4 and 10 times in the article). W4 failed, with 29
+species with and without the bank. W5 could not pass: with g = 0.1 and s
+= 0.5, the largest per-capita change of a population at its optimum
+without competitors is g\\r\_{max} + (1 - g)\\s = 0.95, below 1, so no
+species can persist at any dispersal rate.
+
+Reading their code, after the first run, showed four differences. Their
+dormant seeds survive with probability s(1 - g), not s as in their
+equation 4 (the package follows the equation; see the Conventions of
+[`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md));
+their optima are evenly spaced on \[0, 1\], not drawn at random; their
+initial abundances are Poisson(0.5) + 1, not 1; and the seeds of the
+first 100 steps go to the bank as well as to the active individuals.
+With their survival, W5 still cannot pass, since g\\r\_{max} + (1 -
+g)\\s(1 - g) = 0.905. The article calls the effect at low dispersal
+slight, and its threshold of “low dispersal” was not legible to us; in
+the first run, the sign of W4 appeared only at the lowest rate (29.2
+species with a bank against 34.2 without), which we saw after the run.
+
+A second run therefore tested two new criteria on 10 new landscapes,
+fixed and committed before it. It took the evenly spaced optima and the
+initial abundances of their code (seeding the bank is not possible in
+our engine), 20 dispersal rates from 10^{-5} to 1, g in {0.1, 0.2, 0.3,
+0.5, 1}, s in {0.5, 0.99}, and both conventions of survival. The
+criteria use the convention of the article, and that of the code is
+reported beside it. W4^\prime required, with s = 0.99 and g = 0.1 and
+paired by landscape, the mean difference in \gamma between the runs with
+and without a bank to be negative at 10^{-5} and positive over the rates
+of 10^{-2} and above. W5^\prime(a) required, with s = 0.5, at the lowest
+g at which some species persists at dispersal 1, no species to persist
+at 10^{-5} in any landscape, and W5^\prime(b) required no species to
+persist with g = 0.1 and s = 0.5 at any rate.
+
+| Criterion | Survival s (article, package) | Survival s(1 - g) (their code) |
+|----|----|----|
+| W4^\prime: \gamma with a bank minus without, at 10^{-5} and at 10^{-2} and above | Passed, -3.9 and +20.5 species | Failed, 0.0 and +7.3 species |
+| W5^\prime(a): no species at 10^{-5} at the lowest g that persists | Failed: g = 0.2, no species in 1 of 10 landscapes (mean \gamma 2.6) | Passed: g = 0.2, no species in 10 of 10 landscapes up to about 10^{-3} |
+| W5^\prime(b): no species with g = 0.1 and s = 0.5 | Passed | Passed |
+
+Under the convention of the article, the bank lowered \gamma by 3.9,
+4.3, and 2.1 species at the three lowest rates, the sign reversed near 6
+\times 10^{-5}, and the gain exceeded 20 species at high dispersal. The
+failure of W4 in the first run thus seems to come from our choice of
+10^{-4} as the limit of low dispersal, which included rates at which the
+bank already increased \gamma. The minimum dispersal rate for
+persistence appeared only with the survival of their code: with s = 0.5
+and g = 0.2, no species persisted in any landscape below about 10^{-3},
+whereas with the survival of their equation \gamma fell to 2.6 species
+but rarely to zero. This threshold seems to depend on the extra
+mortality of the bank in their code rather than on the published
+equation, but we did not test other values of g between 0.1 and 0.2.
+
+Script: `replication_wisnoski2022.R` (first run and, with the argument
+`round2`, the second).
+
 ## Methods of Leibold et al. (2010) and Peres-Neto et al. (2012)
 
 The functions
@@ -1177,6 +1266,11 @@ Wagner, H. H., & Dray, S. (2015). Generating spatially constrained null
 models for irregularly spaced data using Moran spectral randomization
 methods. *Methods in Ecology and Evolution*, 6, 1169–1178.
 <https://doi.org/10.1111/2041-210X.12407>
+
+Wisnoski, N. I., & Shoemaker, L. G. (2022). Seed banks alter
+metacommunity diversity: the interactive effects of competition,
+dispersal and dormancy. *Ecology Letters*, 25, 740–753.
+<https://doi.org/10.1111/ele.13944>
 
 Wright, S. (1937). The distribution of gene frequencies in populations.
 *Proceedings of the National Academy of Sciences*, 23, 307–320.

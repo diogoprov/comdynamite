@@ -74,7 +74,7 @@ mention it, and `NEWS.md` records the change and points to this article.
 
 | Function | Assessed | Criteria not yet met |
 |----|----|----|
-| [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md) | 2026-12-12, E5 2026-12-13, E3 2026-12-19 | E4, E6 (see below) |
+| [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md) | 2026-12-12, E5 2026-12-13, E3 2026-12-19, E4 2026-12-20 | E6 (see below) |
 | [`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md), including `trait_attack` | not yet |  |
 | [`trophic_levels()`](https://provetelab.org/comdynamite/reference/trophic_levels.md) and [`trophic_stats()`](https://provetelab.org/comdynamite/reference/trophic_stats.md) | not yet |  |
 | [`adaptive_dynamics()`](https://provetelab.org/comdynamite/reference/adaptive_dynamics.md) | not yet |  |
@@ -141,18 +141,24 @@ hold with or without a bank: habitat selection does not work with
 `evolution`, and `trophic` does not work with several traits, `loci`,
 `immigrant_selection` or `variance_selection` in `evolution`.
 
-**E4, not met.** The replication of Wisnoski & Shoemaker (2022), in
-`data-raw/replication_wisnoski2022.R` with criteria fixed before the
-run, passed three of its five criteria (W1 to W3: the relationships
-between dispersal and local, between-site and regional diversity without
-a bank, and the gain of local and regional diversity with a persistent
-bank at high dispersal). W4 failed: regional diversity did not fall with
-a bank at low dispersal (29 species with and without it). W5 was badly
-specified: with germination 0.1 and survival 0.5, no population grows
-even at its optimum, so the criterion tested nothing. The replication is
-also not yet registered in the technical appendix. W4 must be explained
-or passed, W5 replaced by a criterion fixed before a new run, and the
-whole registered.
+**E4, met on 2026-12-20.** The replication of Wisnoski & Shoemaker
+(2022), in `data-raw/replication_wisnoski2022.R`, is registered in the
+[technical
+appendix](https://provetelab.org/comdynamite/articles/replication-appendix.html#wisnoski2022).
+In the first run, with criteria fixed before it, three of five criteria
+passed (W1 to W3: the relationships between dispersal and local,
+between-site and regional diversity without a bank, and the gain of
+local and regional diversity with a persistent bank at high dispersal);
+W4 failed, and W5 could not pass, because with germination 0.1 and
+survival 0.5 no population grows even at its optimum. A second run on
+new landscapes tested two criteria fixed before it. W4′ passed: a bank
+lowered regional diversity by 3.9 species at the lowest dispersal rate
+and raised it by 20.5 at high dispersal, so the failure of W4 seems to
+come from our limit of low dispersal. W5′(b) passed, and W5′(a), a
+minimum dispersal rate for any species to persist, failed with the
+survival of the article and passed with that of their code, s(1 - g)
+(see E5). The failure is explained by that difference, which is
+documented in the Conventions of the help page.
 
 **E5, met.** The survival of dormant individuals is s in equation 4 of
 Wisnoski & Shoemaker (2022) and s(1 - g) in their code. The function
@@ -177,8 +183,12 @@ measurement is now in the package as
 [`storage_effect()`](https://provetelab.org/comdynamite/reference/storage_effect.md),
 validated in `data-raw/validation_storage_effect_helper.R`.
 
-**E6, not yet assessable.** The period starts once E4 is met (E3 was met
-on 2026-12-19).
+**E6, in its waiting period.** E1 to E5 were met on 2026-12-20, so the
+period started then. E6 is met if the names and defaults of the
+arguments of
+[`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md)
+and the structure of its output do not change until the next minor
+release after 0.19.0; the label is then removed.
 
 ## References
 

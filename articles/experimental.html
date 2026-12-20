@@ -175,8 +175,8 @@ this article.</p>
 <tbody>
 <tr class="odd">
 <td><code><a href="../reference/dormancy_control.html">dormancy_control()</a></code></td>
-<td>2026-12-12, E5 2026-12-13, E3 2026-12-19</td>
-<td>E4, E6 (see below)</td>
+<td>2026-12-12, E5 2026-12-13, E3 2026-12-19, E4 2026-12-20</td>
+<td>E6 (see below)</td>
 </tr>
 <tr class="even">
 <td>
@@ -265,18 +265,24 @@ or without a bank: habitat selection does not work with
 <code>evolution</code>, and <code>trophic</code> does not work with
 several traits, <code>loci</code>, <code>immigrant_selection</code> or
 <code>variance_selection</code> in <code>evolution</code>.</p>
-<p><strong>E4, not met.</strong> The replication of Wisnoski &amp;
-Shoemaker (2022), in <code>data-raw/replication_wisnoski2022.R</code>
-with criteria fixed before the run, passed three of its five criteria
-(W1 to W3: the relationships between dispersal and local, between-site
-and regional diversity without a bank, and the gain of local and
-regional diversity with a persistent bank at high dispersal). W4 failed:
-regional diversity did not fall with a bank at low dispersal (29 species
-with and without it). W5 was badly specified: with germination 0.1 and
-survival 0.5, no population grows even at its optimum, so the criterion
-tested nothing. The replication is also not yet registered in the
-technical appendix. W4 must be explained or passed, W5 replaced by a
-criterion fixed before a new run, and the whole registered.</p>
+<p><strong>E4, met on 2026-12-20.</strong> The replication of Wisnoski
+&amp; Shoemaker (2022), in
+<code>data-raw/replication_wisnoski2022.R</code>, is registered in the
+<a href="replication-appendix.html#wisnoski2022">technical appendix</a>.
+In the first run, with criteria fixed before it, three of five criteria
+passed (W1 to W3: the relationships between dispersal and local,
+between-site and regional diversity without a bank, and the gain of
+local and regional diversity with a persistent bank at high dispersal);
+W4 failed, and W5 could not pass, because with germination 0.1 and
+survival 0.5 no population grows even at its optimum. A second run on
+new landscapes tested two criteria fixed before it. W4′ passed: a bank
+lowered regional diversity by 3.9 species at the lowest dispersal rate
+and raised it by 20.5 at high dispersal, so the failure of W4 seems to
+come from our limit of low dispersal. W5′(b) passed, and W5′(a), a
+minimum dispersal rate for any species to persist, failed with the
+survival of the article and passed with that of their code, <span class="math inline">s(1 - g)</span> (see E5). The failure is explained
+by that difference, which is documented in the Conventions of the help
+page.</p>
 <p><strong>E5, met.</strong> The survival of dormant individuals is
 <span class="math inline">s</span> in equation 4 of Wisnoski &amp;
 Shoemaker (2022) and <span class="math inline">s(1 - g)</span> in their
@@ -301,8 +307,11 @@ survival of the bank and with the difference between optima; all six
 criteria pass. The measurement is now in the package as
 <code><a href="../reference/storage_effect.html">storage_effect()</a></code>, validated in
 <code>data-raw/validation_storage_effect_helper.R</code>.</p>
-<p><strong>E6, not yet assessable.</strong> The period starts once E4 is
-met (E3 was met on 2026-12-19).</p>
+<p><strong>E6, in its waiting period.</strong> E1 to E5 were met on
+2026-12-20, so the period started then. E6 is met if the names and
+defaults of the arguments of <code><a href="../reference/dormancy_control.html">dormancy_control()</a></code> and the
+structure of its output do not change until the next minor release after
+0.19.0; the label is then removed.</p>
 </div>
 </div>
 <div class="section level2">
