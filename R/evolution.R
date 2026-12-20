@@ -263,7 +263,7 @@
 #'   mutation and stabilizing selection. *Genetical Research*, 47, 209--216.
 #'   \doi{10.1017/S0016672300023156}
 #' @family simulate metacommunities
-#' @examples
+#' @examplesIf requireNamespace("treeshapesim", quietly = TRUE)
 #' set.seed(1)
 #' ls <- landscape_implicit(20)
 #' tr <- treeshapesim::sim_tree_shape(10)

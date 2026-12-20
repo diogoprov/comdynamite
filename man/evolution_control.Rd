@@ -274,6 +274,7 @@ D)^{-1}}{(D R D)^-1} of the other axes.
 }
 
 \examples{
+\dontshow{if (requireNamespace("treeshapesim", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 set.seed(1)
 ls <- landscape_implicit(20)
 tr <- treeshapesim::sim_tree_shape(10)
@@ -283,6 +284,7 @@ sim <- simulate_metacommunity(ls, traits, competition_matrix(tr, "phylo"),
                               evolution = evolution_control(genetic_var = 4, ne_ratio = 0.5))
 # local genetic means follow the environment of each site
 head(sim$evolution$genetic[, 1:4])
+\dontshow{\}) # examplesIf}
 }
 \references{
 Lande, R. (1976). Natural selection and random genetic drift in phenotypic

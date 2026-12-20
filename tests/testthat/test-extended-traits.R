@@ -117,6 +117,7 @@ test_that("trait_gradient_phylo() recovers the Brownian rate of species means", 
   # must beat the model without phylogeny by AIC in at least 8 of 10 data sets under Brownian
   # motion, and the reverse in at least 8 of 10 with independent species means.
   fit_one <- function(brownian) {
+    skip_if_not_installed("treeshapesim")
     tree <- treeshapesim::sim_tree_shape(30)
     tree$edge.length <- tree$edge.length / max(ape::node.depth.edgelength(tree))
     m <- if (brownian) ape::rTraitCont(tree, sigma = 1) else
@@ -149,6 +150,7 @@ test_that("trait_gradient_phylo() recovers the Brownian rate of species means", 
 # species means by Brownian motion on a tree of height 1, niche optima too; populations at
 # the sites near the optimum, with sd `within` around the species mean
 tgb_data <- function(n_species, n_sites, within = 0.3) {
+  skip_if_not_installed("treeshapesim")
   tree <- treeshapesim::sim_tree_shape(n_species)
   tree$edge.length <- tree$edge.length / max(ape::node.depth.edgelength(tree))
   optimum <- ape::rTraitCont(tree, sigma = 0.4)
@@ -614,6 +616,7 @@ test_that("community_index(): type I error near 5%, high power under filtering",
 
 # individuals of a simulated metacommunity (25 sites, 20 species), with known local adaptation
 shifts_data <- function(n = 6, local_adaptation = 0.3, displacement = 0) {
+  skip_if_not_installed("treeshapesim")
   tree <- treeshapesim::sim_tree_shape(20)
   sim <- simulate_metacommunity(landscape_implicit(25), species_traits(tree),
                                 competition_matrix(tree, "none"), n_steps = 100,

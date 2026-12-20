@@ -57,6 +57,7 @@ test_that("clade_regimes assigns edges to clades", {
 
 test_that("damocles_fit with regimes recovers a difference among clades", {
   set.seed(11)
+  skip_if_not_installed("treeshapesim")
   tree <- treeshapesim::sim_tree_shape(40)
   reg <- clade_regimes(tree, list(A = crown_tips(tree)))
   # a strong difference and many communities, so that the test rejects whatever the draw
@@ -87,6 +88,7 @@ test_that("damocles_fit with regimes recovers a difference among clades", {
 
 test_that("damocles_fit with an edge covariate estimates its slope", {
   set.seed(12)
+  skip_if_not_installed("treeshapesim")
   tree <- treeshapesim::sim_tree_shape(40)
   x <- exp(stats::rnorm(nrow(tree$edge)))
   z <- log(x) - mean(log(x))
@@ -113,6 +115,7 @@ test_that("damocles_fit with an edge covariate estimates its slope", {
 
 test_that("profile intervals cover the estimate and flag unbounded rates", {
   set.seed(13)
+  skip_if_not_installed("treeshapesim")
   tree <- treeshapesim::sim_tree_shape(30)
   comm <- simulate_damocles(tree, 1, 1, n = 2)
   fit <- damocles_fit(comm, tree)
@@ -132,6 +135,7 @@ test_that("profile intervals cover the estimate and flag unbounded rates", {
 
 test_that("damocles_lrt checks its inputs", {
   set.seed(14)
+  skip_if_not_installed("treeshapesim")
   tree <- treeshapesim::sim_tree_shape(20)
   comm <- simulate_damocles(tree, 1, 1, n = 3)
   separate <- damocles_fit(comm, tree)
@@ -144,6 +148,7 @@ test_that("damocles_lrt checks its inputs", {
 
 test_that("damocles_test simulates with regimes and with rates given per edge", {
   set.seed(15)
+  skip_if_not_installed("treeshapesim")
   tree <- treeshapesim::sim_tree_shape(30)
   reg <- clade_regimes(tree, list(A = crown_tips(tree)))
   comm <- simulate_damocles(tree, ifelse(reg == "A", 2, 0.5), 1, n = 3)
