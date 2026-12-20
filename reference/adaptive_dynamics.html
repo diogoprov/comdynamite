@@ -11,7 +11,8 @@ classified by two conditions: evolutionary stability (ES, no nearby mutant can i
 residents evolve towards it, so \(dD / dx &amp;lt; 0\)). A strategy that is both is a
 continuously stable strategy (CSS), the end point of evolution; CS without ES is a branching
 point, where the population splits into two; ES without CS is a &quot;Garden of Eden&quot; that
-cannot be reached; and neither is a repeller. Without an interior singular strategy,
+cannot be reached; and neither is a repeller. When one of the two derivatives is zero the
+strategy is reported as degenerate (see Conventions). Without an interior singular strategy,
 selection is directional and the trait evolves to a limit of range."><meta property="og:description" content="Experimental. Analyses the evolution of a continuous trait by small mutations with the
 tools of adaptive dynamics (Geritz et al. 1998), from an invasion fitness given by the user:
 the per-capita growth rate of a rare mutant with trait \(y\) in a population of residents
@@ -24,7 +25,8 @@ classified by two conditions: evolutionary stability (ES, no nearby mutant can i
 residents evolve towards it, so \(dD / dx &amp;lt; 0\)). A strategy that is both is a
 continuously stable strategy (CSS), the end point of evolution; CS without ES is a branching
 point, where the population splits into two; ES without CS is a &quot;Garden of Eden&quot; that
-cannot be reached; and neither is a repeller. Without an interior singular strategy,
+cannot be reached; and neither is a repeller. When one of the two derivatives is zero the
+strategy is reported as degenerate (see Conventions). Without an interior singular strategy,
 selection is directional and the trait evolves to a limit of range."><meta property="og:image" content="https://provetelab.org/comdynamite/logo.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
@@ -99,13 +101,14 @@ classified by two conditions: evolutionary stability (ES, no nearby mutant can i
 residents evolve towards it, so \(dD / dx &lt; 0\)). A strategy that is both is a
 continuously stable strategy (CSS), the end point of evolution; CS without ES is a branching
 point, where the population splits into two; ES without CS is a "Garden of Eden" that
-cannot be reached; and neither is a repeller. Without an interior singular strategy,
+cannot be reached; and neither is a repeller. When one of the two derivatives is zero the
+strategy is reported as degenerate (see Conventions). Without an interior singular strategy,
 selection is directional and the trait evolves to a limit of <code>range</code>.</p>
     </div>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">adaptive_dynamics</span><span class="op">(</span><span class="va">fitness</span>, range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>, n <span class="op">=</span> <span class="fl">101</span>, h <span class="op">=</span> <span class="fl">1e-04</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">adaptive_dynamics</span><span class="op">(</span><span class="va">fitness</span>, range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>, n <span class="op">=</span> <span class="fl">101</span>, h <span class="op">=</span> <span class="fl">1e-04</span>, tol <span class="op">=</span> <span class="fl">1e-06</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -114,31 +117,109 @@ selection is directional and the trait evolves to a limit of <code>range</code>.
 
 <dl><dt id="arg-fitness">fitness<a class="anchor" aria-label="anchor" href="#arg-fitness"></a></dt>
 <dd><p>A function of the trait of the mutant (<code>invader</code>, a number) and of the
-residents (<code>resident</code>, a number), in that order, returning the invasion fitness. It should
-return <code>NA</code> where the resident population cannot persist.</p></dd>
+residents (<code>resident</code>, a number), in that order, returning the invasion fitness, one
+number. It must take two arguments, be zero when the two are equal, and return <code>NA</code>
+where the resident population cannot persist.</p></dd>
 
 
 <dt id="arg-range">range<a class="anchor" aria-label="anchor" href="#arg-range"></a></dt>
-<dd><p>The range of the trait, two numbers.</p></dd>
+<dd><p>The range of the trait: two finite, increasing numbers.</p></dd>
 
 
 <dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
-<dd><p>The number of trait values on the grid of the PIP and of the selection gradient.</p></dd>
+<dd><p>The number of trait values on the grid of the PIP and of the selection gradient:
+a whole number of at least 5. The PIP takes <code>n^2</code> evaluations of <code>fitness</code>.</p></dd>
 
 
 <dt id="arg-h">h<a class="anchor" aria-label="anchor" href="#arg-h"></a></dt>
-<dd><p>The step of the numerical derivatives, as a fraction of the width of <code>range</code>.</p></dd>
+<dd><p>The step of the numerical derivatives, as a fraction of the width of <code>range</code>:
+above 0, below 0.1 and below <code>1 / (2 * (n - 1))</code>.</p></dd>
+
+
+<dt id="arg-tol">tol<a class="anchor" aria-label="anchor" href="#arg-tol"></a></dt>
+<dd><p>The relative tolerance below which a second derivative, or \(W(x, x)\), counts
+as zero (see Conventions): at least 0 and below 1.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A list of class <code>adaptive_dynamics</code> with <code>pip</code> (a data frame with <code>resident</code>,
-<code>invader</code> and <code>fitness</code>), <code>gradient</code> (a data frame with <code>resident</code> and <code>gradient</code>),
-<code>singular</code> (a data frame with the singular strategies <code>x</code>, the logical columns <code>es</code> and
-<code>cs</code> and their <code>type</code>), <code>direction</code> (where selection leads without an interior singular
-strategy: <code>"upper"</code>, <code>"lower"</code> or <code>NA</code>) and <code>range</code>. Its <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> method draws the PIP
-with ggplot2: shaded where the mutant invades, with the singular strategies marked.</p>
+<code>invader</code> and <code>fitness</code>), <code>gradient</code> (a data frame with <code>resident</code> and <code>gradient</code>, on the
+inner values of the grid), <code>singular</code> (a data frame with the singular strategies <code>x</code>, the
+logical columns <code>es</code> and <code>cs</code>, <code>NA</code> when the derivative is zero within the tolerance,
+their <code>type</code>, one of <code>"CSS"</code>, <code>"branching point"</code>, <code>"Garden of Eden"</code>, <code>"repeller"</code> or
+<code>"degenerate"</code>, and the derivatives <code>curvature</code>, \(E\), and <code>convergence</code>, \(C\)),
+<code>direction</code> (where selection leads without an interior singular strategy: <code>"upper"</code>,
+<code>"lower"</code> or <code>NA</code>) and <code>range</code>. Its <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> method draws the PIP with ggplot2: shaded
+where the mutant invades, with the singular strategies marked.</p>
     </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p><strong>Equations.</strong> With \(W(y, x)\) the invasion fitness and \(s\) the step of the
+derivatives (<code>h</code> times the width of <code>range</code>), the function computes by central differences
+$$D(x) = \frac{W(x + s, x) - W(x - s, x)}{2 s}, \quad
+  E(x) = \frac{W(x + s, x) - 2 W(x, x) + W(x - s, x)}{s^2}, \quad
+  C(x) = \frac{D(x + s) - D(x - s)}{2 s},$$
+the estimates of the selection gradient, of
+\(\partial^2 W / \partial y^2\) at \(y = x\), and of \(dD / dx\). The
+gradient is computed on the <code>n - 2</code> inner values of the grid. A singular strategy is located
+where \(D\) changes sign between two neighbouring grid values (and refined with
+<code><a href="https://rdrr.io/r/stats/uniroot.html" class="external-link">stats::uniroot()</a></code> to a precision of \(10^{-4} s\)), or where \(D\) is exactly
+zero on a grid value and has opposite signs half a grid interval to each side. It is ES when
+\(E(x^*) &lt; 0\) and CS when \(C(x^*) &lt; 0\).</p>
+<p><strong>Assumptions.</strong> These are those of adaptive dynamics (Geritz et al. 1998): one scalar
+trait; clonal inheritance; a monomorphic resident population at a point equilibrium of its
+ecological dynamics (not a cycle); a mutant that is rare, so that its growth depends only on
+the resident; and mutations of small effect, so that the local derivatives of \(W\)
+decide the outcome. <code>fitness</code> must satisfy \(W(x, x) = 0\).</p>
+<p><strong>Limits.</strong> The derivatives are numerical, with a fixed step, so <code>fitness</code> must be smooth
+at that scale. Singular strategies are found by a change of sign of \(D\) on the grid:
+one where \(D\) touches zero without changing sign, or two closer than a grid interval,
+are missed, and so is one on the limits of <code>range</code>, where the gradient is not computed. The
+classification is local. The function does not follow the population after a branching
+point (no dimorphic analysis), and it does not simulate the dynamics of the trait.</p>
+<p><strong>Relation to the engines.</strong> The function is standalone by design: it takes any invasion
+fitness as an R function and does not call the simulation engines, so none of their options
+applies to it. The engine can supply \(W\): with <code><a href="trophic_control.html">trophic_control()</a></code> and
+<code>deterministic = TRUE</code>, <code><a href="mc_dynamics.html">mc_dynamics()</a></code> runs the resident to its equilibrium, and the
+fitness of a mutant added at a very low density is the log of its change over one step,
+divided by the step length (<code>data-raw/validation_adaptive_dynamics.R</code> in the source of the
+package).</p>
+    </div>
+    <div class="section level2">
+    <h2 id="conventions">Conventions<a class="anchor" aria-label="anchor" href="#conventions"></a></h2>
+
+
+<p>Where Geritz et al. (1998) leave a choice open, or a numerical choice had to be made, the
+function follows these conventions.</p><ul><li><p>A mutant invades when \(W &gt; 0\), strictly; \(W = 0\) is drawn as failure in the PIP.</p></li>
+<li><p>ES and CS are strict inequalities with a tolerance. With
+\(m = \max(|E|, |C|, |C - E|)\) at the singular strategy
+(\(C - E\) is the mixed derivative
+\(\partial^2 W / \partial x \partial y\)), a derivative within <code>tol</code> times
+\(m\) of zero has no sign: <code>es</code> or <code>cs</code> is then <code>NA</code> and the <code>type</code> is <code>"degenerate"</code>,
+because the second derivatives do not decide the case and the classification of Geritz et
+al. (1998) does not apply. Otherwise ES is \(E &lt; 0\) and CS is \(C &lt; 0\). <code>tol = 0</code>
+treats only exact zeros as degenerate. With <code>h</code> much smaller than its default, rounding
+errors of the order of \(10^{-16} \max|W| / s^2\) in \(E\) can
+exceed the tolerance.</p></li>
+<li><p>CS is taken from the numerical derivative of \(D\) along the trait, not from the sum of
+\(\partial^2 W / \partial y^2\) and the mixed derivative; the two are equal
+for a smooth \(W\).</p></li>
+<li><p>The analysis is deterministic and static: it gives the direction of selection and the
+kind of each singular strategy, not the speed of evolution, which in the canonical
+equation of adaptive dynamics also depends on mutation and population size.</p></li>
+<li><p><code>fitness</code> is given by the user, and <code>NA</code> means that the resident cannot persist at that
+trait value. Such values are left out of the gradient and drawn apart in the PIP.</p></li>
+<li><p>\(W(x, x) = 0\) is checked on the grid: the function warns, and continues, when
+\(|W(x, x)|\) exceeds <code>tol</code> times the largest \(|W|\) of the PIP, since a fitness
+obtained by simulation is zero only approximately.</p></li>
+<li><p><code>h</code> is relative to the width of <code>range</code>, so that the same value suits traits on any
+scale. All evaluations stay inside <code>range</code>, which requires <code>h</code> below <code>1 / (2 * (n - 1))</code>.</p></li>
+<li><p><code>direction</code> is <code>"upper"</code> or <code>"lower"</code> only when the gradient has one sign on the whole
+grid where it is defined. It is <code>NA</code> when a singular strategy was found, and also when
+the gradient changes sign or is zero somewhere without a singular strategy being
+detected (for instance across a gap of <code>NA</code>).</p></li>
+</ul></div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Geritz, S. A. H., Kisdi, E., Meszena, G., &amp; Metz, J. A. J. (1998).

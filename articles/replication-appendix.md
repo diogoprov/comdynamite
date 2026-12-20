@@ -1043,6 +1043,79 @@ equation, but we did not test other values of g between 0.1 and 0.2.
 Script: `replication_wisnoski2022.R` (first run and, with the argument
 `round2`, the second).
 
+## Adaptive dynamics: Dieckmann & Doebeli (1999) and Guariento et al. (2026)
+
+[`adaptive_dynamics()`](https://provetelab.org/comdynamite/reference/adaptive_dynamics.md)
+classifies the singular strategies of an invasion fitness W(y, x) of a
+rare mutant y in a resident x (Geritz et al. 1998). We validated it
+against two models, each with criteria fixed before the run.
+
+The first is the model of competition along a resource axis with
+Gaussian competition and carrying capacity of Dieckmann & Doebeli
+(1999), in which a resident sits at K(x) = K_0 \exp(-x^2 / 2\sigma_K^2)
+and W(y, x) = 1 - \alpha(y - x) K(x) / K(y), with \alpha(d) = \exp(-d^2
+/ 2\sigma\_\alpha^2). Its only singular strategy is x^\* = 0, always
+convergence stable, with curvature 1/\sigma\_\alpha^2 - 1/\sigma_K^2: a
+branching point when \sigma\_\alpha \< \sigma_K and a continuously
+stable strategy (CSS) otherwise. With \sigma_K = 1, eleven ratios
+\sigma\_\alpha / \sigma_K from 0.25 to 4 and two grids (with 0 on the
+grid and off it), B1 to B5 required a single singular strategy within
+10^{-4} of 0, convergence stability with the derivative of the gradient
+within 10^{-4} of -1/\sigma_K^2, a branching point at ratios up to 0.95
+and a CSS from 1.05, the class “degenerate” at ratio 1, and the
+curvature within 10^{-3} of its formula. B6 required the same classes at
+ratios 0.5, 0.9, 1.1 and 2 with the fitness computed by the engine,
+[`mc_dynamics()`](https://provetelab.org/comdynamite/reference/mc_dynamics.md)
+in its deterministic mode, instead of the formula. All six passed: x^\*
+was within 10^{-12} of 0, and the curvature and the derivative of the
+gradient matched their formulas. A unit test had already run the
+analytical model at ratios 0.5, 1 and 2 on another grid before these
+criteria were fixed, so B1 to B5 were not entirely blind; B6 and the
+other ratios were.
+
+The second is the defence-competition trade-off of Guariento et
+al. (2026), a diamond web with a logistic resource, a prey whose
+allocation x sets its consumption (g x) and its vulnerability (f
+x^{\alpha}), and one predator, with the parameters of their Table S1 and
+the fitness computed by the engine with
+[`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md).
+In a first run, criterion A1 (with \alpha = 2, a single CSS within 0.01
+of their singular strategy at K = 5, 10, 20 and 50) failed: the engine
+placed x^\* about 0.015 too high, because the resource grew by a
+Beverton-Holt step that approximates the logistic only for small \lambda
+K \Delta t. A2 (no interior singular strategy with \alpha = 0.5 and 1)
+passed. With the exact one-step solution of the logistic, A1 passed, but
+only post hoc. A second run, with criteria fixed before it, used only
+the exact step and carrying capacities not used before (7.5, 15, 30 and
+40). A1^\prime required a single CSS within 0.005 of x^\* = 3.7 / K, our
+closed form of their singular strategy, which agrees with their values
+at the first four K up to their rounding; A2^\prime repeated A2. Both
+passed.
+
+| K   | x^\* found | 3.7 / K | Difference | Class |
+|-----|------------|---------|------------|-------|
+| 7.5 | 0.4974     | 0.4933  | +0.0041    | CSS   |
+| 15  | 0.2508     | 0.2467  | +0.0041    | CSS   |
+| 30  | 0.1276     | 0.1233  | +0.0043    | CSS   |
+| 40  | 0.0968     | 0.0925  | +0.0043    | CSS   |
+
+The singular strategy from the engine was about 0.004 above the
+analytical one at every K, within the tolerance but a consistent bias
+rather than noise. In 11 of the 12 runs,
+[`adaptive_dynamics()`](https://provetelab.org/comdynamite/reference/adaptive_dynamics.md)
+warned that the fitness of a mutant equal to the resident was not zero
+(largest values between 10^{-4} and 0.058), which shows that some
+residents had not reached equilibrium in 500 time units; by the
+criteria, these warnings were recorded and did not count as failures.
+The bias seems to come from the residents being away from equilibrium,
+or from the time step of the engine, rather than from the
+classification, which the first model tests without the engine; we did
+not test which.
+
+Scripts: `validation_adaptive_branching.R` and
+`validation_adaptive_dynamics.R` (first run and, with the argument
+`round2`, the second).
+
 ## Methods of Leibold et al. (2010) and Peres-Neto et al. (2012)
 
 The functions
@@ -1182,6 +1255,10 @@ Bulmer, M. G. (1971). The effect of selection on genetic variability.
 *The American Naturalist*, 105, 201–211.
 <https://doi.org/10.1086/282718>
 
+Dieckmann, U., & Doebeli, M. (1999). On the origin of species by
+sympatric speciation. *Nature*, 400, 354–357.
+<https://doi.org/10.1038/22521>
+
 Dray, S., Legendre, P., & Peres-Neto, P. R. (2006). Spatial modelling: a
 comprehensive framework for principal coordinate analysis of neighbour
 matrices (PCNM). *Ecological Modelling*, 196, 483–493.
@@ -1197,6 +1274,16 @@ Freedman, D., & Lane, D. (1983). A nonstochastic interpretation of
 reported significance levels. *Journal of Business & Economic
 Statistics*, 1, 292–298.
 <https://doi.org/10.1080/07350015.1983.10509354>
+
+Geritz, S. A. H., Kisdi, E., Meszéna, G., & Metz, J. A. J. (1998).
+Evolutionarily singular strategies and the adaptive growth and branching
+of the evolutionary tree. *Evolutionary Ecology*, 12, 35–57.
+<https://doi.org/10.1023/A:1006554906681>
+
+Guariento, R. D., Meirelles-Pereira, F., da Rocha Gripp, A., Santangelo,
+J. M., Carneiro, L. S., & Caliman, A. (2026). Defense-competition
+trade-offs shape prey eco-evolutionary dynamics across environmental
+gradients. *Ecology*, 107, e70518. <https://doi.org/10.1002/ecy.70518>
 
 Hajian-Forooshani, Z., & Chase, J. M. (2026). Disturbance interacts with
 dispersal and niche breadth to shape scale-dependent diversity change in

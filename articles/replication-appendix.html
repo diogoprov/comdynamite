@@ -1255,6 +1255,110 @@ other values of <span class="math inline">g</span> between 0.1 and
 the argument <code>round2</code>, the second).</p>
 </div>
 <div class="section level2">
+<h2 id="adaptive">Adaptive dynamics: Dieckmann &amp; Doebeli (1999) and Guariento et
+al. (2026)<a class="anchor" aria-label="anchor" href="#adaptive"></a>
+</h2>
+<p><code><a href="../reference/adaptive_dynamics.html">adaptive_dynamics()</a></code> classifies the singular strategies
+of an invasion fitness <span class="math inline">W(y, x)</span> of a
+rare mutant <span class="math inline">y</span> in a resident <span class="math inline">x</span> (Geritz et al. 1998). We validated it
+against two models, each with criteria fixed before the run.</p>
+<p>The first is the model of competition along a resource axis with
+Gaussian competition and carrying capacity of Dieckmann &amp; Doebeli
+(1999), in which a resident sits at <span class="math inline">K(x) = K_0
+\exp(-x^2 / 2\sigma_K^2)</span> and <span class="math inline">W(y, x) =
+1 - \alpha(y - x) K(x) / K(y)</span>, with <span class="math inline">\alpha(d) = \exp(-d^2 / 2\sigma_\alpha^2)</span>.
+Its only singular strategy is <span class="math inline">x^* = 0</span>,
+always convergence stable, with curvature <span class="math inline">1/\sigma_\alpha^2 - 1/\sigma_K^2</span>: a branching
+point when <span class="math inline">\sigma_\alpha &lt; \sigma_K</span>
+and a continuously stable strategy (CSS) otherwise. With <span class="math inline">\sigma_K = 1</span>, eleven ratios <span class="math inline">\sigma_\alpha / \sigma_K</span> from 0.25 to 4 and
+two grids (with 0 on the grid and off it), B1 to B5 required a single
+singular strategy within <span class="math inline">10^{-4}</span> of 0,
+convergence stability with the derivative of the gradient within <span class="math inline">10^{-4}</span> of <span class="math inline">-1/\sigma_K^2</span>, a branching point at ratios up
+to 0.95 and a CSS from 1.05, the class “degenerate” at ratio 1, and the
+curvature within <span class="math inline">10^{-3}</span> of its
+formula. B6 required the same classes at ratios 0.5, 0.9, 1.1 and 2 with
+the fitness computed by the engine, <code><a href="../reference/mc_dynamics.html">mc_dynamics()</a></code> in its
+deterministic mode, instead of the formula. All six passed: <span class="math inline">x^*</span> was within <span class="math inline">10^{-12}</span> of 0, and the curvature and the
+derivative of the gradient matched their formulas. A unit test had
+already run the analytical model at ratios 0.5, 1 and 2 on another grid
+before these criteria were fixed, so B1 to B5 were not entirely blind;
+B6 and the other ratios were.</p>
+<p>The second is the defence-competition trade-off of Guariento et
+al. (2026), a diamond web with a logistic resource, a prey whose
+allocation <span class="math inline">x</span> sets its consumption
+(<span class="math inline">g x</span>) and its vulnerability (<span class="math inline">f x^{\alpha}</span>), and one predator, with the
+parameters of their Table S1 and the fitness computed by the engine with
+<code><a href="../reference/trophic_control.html">trophic_control()</a></code>. In a first run, criterion A1 (with <span class="math inline">\alpha = 2</span>, a single CSS within 0.01 of their
+singular strategy at <span class="math inline">K</span> = 5, 10, 20 and
+50) failed: the engine placed <span class="math inline">x^*</span> about
+0.015 too high, because the resource grew by a Beverton-Holt step that
+approximates the logistic only for small <span class="math inline">\lambda K \Delta t</span>. A2 (no interior singular
+strategy with <span class="math inline">\alpha</span> = 0.5 and 1)
+passed. With the exact one-step solution of the logistic, A1 passed, but
+only post hoc. A second run, with criteria fixed before it, used only
+the exact step and carrying capacities not used before (7.5, 15, 30 and
+40). A1<span class="math inline">^\prime</span> required a single CSS
+within 0.005 of <span class="math inline">x^* = 3.7 / K</span>, our
+closed form of their singular strategy, which agrees with their values
+at the first four <span class="math inline">K</span> up to their
+rounding; A2<span class="math inline">^\prime</span> repeated A2. Both
+passed.</p>
+<table class="table">
+<thead><tr class="header">
+<th><span class="math inline">K</span></th>
+<th>
+<span class="math inline">x^*</span> found</th>
+<th><span class="math inline">3.7 / K</span></th>
+<th>Difference</th>
+<th>Class</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>7.5</td>
+<td>0.4974</td>
+<td>0.4933</td>
+<td>+0.0041</td>
+<td>CSS</td>
+</tr>
+<tr class="even">
+<td>15</td>
+<td>0.2508</td>
+<td>0.2467</td>
+<td>+0.0041</td>
+<td>CSS</td>
+</tr>
+<tr class="odd">
+<td>30</td>
+<td>0.1276</td>
+<td>0.1233</td>
+<td>+0.0043</td>
+<td>CSS</td>
+</tr>
+<tr class="even">
+<td>40</td>
+<td>0.0968</td>
+<td>0.0925</td>
+<td>+0.0043</td>
+<td>CSS</td>
+</tr>
+</tbody>
+</table>
+<p>The singular strategy from the engine was about 0.004 above the
+analytical one at every <span class="math inline">K</span>, within the
+tolerance but a consistent bias rather than noise. In 11 of the 12 runs,
+<code><a href="../reference/adaptive_dynamics.html">adaptive_dynamics()</a></code> warned that the fitness of a mutant
+equal to the resident was not zero (largest values between <span class="math inline">10^{-4}</span> and 0.058), which shows that some
+residents had not reached equilibrium in 500 time units; by the
+criteria, these warnings were recorded and did not count as failures.
+The bias seems to come from the residents being away from equilibrium,
+or from the time step of the engine, rather than from the
+classification, which the first model tests without the engine; we did
+not test which.</p>
+<p>Scripts: <code>validation_adaptive_branching.R</code> and
+<code>validation_adaptive_dynamics.R</code> (first run and, with the
+argument <code>round2</code>, the second).</p>
+</div>
+<div class="section level2">
 <h2 id="clade-methods">Methods of Leibold et al. (2010) and Peres-Neto et al. (2012)<a class="anchor" aria-label="anchor" href="#clade-methods"></a>
 </h2>
 <p>The functions <code><a href="../reference/phylo_vector.html">phylo_vector()</a></code>,
@@ -1419,6 +1523,8 @@ variation partitioning analyses of ecological data. <em>Oikos</em>, 128,
 274–285. <a href="https://doi.org/10.1111/oik.05496" class="external-link uri">https://doi.org/10.1111/oik.05496</a></p>
 <p>Bulmer, M. G. (1971). The effect of selection on genetic variability.
 <em>The American Naturalist</em>, 105, 201–211. <a href="https://doi.org/10.1086/282718" class="external-link uri">https://doi.org/10.1086/282718</a></p>
+<p>Dieckmann, U., &amp; Doebeli, M. (1999). On the origin of species by
+sympatric speciation. <em>Nature</em>, 400, 354–357. <a href="https://doi.org/10.1038/22521" class="external-link uri">https://doi.org/10.1038/22521</a></p>
 <p>Dray, S., Legendre, P., &amp; Peres-Neto, P. R. (2006). Spatial
 modelling: a comprehensive framework for principal coordinate analysis
 of neighbour matrices (PCNM). <em>Ecological Modelling</em>, 196,
@@ -1430,6 +1536,14 @@ shaping stream insect metacommunities under colonization cycle dynamics.
 <p>Freedman, D., &amp; Lane, D. (1983). A nonstochastic interpretation
 of reported significance levels. <em>Journal of Business &amp; Economic
 Statistics</em>, 1, 292–298. <a href="https://doi.org/10.1080/07350015.1983.10509354" class="external-link uri">https://doi.org/10.1080/07350015.1983.10509354</a></p>
+<p>Geritz, S. A. H., Kisdi, E., Meszéna, G., &amp; Metz, J. A. J.
+(1998). Evolutionarily singular strategies and the adaptive growth and
+branching of the evolutionary tree. <em>Evolutionary Ecology</em>, 12,
+35–57. <a href="https://doi.org/10.1023/A:1006554906681" class="external-link uri">https://doi.org/10.1023/A:1006554906681</a></p>
+<p>Guariento, R. D., Meirelles-Pereira, F., da Rocha Gripp, A.,
+Santangelo, J. M., Carneiro, L. S., &amp; Caliman, A. (2026).
+Defense-competition trade-offs shape prey eco-evolutionary dynamics
+across environmental gradients. <em>Ecology</em>, 107, e70518. <a href="https://doi.org/10.1002/ecy.70518" class="external-link uri">https://doi.org/10.1002/ecy.70518</a></p>
 <p>Hajian-Forooshani, Z., &amp; Chase, J. M. (2026). Disturbance
 interacts with dispersal and niche breadth to shape scale-dependent
 diversity change in metacommunities. <em>The American Naturalist</em>,

@@ -77,7 +77,7 @@ mention it, and `NEWS.md` records the change and points to this article.
 | [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md) | 2026-12-12, E5 2026-12-13, E3 2026-12-19, E4 2026-12-20 | E6 (see below) |
 | [`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md), including `trait_attack` | not yet |  |
 | [`trophic_levels()`](https://provetelab.org/comdynamite/reference/trophic_levels.md) and [`trophic_stats()`](https://provetelab.org/comdynamite/reference/trophic_stats.md) | not yet |  |
-| [`adaptive_dynamics()`](https://provetelab.org/comdynamite/reference/adaptive_dynamics.md) | not yet |  |
+| [`adaptive_dynamics()`](https://provetelab.org/comdynamite/reference/adaptive_dynamics.md) | 2026-12-20 | E6 (see below) |
 | [`dispersal_lineages()`](https://provetelab.org/comdynamite/reference/dispersal_lineages.md) | not yet |  |
 
 ### `dormancy_control()`
@@ -190,6 +190,70 @@ arguments of
 and the structure of its output do not change until the next minor
 release after 0.19.0; the label is then removed.
 
+### `adaptive_dynamics()`
+
+Assessed on 2026-12-20, against the main branch after version 0.19.0.
+
+**E1, met.** The help page gives the central differences behind the
+selection gradient, the second derivative of the invasion fitness and
+the derivative of the gradient, how singular strategies are located, the
+admissible range of every argument, the assumptions (one scalar trait,
+clonal inheritance, a monomorphic resident at a point equilibrium, a
+rare mutant and small mutations) and the limits (numerical derivatives
+with a fixed step; singular strategies found by a change of sign on the
+grid, so that a zero without a change of sign is missed; no analysis
+after branching). The references were checked against their digital
+object identifiers.
+
+**E2, met.** The tests of `tests/testthat/test-adaptive.R` cover every
+line of `R/adaptive.R`, check each input error and the warning, and
+include analytical results: the four kinds of singular strategy of
+quadratic fitness functions, the singular strategies of Guariento et
+al. (2026) and their class, and the branching threshold of Gaussian
+competition, with the second derivatives compared with their formulas.
+The assessment found and fixed two errors: a singular strategy on the
+first or last inner value of the grid was missed, and a strategy with a
+second derivative of zero was classified by rounding noise; it is now
+reported as degenerate.
+
+**E3, met.** The function is standalone by design: it takes an invasion
+fitness as an R function and plugs into no engine, so no option of the
+engines applies to it. The help page states this and how the engine can
+supply the fitness, through
+[`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md)
+with `deterministic = TRUE` and
+[`mc_dynamics()`](https://provetelab.org/comdynamite/reference/mc_dynamics.md).
+
+**E4, met on 2026-12-20.** Two validations with criteria fixed before
+running are registered in the [technical
+appendix](https://provetelab.org/comdynamite/articles/replication-appendix.html#adaptive).
+The branching threshold of Gaussian competition (Dieckmann & Doebeli
+1999) was reproduced at eleven ratios of the widths of competition and
+carrying capacity, with the fitness written analytically and computed by
+the engine (B1 to B6 pass). The singular strategies of Guariento et
+al. (2026), whose first validation had passed only post hoc, were
+reproduced at four new carrying capacities with the exact step of the
+logistic (A1^\prime and A2^\prime pass), with a consistent bias of about
+0.004 in the singular strategy from the engine, within the tolerance.
+
+**E5, met.** The section Conventions of the help page states the choices
+the source leaves open: invasion requires a strictly positive fitness;
+evolutionary and convergence stability are strict inequalities with a
+tolerance relative to the largest second derivative, and a derivative
+within it gives a strategy reported as degenerate; convergence stability
+comes from the numerical derivative of the gradient; the analysis is
+deterministic, without the dynamics of the canonical equation; the
+fitness is given by the user, with `NA` for residents that cannot
+persist, and is checked to be zero for a mutant equal to the resident;
+the step is relative to the width of the range; and the direction of
+selection is `NA` when the gradient changes sign without a singular
+strategy being detected.
+
+**E6, in its waiting period.** E1 to E5 were met on 2026-12-20, so the
+period started then, with the interface that includes the argument `tol`
+and the columns `curvature` and `convergence`. E6 is met if it does not
+change until the next minor release after 0.19.0.
+
 ## References
 
 Chesson, P. (1994). Multispecies competition in variable environments.
@@ -200,9 +264,18 @@ Chesson, P. (2000). Mechanisms of maintenance of species diversity.
 *Annual Review of Ecology and Systematics*, 31, 343–366.
 <https://doi.org/10.1146/annurev.ecolsys.31.1.343>
 
+Dieckmann, U., & Doebeli, M. (1999). On the origin of species by
+sympatric speciation. *Nature*, 400, 354–357.
+<https://doi.org/10.1038/22521>
+
 Ellner, S. P., Snyder, R. E., & Adler, P. B. (2016). How to quantify the
 temporal storage effect using simulations instead of math. *Ecology
 Letters*, 19, 1333–1342. <https://doi.org/10.1111/ele.12672>
+
+Guariento, R. D., Meirelles-Pereira, F., da Rocha Gripp, A., Santangelo,
+J. M., Carneiro, L. S., & Caliman, A. (2026). Defense-competition
+trade-offs shape prey eco-evolutionary dynamics across environmental
+gradients. *Ecology*, 107, e70518. <https://doi.org/10.1002/ecy.70518>
 
 Wisnoski, N. I., & Shoemaker, L. G. (2022). Seed banks alter
 metacommunity diversity: the interactive effects of competition,
