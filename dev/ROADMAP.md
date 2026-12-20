@@ -1281,6 +1281,16 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    (2024) conferido. `validation_mcpeek2024.R` refeito em memória: resultados idênticos. O E3
    fica pendente das combinações de seleção de habitat e loteria, que entram com o E3 de
    `trophic_control()`; a avaliação no artigo das funções experimentais fica para então.
+2zzy. **E1 a E5 de `adaptive_dynamics()`, cumpridos em 2026-12-20** (pedido do usuário, item (a)
+   do levantamento da 1.0.0; subagente Fable). Dois erros corrigidos (zero na borda da grade
+   perdido; curvatura nula classificada pelo arredondamento, agora "degenerate" com o argumento
+   `tol`), colunas `curvature` e `convergence`, validação de entradas, aviso quando W(x, x) não
+   é zero, help com equações, pressupostos, limites e Conventions. E4 com critérios fixados
+   antes (930f17de): limiar de ramificação de Dieckmann & Doebeli (1999), B1–B6 passam
+   (`validation_adaptive_branching.R`); Guariento em K novos com o passo logístico exato,
+   A1′ e A2′ passam, com viés constante de +0,004 em x* e 11 avisos de W(x, x) ≠ 0 (residentes
+   fora do equilíbrio). O usuário contou o E4 como cumprido. Registrado no apêndice técnico
+   (`#adaptive`) e no artigo das funções experimentais. Começa o E6.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.
