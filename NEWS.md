@@ -1,3 +1,5 @@
+# comdynamite (development version)
+
 # comdynamite 0.19.0
 
 - The replication of Wisnoski & Shoemaker (2022) is registered in the technical appendix of
