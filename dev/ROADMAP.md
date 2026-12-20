@@ -1207,6 +1207,23 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    Inf`, `founder = FALSE`); V2 em dois sítios desacoplados (landscape_implicit exige 2); V3 com
    300 passos de burn-in no ótimo inicial. Fase 2 pendente: variância dinâmica, loci, vários
    traços, `immigrant_selection`; habitat_selection com evolução segue recusado.
+2zzs. **E3 de `dormancy_control()`, parte c (fase 2): banco com variância dinâmica, loci,
+   vários traços e `immigrant_selection`, feito em 2026-12-20** (pedido do usuário). Critérios
+   P1–P6 fixados e commitados antes de implementar (d164a18b), em
+   `data-raw/validation_dormancy_evolution_2.R`; implementação por subagente Fable. O banco
+   guarda variância, desequilíbrio, frequências alélicas ou vetor de médias; a junção é a média
+   ponderada, como no fluxo gênico (sem termo entre médias); em "two_class" o banco conta como
+   residente (fração q N / (N + D)). Todos passam: P1 idêntico com g = 1 nas 7 variantes; P2
+   1e-13; P3 0 exato; P4 loci, junção exata e memória genética (mediana 22 passos sem banco, 53
+   com banco, 20 de 20 réplicas); P5 refundação e classes. Desvios declarados no script e
+   aceitos pelo usuário em 2026-12-20: P2 rodou em dois desenhos (Ne enorme, sem drift da média;
+   Ne = 1 com os mesmos desvios na recursão), porque Ne finito sempre deriva a média; P3 rodou
+   com transições aleatórias e recursão condicionada aos N e D do motor, porque o modo
+   determinístico (`trophic_control()`) recusa vários traços, teste mais fraco que o
+   pré-registrado. Com isso o E3 fica cumprido: restam recusas por desenho (loteria, `env_cue`
+   em `mc_dynamics()`) e limitações de outras funções (habitat_selection com evolução;
+   `trophic_control()` com vários traços, loci, `immigrant_selection`, `variance_selection`).
+   Faltam E4 (Wisnoski: W4 e W5) e E6.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.
