@@ -172,16 +172,17 @@ test_that("\"two_class\" is checked and refused where it has no place", {
   expect_error(evolution_control(loci = list(n = 10, effect = 5, mutation = 1e-4),
                                  immigrant_selection = "two_class"),
                "`loci` cannot go with `immigrant_selection")
+  # with `trophic`, "two_class" runs (test-trophic-evolution-mv.R)
   sp <- c("R", "N")
   attack <- matrix(c(0, 5, 0, 0), 2, 2, dimnames = list(sp, sp))
-  expect_error(
+  expect_no_error(
     mc_dynamics(matrix(1, 1, 2), diag(c(0.01, 0)), dispersal = 0, n_steps = 1,
-                seed_steps = numeric(0), species = sp, trophic = trophic_control(attack),
+                seed_steps = numeric(0), species = sp,
+                trophic = trophic_control(attack, deterministic = TRUE),
                 initial = matrix(c(5, 0.5), 1, 2, dimnames = list(NULL, sp)),
                 evolution = evolution_control(
                   genetic_var = 0.1, env = 0, immigrant_selection = "two_class",
-                  traits = data.frame(optimum = c(0, 0), sigma = 1, r_max = 1, row.names = sp))),
-    "`trophic` does not yet work with")
+                  traits = data.frame(optimum = c(0, 0), sigma = 1, r_max = 1, row.names = sp))))
   ls <- landscape_points(cbind(0:2, 0), env = rep(50, 3), disp_scale = 1)
   anc <- data.frame(optimum = 50, sigma = 20, r_max = 2, row.names = "sp1")
   init <- matrix(20L, 3, 1, dimnames = list(NULL, "sp1"))

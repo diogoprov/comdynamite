@@ -82,8 +82,9 @@ gives less divergence than \code{\link[=simulate_individuals]{simulate_individua
 distinct for several generations and gene flow raises the genetic variance within sites
 above \code{genetic_var}; neither more classes nor a larger variance alone closes the gap
 (\code{data-raw/validation_two_class_weak.R}). With \code{steps_per_generation} above 1 the
-fitness weights of the classes apply in full at every step. Not available with \code{loci}, \code{trophic},
-\code{\link[=simulate_evolving_metacommunity]{simulate_evolving_metacommunity()}} or \code{\link[=simulate_individuals]{simulate_individuals()}}.}
+fitness weights of the classes apply in full at every step. With \code{trophic}, the classes
+also differ in their trophic fitness and response (see \code{\link[=trophic_control]{trophic_control()}}). Not
+available with \code{loci}, \code{\link[=simulate_evolving_metacommunity]{simulate_evolving_metacommunity()}} or \code{\link[=simulate_individuals]{simulate_individuals()}}.}
 
 \item{mutation_var}{\code{NULL} (the default) for a constant genetic variance, or the mutational
 variance \eqn{V_m}{Vm} added per generation, one value or one per species. Each population
@@ -236,6 +237,13 @@ response to selection: the genetic mean and, with the options below that have th
 genetic variance (\code{mutation_var}), the linkage disequilibrium
 (\code{variance_selection = "sexual"}), the allele frequencies (\code{loci}) or the vector of means
 (several traits). With \code{immigrant_selection = "two_class"} the bank counts as residents.
+
+With consumers (\code{trophic}, experimental; see \code{\link[=trophic_control]{trophic_control()}}), the environment does
+not select the consumers, whatever the option below, and the attack rates can depend on
+the evolving traits (\code{trait_attack}): trophic selection then changes the means, of one
+trait or several, and the allele frequencies of \code{loci}, but not the genetic variance of
+\code{variance_selection}, and it does not filter the immigrants of
+\code{immigrant_selection = TRUE}.
 }
 \section{Several traits}{
 

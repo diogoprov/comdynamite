@@ -188,10 +188,11 @@ test_that("the inputs of trait_attack and of evolution with trophic are checked"
                            trophic = ok), "needs `evolution`")
   expect_error(mc_dynamics(matrix(1, 1, 3), diag(3), 0, n_steps = 1, species = te_species,
                            trophic = ok, evolution = list()), "evolution_control")
-  expect_error(te_run(ok, te_evolution(0.5, 0.05, immigrant_selection = TRUE)),
-               "does not yet work with several traits")
-  expect_error(te_run(trophic_control(a), evolution_control(genetic_var = diag(2))),
-               "does not yet work with several traits")
+  # `immigrant_selection` keeps its own needs with `trophic` (tests of the options that
+  # `trophic` takes are in test-trophic-evolution-mv.R)
+  det <- trophic_control(a, deterministic = TRUE, trait_attack = ok$trait_attack)
+  expect_error(te_run(det, te_evolution(0.5, 0.05, immigrant_selection = TRUE)),
+               "`immigrant_selection` needs a spatially explicit landscape")
   expect_error(te_run(trophic_control(a), te_evolution(0.5, 0.05), recruitment = "lottery",
                       microsites = 10), "lottery")
 })

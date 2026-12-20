@@ -267,6 +267,10 @@
 #
 # Run from the root of the package: Rscript data-raw/validation_trophic_e3.R
 # The results are saved in data-raw/validation_trophic_e3.rds.
+#
+# Departures (2026-12-20 America/Campo_Grande): the criteria above are as they were fixed. Two
+# departures from their designs, and the choices they left open, are in the dated note at the
+# end of this file, below the results (T2 ecological, T5).
 
 # ⚙️ Settings ----
 # =================================================================================================
@@ -292,25 +296,560 @@ options(comdynamite.cite = FALSE)
 stamp <- function() format(Sys.time(), "%Y-%m-%d %H:%M:%S %Z", tz = "America/Campo_Grande")
 cat("\u23f1\ufe0f", stamp(), "start\n")
 
+# The web of T2 to T5 ----
+# =================================================================================================
+sp <- c("R", "N", "P")
+attack <- matrix(0, 3, 3, dimnames = list(sp, sp))
+attack["N", "R"] <- 5
+attack["P", "N"] <- 4
+eff <- 0.1                                   # conversion efficiency
+mort <- c(R = 0, N = 0.3, P = 0.2)           # mortality of the consumers
+r_res <- exp(5 * dt_web)                     # r_max of the resource
+alpha_res <- (exp(5 * dt_web) - 1) / 5       # alpha of R on R
+n_start <- c(R = 5, N = 0.5, P = 0.2)
+alpha_web <- diag(c(alpha_res, 0, 0))
+# "one site" is two sites without dispersal
+initial_web <- matrix(n_start, 2, 3, byrow = TRUE, dimnames = list(NULL, sp))
+both_parts <- list(N = list(consumption = function(x) x, vulnerability = function(x) x^2))
+# `scale` individuals per unit of abundance: the same web with abundances times `scale` and
+# attack rates and competition divided by it (T5, whose random draws need whole numbers)
+web <- function(trait_attack = both_parts, deterministic = TRUE, scale = 1) {
+  trophic_control(attack / scale, efficiency = eff, mortality = mort, step_length = dt_web,
+                  deterministic = deterministic, threshold = 0, trait_attack = trait_attack)
+}
+niche <- function(optimum = c(0, x0, 0), sigma = 1, r_max = c(r_res, 1, 1)) {
+  data.frame(optimum = optimum, sigma = sigma, r_max = r_max, row.names = sp)
+}
+# no drift and no sampling of founders unless stated
+evo <- function(genetic_var = c(0, g_web, 0), ..., ne_ratio = Inf, env = c(0, 0),
+                traits = niche()) {
+  evolution_control(genetic_var = genetic_var, ne_ratio = ne_ratio, founder = FALSE, env = env,
+                    traits = traits, ...)
+}
+run_web <- function(evolution, trophic = web(), n_steps = n_exact, initial = initial_web,
+                    alpha = alpha_web, dispersal = 0, ...) {
+  mc_dynamics(matrix(1, nrow(initial), 3), alpha, dispersal, n_steps = n_steps,
+              seed_steps = numeric(0), species = sp, evolution = evolution, trophic = trophic,
+              initial = initial, record_steps = seq_len(n_steps), ...)
+}
+state_web <- function(evolution, trophic = web(), n_steps = n_exact, initial = initial_web,
+                      alpha = alpha_web, dispersal = 0, ...) {
+  mc_state(matrix(1, nrow(initial), 3), alpha, dispersal, n_steps = n_steps,
+           seed_steps = numeric(0), species = sp, evolution = evolution, trophic = trophic,
+           initial = initial, ...)
+}
+# largest deviation: absolute (traits, frequencies) and relative (abundances)
+gap_abs <- function(a, b) max(abs(a - b), na.rm = TRUE)
+gap_rel <- function(a, b) max(abs(a / b - 1), na.rm = TRUE)
+# one step of the web, written apart from the engine: abundances `n` (R, N, P) and the
+# multipliers of the attack rates of N on R (`c_n`), of P on N (`v_n`) and of N on R through
+# the vulnerability of R (`v_r`); `r` is the growth rate of the resource
+step_web <- function(n, c_n = 1, v_n = 1, v_r = 1, r = r_res, a_nr = 5, a_pn = 4,
+                     alpha = alpha_res) {
+  c(R = r * n[["R"]] / (1 + alpha * n[["R"]]) * exp(-a_nr * c_n * v_r * n[["N"]] * dt_web),
+    N = n[["N"]] * exp((eff * a_nr * c_n * v_r * n[["R"]] - mort[["N"]]) * dt_web) *
+      exp(-a_pn * v_n * n[["P"]] * dt_web),
+    P = n[["P"]] * exp((eff * a_pn * v_n * n[["N"]] - mort[["P"]]) * dt_web))
+}
+
 # 1. T1: off is identical ----
 # =================================================================================================
-# TODO: after phases 2 to 5 of the plan.
+# The options of the lottery (two of the eight of T1) wait for phase 5 of the plan: TODO.
+# Runs with random draws as P1 of data-raw/validation_dormancy_evolution_2.R.
+set.seed(seed_t1)
+land_t1 <- landscape_grid(side = 5)
+traits_t1 <- species_traits(6)
+traits_t1b <- species_traits(6)
+sp_t1 <- rownames(traits_t1)
+alpha_t1 <- matrix(0.05, 6, 6)
+env_t1 <- cbind(a = land_t1$env, b = rev(land_t1$env))
+g_mv_t1 <- matrix(c(4, 1.5, 1.5, 3), 2)
+run_t1 <- function(evolution, trophic, several = FALSE) {
+  set.seed(seed_t1 + 1)
+  simulate_metacommunity(land_t1, if (several) list(a = traits_t1, b = traits_t1b) else
+    traits_t1, alpha = alpha_t1, n_steps = 150, extirpation = 0.02,
+    record_steps = seq(10, 150, 10), env = if (several) env_t1, evolution = evolution,
+    trophic = trophic)
+}
+# the optima of species_traits() lie between 0 and 100: 20 loci of effect 2.5 span them
+options_t1 <- list(
+  two_traits = evolution_control(genetic_var = g_mv_t1),
+  loci = evolution_control(loci = list(n = 20, effect = 2.5, mutation = 1e-3)),
+  immigrant_selection = evolution_control(genetic_var = 4, immigrant_selection = TRUE),
+  two_class = evolution_control(genetic_var = 4, immigrant_selection = "two_class"),
+  variance_selection = evolution_control(genetic_var = 4, mutation_var = 0.01,
+                                         variance_selection = TRUE),
+  variance_sexual = evolution_control(genetic_var = 4, mutation_var = 0.01,
+                                      variance_selection = "sexual"))
+zero_t1 <- matrix(0, 6, 6, dimnames = list(sp_t1, sp_t1))
+web_t1 <- zero_t1
+web_t1[sp_t1[1], sp_t1[2:3]] <- 0.05
+# multipliers that depend on the trait (a) and constant ones (b); the range holds every
+# trait of the run, so that no genetic mean is brought to a limit
+by_trait <- stats::setNames(list(list(consumption = function(x) abs(x) / 100, range = c(-1e3, 1e3)),
+                                 list(vulnerability = function(x) (x / 100)^2,
+                                      range = c(-1e3, 1e3))), sp_t1[1:2])
+flat <- function(x) rep(1, length(x))
+constant <- stats::setNames(list(list(consumption = flat, range = c(-1e3, 1e3)),
+                                 list(vulnerability = flat, range = c(-1e3, 1e3)),
+                                 list(vulnerability = flat, range = c(-1e3, 1e3))), sp_t1[1:3])
+# the largest absolute difference between the numbers of two `evolution` outputs
+evolution_gap <- function(a, b) {
+  both <- intersect(names(a), names(b))
+  num <- both[vapply(both, function(x) is.numeric(a[[x]]) && is.numeric(b[[x]]), logical(1))]
+  same_na <- all(vapply(num, function(x) identical(is.na(a[[x]]), is.na(b[[x]])), logical(1)))
+  if (!same_na) return(Inf)
+  max(vapply(num, function(x) {
+    if (all(is.na(a[[x]]))) 0 else max(abs(a[[x]] - b[[x]]), na.rm = TRUE)
+  }, numeric(1)))
+}
+t1 <- lapply(names(options_t1), function(name) {
+  several <- name == "two_traits"
+  evolution <- options_t1[[name]]
+  none <- run_t1(evolution, NULL, several)
+  zero <- run_t1(evolution, trophic_control(zero_t1, trait_attack = by_trait), several)
+  fed <- run_t1(evolution, trophic_control(web_t1, efficiency = 0.5, mortality = 0.5), several)
+  fed_flat <- run_t1(evolution, trophic_control(web_t1, efficiency = 0.5, mortality = 0.5,
+                                                trait_attack = constant), several)
+  c(a_abundance = identical(zero$abundance, none$abundance),
+    a_history = identical(zero$history, none$history),
+    a_evolution = identical(zero$evolution, none$evolution),
+    b_abundance = identical(fed_flat$abundance, fed$abundance),
+    b_history = identical(fed_flat$history, fed$history),
+    b_evolution_gap = evolution_gap(fed_flat$evolution, fed$evolution),
+    b_evolution_identical = identical(fed_flat$evolution, fed$evolution),
+    # what the runs cover: populations left, consumers among them
+    populations = sum(fed$abundance > 0), consumers = sum(fed$abundance[, sp_t1[1]] > 0),
+    web_differs = !identical(fed$abundance, none$abundance))
+})
+names(t1) <- names(options_t1)
+t1_table <- do.call(rbind, t1)
+# (c) two traits, the second with sigma = Inf and not read, against one trait
+niche_b <- niche(optimum = c(0, x0, 0), sigma = Inf, r_max = 1)
+one_trait <- run_web(evo())
+two_traits <- run_web(evo(genetic_var = list(R = diag(0, 2), N = diag(c(g_web, 0.03)),
+                                             P = diag(0, 2)),
+                          env = cbind(a = c(0, 0), b = c(0, 0)),
+                          traits = list(a = niche(), b = niche_b)))
+t1c <- c(abundance = gap_rel(two_traits$history, one_trait$history),
+         trait = gap_abs(two_traits$evolution$history[, , "a", ], one_trait$evolution$history),
+         # the second trait, with no covariance with the first, does not move
+         second_fixed = identical(unname(two_traits$evolution$genetic[, "N", "b"]), c(x0, x0)),
+         moved = abs(one_trait$evolution$genetic[1, "N"] - x0))
+res_t1 <- list(table = t1_table, c = t1c,
+               pass_a = all(t1_table[, c("a_abundance", "a_history", "a_evolution")] == 1),
+               pass_b = all(t1_table[, c("b_abundance", "b_history")] == 1) &&
+                 all(t1_table[, "b_evolution_gap"] <= tol_step),
+               pass_c = all(t1c[c("abundance", "trait")] <= tol_exact),
+               pending = "lottery without evolution and lottery with one trait (phase 5)")
+cat("\u23f1\ufe0f", stamp(), "T1 done\n")
+
+# T1 (b) post hoc, two traits (added 2026-12-20 America/Campo_Grande, after the first run and
+# before this block was run; accepted by the author). In the run above the consumer of T1 (b)
+# with two traits is extinct at step 150, so its evolution is compared only while it lived.
+# Rule fixed before running: the same comparison as T1 (b) with the option "two_traits", with
+# the mortality of the consumer tried in the order 0.2, 0.1 and 0.05 instead of 0.5; the first
+# value with at least one population of the consumer at step 150 is used, and the criterion is
+# that of T1 (b) (identical() abundance and history, evolution within tol_step). If none
+# persists, this is reported as such. This is post hoc and does not replace T1 (b).
+t1_posthoc <- NULL
+for (m in c(0.2, 0.1, 0.05)) {
+  fed <- run_t1(options_t1$two_traits, trophic_control(web_t1, efficiency = 0.5, mortality = m),
+                TRUE)
+  if (sum(fed$abundance[, sp_t1[1]] > 0) == 0) next
+  fed_flat <- run_t1(options_t1$two_traits,
+                     trophic_control(web_t1, efficiency = 0.5, mortality = m,
+                                     trait_attack = constant), TRUE)
+  t1_posthoc <- c(mortality = m, abundance = identical(fed_flat$abundance, fed$abundance),
+                  history = identical(fed_flat$history, fed$history),
+                  evolution_gap = evolution_gap(fed_flat$evolution, fed$evolution),
+                  consumers = sum(fed$abundance[, sp_t1[1]] > 0))
+  break
+}
+res_t1$posthoc_b <- t1_posthoc
+res_t1$pass_posthoc_b <- !is.null(t1_posthoc) && t1_posthoc[["abundance"]] == 1 &&
+  t1_posthoc[["history"]] == 1 && t1_posthoc[["evolution_gap"]] <= tol_step
+print(t1_posthoc)
+cat("\u23f1\ufe0f", stamp(), "T1 (b) post hoc done\n")
 
 # 2. T2: several traits, engine = recursion ----
 # =================================================================================================
-# TODO: after phase 4.
+# The recursion, written apart: N reads trait 1 for its consumption (c = x1) and trait 2 for
+# its vulnerability (v = x2^2); beta = (e a_NR R, -2 x2 a_PN P, 0, ...);
+# zbar' = zbar + G beta dt
+recursion_mv <- function(g_matrix, k) {
+  q <- nrow(g_matrix)
+  n <- n_start
+  x <- rep(x0, q)
+  out <- list(n = matrix(NA_real_, k, 3, dimnames = list(NULL, sp)), x = matrix(NA_real_, k, q))
+  for (t in seq_len(k)) {
+    beta <- c(eff * 5 * n[["R"]], -2 * x[2] * 4 * n[["P"]], rep(0, q - 2))
+    n <- step_web(n, c_n = x[1], v_n = x[2]^2)
+    x <- x + c(g_matrix %*% beta) * dt_web
+    out$n[t, ] <- n
+    out$x[t, ] <- x
+  }
+  out
+}
+engine_mv <- function(g_matrix) {
+  q <- nrow(g_matrix)
+  axes <- paste0("t", seq_len(q))
+  out <- run_web(
+    evo(genetic_var = list(R = diag(0, q), N = g_matrix, P = diag(0, q)),
+        env = matrix(0, 2, q, dimnames = list(NULL, axes)),
+        # the growth rate of the resource is the product over the axes: r_max on the first
+        traits = stats::setNames(c(list(niche()), rep(list(niche(r_max = 1)), q - 1)), axes)),
+    web(list(N = list(consumption = function(x) x, vulnerability = function(x) x^2,
+                      trait = c(consumption = 1, vulnerability = 2)))))
+  # the two sites are the same system
+  list(n = t(out$history[1, , ]), x = t(out$evolution$history[1, "N", , ]),
+       sites = identical(out$history[1, , ], out$history[2, , ]))
+}
+g_t2 <- matrix(c(0.05, 0.02, 0.02, 0.04), 2)
+eng_t2 <- engine_mv(g_t2)
+rec_t2 <- recursion_mv(g_t2, n_exact)
+# a third trait that no multiplier reads, with covariance `cov13` with trait 1; see the
+# departures at the end of this file for its covariance with trait 2
+g_third <- function(cov13) {
+  cov23 <- cov13 * g_t2[1, 2] / g_t2[1, 1]
+  matrix(c(g_t2[1, ], cov13, g_t2[2, ], cov23, cov13, cov23, 0.03), 3, byrow = TRUE)
+}
+cov13 <- 0.01
+eng_t2c <- engine_mv(g_third(cov13))
+eng_t2z <- engine_mv(g_third(0))
+change <- function(x) diff(rbind(x0, x))
+ratio <- change(eng_t2c$x)[, 3] / change(eng_t2c$x)[, 1]
+res_t2 <- list(diff = c(abundance = gap_rel(eng_t2$n, rec_t2$n),
+                        traits = gap_abs(eng_t2$x, rec_t2$x),
+                        # the run with three traits also follows its recursion
+                        traits_three = gap_abs(eng_t2c$x, recursion_mv(g_third(cov13),
+                                                                       n_exact)$x),
+                        ratio = max(abs(ratio - cov13 / g_t2[1, 1]))),
+               third_fixed = identical(unname(eng_t2z$x[, 3]), rep(x0, n_exact)),
+               moved = c(trait1 = eng_t2$x[n_exact, 1] - x0, trait2 = eng_t2$x[n_exact, 2] - x0,
+                         trait3 = eng_t2c$x[n_exact, 3] - x0,
+                         smallest_step_trait1 = min(abs(change(eng_t2c$x)[, 1]))),
+               sites = eng_t2$sites)
+res_t2$pass <- all(res_t2$diff[c("abundance", "traits")] <= tol_exact)
+res_t2$pass_ecological <- res_t2$diff[["ratio"]] <= tol_exact && res_t2$third_fixed
+cat("\u23f1\ufe0f", stamp(), "T2 done\n")
 
 # 3. T3: loci ----
 # =================================================================================================
-# TODO: after phase 3.
+n_loci <- 20
+a_loci <- 1 / 40
+loci_t3 <- list(n = n_loci, effect = a_loci, mutation = 0, origin = 0, frequency = 0.5)
+# every species carries the loci, at frequency 0.5 (mean 0.5), so the environment is 0.5: the
+# resource, the only species that the environment selects, starts at its optimum
+evo_loci <- function(env = c(0.5, 0.5)) {
+  evolution_control(loci = loci_t3, ne_ratio = Inf, founder = FALSE, env = env, traits = niche())
+}
+# the engine, step by step: abundances, means and frequencies of site 1
+engine_loci <- function(trait_attack, env = c(0.5, 0.5), k = n_exact, initial = initial_web) {
+  st <- state_web(evo_loci(env), web(trait_attack), n_steps = k, initial = initial)
+  kept <- which(initial[1, ] > 0)
+  out <- list(n = matrix(NA_real_, k, 3, dimnames = list(NULL, sp)),
+              x = matrix(NA_real_, k, 3, dimnames = list(NULL, sp)),
+              g = matrix(NA_real_, k, 3, dimnames = list(NULL, sp)),
+              p = array(NA_real_, c(k, 3, n_loci), list(NULL, sp, NULL)))
+  for (t in seq_len(k)) {
+    mc_step(st, t)
+    out$n[t, kept] <- st$n[1, ]
+    out$x[t, ] <- st$z[1, ]
+    out$g[t, ] <- st$vg[1, ]
+    out$p[t, , ] <- st$lp[1, , ]
+  }
+  out$sites <- identical(st$lp[1, , ], st$lp[2, , ])
+  out
+}
+# The recursion, written apart. N (c = x, v = x^2): p' = p + p (1 - p) a beta dt with
+# beta = e a_NR R - 2 x a_PN P and x = 2 a sum(p). R, selected by the environment E with
+# V = sigma^2 + G, G = 2 a^2 sum(p (1 - p)) and d = E - x (Wright 1937):
+# p' = p + p (1 - p) (a d / V - a^2 (1 - 2 p) / (2 V) (1 - d^2 / V)), and it grows at
+# r_max sqrt(sigma^2 / V) exp(-d^2 / (2 V)). P has no trait_attack: its frequencies stay
+recursion_loci <- function(k, env = 0.5) {
+  n <- n_start
+  p_n <- p_r <- rep(0.5, n_loci)
+  out <- list(n = matrix(NA_real_, k, 3, dimnames = list(NULL, sp)), x = numeric(k),
+              p = matrix(NA_real_, k, n_loci), p_r = matrix(NA_real_, k, n_loci))
+  for (t in seq_len(k)) {
+    x <- 2 * a_loci * sum(p_n)
+    x_r <- 2 * a_loci * sum(p_r)
+    width <- 1 + 2 * a_loci^2 * sum(p_r * (1 - p_r))
+    d <- env - x_r
+    beta <- eff * 5 * n[["R"]] - 2 * x * 4 * n[["P"]]
+    n <- step_web(n, c_n = x, v_n = x^2, r = r_res * sqrt(1 / width) * exp(-d^2 / (2 * width)))
+    p_n <- p_n + p_n * (1 - p_n) * a_loci * beta * dt_web
+    p_r <- p_r + p_r * (1 - p_r) * (a_loci * d / width -
+                                      a_loci^2 * (1 - 2 * p_r) / (2 * width) * (1 - d^2 / width))
+    out$n[t, ] <- n
+    out$x[t] <- 2 * a_loci * sum(p_n)
+    out$p[t, ] <- p_n
+    out$p_r[t, ] <- p_r
+  }
+  out
+}
+eng_t3 <- engine_loci(both_parts)
+rec_t3 <- recursion_loci(n_exact)
+# (b) the first step against the run without loci, with G = 2 a^2 n / 4
+first_loci <- eng_t3$x[1, "N"] - x0
+first_plain <- run_web(evo(genetic_var = c(0, 2 * a_loci^2 * n_loci / 4, 0)),
+                       n_steps = 1)$evolution$genetic[1, "N"] - x0
+# (c) the consumer P, with loci and without trait_attack, far from the environment (2)
+eng_t3c <- engine_loci(both_parts, env = c(2, 2))
+# (d) vulnerability(x) = x alone, with the predator
+eng_t3d <- engine_loci(list(N = list(vulnerability = function(x) x)))
+# (e) a range that does not hold every mean that the loci can give
+t3e <- tryCatch({
+  run_web(evolution_control(loci = utils::modifyList(loci_t3, list(effect = 1 / 20)),
+                            ne_ratio = Inf, founder = FALSE, env = c(0.5, 0.5),
+                            traits = niche()), n_steps = 1)
+  "no error"
+}, error = conditionMessage)
+res_t3 <- list(
+  a = c(abundance = gap_rel(eng_t3$n, rec_t3$n), mean = gap_abs(eng_t3$x[, "N"], rec_t3$x),
+        frequency = gap_abs(eng_t3$p[, "N", ], rec_t3$p),
+        frequency_resource = gap_abs(eng_t3$p[, "R", ], rec_t3$p_r)),
+  moved = c(mean = eng_t3$x[n_exact, "N"] - x0, frequency = eng_t3$p[n_exact, "N", 1] - 0.5),
+  sites = eng_t3$sites,
+  b = c(loci = unname(first_loci), plain = unname(first_plain),
+        diff = unname(abs(first_loci - first_plain))),
+  c = c(identical = all(eng_t3c$p[, "P", ] == 0.5) &&
+          identical(eng_t3c$p[n_exact, "P", ], rep(0.5, n_loci)),
+        # the resource, in the same run, is selected by the environment
+        resource_moved = eng_t3c$x[n_exact, "R"] - x0),
+  d = c(mean_falls = all(diff(c(x0, eng_t3d$x[, "N"])) < 0),
+        variance_not_increasing = all(diff(c(2 * a_loci^2 * n_loci / 4,
+                                             eng_t3d$g[, "N"])) <= 0),
+        mean_end = eng_t3d$x[n_exact, "N"], variance_end = eng_t3d$g[n_exact, "N"]),
+  e = t3e)
+res_t3$pass <- c(a = all(res_t3$a[c("abundance", "mean", "frequency")] <= tol_exact),
+                 b = res_t3$b[["diff"]] <= tol_step, c = res_t3$c[["identical"]] == 1,
+                 d = all(res_t3$d[c("mean_falls", "variance_not_increasing")] == 1),
+                 e = grepl("must contain", t3e))
+cat("\u23f1\ufe0f", stamp(), "T3 done\n")
 
 # 4. T4: immigrants ----
 # =================================================================================================
-# TODO: after phase 2.
+# (a) immigrant_selection = TRUE: three sites in a line with different environments, every
+# species with genetic variance, five steps so that the populations differ, then the phases
+# of a step up to immigration
+line <- landscape_points(cbind(0:2, 0), env = c(0, 0.5, 1), disp_scale = 1)
+initial_3 <- matrix(n_start, 3, 3, byrow = TRUE, dimnames = list(NULL, sp))
+g_t4 <- c(0.02, g_web, 0.03)
+state_t4a <- function() {
+  st <- state_web(evo(genetic_var = g_t4, env = line$env, immigrant_selection = TRUE),
+                  n_steps = 6, initial = initial_3, dispersal = 0.1,
+                  disp_matrix = line$dispersal)
+  for (t in 1:5) mc_step(st, t)
+  assign("step", 6, envir = st)
+  mc_step_seeds(st)
+  mc_step_prune(st)
+  mc_step_dormancy(st)
+  mc_step_growth(st)
+  mc_step_reproduce(st)
+  mc_step_select(st)
+  mc_step_emigrate(st)
+  mc_step_immigrate(st)
+  st
+}
+st_4a <- state_t4a()
+# the same filter without `trophic`: the width of selection of every species is finite
+plain_4a <- immigrants_selected(
+  st_4a$em_to, st_4a$za, st_4a$pa, st_4a$e_now,
+  matrix(g_t4 + 1, 3, 3, byrow = TRUE), st_4a$disp_matrix, matrix(g_t4, 3, 3, byrow = TRUE))
+flow_4a <- kernel_flow(st_4a$disp_matrix, st_4a$em_to)
+res_t4a <- c(consumers = gap_rel(st_4a$sel$lambda[, 2:3], flow_4a[, 2:3]),
+             basal = gap_rel(st_4a$sel$lambda[, 1], plain_4a$lambda[, 1]),
+             deterministic = identical(st_4a$imm, st_4a$sel$lambda),
+             # the filter bites on the basal species and would bite on the consumers
+             basal_filtered = 1 - sum(st_4a$sel$lambda[, 1]) / sum(flow_4a[, 1]),
+             consumers_if_filtered = 1 - sum(plain_4a$lambda[, 2:3]) / sum(flow_4a[, 2:3]))
+# (b) "two_class": one step of a state in which N holds 30% of immigrants with mean 0.7 and
+# residents with mean 0.4, without dispersal; the formula of the model, computed apart
+share <- 0.3
+z_res <- 0.4
+z_imm <- 0.7
+class_step <- function(trait_attack = both_parts, selection = "two_class", start = n_start,
+                       means = c(z_res, z_imm)) {
+  st <- state_web(evo(immigrant_selection = selection), web(trait_attack), n_steps = 1,
+                  initial = matrix(start, 2, 3, byrow = TRUE, dimnames = list(NULL, sp)))
+  col <- match("N", sp[start > 0])
+  st$z[, 2] <- (1 - share) * means[1] + share * means[2]
+  if (selection == "two_class") {
+    st$imm_share[, 2] <- share
+    st$imm_z[, 2] <- means[2]
+  }
+  mc_step(st, 1)
+  c(z = st$z[1, 2], n = st$n[1, col])
+}
+# the classes of N against the background set by the merged mean: `cons` says whether its
+# consumption depends on the trait (c = x) or not (c = 1); v = x^2
+class_formula <- function(means, start = n_start, cons = TRUE) {
+  w <- (if (cons) means else 1) * eff * 5 * start[["R"]] - means^2 * 4 * start[["P"]]
+  beta <- (if (cons) eff * 5 * start[["R"]] else 0) - 2 * means * 4 * start[["P"]]
+  shifted <- means + g_web * beta * dt_web
+  weight <- c(1 - share, share) * exp(w * dt_web)
+  c(model = sum(weight * shifted) / sum(weight),
+    numbers = sum(c(1 - share, share) * shifted), shifted_res = shifted[1])
+}
+eng_4b <- class_step()
+hand_4b <- class_formula(c(z_res, z_imm))
+# (c) off: without dispersal, and with classes of equal means
+run_4c <- function(selection) {
+  set.seed(seed_t4)
+  run_web(evo(immigrant_selection = selection, ne_ratio = 1), web(deterministic = FALSE,
+                                                                  scale = 100),
+          n_steps = 100, initial = initial_web * 100, alpha = alpha_web / 100)
+}
+off_two <- run_4c("two_class")
+off_none <- run_4c(FALSE)
+equal_two <- class_step(means = c(0.49, 0.49))
+equal_none <- class_step(selection = FALSE, means = c(0.49, 0.49))
+# (d) ecological: vulnerability alone, with and without the predator
+only_v <- list(N = list(vulnerability = function(x) x^2))
+no_predator <- c(R = 5, N = 0.5, P = 0)
+eng_4d <- class_step(only_v)
+hand_4d <- class_formula(c(z_res, z_imm), cons = FALSE)
+eng_4d0 <- class_step(only_v, start = no_predator)
+hand_4d0 <- class_formula(c(z_res, z_imm), start = no_predator, cons = FALSE)
+res_t4 <- list(
+  a = res_t4a,
+  b = c(engine = eng_4b[["z"]], model = hand_4b[["model"]],
+        diff = abs(eng_4b[["z"]] - hand_4b[["model"]]),
+        # what the classes change: the response of the merged mean, with the default
+        merged = class_step(selection = FALSE)[["z"]]),
+  c = c(no_dispersal = identical(off_two[c("abundance", "history")],
+                                 off_none[c("abundance", "history")]) &&
+          identical(off_two$evolution[c("genetic", "history", "phenotype")],
+                    off_none$evolution[c("genetic", "history", "phenotype")]),
+        populations = sum(off_two$abundance > 0),
+        equal_means = abs(equal_two[["z"]] - equal_none[["z"]])),
+  d = c(engine = eng_4d[["z"]], numbers = hand_4d[["numbers"]],
+        less_vulnerable = hand_4d[["shifted_res"]],
+        closer = abs(eng_4d[["z"]] - hand_4d[["shifted_res"]]) <
+          abs(hand_4d[["numbers"]] - hand_4d[["shifted_res"]]),
+        engine_vs_model = abs(eng_4d[["z"]] - hand_4d[["model"]]),
+        no_predator = abs(eng_4d0[["z"]] - hand_4d0[["numbers"]])))
+res_t4$pass <- c(a = all(res_t4a[c("consumers", "basal")] <= tol_step) &&
+                   res_t4a[["deterministic"]] == 1,
+                 b = res_t4$b[["diff"]] <= tol_exact,
+                 c = res_t4$c[["no_dispersal"]] == 1 && res_t4$c[["equal_means"]] <= tol_step,
+                 d = res_t4$d[["closer"]] == 1 && res_t4$d[["no_predator"]] <= tol_step)
+cat("\u23f1\ufe0f", stamp(), "T4 done\n")
 
 # 5. T5: variance, directional only ----
 # =================================================================================================
-# TODO: after phase 2.
+# The web in individuals (`scale_t5` per unit of abundance): see the departures at the end of
+# this file.
+scale_t5 <- 100
+v_mut <- 1e-4
+start_t5 <- initial_web * scale_t5
+# (a) the consumer N, with random draws
+run_5a <- function(selection) {
+  set.seed(seed_t5)
+  st <- state_web(evo(mutation_var = c(0, v_mut, 0), variance_selection = selection,
+                      ne_ratio = 1),
+                  web(deterministic = FALSE, scale = scale_t5), n_steps = 100,
+                  initial = start_t5, alpha = alpha_web / scale_t5)
+  ld <- numeric(0)
+  for (t in 1:100) {
+    mc_step(st, t)
+    if (!is.null(st$vd)) ld <- c(ld, st$vd[, 2])
+  }
+  out <- mc_finish(st)
+  list(genetic = out$evolution$genetic[, "N"],
+       variance = out$evolution$genetic_variance[, "N"], abundance = out$abundance, ld = ld)
+}
+t5a <- lapply(list(none = FALSE, clonal = TRUE, sexual = "sexual"), run_5a)
+res_t5a <- c(genetic = identical(t5a$none$genetic, t5a$clonal$genetic) &&
+               identical(t5a$none$genetic, t5a$sexual$genetic),
+             variance = identical(t5a$none$variance, t5a$clonal$variance) &&
+               identical(t5a$none$variance, t5a$sexual$variance),
+             ld_zero = all(t5a$sexual$ld == 0, na.rm = TRUE),
+             ld_values = sum(!is.na(t5a$sexual$ld)),
+             # what the run covers: the variance and the mean of N moved
+             variance_end = unname(t5a$none$variance[1]),
+             mean_moved = unname(t5a$none$genetic[1] - x0),
+             abundance_n = unname(t5a$none$abundance[1, "N"]))
+# (b), (c) the basal species R with vulnerability(x) = x^2, selected by the environment `env_t5`
+# too; N and P without trait_attack and without genetic variance. The recursion, written apart:
+#   V = G + sigma^2; r = r_max sqrt(sigma^2 / V) exp(-(E - x)^2 / (2 V))
+#   R' = r R / (1 + alpha R) exp(-a_NR x^2 N dt); N and P as in the web, with v_R = x^2
+#   x' = x + G / V (E - x) - G 2 x a_NR N dt + deviate sqrt(G / (nu R')), kept in [0, 1]
+#   keep = 1 - 1 / (2 nu R')
+#   clonal: G' = G keep + Vm - G^2 / V
+#   sexual: genic = (G - d) keep + Vm; d' = d keep / 2 - G^2 / (2 V), between -genic and 0;
+#           G' = genic + d'
+env_t5 <- 0.3
+basal_v <- list(R = list(vulnerability = function(x) x^2))
+recursion_5 <- function(k, nu, selection, deviates) {
+  n <- n_start * scale_t5
+  x <- x0
+  g <- g_web
+  ld <- 0
+  out <- matrix(NA_real_, k, 6, dimnames = list(NULL, c("R", "N", "P", "x", "g", "ld")))
+  for (t in seq_len(k)) {
+    width <- g + 1
+    beta <- -2 * x * (5 / scale_t5) * n[["N"]]
+    n <- step_web(n, v_r = x^2, r = r_res * sqrt(1 / width) * exp(-(env_t5 - x)^2 / (2 * width)),
+                  a_nr = 5 / scale_t5, a_pn = 4 / scale_t5, alpha = alpha_res / scale_t5)
+    x <- x + g / width * (env_t5 - x) + g * beta * dt_web +
+      deviates[t] * sqrt(g / (nu * n[["R"]]))
+    x <- min(max(x, 0), 1)
+    keep <- max(1 - 1 / (2 * nu * n[["R"]]), 0)
+    if (selection == "sexual") {
+      genic <- max((g - ld) * keep + v_mut, 0)
+      ld <- max(min(ld * keep / 2 - g^2 / (2 * width), 0), -genic)
+      g <- genic + ld
+    } else {
+      g <- max(g * keep + v_mut - g^2 / width, 0)
+    }
+    out[t, ] <- c(n, x, g, ld)
+  }
+  out
+}
+engine_5 <- function(k, nu, selection) {
+  st <- state_web(evo(genetic_var = c(g_web, 0, 0), mutation_var = c(v_mut, 0, 0),
+                      variance_selection = selection, ne_ratio = nu, env = rep(env_t5, 2),
+                      traits = niche(optimum = c(x0, 0, 0))),
+                  web(basal_v, scale = scale_t5), n_steps = k, initial = start_t5,
+                  alpha = alpha_web / scale_t5)
+  out <- matrix(NA_real_, k, 6, dimnames = list(NULL, c("R", "N", "P", "x", "g", "ld")))
+  # the drift deviates of the engine: one per population of R and step, the only draws
+  set.seed(seed_t5)
+  for (t in seq_len(k)) {
+    mc_step(st, t)
+    out[t, ] <- c(st$n[1, ], st$z[1, 1], st$vg[1, 1], if (is.null(st$vd)) 0 else st$vd[1, 1])
+  }
+  out
+}
+designs_t5 <- expand.grid(ne_ratio = c(1e30, 1), selection = c("clonal", "sexual"),
+                          stringsAsFactors = FALSE)
+t5bc <- lapply(seq_len(nrow(designs_t5)), function(i) {
+  nu <- designs_t5$ne_ratio[i]
+  selection <- designs_t5$selection[i]
+  eng <- engine_5(n_exact, nu, if (selection == "clonal") TRUE else selection)
+  set.seed(seed_t5)
+  # the engine draws for the two sites at each step: the recursion follows site 1
+  deviates <- matrix(stats::rnorm(2 * n_exact), n_exact, 2, byrow = TRUE)[, 1]
+  rec <- recursion_5(n_exact, nu, selection, deviates)
+  c(abundance = gap_rel(eng[, 1:3], rec[, 1:3]), mean = gap_abs(eng[, "x"], rec[, "x"]),
+    variance = gap_abs(eng[, "g"], rec[, "g"]), ld = gap_abs(eng[, "ld"], rec[, "ld"]),
+    # what the run covers
+    variance_end = eng[n_exact, "g"], ld_end = eng[n_exact, "ld"],
+    mean_end = eng[n_exact, "x"], mean_min = min(eng[, "x"]), mean_max = max(eng[, "x"]),
+    largest_deviate = max(abs(deviates) * sqrt(rec[, "g"] / (nu * rec[, "R"]))))
+})
+t5_table <- cbind(designs_t5, do.call(rbind, t5bc))
+res_t5 <- list(a = res_t5a, table = t5_table,
+               pass = c(a = all(res_t5a[c("genetic", "variance", "ld_zero")] == 1),
+                        b = all(t5_table[t5_table$selection == "clonal",
+                                         c("abundance", "mean", "variance")] <= tol_exact),
+                        c = all(t5_table[t5_table$selection == "sexual",
+                                         c("abundance", "mean", "variance", "ld")] <=
+                                  tol_exact)))
+cat("\u23f1\ufe0f", stamp(), "T5 done\n")
 
 # 6. T6: lottery, consumers outside the microsites ----
 # =================================================================================================
@@ -330,5 +869,85 @@ cat("\u23f1\ufe0f", stamp(), "start\n")
 
 # 10. Results ----
 # =================================================================================================
-# TODO: table of criteria (pass or fail, largest deviation), saveRDS() to
-# data-raw/validation_trophic_e3.rds. T7 and T11 are checked by the unit tests.
+# T1 to T5 (phases 1 to 4 of the plan); T6 and T8 to T10 are TODO, and T7 and T11 are checked
+# by the unit tests.
+results <- list(T1 = res_t1, T2 = res_t2, T3 = res_t3, T4 = res_t4, T5 = res_t5,
+                settings = list(dt = dt_web, genetic_var = g_web, x0 = x0, n_steps = n_exact,
+                                tol_exact = tol_exact, tol_step = tol_step,
+                                seeds = c(T1 = seed_t1, T4 = seed_t4, T5 = seed_t5)),
+                pending = c("T1 (lottery options)", "T6", "T8", "T9", "T10"),
+                date = stamp(), version = as.character(utils::packageVersion("comdynamite")))
+verdict <- c("T1 (a)" = res_t1$pass_a, "T1 (b)" = res_t1$pass_b, "T1 (c)" = res_t1$pass_c,
+             "T1 (b) post hoc" = res_t1$pass_posthoc_b,
+             "T2" = res_t2$pass, "T2 ecological" = res_t2$pass_ecological,
+             stats::setNames(res_t3$pass, paste0("T3 (", names(res_t3$pass), ")")),
+             stats::setNames(res_t4$pass, paste0("T4 (", names(res_t4$pass), ")")),
+             stats::setNames(res_t5$pass, paste0("T5 (", names(res_t5$pass), ")")))
+results$verdict <- verdict
+print(res_t1$table)
+print(res_t1$c)
+print(res_t2[c("diff", "third_fixed", "moved")])
+print(res_t3[c("a", "moved", "b", "c", "d", "e")])
+print(res_t4[c("a", "b", "c", "d")])
+print(res_t5[c("a", "table")])
+cat("\n")
+print(data.frame(criterion = names(verdict), pass = unname(verdict)))
+saveRDS(results, "data-raw/validation_trophic_e3.rds")
+cat("\u23f1\ufe0f", stamp(), "saved data-raw/validation_trophic_e3.rds\n")
+
+# Departures ----
+# =================================================================================================
+# Departures from the design fixed beforehand, found while implementing phases 1 to 4 (T1 to
+# T5) and recorded here as the header asks (2026-12-20 America/Campo_Grande, before the
+# results were used anywhere; no criterion and no tolerance was changed). They are for the
+# author to accept or to revise:
+#   T2, ecological. "The change of trait 3 over the change of trait 1 is c / G11" does not
+#       follow from a covariance c between traits 1 and 3 alone in the design of T2, in which
+#       the vulnerability reads trait 2 and G12 = 0.02: the change of trait 1 is
+#       (G11 beta1 + G12 beta2) dt and that of trait 3 is (c beta1 + G23 beta2) dt, so the
+#       ratio is c / G11 only if G23 = c G12 / G11 (trait 3 covaries with trait 2 through
+#       trait 1 alone), or if G12 = 0. The run uses G23 = c G12 / G11, with c = 0.01 and
+#       G33 = 0.03, values that the criterion did not give; with c = 0 this is G23 = 0.
+#       The run with three traits also follows its recursion (`traits_three`).
+#   T5. The web of the design has abundances c(5, 0.5, 0.2), and (a) asks for random draws,
+#       which need whole numbers. T5 runs the same web in individuals, 100 per unit of
+#       abundance: abundances at the start c(500, 50, 20), attack rates and the competition
+#       coefficient divided by 100, everything else as in the design. (b) and (c) use it too,
+#       so that in the design with ne_ratio = 1 the drift of the mean (standard deviation
+#       sqrt(G / N) per step, 0.1 with N = 5) does not carry the trait to the limits of
+#       `range`, where the one-sided differences of the engine no longer match analytical
+#       derivatives within tol_exact. In (b) and (c) the basal species R has the trait
+#       (vulnerability(x) = x^2, G = 0.05, mutation_var = 1e-4, optimum 0.5 at the start,
+#       environment 0.3, so that the environment selects it too) and N and P have none, and
+#       in (a) mutation_var is c(0, 1e-4, 0): values that the criterion did not give.
+# Choices that the criteria left open (no departure):
+#   T1. The two options with a lottery wait for phase 5 (`pending`). `range` is
+#       c(-1000, 1000) in (a) and (b), so that no genetic mean is brought to a limit and (b)
+#       compares the same evolution; (c) runs the web of T2 to T5.
+#   T3. `loci` are those of every species, so in (a), (b) and (d) the environment is 0.5,
+#       the mean at frequency 0.5: the resource starts at its optimum and its frequencies do
+#       not move (`frequency_resource`), and the recursion carries its formula of Wright
+#       (1937) all the same. In (c) the environment is 2.
+#   T4. (a) genetic variances c(0.02, 0.05, 0.03), environments c(0, 0.5, 1), dispersal 0.1,
+#       after five steps. (c) the run with random draws is the web in individuals of T5,
+#       100 steps, ne_ratio = 1. (d) uses the vulnerability alone, as its text says: with
+#       consumption(x) = x the classes also differ in their gain, with or without the predator.
+# Plumbing fixed after the first run (2026-12-20), no number of a criterion changed: the
+# wrapper of the engine in T2 gave the resource its r_max on every axis of the niche (the
+# growth rate is the product over the axes), so the engine and the recursion were different
+# webs and T2 failed (abundances 1.9 relative, traits 0.08); with r_max on the first axis
+# alone it passes. No other criterion changed between the two runs.
+#
+# RUN LOG 2026-12-20 15:14 America/Campo_Grande (T1 to T5, 17 of 17 parts pass; a snapshot,
+# the saved results are the record): T1 (a) identical in 6 of 6 options, (b) abundance and
+# history identical in 6 of 6 and evolution identical in 5 and within 1.4e-13 with
+# "two_class", (c) 0 and 0; T2 abundances 1.5e-14, traits 3.2e-14, ratio 1.2e-13, third
+# trait identical; T3 (a) 5.2e-15 (abundances), 6.3e-15 (mean), 6.2e-15 (frequencies), (b) 0;
+# T4 (a) 0 and 0, (b) 3.1e-15, (c) identical and 0, (d) closer, 0 without the predator;
+# T5 (a) identical, (b) at most 1.0e-13 (abundances), 5.2e-14 (mean), 6.9e-17 (variance),
+# (c) at most 2.3e-14, 2.5e-14, 4.9e-17 and 4.3e-18 (disequilibrium).
+#
+# RUN LOG 2026-12-20 17:03 America/Campo_Grande (second run, with T1 (b) post hoc): the first
+# mortality tried, 0.2, leaves the consumer in 25 sites at step 150; abundance and history are
+# identical() and the evolution gap is 0, so T1 (b) post hoc passes. Every other result of
+# T1 to T5 is identical() to that of the first run.

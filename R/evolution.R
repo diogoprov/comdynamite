@@ -70,6 +70,13 @@
 #' (`variance_selection = "sexual"`), the allele frequencies (`loci`) or the vector of means
 #' (several traits). With `immigrant_selection = "two_class"` the bank counts as residents.
 #'
+#' With consumers (`trophic`, experimental; see [trophic_control()]), the environment does
+#' not select the consumers, whatever the option below, and the attack rates can depend on
+#' the evolving traits (`trait_attack`): trophic selection then changes the means, of one
+#' trait or several, and the allele frequencies of `loci`, but not the genetic variance of
+#' `variance_selection`, and it does not filter the immigrants of
+#' `immigrant_selection = TRUE`.
+#'
 #' @section Several traits:
 #' With a niche of several environmental axes (a list of `traits` and an `env` with one column
 #' per axis in [simulate_metacommunity()]), each population has a vector of genetic means, one
@@ -156,8 +163,9 @@
 #'   distinct for several generations and gene flow raises the genetic variance within sites
 #'   above `genetic_var`; neither more classes nor a larger variance alone closes the gap
 #'   (`data-raw/validation_two_class_weak.R`). With `steps_per_generation` above 1 the
-#'   fitness weights of the classes apply in full at every step. Not available with `loci`, `trophic`,
-#'   [simulate_evolving_metacommunity()] or [simulate_individuals()].
+#'   fitness weights of the classes apply in full at every step. With `trophic`, the classes
+#'   also differ in their trophic fitness and response (see [trophic_control()]). Not
+#'   available with `loci`, [simulate_evolving_metacommunity()] or [simulate_individuals()].
 #' @param mutation_var `NULL` (the default) for a constant genetic variance, or the mutational
 #'   variance \eqn{V_m}{Vm} added per generation, one value or one per species. Each population
 #'   then carries its own genetic variance, which loses a fraction \eqn{1 / (2 N_e)}{1 / (2 Ne)}
@@ -441,6 +449,18 @@ evolution_state_traits <- function(evolution, k_all, species) {
          call. = FALSE)
   }
   traits
+}
+
+#' the width of Gaussian selection toward the environment in each population (sites x alive
+#' species): the genetic variance `g` plus sigma^2 + VE of its species, and infinite for
+#' the species that the environment does not select (the consumers of `trophic`, `env_sel` of
+#' the evolutionary state `ev`), so that their response to the environment is 0, their
+#' Gaussian fitness 1 and their loss of variance to selection 0, in every formula that takes it
+#' @noRd
+selection_width <- function(ev, alive, g) {
+  width <- g + matrix(ev$sigma[alive]^2 + ev$ve[alive], nrow(g), ncol(g), byrow = TRUE)
+  if (!is.null(ev$env_sel)) width[, !ev$env_sel[alive]] <- Inf
+  width
 }
 
 #' immigrants filtered by viability selection in the site they reach (immigrant_selection =
