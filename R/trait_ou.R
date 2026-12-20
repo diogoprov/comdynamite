@@ -295,7 +295,7 @@ matrix_root <- function(m) {
 #'   `tree$edge` after reordering it "cladewise" (the order [trait_ou()]
 #'   uses).
 #' @family species traits
-#' @examples
+#' @examplesIf requireNamespace("treeshapesim", quietly = TRUE)
 #' set.seed(1)
 #' tr <- treeshapesim::sim_tree_shape(8)
 #' table(paint_regimes(tr, nodes = 10))

@@ -5,6 +5,7 @@ NULL
 
 tgb_sim <- function(weights = "occurrence") {
   set.seed(1)
+  skip_if_not_installed("treeshapesim")
   tree <- treeshapesim::sim_tree_shape(12)
   sim <- simulate_metacommunity(landscape_implicit(10), species_traits(tree, lambda = 1),
                                 competition_matrix(tree, "none"), n_steps = 100,

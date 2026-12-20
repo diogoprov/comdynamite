@@ -47,6 +47,7 @@ test_that("simulated communities have the probabilities of the likelihood", {
 
 test_that("limits of the rates give the expected communities", {
   set.seed(2)
+  skip_if_not_installed("treeshapesim")
   tree <- treeshapesim::sim_tree_shape(15)
   expect_true(all(simulate_damocles(tree, 0, 2, n = 50, root = "absent") == 0))
   # without colonisation or extinction the presence of the root passes to one tip
@@ -62,6 +63,7 @@ test_that("limits of the rates give the expected communities", {
 
 test_that("damocles_fit reaches at least the likelihood of the true rates", {
   set.seed(3)
+  skip_if_not_installed("treeshapesim")
   tree <- treeshapesim::sim_tree_shape(80)
   comm <- simulate_damocles(tree, 1, 0.5, n = 2)
   fit <- damocles_fit(comm, tree)
@@ -77,6 +79,7 @@ test_that("damocles_fit reaches at least the likelihood of the true rates", {
 
 test_that("damocles_test compares each community with both null models", {
   set.seed(4)
+  skip_if_not_installed("treeshapesim")
   tree <- treeshapesim::sim_tree_shape(30)
   comm <- simulate_damocles(tree, 1, 1, n = 2)
   rownames(comm) <- c("north", "south")
@@ -138,6 +141,7 @@ test_that("an impossible community has a likelihood of zero at any rates", {
 
 test_that("damocles_fit with shared rates maximises the summed log-likelihood", {
   set.seed(6)
+  skip_if_not_installed("treeshapesim")
   tree <- treeshapesim::sim_tree_shape(40)
   comm <- simulate_damocles(tree, 1, 1, n = 4)
   separate <- damocles_fit(comm, tree)
@@ -202,6 +206,7 @@ test_that("simulations with sympatry have the probabilities of the likelihood", 
 
 test_that("damocles_fit estimates sympatry when asked", {
   set.seed(9)
+  skip_if_not_installed("treeshapesim")
   tree <- treeshapesim::sim_tree_shape(40)
   comm <- simulate_damocles(tree, 1, 1, n = 5, sympatry = 0.5)
   fixed <- damocles_fit(comm, tree, shared = TRUE)
