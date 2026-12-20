@@ -2802,7 +2802,7 @@ depois E4, replicação de Wisnoski & Shoemaker com W4 explicado e W5 trocado, e
 `dispersal_lineages()`, ainda sem avaliação. Decisão: na 1.0.0, ou cada uma sai do rótulo, ou
 continua exportada como experimental, com o rótulo e o aviso de que a API pode mudar (o CRAN
 aceita); a segunda opção não bloqueia o CRAN. (b) Decidir o nome final de
-`simulate_evolving_metacommunity()` (recomendado manter) e congelar a API: as 7 renomeações com
+`simulate_evolving_metacommunity()` (recomendado manter) e congelar a API: as renomeações com
 `.Deprecated()` saem na 1.0.0, como prometido em CONTRIBUTING. (c) DESCRIPTION: tirar `Remotes`;
 `treeshapesim` e `cmdstanr` não estão no CRAN e ficam em `Suggests` com
 `Additional_repositories` (r-universe), usados só com `requireNamespace()`; conferir que testes,
