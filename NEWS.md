@@ -1,5 +1,14 @@
 # comdynamite (development version)
 
+- The replication of Wisnoski & Shoemaker (2022) is registered in the technical appendix of
+  the replication article, with a second run on new landscapes and criteria fixed before it
+  (W4′ and W5′). A seed bank lowered regional diversity at the lowest dispersal rate and
+  raised it at high dispersal, as in their Figure 2; the minimum dispersal rate for
+  persistence appeared only with the survival of their code, \(s(1 - g)\), not with that of
+  their equation, which the package follows. With this, `dormancy_control()` meets criteria E1
+  to E5 of the article "Experimental functions and how they become stable", and its waiting
+  period for E6 (a stable interface for one minor release) starts.
+
 - `dormancy_control()` now works with every option of `evolution_control()` (experimental,
   phase 2): the bank of each population also carries its own genetic variance with
   `mutation_var` (and its linkage disequilibrium with `variance_selection = "sexual"`), its
