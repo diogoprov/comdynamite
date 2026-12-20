@@ -958,6 +958,12 @@ mc_setup_evolution <- function(st) {
         evolution_state(evolution, m, k_all, species)
     }
     mc_check_evolution_state(ev, lottery, disp_matrix, immigration)
+    if (!is.null(ev) && !is.null(troph)) {
+      # consumers are not selected toward the environment, since their growth does not depend
+      # on it: whatever the option of `evolution` (selection_width(), mv_selection())
+      ev$env_sel <- !troph$consumer
+      if (!is.null(troph$trait)) troph$trait <- trophic_trait_resolve(troph$trait, ev, species)
+    }
     if (isTRUE(ev$mv)) {
       mc_setup_traits_mv(environment())
     } else if (!is.null(ev)) {
@@ -1226,6 +1232,8 @@ mc_step_growth <- function(st) {
       pm <- pool_mean[, alive, , drop = FALSE]
       za[is.na(za)] <- pm[is.na(za)]
       if (any(fixed_z[alive])) za[, fixed_z[alive], ] <- pm[, fixed_z[alive], , drop = FALSE]
+      # traits that set attack rates stay inside their range (founders and seeds are sampled)
+      if (!is.null(troph$trait)) za <- trophic_clamp(za, troph$trait, alive)
       pa <- mv_phenotype(ev, za, e_now, alive)
       r_now <- mv_growth(ev, pa, e_now, alive)
       if (isTRUE(ev$two_class)) {
@@ -1298,7 +1306,9 @@ mc_classes_growth <- function(st) {
 #' populations with residents and immigrants (`cl`, from mc_classes_growth()), each class is
 #' shifted by its own response and the mean of the offspring `za` weights the two by their
 #' numbers times their mean Gaussian fitness, in place of the response of the merged mean;
-#' the classes end here
+#' with `trait_attack` of `trophic`, each class also has the trophic fitness and the trophic
+#' response of its own trait, against the background that the merged means set
+#' (trophic_class_rate()); the classes end here
 #' @noRd
 mc_classes_select <- function(st) {
   eval(quote({
@@ -1307,10 +1317,19 @@ mc_classes_select <- function(st) {
       d_imm <- e_now - (z_imm + plastic)
       w_res <- (1 - q_cl) * exp(-d_res^2 / (2 * width))
       w_imm <- q_cl * exp(-d_imm^2 / (2 * width))
+      s_res <- z_res + (g / width) * d_res / ev$per
+      s_imm <- z_imm + (g / width) * d_imm / ev$per
+      if (!is.null(troph_fed$field)) {
+        t_res <- trophic_class_rate(z_res + plastic, troph_fed$field, troph$trait, alive)
+        t_imm <- trophic_class_rate(z_imm + plastic, troph_fed$field, troph$trait, alive)
+        w_res <- w_res * exp(t_res$w * troph$dt)
+        w_imm <- w_imm * exp(t_imm$w * troph$dt)
+        s_res <- s_res + g * (t_res$consumption + t_res$vulnerability) * troph$dt
+        s_imm <- s_imm + g * (t_imm$consumption + t_imm$vulnerability) * troph$dt
+      }
       # where both fitnesses underflow to 0 the merged response stays
       two <- cl & live & w_res + w_imm > 0
-      za[two] <- ((w_res * (z_res + (g / width) * d_res / ev$per) +
-                     w_imm * (z_imm + (g / width) * d_imm / ev$per)) / (w_res + w_imm))[two]
+      za[two] <- ((w_res * s_res + w_imm * s_imm) / (w_res + w_imm))[two]
     }
     imm_share[, alive] <- 0
   }), st)
@@ -1323,6 +1342,8 @@ mc_classes_select <- function(st) {
 mc_step_reproduce <- function(st) {
   eval(quote({
     start <- n
+    # with `trophic` and `evolution`: the selection gradient and the trophic background
+    troph_fed <- NULL
     if (lottery) {
       # adults that survive the step, whatever their phenotype; n becomes the offspring
       surv <- matrix(stats::rbinom(m * k, n, 1 - mortality), m, k)
@@ -1363,9 +1384,8 @@ mc_step_reproduce <- function(st) {
         lam <- trophic_lambda(n, lam, troph, alive)
       } else if (!is.null(troph)) {
         # with evolution, also the selection gradient of the traits that set attack rates
-        fed <- trophic_lambda_trait(n, lam, troph, alive, pa)
-        lam <- fed$lambda
-        troph_grad <- fed$gradient
+        troph_fed <- trophic_lambda_trait(n, lam, troph, alive, pa)
+        lam <- troph_fed$lambda
       }
     }
     n <- if (isTRUE(troph$deterministic)) lam else matrix(stats::rpois(m * k, lam), m, k)
@@ -1379,9 +1399,15 @@ mc_step_reproduce <- function(st) {
 mc_step_select <- function(st) {
   eval(quote({
     if (isTRUE(ev$mv)) {
+      # trophic selection: G times the gradient, for the populations and for the classes
+      fed_mv <- if (!is.null(troph_fed$field)) {
+        trophic_select_mv(ev, troph_fed, troph, alive, e_now,
+                          if (isTRUE(ev$two_class)) classes)
+      }
       # with a lottery, drift acts on the survivors and on the recruits
       za <- mv_select(ev, za, pa, e_now, n, alive,
-                      classes = if (isTRUE(ev$two_class)) classes, drift = !lottery)
+                      classes = if (isTRUE(ev$two_class)) classes, drift = !lottery,
+                      extra = fed_mv$extra, class_extra = fed_mv$classes)
       # the classes end at selection
       if (isTRUE(ev$two_class)) imm_share[, alive] <- 0
       pa <- mv_phenotype(ev, za, e_now, alive)
@@ -1391,10 +1417,10 @@ mc_step_select <- function(st) {
       # selection toward the local environment and drift, in populations present after
       # reproduction (Lande 1976); no draws without drift
       g <- if (isTRUE(ev$dyn)) ga else matrix(ev$g[alive], m, k, byrow = TRUE)
-      width <- g + matrix(ev$sigma[alive]^2 + ev$ve[alive], m, k, byrow = TRUE)
+      width <- selection_width(ev, alive, g)
       live <- n > 0
       shift <- (g / width) * (e_now - pa) / ev$per
-      if (!is.null(troph)) shift <- trophic_selection(shift, g, troph_grad, troph, alive)
+      if (!is.null(troph_fed)) shift <- trophic_selection(shift, g, troph_fed$gradient, troph)
       za[live] <- za[live] + shift[live]
       if (isTRUE(ev$two_class)) mc_classes_select(environment())
       drift <- live & g > 0
@@ -1490,23 +1516,25 @@ mc_step_immigrate <- function(st) {
         imm[, j] <- if (isTRUE(troph$deterministic)) tot[j] * w[, j] / sum(w[, j]) else
           stats::rmultinom(1, tot[j], w[, j])
       }
+    } else if (isTRUE(ev$imm_sel)) {
+      # immigrants filtered by their fitness in the site they reach (which needs an explicit
+      # landscape and Poisson immigration); consumers of `trophic` pass unfiltered
+      if (isTRUE(ev$mv)) {
+        sel <- mv_immigrants_selected(ev, em_to, za, pa, e_now, disp_matrix, alive)
+      } else {
+        g_src <- if (isTRUE(ev$dyn)) ifelse(is.na(ga), 0, ga) else
+          matrix(ev$g[alive], m, k, byrow = TRUE)
+        sel <- immigrants_selected(em_to, ifelse(is.na(za), 0, za), ifelse(is.na(pa), 0, pa),
+                                   e_now, selection_width(ev, alive, g_src), disp_matrix,
+                                   g_src)
+      }
+      # expected values with `deterministic` of `trophic`
+      imm <- if (isTRUE(troph$deterministic)) sel$lambda else
+        matrix(stats::rpois(m * k, sel$lambda), m, k)
     } else if (isTRUE(troph$deterministic)) {
       imm <- kernel_flow(disp_matrix, em_to)
     } else if (immigration == "multinomial") {
       imm <- place_emigrants(em, disp_matrix, open_to)
-    } else if (isTRUE(ev$imm_sel) && isTRUE(ev$mv)) {
-      # immigrants filtered by their fitness in the site they reach, several traits
-      sel <- mv_immigrants_selected(ev, em_to, za, pa, e_now, disp_matrix, alive)
-      imm <- matrix(stats::rpois(m * k, sel$lambda), m, k)
-    } else if (isTRUE(ev$imm_sel)) {
-      # immigrants filtered by their fitness in the site they reach
-      g_src <- if (isTRUE(ev$dyn)) ifelse(is.na(ga), 0, ga) else
-        matrix(ev$g[alive], m, k, byrow = TRUE)
-      sel <- immigrants_selected(em_to, ifelse(is.na(za), 0, za), ifelse(is.na(pa), 0, pa),
-                                 e_now, g_src + matrix(ev$sigma[alive]^2 + ev$ve[alive], m,
-                                                       k, byrow = TRUE),
-                                 disp_matrix, g_src)
-      imm <- matrix(stats::rpois(m * k, sel$lambda), m, k)
     } else {
       imm <- matrix(stats::rpois(m * k, kernel_flow(disp_matrix, em_to)), m, k)
     }
@@ -1710,7 +1738,7 @@ mc_recruit_traits <- function(st) {
         da[has] <- ((surv * ds + rec * dr) / n_new)[has]
       }
       # mutation, drift and selection on the variance, in proportion to the recruits
-      width <- ga + matrix(ev$sigma[alive]^2 + ev$ve[alive], m, k, byrow = TRUE)
+      width <- selection_width(ev, alive, ga)
       mc_variance_step(environment(), has, n_new, width, rec / pmax(n_new, 1))
     }
     za[!has] <- NA_real_
@@ -1811,6 +1839,7 @@ mc_step_store <- function(st) {
         za[, fixed_z[alive], ] <- pool_mean[, alive, , drop = FALSE][, fixed_z[alive], ,
                                                                        drop = FALSE]
       }
+      if (!is.null(troph$trait)) za <- trophic_clamp(za, troph$trait, alive)
       gone <- rep(n == 0, ev$q)
       za[gone] <- NA_real_
       pa[gone] <- NA_real_

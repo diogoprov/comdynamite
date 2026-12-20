@@ -1,5 +1,19 @@
 # comdynamite (development version)
 
+- `trophic_control()` (experimental) now works with several traits, `loci`,
+  `immigrant_selection` (`TRUE` and `"two_class"`) and `variance_selection` of
+  `evolution_control()`. An entry of `trait_attack` may name the trait that each multiplier
+  reads (`trait`) and give one `range` for each of them. Trophic selection is directional:
+  with several traits the response is G times the gradient, with `loci` each frequency
+  changes by p (1 - p) a beta per unit of time, and the genetic variance changes by the
+  environment alone.
+  Consumers are not selected toward the environment in any of these options: their
+  immigrants are not filtered, and with `"two_class"` each class has its own trophic fitness
+  and response. With `deterministic = TRUE`, filtered immigrants are their expected numbers.
+  Results without `trophic`, or with these options off, are unchanged. Validation with
+  criteria fixed beforehand in `data-raw/validation_trophic_e3.R` (T1 to T5). A lottery and
+  habitat selection with evolution are still refused.
+
 - Bug fix: in `trophic_control()`, with `trait_attack` and `interference`, the selection
   gradient on consumption left out the factor \(1 + q_i N_i\) of interference, so the trait
   evolved at a wrong rate and could evolve in the wrong direction. The help page now gives the

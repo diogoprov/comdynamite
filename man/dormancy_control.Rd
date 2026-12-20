@@ -164,10 +164,8 @@ bank follow a recursion written apart from the engine, and the response to an ab
 change of the optimum is slower with a bank and with lower germination
 (\code{data-raw/validation_dormancy_evolution.R}); so do the variances, the linkage
 disequilibrium and the vectors of means of several traits, and with loci the same slower
-response is found (\code{data-raw/validation_dormancy_evolution_2.R}). \code{trophic} does not yet
-work with several traits, \code{loci}, \code{immigrant_selection} or \code{variance_selection} in
-\code{evolution}, with or without a bank (see \code{\link[=trophic_control]{trophic_control()}}), and habitat selection does
-not yet work with \code{evolution}.
+response is found (\code{data-raw/validation_dormancy_evolution_2.R}). Habitat selection
+does not yet work with \code{evolution}, with or without a bank.
 }
 
 \examples{

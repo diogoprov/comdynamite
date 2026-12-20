@@ -47,8 +47,11 @@ sites with the mortality of the next step, as they do with the growth rates.}
 with \code{consumption}, \code{vulnerability} or both, functions of the trait that return
 multipliers, 0 or more, of the attack rates of the species on its prey and of its
 consumers on it, and optionally \code{range}, the two limits of the trait (0 and 1 by
-default). The functions take a vector of traits and return one value for each. Needs
-\code{evolution}; see the section on rates that depend on an evolving trait.}
+default). The functions take a vector of traits and return one value for each. With
+several traits in \code{evolution}, an optional \code{trait} gives the trait that the functions
+read: the name or the number of one axis of the niche (the first by default), or one
+for each function, as in \code{trait = c(consumption = "forage", vulnerability = "defence")}; \code{range} may then be a list with the limits of each, named in the same way.
+Needs \code{evolution}; see the section on rates that depend on an evolving trait.}
 
 \item{interference}{Interference among consumers of the same species (the coefficient
 \eqn{c} of a Beddington-DeAngelis functional response), 0 or more: one value or one per
@@ -115,7 +118,7 @@ description of food webs (block A of the roadmap).
 }
 \section{Rates that depend on an evolving trait}{
 
-\strong{Experimental.} With \code{evolution} (from \code{\link[=evolution_control]{evolution_control()}}, one trait), \code{trait_attack}
+\strong{Experimental.} With \code{evolution} (from \code{\link[=evolution_control]{evolution_control()}}), \code{trait_attack}
 makes the attack rates depend on the trait of each population, so that the trait evolves
 through consumption. For a species \eqn{i} with trait \eqn{x_i} in a site, the attack rates
 of that site become
@@ -147,11 +150,64 @@ genetic mean is then kept inside \code{range}. Drift (\code{ne_ratio}), the samp
 (\code{mutation_var}) act as in \code{\link[=evolution_control]{evolution_control()}}.
 
 With \code{trophic}, consumers are not selected toward the environment, since their growth does
-not depend on it: without \code{trait_attack} their trait changes by drift and gene flow alone.
-Basal species are selected toward the environment as without \code{trophic}, and also through
-their \code{vulnerability}, if they have one. Several traits, \code{loci}, \code{immigrant_selection} and
-\code{variance_selection} are not yet available with \code{trophic}. For a run without random draws,
-use \code{deterministic = TRUE} with \code{ne_ratio = Inf} and \code{founder = FALSE}.
+not depend on it: without \code{trait_attack} their trait changes by drift and gene flow alone
+(and by mutation, with \code{loci}). This holds for every option of \code{\link[=evolution_control]{evolution_control()}}: the
+environment does not change the mean, the genetic variance, the allele frequencies, the
+fitness of immigrants or the weights of the classes of a consumer. Basal species are
+selected toward the environment as without \code{trophic}, and also through their
+\code{vulnerability}, if they have one. For a run without random draws, use
+\code{deterministic = TRUE} with \code{ne_ratio = Inf} and \code{founder = FALSE}.
+
+The other options of \code{\link[=evolution_control]{evolution_control()}} work with \code{trophic} as follows.
+\itemize{
+\item \strong{Several traits.} Each element of \code{trait_attack} may name the trait that each
+multiplier reads (\code{trait}), so that consumption and vulnerability can depend on two
+traits and trade off through their genetic covariance. The gradient
+\eqn{\beta}{beta} is then a vector with each of the two terms above on its trait (0 on
+the traits that no multiplier reads), and the response is that of Lande (1979),
+\deqn{\Delta \bar z = G \beta \, \Delta t,}{Delta zbar = G beta dt,}
+added to the response to the environment of basal species. Traits that are not read
+change through their genetic covariances with those that are. Only the traits that are
+read are kept inside their \code{range}.
+\item \strong{\code{loci}.} Since the rates are those of the mean trait, the mean fitness is
+\eqn{\ln \bar W = w(\bar x) \Delta t}{log(W) = w(xbar) dt}, and the formula of Wright
+(1937) gives, for a locus with effect \eqn{a} and frequency \eqn{p_l},
+\deqn{\Delta p_l = p_l (1 - p_l)\, a\, \frac{\partial w}{\partial x}\, \Delta t,}{Delta
+  p_l = p_l (1 - p_l) a dw/dx dt,}
+added to the change by the environment in basal species. Summed over loci, the mean
+changes by \eqn{G\, \partial w / \partial x\, \Delta t}{G dw/dx dt} with
+\eqn{G = 2 a^2 \sum_l p_l (1 - p_l)}{G = 2 a^2 sum(p_l (1 - p_l))}. The genetic mean
+cannot be kept inside \code{range} without distorting the frequencies, so \code{range} must
+contain every mean that the loci can give, from \code{origin} to \code{origin + 2 * effect * n}.
+\item \strong{\code{variance_selection}.} Trophic selection is directional only: the genetic variance
+and, with \code{"sexual"}, the linkage disequilibrium respond to the environment (in basal
+species), to mutation and to drift, and never to the trophic gradient. The curvature
+of \eqn{w} is left out because the demography ignores the variance among individuals
+too, so that selection and growth come from the same function.
+\item \strong{\code{immigrant_selection = TRUE}.} The filter on arrival is the Gaussian fitness of the
+niche: trophic fitness does not filter immigrants, and consumers pass unfiltered.
+Consumption acts on the immigrants in the next step, as part of their population. With
+\code{deterministic = TRUE}, the immigrants are the expected numbers after the filter.
+\item \strong{\code{immigrant_selection = "two_class"}.} Each class (residents, immigrants) with trait
+\eqn{x} has its own trophic growth rate and gradient, against the background set by the
+mean phenotypes of the populations, i.e. the sums of the equation above,
+\eqn{I = \sum_j e_{ij} a_{ij} v_j N_j}{I = sum_j e_ij a_ij v_j N_j},
+\eqn{H = \sum_l a_{il} h_{il} v_l N_l}{H = sum_l a_il h_il v_l N_l} and \eqn{Q}, the sum
+over its consumers:
+\deqn{w(x) = \frac{c(x)\, I}{1 + c(x)\, H + q N} - v(x)\, Q, \qquad
+  \beta(x) = \frac{c'(x)\, I\, (1 + q N)}{(1 + c(x)\, H + q N)^2} - v'(x)\, Q.}{w(x) =
+  c(x) I / (1 + c(x) H + q N) - v(x) Q, beta(x) = c'(x) I (1 + q N) / (1 + c(x) H + q N)^2 -
+  v'(x) Q.}
+The weight of a class is its number times its Gaussian fitness in the site (1 for
+consumers) times \eqn{\exp(w(x) \Delta t)}{exp(w(x) dt)}, and the mean of the offspring
+is the weighted mean of the classes, each shifted by its response to the environment
+and by \eqn{G \beta(x) \Delta t}{G beta(x) dt}. The attack rates of the population stay
+those of its merged mean, an approximation: the classes differ within a population,
+and the variance within populations does not enter the rates.
+}
+
+These combinations follow recursions written apart from the engine
+(\code{data-raw/validation_trophic_e3.R}).
 
 The example of Guariento et al. (2026) is a prey that allocates \eqn{x} between
 competition and defence: it eats the resource at the rate \eqn{g x} and is eaten by the
@@ -215,6 +271,10 @@ II. The "handicap" principle. \emph{Evolution}, 45, 1431--1442.
 Lande, R. (1976). Natural selection and random genetic drift in phenotypic evolution.
 \emph{Evolution}, 30, 314--334. \doi{10.1111/j.1558-5646.1976.tb00911.x}
 
+Lande, R. (1979). Quantitative genetic analysis of multivariate evolution, applied to
+brain:body size allometry. \emph{Evolution}, 33, 402--416.
+\doi{10.1111/j.1558-5646.1979.tb04694.x}
+
 McPeek, M. A. (2017). \emph{Evolutionary Community Ecology}. Princeton University Press.
 \doi{10.23943/princeton/9780691088778.001.0001}
 
@@ -222,6 +282,9 @@ McPeek, M. A., Resetarits, W. J., Jr, & Holt, R. D. (2024). The evolution of pas
 dispersal versus habitat selection have differing emergent consequences in
 metacommunities. \emph{Philosophical Transactions of the Royal Society B}, 379, 20230126.
 \doi{10.1098/rstb.2023.0126}
+
+Wright, S. (1937). The distribution of gene frequencies in populations. \emph{Proceedings of
+the National Academy of Sciences}, 23, 307--320. \doi{10.1073/pnas.23.6.307}
 }
 \seealso{
 Other simulate metacommunities:

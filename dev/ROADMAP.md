@@ -1300,6 +1300,18 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    Martinez 2004, conferido no Crossref e no resumo) e limites no help. E4 por software
    independente: igraph (agora em Suggests) em 200 teias aleatórias, idêntico. Começa o
    período do E6 até a minor seguinte à 0.19.0.
+2zzz. **E3 de `trophic_control()`, PR A (evolução), em 2026-12-20** (pedido do usuário: implementar
+   o E3 em vez de recusar). Critérios T1–T11 fixados antes (db0afa48, desenho em três PRs:
+   A evolução, B loteria, C seleção de habitat). PR A: vários traits, `loci`,
+   `immigrant_selection` (`TRUE` e `"two_class"`) e `variance_selection` (só direcional);
+   consumidores sem seleção ambiental; `trait` e `range` por função em `trait_attack`; dois
+   defeitos corrigidos (ramos mv e loci sem seleção trófica; `deterministic` com
+   `immigrant_selection`). T1–T5 passam (17 de 17). Desvios aceitos pelo usuário: T2 ecológico
+   (o critério só vale com G23 = c G12 / G11), T5 em indivíduos; T2 falhou na primeira rodada
+   por erro no wrapper da validação (r_max em todos os eixos), corrigido sem mudar critério;
+   T1(b) post hoc com consumidor persistente (mortalidade 0,2) passa. Implementação do
+   subagente Fable. Faltam PR B (T6, T7) e PR C (T8–T10); o registro no apêndice e no artigo
+   das funções experimentais vem com a PR C.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.

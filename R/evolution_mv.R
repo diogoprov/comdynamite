@@ -253,24 +253,44 @@ mv_growth <- function(ev, pa, e, cols) {
   r
 }
 
+#' what Gaussian selection toward the environment needs for species j: its element of
+#' `ev$sel`, or, for a species that the environment does not select (the consumers of
+#' `trophic`, `env_sel` of the evolutionary state), the same without selected axes, so that
+#' its response is 0 and its Gaussian fitness 1; growth (mv_growth()) is not changed
+#' @noRd
+mv_selection <- function(ev, j) {
+  if (isFALSE(ev$env_sel[j])) {
+    return(list(s = integer(0), A = matrix(0, 0, 0), K = matrix(0, ev$q, 0)))
+  }
+  ev$sel[[j]]
+}
+
 #' selection and drift in the populations present after reproduction (n > 0); with `classes`
 #' (immigrant_selection = "two_class"), the populations that hold residents and immigrants
 #' take the mean of mv_class_mean() in place of the response of their merged mean; without
-#' `drift` (a lottery, where it acts on survivors and recruits) no deviate is drawn
+#' `drift` (a lottery, where it acts on survivors and recruits) no deviate is drawn. With
+#' `trophic`, `extra` (sites x species x traits) is the change of the means by trophic
+#' selection, added to the response to the environment, and `class_extra` holds the same and
+#' the log of the trophic fitness for the two classes (trophic_select_mv())
 #' @noRd
-mv_select <- function(ev, za, pa, e, n, cols, classes = NULL, drift = TRUE) {
+mv_select <- function(ev, za, pa, e, n, cols, classes = NULL, drift = TRUE, extra = NULL,
+                      class_extra = NULL) {
   for (i in seq_along(cols)) {
     j <- cols[i]
     live <- n[, i] > 0
     if (!any(live) || ev$fixed[j]) next
-    s <- ev$sel[[j]]
+    s <- mv_selection(ev, j)
     z <- matrix(za[live, i, ], sum(live))
     if (length(s$s)) {
       d <- e[live, s$s, drop = FALSE] - matrix(pa[live, i, s$s], sum(live))
       z <- z + (d %*% t(s$K)) / ev$per
+    }
+    if (!is.null(extra)) z <- z + matrix(extra[live, i, ], sum(live))
+    if (length(s$s) || !is.null(class_extra)) {
       two <- if (!is.null(classes)) classes$cl[live, i] else FALSE
       if (any(two)) {
-        z[two, ] <- mv_class_mean(ev, j, classes, i, which(live)[two], e, z[two, , drop = FALSE])
+        z[two, ] <- mv_class_mean(ev, j, classes, i, which(live)[two], e, z[two, , drop = FALSE],
+                                  class_extra)
       }
     }
     if (drift && is.finite(ev$nu)) {
@@ -287,21 +307,27 @@ mv_select <- function(ev, za, pa, e, n, cols, classes = NULL, drift = TRUE) {
 #' whose populations hold residents and immigrants (immigrant_selection = "two_class"): each
 #' class is shifted by its own response K (e - p) and the two are weighted by their numbers
 #' times their mean Gaussian fitness, exp(-d' A d / 2); `merged` (sites x traits) is kept
-#' where both fitnesses underflow to 0
+#' where both fitnesses underflow to 0. With `class_extra` (trophic_select_mv()), each class
+#' also takes its trophic response and its trophic fitness
 #' @noRd
-mv_class_mean <- function(ev, j, classes, i, rows, e, merged) {
-  s <- ev$sel[[j]]
+mv_class_mean <- function(ev, j, classes, i, rows, e, merged, class_extra = NULL) {
+  s <- mv_selection(ev, j)
   nr <- length(rows)
   # the plastic part of the phenotype is that of the site, for residents and immigrants alike
   plastic <- sweep(e[rows, , drop = FALSE], 2, ev$ref, "-") *
     matrix(ev$b[j, ], nr, ev$q, byrow = TRUE)
-  shifted <- function(z) {
+  shifted <- function(z, troph) {
     z <- matrix(z, nr)
     d <- e[rows, s$s, drop = FALSE] - (z + plastic)[, s$s, drop = FALSE]
-    list(z = z + (d %*% t(s$K)) / ev$per, w = exp(-0.5 * rowSums((d %*% s$A) * d)))
+    out <- list(z = z + (d %*% t(s$K)) / ev$per, w = exp(-0.5 * rowSums((d %*% s$A) * d)))
+    if (!is.null(troph)) {
+      out$z <- out$z + matrix(troph$shift[rows, i, ], nr)
+      out$w <- out$w * exp(troph$logw[rows, i])
+    }
+    out
   }
-  res <- shifted(classes$res[rows, i, ])
-  imm <- shifted(classes$imm[rows, i, ])
+  res <- shifted(classes$res[rows, i, ], class_extra$res)
+  imm <- shifted(classes$imm[rows, i, ], class_extra$imm)
   q <- classes$q[rows, i]
   w_res <- (1 - q) * res$w
   w_imm <- q * imm$w
@@ -361,7 +387,7 @@ mv_found <- function(ev, target, from, k, cells, cols, between = NULL) {
 #' variance of phenotypes, divided by its maximum, so that a perfectly adapted source gives 1
 #' @noRd
 mv_fitness <- function(ev, p, e, j) {
-  s <- ev$sel[[j]]
+  s <- mv_selection(ev, j)
   w <- matrix(1, nrow(p), nrow(e))
   if (!length(s$s)) return(w)
   for (i in seq_len(nrow(p))) {

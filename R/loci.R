@@ -151,15 +151,19 @@ loci_variance <- function(p, loci) {
 #' phenotype from the optimum and `width` (V = sigma^2 + G + VE) the width of selection:
 #' dp = p (1 - p) (a d / V - a^2 (1 - 2 p) / (2 V) (1 - d^2 / V)), over `per` steps per
 #' generation. The first term changes the mean (summed over loci, the response of Lande 1976)
-#' and the second, which comes from G in V, removes variance near the optimum (Barton 1986)
+#' and the second, which comes from G in V, removes variance near the optimum (Barton 1986).
+#' With `beta` (sites x species), the gradient of a growth rate w that is taken at the mean
+#' of the population (that of `trophic`), log(W) = w dt adds p (1 - p) a beta dt for a step of
+#' length `dt`: summed over loci, the response G beta dt, without a term for the variance
 #' @noRd
-loci_select <- function(p, cells, d, width, per, loci) {
+loci_select <- function(p, cells, d, width, per, loci, beta = NULL, dt = 1) {
   n_loci <- dim(p)[3]
   a <- loci$effect
   idx <- rep(cells, n_loci)
   mean_term <- a * rep(d / width, n_loci)
   var_term <- a^2 * (1 - 2 * p) / 2 * rep((1 - d^2 / width) / width, n_loci)
   out <- p + p * (1 - p) * (mean_term - var_term) / per
+  if (!is.null(beta)) out <- out + p * (1 - p) * a * rep(beta * dt, n_loci)
   p[idx] <- pmin(pmax(out[idx], 0), 1)
   p
 }
@@ -283,9 +287,10 @@ loci_step_survive <- function(st) {
 #' @noRd
 loci_step_select <- function(st) {
   ev <- st$ev
-  width <- st$ga + matrix(ev$sigma[st$alive]^2 + ev$ve[st$alive], st$m, st$k, byrow = TRUE)
+  width <- selection_width(ev, st$alive, st$ga)
   live <- st$n > 0
-  la <- loci_select(st$la, live, st$e_now - st$pa, width, ev$per, ev$loci)
+  la <- loci_select(st$la, live, st$e_now - st$pa, width, ev$per, ev$loci,
+                    st$troph_fed$gradient, st$troph$dt %||% 1)
   if (!st$lottery) {
     la <- loci_mutate(la, loci_step_mu(st), 1 / ev$per)
     if (is.finite(ev$nu)) la <- loci_drift(la, live, 2 * ev$nu * st$n * ev$per)

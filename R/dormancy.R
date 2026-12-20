@@ -123,10 +123,8 @@
 #' change of the optimum is slower with a bank and with lower germination
 #' (`data-raw/validation_dormancy_evolution.R`); so do the variances, the linkage
 #' disequilibrium and the vectors of means of several traits, and with loci the same slower
-#' response is found (`data-raw/validation_dormancy_evolution_2.R`). `trophic` does not yet
-#' work with several traits, `loci`, `immigrant_selection` or `variance_selection` in
-#' `evolution`, with or without a bank (see [trophic_control()]), and habitat selection does
-#' not yet work with `evolution`.
+#' response is found (`data-raw/validation_dormancy_evolution_2.R`). Habitat selection
+#' does not yet work with `evolution`, with or without a bank.
 #'
 #' @param germination Probability that an individual is active in a step, greater than 0 and
 #'   up to 1: one value or one per species (named, or in the order of the species).
