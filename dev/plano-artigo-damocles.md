@@ -684,6 +684,63 @@ sem terminar) para refinar um teste que não será o principal.
   costeira) somadas ao pool mal especificado (S6), mais do que história de colonização
   compartilhada em escala fina; com esses dados as duas não se separam.
 
+#### União esperada × observada (20/12/2026, `data-raw/benicio2021_union_check.R` e `.rds`)
+
+Pedida pela ressalva do S6 sobre os dados reais. Para cada pool (112, 222, 248):
+- melhor árvore reescalada à altura 1, e matriz 14 × 112 completada com zeros para as
+  espécies do pool nunca observadas;
+- ajuste constante compartilhado e ajuste por região (interior × costa, como acima);
+- 999 conjuntos de 14 comunidades simuladas independentes com as taxas ajustadas (por
+  região: sete com as taxas de cada região);
+- p bilateral de Monte Carlo (o mínimo possível é 0,002).
+
+| pool | γ, μ compartilhados | união obs. (sim., IC 95%) | singletons obs. (sim.) | em ≥ 10 sítios obs. (sim.) | Jaccard obs. (sim.) |
+|---|---|---|---|---|---|
+| 112 | 4968, 12 660 | 112 (108–112) | 37 (2–11) | 7 (0–1) | 0,31 (0,15–0,18) |
+| 222 | 2411, 14 540 | 112 (**187–205**) | 37 (47–73) | 7 (0) | 0,31 (0,07–0,09) |
+| 248 | 13 920, 95 420 | 112 (**200–221**) | 37 (62–89) | 7 (0) | 0,31 (0,06–0,08) |
+
+- A riqueza média por sítio (31,6) é reproduzida em todos os casos (p ≥ 0,95), o que é
+  esperado, porque é ela que fixa γ/(γ + μ).
+- **A ressalva do S6 se confirma.** Com os pools de 222 e de 248, o modelo espera que 196 e
+  211 espécies apareçam em ao menos um sítio, mas só 112 aparecem (p = 0,002). Separar as
+  taxas por região não muda nada: 196 e 211 de novo.
+- **Mesmo o pool de 112 falha**, em estatísticas que não dependem do pool:
+  - 37 espécies em um único sítio contra 2–11 esperadas;
+  - 7 espécies em 10 ou mais sítios contra 0–1 esperadas;
+  - Jaccard 0,31 contra 0,15–0,18.
+  O ajuste por região também falha nas três.
+- **Por que as taxas vão ao infinito.** Perfil da verossimilhança, multiplicando γ e μ pelo
+  mesmo fator (razão fixa): ΔlogL = 0 entre 0,1× e 10× a estimativa. No pool de 112 é −1,4
+  em 0,01× e −11,5 em 0,001×; no de 222, −1,8 e −22,4. Só a ocupação γ/(γ + μ) é
+  identificada; a escala das taxas, não, exceto por um limite inferior (γ da ordem de 25 a
+  50 na altura 1). No ótimo, cada espécie está presente em cada sítio com a mesma
+  probabilidade e de forma independente, e a árvore não informa nada.
+
+**Interpretação (minha):**
+- Os dados têm uma heterogeneidade de ocupação entre espécies (muitas raras, algumas quase
+  onipresentes) e uma estrutura regional que o DAMOCLES com taxas únicas não gera. A
+  verossimilhança "resolve" isso indo para o regime rápido, sem sinal filogenético.
+- As ~110 espécies do pool de 222 nunca observadas não são ausências do processo modelado.
+  São, em boa parte, espécies que não ocorrem nessas áreas (estrutura espacial do estado de
+  São Paulo). O pool regional como está não é o pool do processo.
+
+**Consequências para o plano** (a decidir com o usuário):
+1. **Pool por região.** Definir o pool de cada região (interior e costa) pelas espécies do
+   ATLANTIC AMPHIBIANS dentro de uma distância das áreas daquela região, e não pelo estado
+   todo. Repetir esta checagem com esses pools antes de qualquer teste de regime.
+2. **Esta checagem vira diagnóstico obrigatório (PPC).** União, singletons, espécies
+   difundidas e Jaccard devem acompanhar todo ajuste no caso de estudo (E3/E5), e
+   possivelmente entrar como função do pacote.
+3. **As simulações S1–S6 usam γ = 5, μ = 1** (regime lento, com sinal filogenético). O ajuste
+   empírico está no regime rápido. Os poderes e tamanhos do S2/S6 só valem para os dados
+   reais se um pool regional bem definido trouxer as taxas para um regime parecido. Se não
+   trouxer, é preciso rodar S2 num regime calibrado pelos dados.
+4. **Heterogeneidade entre espécies:** se nem o pool por região reproduzir os singletons e as
+   espécies difundidas, os regimes e a covariável de ramo (E2) são justamente os candidatos
+   para explicá-la. Nesse caso, a checagem deve ser repetida com o melhor modelo de regime e
+   com covariável, e não só com o constante.
+
 #### Simulação (16/11/2026, `data-raw/s5_spatial.R` e `.rds`)
 
 - Árvores do S2 (112 pontas, regime focal com 0,25 das pontas, γ = 5, μ = 1), 200 réplicas por
