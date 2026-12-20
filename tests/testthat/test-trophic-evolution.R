@@ -214,3 +214,34 @@ test_that("interference enters the response with an evolving trait", {
                                   deterministic = TRUE), NULL, n_steps = 3)
   expect_gt(plain$abundance[1, "P"], without$abundance[1, "P"])
 })
+
+test_that("the selection gradient with interference is the derivative of the growth rate", {
+  # N eats R and is eaten by P; the trait of N scales its consumption (x) and its
+  # vulnerability (x^2). The gradient of the code is compared with the central difference of
+  # the per capita growth rate of a mutant N, written by hand, with the residents at x = 0.6.
+  sp <- c("R", "N", "P")
+  a <- matrix(0, 3, 3, dimnames = list(sp, sp))
+  a["N", "R"] <- 5
+  a["P", "N"] <- 4
+  gradient <- function(q, h) {
+    tc <- trophic_control(a, handling = h, efficiency = 0.2, mortality = c(0, 0.3, 0.2),
+                          step_length = 0.1, deterministic = TRUE, interference = q,
+                          trait_attack = list(N = list(consumption = function(x) x,
+                                                       vulnerability = function(x) x^2)))
+    troph <- list(attack = a, handling = tc$handling, efficiency = tc$efficiency,
+                  mortality = unname(tc$mortality), consumer = unname(tc$consumer), dt = 0.1,
+                  trait = trophic_trait_state(tc$trait_attack, sp),
+                  interference = unname(tc$interference))
+    n <- matrix(c(5, 2, 0.5), 1)
+    code <- trophic_lambda_trait(n, n, troph, 1:3, matrix(c(0, 0.6, 0), 1))$gradient[1, 2]
+    w <- function(y) {
+      0.2 * y * 5 * 5 / (1 + y * 5 * h * 5 + q[2] * 2) -
+        y^2 * 4 * 0.5 / (1 + 4 * h * 0.6^2 * 2 + q[3] * 0.5)
+    }
+    c(code = unname(code), hand = (w(0.6 + 1e-6) - w(0.6 - 1e-6)) / 2e-6)
+  }
+  for (args in list(list(c(0, 0, 0), 0.1), list(c(0, 0.5, 2), 0.1), list(c(0, 0.5, 0), 0))) {
+    g <- do.call(gradient, args)
+    expect_equal(g[["code"]], g[["hand"]], tolerance = 1e-6)
+  }
+})

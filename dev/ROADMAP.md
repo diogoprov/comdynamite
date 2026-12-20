@@ -1261,6 +1261,15 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    versão de desenvolvimento (some na 1.0.0) e a do pandoc, só local. Faltam `rhub` e
    `win-builder` (enviam ao e-mail do mantenedor: na hora da submissão), e os itens (a), (b),
    (f) e (g).
+2zzv. **Erro no gradiente de seleção de `trophic_control()` com `trait_attack` e
+   `interference`, corrigido em 2026-12-20** (achado pela auditoria E1–E5 das funções
+   experimentais, pedido do usuário). O ganho é c·I/(1 + c·B + qN); sua derivada em c é
+   I(1 + qN)/(...)², mas o código usava I/(...)², certo só sem interferência. Com interferência
+   o gradiente saía errado (−0,64 contra −0,23 numa teia de três espécies; com `handling = 0`,
+   sinal trocado), sem aviso. Corrigido o código e a equação do help; teste novo compara o
+   gradiente com a diferença central da taxa de crescimento de um mutante escrita à mão (falha
+   com o código antigo nos dois casos com interferência). Nenhum script de `data-raw` nem
+   artigo usa `trait_attack` com `interference`, então nenhum resultado registrado muda.
 2zzy. **E1 a E5 de `adaptive_dynamics()`, cumpridos em 2026-12-20** (pedido do usuário, item (a)
    do levantamento da 1.0.0; subagente Fable). Dois erros corrigidos (zero na borda da grade
    perdido; curvatura nula classificada pelo arredondamento, agora "degenerate" com o argumento
