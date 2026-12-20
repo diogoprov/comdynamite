@@ -228,6 +228,12 @@ share \eqn{m}{m} of individuals each generation, with selection \eqn{a = G / (\s
 P)}{a = G / (sigma^2 + P)} and no drift, reach the divergence \eqn{d^* = (1 - 2m) a (E_1 -
 E_2) / (1 - (1 - 2m)(1 - a))}{d* = (1 - 2m) a (E1 - E2) / (1 - (1 - 2m)(1 - a))}, which
 follows from the recursion of the steps above.
+
+With a bank of dormant individuals (\code{dormancy}, experimental; see \code{\link[=dormancy_control]{dormancy_control()}}),
+the bank of each population carries its own genetic mean, which pools with that of the
+active individuals at the start of each step and slows the response to selection. This
+works with one trait with a fixed genetic variance: \code{mutation_var}, \code{loci}, several traits
+and \code{immigrant_selection} are not yet available with a bank.
 }
 \section{Several traits}{
 

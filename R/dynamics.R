@@ -187,7 +187,9 @@
 #'   trait (`trait_attack`). Not yet available with a lottery.
 #' @param dormancy Optional settings from [dormancy_control()] for a local bank of dormant
 #'   individuals in each population (experimental). Not available with a lottery, by design
-#'   (see [dormancy_control()]), and not yet available with `evolution`.
+#'   (see [dormancy_control()]). With `evolution`, the bank keeps its own genetic mean of the
+#'   optimum, for one trait with a fixed genetic variance (without `mutation_var`, `loci`,
+#'   several traits or `immigrant_selection`, which are not yet available with a bank).
 #' @param dispersal_rule How the emigrants of a species settle: `"passive"` (the default),
 #'   in the sites they reach, or `"habitat_selection"`, after McPeek et al. (2024): the
 #'   emigrants that go from site \eqn{i} to site \eqn{j} (through the dispersal matrix, or to
@@ -253,7 +255,9 @@
 #'   step (`genetic_variance`); `NA` where a population is absent. With `loci`,
 #'   `allele_frequency` is an array of sites x species x loci with the frequency of allele 1 at
 #'   each locus in each population at the last step, `NA` where a population is absent, and
-#'   `genetic_variance` is the variance that follows from them. With several evolving traits,
+#'   `genetic_variance` is the variance that follows from them. With `dormancy`, also the
+#'   genetic mean of the bank of each population at the last step (`bank_genetic`, `NA` where
+#'   the bank is empty) and at `record_steps` (`bank_history`). With several evolving traits,
 #'   `genetic`,
 #'   `plastic` and `phenotype` are arrays of sites x species x traits, `history` has the
 #'   recorded steps as a fourth dimension, and `genetic_var`, `env_var` (one matrix per species)
@@ -1779,6 +1783,8 @@ mc_step_losses <- function(st) {
     if (!is.null(bank)) {
       if (!is.null(inside)) bank[!inside] <- 0
       if (isTRUE(troph$deterministic)) bank[bank < troph$threshold] <- 0
+      # the genetic mean of a bank goes with it
+      if (!is.null(bank_z)) bank_z[, alive][bank == 0] <- NA_real_
     }
   }), st)
   invisible(st)
@@ -1889,6 +1895,7 @@ mc_step_record <- function(st) {
     if (!is.null(history) && step %in% record_steps) {
       history[, alive, match(step, record_steps)] <- n
       if (!is.null(bank)) bank_history[, alive, match(step, record_steps)] <- bank
+      if (!is.null(bank_z)) bank_z_history[, , match(step, record_steps)] <- bank_z
       if (isTRUE(ev$mv)) {
         z_history[, alive, , match(step, record_steps)] <- z[, alive, ]
       } else if (!is.null(ev)) {
@@ -1992,6 +1999,11 @@ mc_finish_evolution <- function(st) {
                                                class = "mc_evolution"))
     if (isTRUE(ev$loci_on)) {
       out$evolution$allele_frequency <- loci_output(lp, absent, sites, species)
+    }
+    if (!is.null(bank_z)) {
+      # with `dormancy`: the genetic means of the banks
+      out$evolution$bank_genetic <- matrix(bank_z, m, k_all, dimnames = labels)
+      out$evolution$bank_history <- bank_z_history
     }
   }), st)
   invisible(st)

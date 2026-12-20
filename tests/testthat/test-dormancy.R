@@ -282,7 +282,7 @@ test_that("with the environmental cue one site is the annual plant model of Ches
   }
 })
 
-test_that("habitat selection works with the environmental cue, and evolution is refused", {
+test_that("habitat selection works with the environmental cue, and not with evolution", {
   sp <- c("A", "B")
   traits <- data.frame(optimum = c(35, 65), sigma = 15, r_max = 5, row.names = sp)
   det <- trophic_control(matrix(0, 2, 2, dimnames = list(sp, sp)), deterministic = TRUE)
@@ -300,6 +300,166 @@ test_that("habitat selection works with the environmental cue, and evolution is 
   expect_true(any(cued$bank > 0))
   expect_error(simulate_metacommunity(land, traits, matrix(0.05, 2, 2), n_steps = 2,
                                       evolution = evolution_control(genetic_var = 1),
-                                      dormancy = dormancy_control(0.5)),
+                                      dormancy = dormancy_control(0.5), trophic = det,
+                                      dispersal_rule = "habitat_selection"),
                "does not yet work with `evolution`")
+})
+
+# the design of data-raw/validation_dormancy_evolution.R: one species in two uncoupled sites,
+# deterministic transitions and no drift (ne_ratio = Inf, founder = FALSE)
+bank_evolution_design <- function() {
+  sp <- "A"
+  list(sp = sp, env = c(60, 42),
+       traits = data.frame(optimum = 50, sigma = 10, r_max = 20, row.names = sp),
+       alpha = matrix(0.01, 1, 1, dimnames = list(sp, sp)),
+       initial = matrix(10, 2, 1, dimnames = list(NULL, sp)),
+       det = trophic_control(matrix(0, 1, 1, dimnames = list(sp, sp)), deterministic = TRUE,
+                             threshold = 1e-300))
+}
+
+test_that("with germination 1, evolution with a bank is evolution without one (V1)", {
+  set.seed(11)
+  land <- landscape_grid(side = 4)
+  tr <- species_traits(4)
+  run <- function(bank) {
+    set.seed(12)
+    simulate_metacommunity(land, tr, alpha = matrix(0.05, 4, 4), n_steps = 40,
+                           extirpation = 0.02, record_steps = c(10, 40),
+                           evolution = evolution_control(genetic_var = 4), dormancy = bank)
+  }
+  none <- run(NULL)
+  bank <- run(dormancy_control(germination = 1, survival = 0.9))
+  expect_identical(bank$abundance, none$abundance)
+  expect_identical(bank$history, none$history)
+  expect_identical(bank$evolution[names(none$evolution)], none$evolution)
+  expect_true(all(is.na(bank$evolution$bank_genetic)))
+  expect_true(all(is.na(bank$evolution$bank_history)))
+  # deterministic runs
+  d <- bank_evolution_design()
+  det_run <- function(bank) {
+    set.seed(1)
+    simulate_metacommunity(landscape_implicit(n_sites = 2), d$traits, d$alpha, dispersal = 0,
+                           n_steps = 30, env_time = matrix(d$env, 2, 30),
+                           seed_steps = numeric(0), initial = d$initial, record_steps = 1:30,
+                           evolution = evolution_control(4, ne_ratio = Inf, founder = FALSE),
+                           dormancy = bank, trophic = d$det)
+  }
+  a <- det_run(NULL)
+  b <- det_run(dormancy_control(germination = 1, survival = 0.9))
+  expect_equal(b$history, a$history, tolerance = 1e-10)
+  expect_equal(b$evolution$history, a$evolution$history, tolerance = 1e-10)
+})
+
+test_that("the genetic means of the active individuals and of the bank follow the recursion (V2)", {
+  d <- bank_evolution_design()
+  set.seed(1)
+  k <- 40
+  sim <- simulate_metacommunity(landscape_implicit(n_sites = 2), d$traits, d$alpha,
+                                dispersal = 0, n_steps = k, env_time = matrix(d$env, 2, k),
+                                seed_steps = numeric(0), initial = d$initial,
+                                record_steps = seq_len(k),
+                                evolution = evolution_control(4, ne_ratio = Inf,
+                                                              founder = FALSE),
+                                dormancy = dormancy_control(0.3, 0.9), trophic = d$det)
+  n <- c(10, 10)
+  bank <- c(0, 0)
+  z <- c(50, 50)
+  zb <- c(NA_real_, NA_real_)
+  for (t in seq_len(k)) {
+    tot <- n + bank
+    zp <- ifelse(bank > 0, (n * z + bank * zb) / tot, z)
+    act <- 0.3 * tot
+    bank <- 0.9 * 0.7 * tot
+    r <- 20 * sqrt(100 / 104) * exp(-(d$env - zp)^2 / (2 * 104))
+    n <- r * act / (1 + 0.01 * act)
+    z <- zp + 4 / 104 * (d$env - zp)
+    zb <- zp
+    expect_equal(unname(sim$evolution$history[, 1, t]), z, tolerance = 1e-10)
+    expect_equal(unname(sim$evolution$bank_history[, 1, t]), zb, tolerance = 1e-10)
+    expect_equal(unname(sim$history[, 1, t] + sim$bank_history[, 1, t]), n + bank,
+                 tolerance = 1e-10)
+  }
+  expect_equal(unname(sim$evolution$bank_genetic[, 1]), zb, tolerance = 1e-10)
+  expect_identical(dimnames(sim$evolution$bank_genetic), dimnames(sim$bank))
+  # the bank lags behind the active individuals, which were selected once more
+  expect_true(all(abs(d$env - zb) > abs(d$env - z)))
+})
+
+test_that("a population that lost its active individuals is founded again from its bank (V4)", {
+  d <- bank_evolution_design()
+  st <- mc_state(matrix(20, 2, 1), d$alpha, 0, n_steps = 12, seed_steps = numeric(0),
+                 initial = d$initial, species = d$sp,
+                 evolution = evolution_control(4, ne_ratio = Inf, founder = FALSE,
+                                               env = d$env, traits = d$traits),
+                 dormancy = dormancy_control(0.3, 0.9), trophic = d$det)
+  for (step in 1:10) mc_step(st, step)
+  # the active individuals of site 1 are lost, as by extirpation at the end of a step, and
+  # the bank of site 2
+  st$n[1, 1] <- 0
+  st$z[1, 1] <- NA_real_
+  zb <- st$bank_z[1, 1]
+  z2 <- st$z[2, 1]
+  st$bank[2, 1] <- 0
+  st$bank_z[2, 1] <- NA_real_
+  expect_gt(abs(zb - 50), 1)
+  mc_step(st, 11)
+  expect_gt(st$n[1, 1], 0)
+  # the mean of the bank and one step of selection, not the mean of the pool (50)
+  expect_equal(st$z[1, 1], zb + 4 / 104 * (60 - zb), tolerance = 1e-10)
+  expect_equal(st$bank_z[1, 1], zb, tolerance = 1e-10)
+  # without a bank the pooled mean is that of the active individuals
+  expect_equal(st$bank_z[2, 1], z2, tolerance = 1e-10)
+  expect_equal(st$z[2, 1], z2 + 4 / 104 * (42 - z2), tolerance = 1e-10)
+  # a bank that is lost takes its mean with it, and a population gone from both parts has none
+  st$n[1, 1] <- 0
+  st$z[1, 1] <- NA_real_
+  st$bank[1, 1] <- 0
+  st$bank_z[1, 1] <- NA_real_
+  mc_step(st, 12)
+  out <- mc_finish(st)
+  expect_identical(unname(out$abundance[1, 1]), 0)
+  expect_true(is.na(out$evolution$genetic[1, 1]))
+  expect_true(is.na(out$evolution$bank_genetic[1, 1]))
+  expect_false(is.na(out$evolution$bank_genetic[2, 1]))
+  expect_identical(dormancy_pooled_mean(matrix(c(0, 2, 0, 1)), matrix(c(NA, 1, NA, 3)),
+                                        matrix(c(0, 0, 4, 1)), matrix(c(NA, NA, 5, 7))),
+                   matrix(c(NA, 1, 5, 5)))
+})
+
+test_that("with random draws the mean of a bank goes with the bank", {
+  set.seed(21)
+  land <- landscape_grid(side = 4)
+  tr <- species_traits(4)
+  sim <- simulate_metacommunity(land, tr, alpha = matrix(0.05, 4, 4), n_steps = 40,
+                                extirpation = 0.1, disturbance = 0.1, record_steps = c(20, 40),
+                                evolution = evolution_control(genetic_var = 4),
+                                dormancy = dormancy_control(0.3, 0.8, bank_disturbance = 0.5))
+  expect_identical(is.na(sim$evolution$bank_genetic), sim$bank == 0)
+  expect_identical(is.na(sim$evolution$bank_history), sim$bank_history == 0)
+  expect_identical(is.na(sim$evolution$genetic), sim$abundance == 0)
+  # populations that persist only in the bank keep a mean
+  expect_true(any(sim$bank > 0 & sim$abundance == 0))
+  expect_true(all(is.finite(sim$evolution$bank_genetic[sim$bank > 0])))
+})
+
+test_that("the options of evolution outside one trait with fixed variance stop (V5)", {
+  land <- landscape_grid(side = 3)
+  tr <- species_traits(3)
+  run <- function(evolution, traits = tr, ...) {
+    simulate_metacommunity(land, traits, alpha = matrix(0.05, 3, 3), n_steps = 2,
+                           evolution = evolution, dormancy = dormancy_control(0.5), ...)
+  }
+  expect_error(run(evolution_control(genetic_var = 1, mutation_var = 0.01)),
+               "`dormancy` with `evolution` does not yet work with `mutation_var`")
+  expect_error(run(evolution_control(loci = list(n = 6, effect = 5, mutation = 1e-3))),
+               "`dormancy` with `evolution` does not yet work with `loci`")
+  expect_error(run(evolution_control(genetic_var = 1, immigrant_selection = TRUE)),
+               "`dormancy` with `evolution` does not yet work with `immigrant_selection`")
+  expect_error(run(evolution_control(genetic_var = 1, immigrant_selection = "two_class")),
+               "`dormancy` with `evolution` does not yet work with `immigrant_selection`")
+  env2 <- cbind(a = land$env, b = rev(land$env))
+  expect_error(run(evolution_control(genetic_var = diag(2)), traits = list(a = tr, b = tr),
+                   env = env2),
+               "`dormancy` with `evolution` does not yet work with several traits")
+  expect_error(run(list(genetic_var = 1)), "must come from `evolution_control\\(\\)`")
 })

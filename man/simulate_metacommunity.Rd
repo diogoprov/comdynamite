@@ -180,7 +180,9 @@ trait (\code{trait_attack}). Not yet available with a lottery.}
 
 \item{dormancy}{Optional settings from \code{\link[=dormancy_control]{dormancy_control()}} for a local bank of dormant
 individuals in each population (experimental). Not available with a lottery, by design
-(see \code{\link[=dormancy_control]{dormancy_control()}}), and not yet available with \code{evolution}.}
+(see \code{\link[=dormancy_control]{dormancy_control()}}). With \code{evolution}, the bank keeps its own genetic mean of the
+optimum, for one trait with a fixed genetic variance (without \code{mutation_var}, \code{loci},
+several traits or \code{immigrant_selection}, which are not yet available with a bank).}
 
 \item{dispersal_rule}{How the emigrants of a species settle: \code{"passive"} (the default),
 in the sites they reach, or \code{"habitat_selection"}, after McPeek et al. (2024): the
@@ -233,7 +235,9 @@ settings, and, with \code{mutation_var}, the genetic variance of each population
 step (\code{genetic_variance}); \code{NA} where a population is absent. With \code{loci},
 \code{allele_frequency} is an array of sites x species x loci with the frequency of allele 1 at
 each locus in each population at the last step, \code{NA} where a population is absent, and
-\code{genetic_variance} is the variance that follows from them. With several evolving traits,
+\code{genetic_variance} is the variance that follows from them. With \code{dormancy}, also the
+genetic mean of the bank of each population at the last step (\code{bank_genetic}, \code{NA} where
+the bank is empty) and at \code{record_steps} (\code{bank_history}). With several evolving traits,
 \code{genetic},
 \code{plastic} and \code{phenotype} are arrays of sites x species x traits, \code{history} has the
 recorded steps as a fourth dimension, and \code{genetic_var}, \code{env_var} (one matrix per species)

@@ -42,10 +42,26 @@
 #' of the population at the start of each step, which in the lottery would free the microsites
 #' of adults, and the lottery already has a stage that stores recruitment through good and bad
 #' steps, the adults that survive (`mortality` below 1). A bank of propagules that compete for
-#' microsites would be a different model. The bank is not yet available with `evolution`. With
+#' microsites would be a different model. With
 #' `dispersal_rule = "habitat_selection"`, emigrants compare sites by their expected per capita
 #' change including germination and survival in the bank (see `dispersal_rule` in
 #' [simulate_metacommunity()]).
+#'
+#' With `evolution` (see [evolution_control()]), the bank is a genetic memory of the
+#' population: it keeps the genotypes of earlier steps, which slows the response to selection
+#' (Templeton & Levin 1979; Hairston & De Stasio 1988). The bank of each population carries
+#' its own genetic mean of the optimum, \eqn{\bar z_b}{zb}. At the start of each step the
+#' active (\eqn{N}, mean \eqn{\bar z}{z}) and dormant (\eqn{D}) individuals pool, with mean
+#' \deqn{\bar z_p = \frac{N \bar z + D \bar z_b}{N + D},}{zp = (N z + D zb) / (N + D),}
+#' and the individuals that become active and those that stay dormant both take
+#' \eqn{\bar z_p}{zp}. Only the active individuals are then selected, drift and receive gene
+#' flow, as without a bank; the dormant ones keep \eqn{\bar z_p}{zp} until the next step. A
+#' population that loses its active individuals while its bank persists is founded again by
+#' germination with the mean of its bank, not with that of the regional pool. The means of the
+#' banks are returned in `evolution` as `bank_genetic` (sites x species, `NA` where the bank is
+#' empty) and, with `record_steps`, `bank_history`. For now this works with one evolving trait
+#' with a fixed genetic variance (`genetic_var`): `mutation_var`, `loci`, several traits and
+#' `immigrant_selection` stop with a message.
 #'
 #' With `germination = 1` for every species the bank stays empty and results are the same as
 #' without `dormancy`, for the same seed. With `deterministic = TRUE` in `trophic`, the
@@ -73,6 +89,16 @@
 #' dispersal or seeding, and produces a storage effect that [storage_effect()] measures
 #' (`data-raw/validation_dormancy_storage_effect.R`).
 #'
+#' With `evolution`, the split between active and dormant individuals adds no drift: both
+#' parts take the pooled mean exactly, although each is a sample of the pooled population, so
+#' that with few individuals the means of the two parts differ less here than they would by
+#' sampling. Drift acts on the active individuals after reproduction, as without a bank. The
+#' genetic variance is the same in the bank and among the active individuals, and seeds from
+#' the regional pool mix with the active individuals before they pool with the bank. The
+#' means of the active individuals and of the bank follow a recursion written apart from the
+#' engine, and the response to an abrupt change of the optimum is slower with a bank and with
+#' lower germination (`data-raw/validation_dormancy_evolution.R`).
+#'
 #' @param germination Probability that an individual is active in a step, greater than 0 and
 #'   up to 1: one value or one per species (named, or in the order of the species).
 #' @param survival Probability that a dormant individual survives a step in the bank, between 0
@@ -97,6 +123,12 @@
 #'   Chesson, P. (2000). Mechanisms of maintenance of species diversity. *Annual
 #'   Review of Ecology and Systematics*, 31, 343--366.
 #'   \doi{10.1146/annurev.ecolsys.31.1.343}
+#'
+#'   Hairston, N. G., Jr., & De Stasio, B. T., Jr. (1988). Rate of evolution slowed by a
+#'   dormant propagule pool. *Nature*, 336, 239--242. \doi{10.1038/336239a0}
+#'
+#'   Templeton, A. R., & Levin, D. A. (1979). Evolutionary consequences of seed pools. *The
+#'   American Naturalist*, 114, 232--249. \doi{10.1086/283471}
 #'
 #'   Wisnoski, N. I., Leibold, M. A., & Lennon, J. T. (2019). Dormancy in
 #'   metacommunities. *The American Naturalist*, 194, 135--151. \doi{10.1086/704168}
@@ -181,6 +213,8 @@ mc_setup_dormancy <- function(st) {
     dorm <- NULL
     bank <- NULL
     bank_history <- NULL
+    bank_z <- NULL
+    bank_z_history <- NULL
     if (!is.null(dormancy)) {
       if (!inherits(dormancy, "dormancy_control")) {
         stop("`dormancy` must come from `dormancy_control()`", call. = FALSE)
@@ -191,9 +225,7 @@ mc_setup_dormancy <- function(st) {
              "would free the microsites of adults, and the lottery already stores through ",
              "the adults that survive (`mortality` below 1)", call. = FALSE)
       }
-      if (!is.null(evolution)) {
-        stop("`dormancy` does not yet work with `evolution`", call. = FALSE)
-      }
+      if (!is.null(evolution)) mc_check_dormancy_evolution(check_evolution(evolution))
       per_species <- function(x, name) {
         if (length(x) == 1) return(rep(x, k_all))
         if (length(x) != k_all) {
@@ -232,9 +264,30 @@ mc_setup_dormancy <- function(st) {
       }
       bank <- matrix(0, m, k_all)
       if (!is.null(history)) bank_history <- array(0, dim(history), dimnames(history))
+      if (!is.null(evolution)) {
+        # with evolution, the genetic mean of the optimum in the bank of every population
+        # (sites x all species, as `z`); NA where the bank is empty
+        bank_z <- matrix(NA_real_, m, k_all)
+        if (!is.null(history)) bank_z_history <- array(NA_real_, dim(history), dimnames(history))
+      }
     }
   }), st)
   invisible(st)
+}
+
+#' stops when the settings of `evolution` are outside what the bank follows (phase 1: one
+#' trait with a fixed genetic variance), naming the option
+#' @noRd
+mc_check_dormancy_evolution <- function(evolution) {
+  outside <- c(if (!is.null(evolution$mutation_var)) "`mutation_var`",
+               if (!is.null(evolution$loci)) "`loci`",
+               if (evolution_is_mv(evolution)) "several traits",
+               if (!isFALSE(evolution$immigrant_selection)) "`immigrant_selection`")
+  if (length(outside)) {
+    stop("`dormancy` with `evolution` does not yet work with ", outside[1],
+         ": the bank follows one trait with a fixed `genetic_var`", call. = FALSE)
+  }
+  invisible(evolution)
 }
 
 #' germination probabilities of this step (sites x alive species), from the settings `dorm`,
@@ -277,16 +330,42 @@ mc_step_dormancy <- function(st) {
       if (all(g == 1) && all(bank == 0)) {
         # everyone is active and the bank is empty: no draws, so that results are those
         # without a bank
-      } else if (isTRUE(troph$deterministic)) {
-        n <- g * tot
-        bank <- s * (tot - n)
       } else {
-        n <- matrix(stats::rbinom(m * k, tot, g), m, k)
-        bank <- matrix(stats::rbinom(m * k, tot - n, s), m, k)
+        # the genetic means pool before the split, while `n` and `bank` are those of the
+        # end of the last step (and the seeds of this one)
+        if (!is.null(bank_z)) zp <- dormancy_pooled_mean(n, z[, alive, drop = FALSE], bank,
+                                                         bank_z[, alive, drop = FALSE])
+        if (isTRUE(troph$deterministic)) {
+          n <- g * tot
+          bank <- s * (tot - n)
+        } else {
+          n <- matrix(stats::rbinom(m * k, tot, g), m, k)
+          bank <- matrix(stats::rbinom(m * k, tot - n, s), m, k)
+        }
+        if (!is.null(bank_z)) {
+          # both parts take the pooled mean, without drift from the split; a population
+          # with a bank and no active individuals is so founded again with the mean of its
+          # bank, not with that of the regional pool
+          z[, alive] <- ifelse(n > 0, zp, NA_real_)
+          bank_z[, alive] <- ifelse(bank > 0, zp, NA_real_)
+        }
       }
     }
   }), st)
   invisible(st)
+}
+
+#' the genetic mean of the active (`n`, mean `z`) and dormant (`bank`, mean `zb`) individuals
+#' of each population pooled, weighted by their numbers: that of one part alone where the
+#' other is empty or has no mean, and NA where both are
+#' @noRd
+dormancy_pooled_mean <- function(n, z, bank, zb) {
+  wa <- ifelse(is.na(z), 0, n)
+  wb <- ifelse(is.na(zb), 0, bank)
+  # one part alone keeps its mean exactly, without the rounding of the weighted mean
+  zp <- ifelse(wb == 0, z, ifelse(wa == 0, zb, (wa * z + wb * zb) / (wa + wb)))
+  zp[wa + wb == 0] <- NA_real_
+  zp
 }
 
 #' losses of the bank in the sites disturbed this step (`hit`), in the frame `st`

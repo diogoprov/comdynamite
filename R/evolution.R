@@ -62,6 +62,12 @@
 #' E_2) / (1 - (1 - 2m)(1 - a))}{d* = (1 - 2m) a (E1 - E2) / (1 - (1 - 2m)(1 - a))}, which
 #' follows from the recursion of the steps above.
 #'
+#' With a bank of dormant individuals (`dormancy`, experimental; see [dormancy_control()]),
+#' the bank of each population carries its own genetic mean, which pools with that of the
+#' active individuals at the start of each step and slows the response to selection. This
+#' works with one trait with a fixed genetic variance: `mutation_var`, `loci`, several traits
+#' and `immigrant_selection` are not yet available with a bank.
+#'
 #' @section Several traits:
 #' With a niche of several environmental axes (a list of `traits` and an `env` with one column
 #' per axis in [simulate_metacommunity()]), each population has a vector of genetic means, one
