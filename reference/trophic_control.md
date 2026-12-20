@@ -181,9 +181,11 @@ an individual with respect to its own trait, at the mean of its
 population (Lande 1976; Iwasa et al. 1991), with the functional
 responses of its consumers held at that mean: \$\$\Delta \bar x_i = G\\
 \frac{\partial w_i}{\partial x}\\ \Delta t, \qquad \frac{\partial
-w_i}{\partial x} = c_i'(x) \frac{\sum_j e\_{ij} a\_{ij} v_j N_j}{(1 +
-c_i \sum_l a\_{il} h\_{il} v_l N_l)^2} - v_i'(x) \sum_c \frac{a\_{ci}
-c_c N_c}{1 + c_c \sum_l a\_{cl} h\_{cl} v_l N_l},\$\$ with \\G\\ the
+w_i}{\partial x} = c_i'(x) \frac{(1 + q_i N_i) \sum_j e\_{ij} a\_{ij}
+v_j N_j}{(1 + c_i \sum_l a\_{il} h\_{il} v_l N_l + q_i N_i)^2} - v_i'(x)
+\sum_c \frac{a\_{ci} c_c N_c}{1 + c_c \sum_l a\_{cl} h\_{cl} v_l N_l +
+q_c N_c},\$\$ where \\q\\ is `interference` (0 without it), which does
+not depend on the trait of the focal individual, with \\G\\ the
 `genetic_var` of `evolution`, the abundances at the start of the step
 and the derivatives \\c'\\ and \\v'\\ taken numerically (central
 differences inside `range`). The change is per unit of time, so
