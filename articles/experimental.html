@@ -175,8 +175,8 @@ this article.</p>
 <tbody>
 <tr class="odd">
 <td><code><a href="../reference/dormancy_control.html">dormancy_control()</a></code></td>
-<td>2026-12-12, E5 2026-12-13</td>
-<td>E3, E4, E6 (see below)</td>
+<td>2026-12-12, E5 2026-12-13, E3 2026-12-19</td>
+<td>E4, E6 (see below)</td>
 </tr>
 <tr class="even">
 <td>
@@ -210,7 +210,7 @@ this article.</p>
 <code>dormancy_control()</code><a class="anchor" aria-label="anchor" href="#dormancy_control"></a>
 </h3>
 <p>Assessed on 2026-12-12, against the main branch after version 0.18.0;
-E5 reassessed on 2026-12-13.</p>
+E5 reassessed on 2026-12-13 and E3 on 2026-12-19.</p>
 <p><strong>E1, met.</strong> The help page gives the binomial
 transitions of germination and survival, the food-dependent germination
 of consumers, the germination cued by the environment
@@ -226,7 +226,7 @@ those without <code>dormancy</code>, and with <code>env_cue</code> and
 <code>germination_min</code> equal to <code>germination</code> they are
 identical to those of constant germination, for the same seed; the cued
 probabilities are also compared with their formula.</p>
-<p><strong>E3, not met.</strong> <code>dormancy</code> works with every
+<p><strong>E3, met.</strong> <code>dormancy</code> works with every
 other option of <code><a href="../reference/simulate_metacommunity.html">simulate_metacommunity()</a></code> and
 <code><a href="../reference/mc_dynamics.html">mc_dynamics()</a></code> (checked on 2026-12-13: multinomial
 immigration, disturbance, extirpation, <code>dispersal_time</code>,
@@ -243,14 +243,28 @@ receives growth rates rather than niches. The individual-based engine,
 <code><a href="../reference/simulate_individuals.html">simulate_individuals()</a></code>, does not take <code>dormancy</code>
 at all; a bank there would be a new feature of that engine rather than a
 combination this function refuses. With <code>evolution</code>, a bank
-that keeps old genotypes is a genetic memory of the population. A first
-phase is done (2026-12-19): one evolving trait with a fixed genetic
-variance, in which the bank carries its own genetic mean
-(<code>data-raw/validation_dormancy_evolution.R</code>). What remains is
-the second phase, refused as “not yet available” with a message that
-names each option: a dynamic genetic variance
-(<code>mutation_var</code>), <code>loci</code>, several traits and
-<code>immigrant_selection</code>.</p>
+that keeps old genotypes is a genetic memory of the population, and
+since 2026-12-19 <code>dormancy</code> works with every option of
+<code><a href="../reference/evolution_control.html">evolution_control()</a></code>. In a first phase, for one evolving
+trait with a fixed genetic variance, the bank carries its own genetic
+mean (<code>data-raw/validation_dormancy_evolution.R</code>). In a
+second phase it also carries its own genetic variance
+(<code>mutation_var</code>, with or without
+<code>variance_selection</code>), allele frequencies (<code>loci</code>)
+and means of several traits, and <code>immigrant_selection</code> is
+taken in both forms
+(<code>data-raw/validation_dormancy_evolution_2.R</code>, with criteria
+fixed before the run: all five pass, two of them with a departure from
+the design fixed beforehand that the script records, because the
+deterministic transitions are not available with several traits and the
+mean drifts whenever the effective size is finite). What
+<code>dormancy</code> still refuses is refused by design: the lottery
+and the environmental cue in <code><a href="../reference/mc_dynamics.html">mc_dynamics()</a></code>, above. Two
+limits that are marked “not yet” belong to other options and hold with
+or without a bank: habitat selection does not work with
+<code>evolution</code>, and <code>trophic</code> does not work with
+several traits, <code>loci</code>, <code>immigrant_selection</code> or
+<code>variance_selection</code> in <code>evolution</code>.</p>
 <p><strong>E4, not met.</strong> The replication of Wisnoski &amp;
 Shoemaker (2022), in <code>data-raw/replication_wisnoski2022.R</code>
 with criteria fixed before the run, passed three of its five criteria
@@ -287,8 +301,8 @@ survival of the bank and with the difference between optima; all six
 criteria pass. The measurement is now in the package as
 <code><a href="../reference/storage_effect.html">storage_effect()</a></code>, validated in
 <code>data-raw/validation_storage_effect_helper.R</code>.</p>
-<p><strong>E6, not yet assessable.</strong> The period starts once E3
-and E4 are met.</p>
+<p><strong>E6, not yet assessable.</strong> The period starts once E4 is
+met (E3 was met on 2026-12-19).</p>
 </div>
 </div>
 <div class="section level2">

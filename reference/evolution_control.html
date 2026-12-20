@@ -313,10 +313,12 @@ P)\) and no drift, reach the divergence \(d^* = (1 - 2m) a (E_1 -
 E_2) / (1 - (1 - 2m)(1 - a))\), which
 follows from the recursion of the steps above.</p>
 <p>With a bank of dormant individuals (<code>dormancy</code>, experimental; see <code><a href="dormancy_control.html">dormancy_control()</a></code>),
-the bank of each population carries its own genetic mean, which pools with that of the
-active individuals at the start of each step and slows the response to selection. This
-works with one trait with a fixed genetic variance: <code>mutation_var</code>, <code>loci</code>, several traits
-and <code>immigrant_selection</code> are not yet available with a bank.</p>
+the bank of each population carries its own genetic state, which pools with that of the
+active individuals at the start of each step, weighted by their numbers, and slows the
+response to selection: the genetic mean and, with the options below that have them, the
+genetic variance (<code>mutation_var</code>), the linkage disequilibrium
+(<code>variance_selection = "sexual"</code>), the allele frequencies (<code>loci</code>) or the vector of means
+(several traits). With <code>immigrant_selection = "two_class"</code> the bank counts as residents.</p>
     </div>
     <div class="section level2">
     <h2 id="several-traits">Several traits<a class="anchor" aria-label="anchor" href="#several-traits"></a></h2>

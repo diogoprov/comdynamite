@@ -70,15 +70,38 @@ of each step the active (\\N\\, mean \\\bar z\\) and dormant (\\D\\)
 individuals pool, with mean \$\$\bar z_p = \frac{N \bar z + D \bar
 z_b}{N + D},\$\$ and the individuals that become active and those that
 stay dormant both take \\\bar z_p\\. Only the active individuals are
-then selected, drift and receive gene flow, as without a bank; the
-dormant ones keep \\\bar z_p\\ until the next step. A population that
-loses its active individuals while its bank persists is founded again by
-germination with the mean of its bank, not with that of the regional
-pool. The means of the banks are returned in `evolution` as
-`bank_genetic` (sites x species, `NA` where the bank is empty) and, with
-`record_steps`, `bank_history`. For now this works with one evolving
-trait with a fixed genetic variance (`genetic_var`): `mutation_var`,
-`loci`, several traits and `immigrant_selection` stop with a message.
+then selected, drift, mutate and receive gene flow, as without a bank;
+the dormant ones keep \\\bar z_p\\ until the next step. A population
+that loses its active individuals while its bank persists is founded
+again by germination with the mean of its bank, not with that of the
+regional pool.
+
+The same rule holds for the rest of the genetic state, with every option
+of
+[`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md).
+With a genetic variance that changes (`mutation_var`, with or without
+`variance_selection`), the bank carries its own variance, and the pooled
+variance is \\(N G + D G_b) / (N + D)\\; with
+`variance_selection = "sexual"`, the same for the linkage
+disequilibrium. With `loci`, the bank carries its own allele
+frequencies, each locus pools as \\(N p + D p_b) / (N + D)\\, and the
+mean and the variance of both parts follow from the frequencies. With
+several traits, the vector of means pools trait by trait. A population
+founded again from its bank takes the variance, the frequencies or the
+vector of means of the bank. With `immigrant_selection = TRUE`,
+immigrants are selected before they join the active individuals, as
+without a bank, and the bank is not affected; with `"two_class"`, the
+bank counts as residents, so that the share of immigrants after pooling
+is \\q N / (N + D)\\, with \\q\\ their share among the active
+individuals, and the mean of the immigrant class does not change.
+
+The state of the banks is returned in `evolution`, `NA` where the bank
+is empty: the means as `bank_genetic` (sites x species, or sites x
+species x traits with several traits) and, with `record_steps`,
+`bank_history`; the variances as `bank_genetic_variance` (with
+`mutation_var` or `loci`); the linkage disequilibrium as
+`bank_linkage_disequilibrium` (`variance_selection = "sexual"`); and the
+allele frequencies as `bank_allele_frequency` (sites x species x loci).
 
 With `germination = 1` for every species the bank stays empty and
 results are the same as without `dormancy`, for the same seed. With
@@ -174,17 +197,30 @@ without dispersal or seeding, and produces a storage effect that
 measures (`data-raw/validation_dormancy_storage_effect.R`).
 
 With `evolution`, the split between active and dormant individuals adds
-no drift: both parts take the pooled mean exactly, although each is a
-sample of the pooled population, so that with few individuals the means
-of the two parts differ less here than they would by sampling. Drift
-acts on the active individuals after reproduction, as without a bank.
-The genetic variance is the same in the bank and among the active
-individuals, and seeds from the regional pool mix with the active
-individuals before they pool with the bank. The means of the active
-individuals and of the bank follow a recursion written apart from the
-engine, and the response to an abrupt change of the optimum is slower
-with a bank and with lower germination
-(`data-raw/validation_dormancy_evolution.R`).
+no drift: both parts take the pooled state exactly, although each is a
+sample of the pooled population, so that with few individuals the two
+parts differ less here than they would by sampling. Drift acts on the
+active individuals after reproduction, as without a bank. Seeds from the
+regional pool mix with the active individuals before they pool with the
+bank. The pooled state follows the rule by which the engine mixes
+residents and immigrants in gene flow, with the bank in the place of the
+immigrants: the pooled variance is the mean of the variances of the two
+parts, without a term for the difference between their means (see
+`mutation_var` in
+[`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md)),
+so that a bank that lags behind the active individuals does not raise
+the variance when it germinates; with a fixed `genetic_var` the variance
+is the same in both parts. The means of the active individuals and of
+the bank follow a recursion written apart from the engine, and the
+response to an abrupt change of the optimum is slower with a bank and
+with lower germination (`data-raw/validation_dormancy_evolution.R`); so
+do the variances, the linkage disequilibrium and the vectors of means of
+several traits, and with loci the same slower response is found
+(`data-raw/validation_dormancy_evolution_2.R`). `trophic` does not yet
+work with several traits, `loci`, `immigrant_selection` or
+`variance_selection` in `evolution`, with or without a bank (see
+[`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md)),
+and habitat selection does not yet work with `evolution`.
 
 ## References
 

@@ -283,10 +283,12 @@ simulate_metacommunity(
   for a local bank of dormant individuals in each population
   (experimental). Not available with a lottery, by design (see
   [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md)).
-  With `evolution`, the bank keeps its own genetic mean of the optimum,
-  for one trait with a fixed genetic variance (without `mutation_var`,
-  `loci`, several traits or `immigrant_selection`, which are not yet
-  available with a bank).
+  With `evolution`, the bank keeps its own genetic state (the mean of
+  the optimum and, with the options of
+  [`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md)
+  that have them, the genetic variance, the linkage disequilibrium, the
+  allele frequencies or the means of several traits), which pools with
+  that of the active individuals at each step.
 
 - dispersal_rule:
 
@@ -359,12 +361,16 @@ frequency of allele 1 at each locus in each population at the last step,
 `NA` where a population is absent, and `genetic_variance` is the
 variance that follows from them. With `dormancy`, also the genetic mean
 of the bank of each population at the last step (`bank_genetic`, `NA`
-where the bank is empty) and at `record_steps` (`bank_history`). With
-several evolving traits, `genetic`, `plastic` and `phenotype` are arrays
-of sites x species x traits, `history` has the recorded steps as a
-fourth dimension, and `genetic_var`, `env_var` (one matrix per species)
-and `plasticity` (species x traits) are kept. With a niche of several
-axes,
+where the bank is empty) and at `record_steps` (`bank_history`), with
+the traits as a third dimension when there are several, and, with the
+options that have them, the genetic variance (`bank_genetic_variance`),
+the linkage disequilibrium (`bank_linkage_disequilibrium`) and the
+allele frequencies (`bank_allele_frequency`) of the banks at the last
+step. With several evolving traits, `genetic`, `plastic` and `phenotype`
+are arrays of sites x species x traits, `history` has the recorded steps
+as a fourth dimension, and `genetic_var`, `env_var` (one matrix per
+species) and `plasticity` (species x traits) are kept. With a niche of
+several axes,
 [`as_mc_data()`](https://provetelab.org/comdynamite/reference/mc_data.md)
 keeps every axis (`env` and one `optimum_` column of traits per axis),
 while

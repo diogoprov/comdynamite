@@ -74,7 +74,7 @@ mention it, and `NEWS.md` records the change and points to this article.
 
 | Function | Assessed | Criteria not yet met |
 |----|----|----|
-| [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md) | 2026-12-12, E5 2026-12-13 | E3, E4, E6 (see below) |
+| [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md) | 2026-12-12, E5 2026-12-13, E3 2026-12-19 | E4, E6 (see below) |
 | [`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md), including `trait_attack` | not yet |  |
 | [`trophic_levels()`](https://provetelab.org/comdynamite/reference/trophic_levels.md) and [`trophic_stats()`](https://provetelab.org/comdynamite/reference/trophic_stats.md) | not yet |  |
 | [`adaptive_dynamics()`](https://provetelab.org/comdynamite/reference/adaptive_dynamics.md) | not yet |  |
@@ -83,7 +83,7 @@ mention it, and `NEWS.md` records the change and points to this article.
 ### `dormancy_control()`
 
 Assessed on 2026-12-12, against the main branch after version 0.18.0; E5
-reassessed on 2026-12-13.
+reassessed on 2026-12-13 and E3 on 2026-12-19.
 
 **E1, met.** The help page gives the binomial transitions of germination
 and survival, the food-dependent germination of consumers, the
@@ -100,7 +100,7 @@ without `dormancy`, and with `env_cue` and `germination_min` equal to
 the same seed; the cued probabilities are also compared with their
 formula.
 
-**E3, not met.** `dormancy` works with every other option of
+**E3, met.** `dormancy` works with every other option of
 [`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md)
 and
 [`mc_dynamics()`](https://provetelab.org/comdynamite/reference/mc_dynamics.md)
@@ -120,12 +120,26 @@ individual-based engine,
 does not take `dormancy` at all; a bank there would be a new feature of
 that engine rather than a combination this function refuses. With
 `evolution`, a bank that keeps old genotypes is a genetic memory of the
-population. A first phase is done (2026-12-19): one evolving trait with
-a fixed genetic variance, in which the bank carries its own genetic mean
-(`data-raw/validation_dormancy_evolution.R`). What remains is the second
-phase, refused as “not yet available” with a message that names each
-option: a dynamic genetic variance (`mutation_var`), `loci`, several
-traits and `immigrant_selection`.
+population, and since 2026-12-19 `dormancy` works with every option of
+[`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md).
+In a first phase, for one evolving trait with a fixed genetic variance,
+the bank carries its own genetic mean
+(`data-raw/validation_dormancy_evolution.R`). In a second phase it also
+carries its own genetic variance (`mutation_var`, with or without
+`variance_selection`), allele frequencies (`loci`) and means of several
+traits, and `immigrant_selection` is taken in both forms
+(`data-raw/validation_dormancy_evolution_2.R`, with criteria fixed
+before the run: all five pass, two of them with a departure from the
+design fixed beforehand that the script records, because the
+deterministic transitions are not available with several traits and the
+mean drifts whenever the effective size is finite). What `dormancy`
+still refuses is refused by design: the lottery and the environmental
+cue in
+[`mc_dynamics()`](https://provetelab.org/comdynamite/reference/mc_dynamics.md),
+above. Two limits that are marked “not yet” belong to other options and
+hold with or without a bank: habitat selection does not work with
+`evolution`, and `trophic` does not work with several traits, `loci`,
+`immigrant_selection` or `variance_selection` in `evolution`.
 
 **E4, not met.** The replication of Wisnoski & Shoemaker (2022), in
 `data-raw/replication_wisnoski2022.R` with criteria fixed before the
@@ -163,7 +177,8 @@ measurement is now in the package as
 [`storage_effect()`](https://provetelab.org/comdynamite/reference/storage_effect.md),
 validated in `data-raw/validation_storage_effect_helper.R`.
 
-**E6, not yet assessable.** The period starts once E3 and E4 are met.
+**E6, not yet assessable.** The period starts once E4 is met (E3 was met
+on 2026-12-19).
 
 ## References
 

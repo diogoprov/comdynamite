@@ -311,11 +311,14 @@ above.
 
 With a bank of dormant individuals (`dormancy`, experimental; see
 [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md)),
-the bank of each population carries its own genetic mean, which pools
-with that of the active individuals at the start of each step and slows
-the response to selection. This works with one trait with a fixed
-genetic variance: `mutation_var`, `loci`, several traits and
-`immigrant_selection` are not yet available with a bank.
+the bank of each population carries its own genetic state, which pools
+with that of the active individuals at the start of each step, weighted
+by their numbers, and slows the response to selection: the genetic mean
+and, with the options below that have them, the genetic variance
+(`mutation_var`), the linkage disequilibrium
+(`variance_selection = "sexual"`), the allele frequencies (`loci`) or
+the vector of means (several traits). With
+`immigrant_selection = "two_class"` the bank counts as residents.
 
 ## Several traits
 

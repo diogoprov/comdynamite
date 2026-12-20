@@ -317,9 +317,10 @@ trait (<code>trait_attack</code>). Not yet available with a lottery.</p></dd>
 <dt id="arg-dormancy">dormancy<a class="anchor" aria-label="anchor" href="#arg-dormancy"></a></dt>
 <dd><p>Optional settings from <code><a href="dormancy_control.html">dormancy_control()</a></code> for a local bank of dormant
 individuals in each population (experimental). Not available with a lottery, by design
-(see <code><a href="dormancy_control.html">dormancy_control()</a></code>). With <code>evolution</code>, the bank keeps its own genetic mean of the
-optimum, for one trait with a fixed genetic variance (without <code>mutation_var</code>, <code>loci</code>,
-several traits or <code>immigrant_selection</code>, which are not yet available with a bank).</p></dd>
+(see <code><a href="dormancy_control.html">dormancy_control()</a></code>). With <code>evolution</code>, the bank keeps its own genetic state (the
+mean of the optimum and, with the options of <code><a href="evolution_control.html">evolution_control()</a></code> that have them, the
+genetic variance, the linkage disequilibrium, the allele frequencies or the means of
+several traits), which pools with that of the active individuals at each step.</p></dd>
 
 
 <dt id="arg-dispersal-rule">dispersal_rule<a class="anchor" aria-label="anchor" href="#arg-dispersal-rule"></a></dt>
@@ -380,7 +381,11 @@ step (<code>genetic_variance</code>); <code>NA</code> where a population is abse
 each locus in each population at the last step, <code>NA</code> where a population is absent, and
 <code>genetic_variance</code> is the variance that follows from them. With <code>dormancy</code>, also the
 genetic mean of the bank of each population at the last step (<code>bank_genetic</code>, <code>NA</code> where
-the bank is empty) and at <code>record_steps</code> (<code>bank_history</code>). With several evolving traits,
+the bank is empty) and at <code>record_steps</code> (<code>bank_history</code>), with the traits as a third
+dimension when there are several, and, with the options that have them, the genetic
+variance (<code>bank_genetic_variance</code>), the linkage disequilibrium
+(<code>bank_linkage_disequilibrium</code>) and the allele frequencies (<code>bank_allele_frequency</code>) of
+the banks at the last step. With several evolving traits,
 <code>genetic</code>,
 <code>plastic</code> and <code>phenotype</code> are arrays of sites x species x traits, <code>history</code> has the
 recorded steps as a fourth dimension, and <code>genetic_var</code>, <code>env_var</code> (one matrix per species)
