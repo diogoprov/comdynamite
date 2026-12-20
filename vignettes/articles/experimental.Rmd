@@ -64,10 +64,8 @@ and points to this article.
 |---|---|---|
 | `dormancy_control()` | 2026-12-12, E5 2026-12-13, E3 2026-12-19, E4 2026-12-20 | E6 (see below) |
 | `trophic_control()`, including `trait_attack` | not yet | |
-| `trophic_levels()` and `trophic_stats()` | not yet | |
 | `adaptive_dynamics()` | 2026-12-20 | E6 (see below) |
 | `trophic_levels()` and `trophic_stats()` | 2026-12-20 | E6 (see below) |
-| `adaptive_dynamics()` | not yet | |
 | `dispersal_lineages()` | not yet | |
 
 ### `dormancy_control()`
