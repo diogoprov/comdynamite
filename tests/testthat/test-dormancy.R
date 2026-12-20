@@ -565,10 +565,14 @@ test_that("variance and disequilibrium pool by numbers with sexual variance dyna
                    vd = mixed(st$vd, st$bank_vd))
   expect_true(any(st$vd[both] != st$bank_vd[both]))
   mc_step_dormancy(st)
-  expect_true(all(st$n[both] > 0 & st$bank[both] > 0))
+  # the split is binomial, so a part may be emptied (its state is then NA): compare the
+  # populations that keep both parts
+  kept <- (st$n > 0 & st$bank > 0)[both]
+  expect_gt(sum(kept), 0)
+  expect_true(all(is.na(st$vd[both][!kept] + st$bank_vd[both][!kept])))
   for (v in names(expected)) {
-    expect_equal(st[[v]][both], expected[[v]], tolerance = 1e-12)
-    expect_equal(st[[paste0("bank_", v)]][both], expected[[v]], tolerance = 1e-12)
+    expect_equal(st[[v]][both][kept], expected[[v]][kept], tolerance = 1e-12)
+    expect_equal(st[[paste0("bank_", v)]][both][kept], expected[[v]][kept], tolerance = 1e-12)
   }
   for (step in 26:27) mc_step(st, step)
   out <- mc_finish(st)
