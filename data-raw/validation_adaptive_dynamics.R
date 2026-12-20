@@ -40,6 +40,12 @@
 # A warning of adaptive_dynamics() that W(x, x) is not zero within its tolerance is recorded
 # and does not fail A1' or A2'. The first run above stays reported as it is.
 #
+# Result of round 2 (run on 2026-12-20): A1' and A2' passed. With alpha = 2, x* = 0.4974,
+# 0.2508, 0.1276 and 0.0968 at K = 7.5, 15, 30 and 40, all CSS, about 0.004 above 3.7 / K at
+# every K; with alpha = 0.5 and 1, no interior singular strategy and selection to the upper
+# limit. adaptive_dynamics() warned in 11 of 12 runs that W(x, x) was not zero (largest
+# 1e-4 to 0.058), recorded as the criteria require.
+#
 # Run from the root of the package: Rscript data-raw/validation_adaptive_dynamics.R, or with
 # the argument round2 for the second round only.
 library(comdynamite)

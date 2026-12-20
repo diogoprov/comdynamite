@@ -51,6 +51,11 @@
 # reported as post hoc, and a criterion that turns out to be badly specified is replaced by a
 # new one fixed before a new run.
 #
+# Result (run on 2026-12-20): B1 to B6 passed. With the analytical fitness, x* was within 1e-12
+# of 0 on both grids, the classes were branching point up to ratio 0.95, degenerate at 1 and
+# CSS from 1.05, and the curvature and convergence matched their formulas; with the fitness from
+# the engine, branching at 0.5 and 0.9 and CSS at 1.1 and 2. The run took 31 s.
+#
 # Run from the root of the package: Rscript data-raw/validation_adaptive_branching.R
 library(comdynamite)
 options(comdynamite.cite = FALSE)
