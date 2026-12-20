@@ -49,7 +49,8 @@
 library(comdynamite)
 options(comdynamite.cite = FALSE)
 args <- commandArgs(trailingOnly = TRUE)
-n_rep <- if (length(args)) as.integer(args[1]) else 5
+round2 <- identical(args[1], "round2")
+n_rep <- if (length(args) && !round2) as.integer(args[1]) else 5
 RNGkind("L'Ecuyer-CMRG")
 set.seed(2022)
 n_sites <- 100
@@ -139,7 +140,94 @@ post_hoc <- function(n_rep = 5) {
        lowest_persisting_d = c(g0.2 = thr(0.2), g0.3 = thr(0.3)))
 }
 
-if (sys.nframe() == 0 && !exists("pilot")) {
+# Round 2: the design and criteria W4' and W5' of the header.
+round2_landscape <- function(replicate) {
+  xy <- matrix(runif(2 * n_sites, 1, 100), n_sites)
+  kernel <- exp(-0.1 * as.matrix(stats::dist(xy)))
+  diag(kernel) <- 0
+  kernel <- kernel / rowSums(kernel)
+  env <- env_space_time(xy, n_steps = n_steps, burn_in = 200)
+  # optima evenly spaced, as in their code
+  traits <- data.frame(optimum = seq(0, 1, length.out = n_species), sigma = sqrt(2) * 0.5,
+                       r_max = 5)
+  alpha <- matrix(0.05, n_species, n_species)
+  sp <- paste0("sp", seq_len(n_species))
+  # initial abundances Poisson(0.5) + 1, as in their code
+  start <- matrix(stats::rpois(n_sites * n_species, 0.5) + 1L, n_sites, n_species,
+                  dimnames = list(NULL, sp))
+  banks <- expand.grid(g = c(0.1, 0.2, 0.3, 0.5), s = c(0.5, 0.99),
+                       convention = c("article", "code"), stringsAsFactors = FALSE)
+  design2 <- rbind(data.frame(g = 1, s = 1, convention = "none"), banks)
+  grid <- merge(design2, data.frame(d = 10^seq(-5, 0, length.out = 20)))
+  out <- t(vapply(seq_len(nrow(grid)), function(i) {
+    g <- grid$g[i]
+    s_eff <- if (grid$convention[i] == "code") grid$s[i] * (1 - g) else grid$s[i]
+    bank <- if (g < 1) dormancy_control(g, s_eff)
+    sim <- mc_dynamics(function(step) growth_rates(env[, step], traits), alpha, grid$d[i],
+                       n_steps = n_steps, seed_steps = seeds, disp_matrix = kernel,
+                       initial = start, species = sp, dormancy = bank)
+    richness(sim$abundance)
+  }, numeric(3)))
+  cbind(replicate = replicate, grid, out)
+}
+
+round2_criteria <- function(res) {
+  d_all <- sort(unique(res$d))
+  none <- res[res$convention == "none", ]
+  paired_diff <- function(conv) {
+    b <- res[res$convention == conv & res$g == 0.1 & res$s == 0.99, ]
+    m <- merge(b[, c("replicate", "d", "gamma")], none[, c("replicate", "d", "gamma")],
+               by = c("replicate", "d"), suffixes = c("_bank", "_none"))
+    m$diff <- m$gamma_bank - m$gamma_none
+    stats::aggregate(diff ~ d, m, mean)
+  }
+  w4 <- function(conv) {
+    x <- paired_diff(conv)
+    c(low = x$diff[x$d == min(d_all)], high = mean(x$diff[x$d >= 1e-2]))
+  }
+  w5a <- function(conv) {
+    x <- res[res$convention == conv & res$s == 0.5, ]
+    at_top <- stats::aggregate(gamma ~ g, x[x$d == max(d_all), ], mean)
+    g_min <- min(c(at_top$g[at_top$gamma > 0], Inf))
+    low <- x$gamma[x$g == g_min & x$d == min(d_all)]
+    list(g_min = g_min, gamma_low = low,
+         pass = is.finite(g_min) && length(low) > 0 && all(low == 0))
+  }
+  w5b <- function(conv) {
+    all(res$gamma[res$convention == conv & res$g == 0.1 & res$s == 0.5] == 0)
+  }
+  w4a <- w4("article")
+  w4c <- w4("code")
+  a5 <- w5a("article")
+  c5 <- w5a("code")
+  list(w4_article = w4a, w4_code = w4c,
+       w4_diff_article = paired_diff("article"), w4_diff_code = paired_diff("code"),
+       w5a_article = a5, w5a_code = c5,
+       w5b = c(article = w5b("article"), code = w5b("code")),
+       pass = c(W4p = unname(w4a["low"] < 0 && w4a["high"] > 0),
+                W4p_code = unname(w4c["low"] < 0 && w4c["high"] > 0),
+                W5pa = a5$pass, W5pa_code = c5$pass,
+                W5pb = w5b("article") && w5b("code")))
+}
+
+if (sys.nframe() == 0 && !exists("pilot") && round2) {
+  stamp <- function() format(Sys.time(), "%Y-%m-%d %H:%M:%S %Z", tz = "America/Campo_Grande")
+  message("\u23f1\ufe0f ", stamp(), " round 2 start")
+  set.seed(20261220)
+  res2 <- do.call(rbind, parallel::mclapply(seq_len(10), round2_landscape,
+                                            mc.cores = max(1, parallel::detectCores() - 2)))
+  message("\u23f1\ufe0f ", stamp(), " round 2 done")
+  m2 <- stats::aggregate(cbind(alpha, beta, gamma) ~ convention + g + s + d, res2, mean,
+                         na.action = stats::na.pass)
+  print(m2[order(m2$convention, m2$s, m2$g, m2$d), ], digits = 3)
+  cr <- round2_criteria(res2)
+  print(cr[names(cr) != "pass"], digits = 3)
+  print(cr$pass)
+  saveRDS(list(results = res2, criteria = cr),
+          "data-raw/replication_wisnoski2022_round2.rds", version = 2)
+}
+
+if (sys.nframe() == 0 && !exists("pilot") && !round2) {
   res <- do.call(rbind, parallel::mclapply(seq_len(n_rep), one_landscape,
                                            mc.cores = max(1, parallel::detectCores() - 2)))
   m <- stats::aggregate(cbind(alpha, beta, gamma) ~ g + s + d, res, mean,
@@ -153,3 +241,10 @@ if (sys.nframe() == 0 && !exists("pilot")) {
   saveRDS(list(results = res, criteria = w_criteria(res), post_hoc = ph),
           "data-raw/replication_wisnoski2022.rds", version = 2)
 }
+
+# RUN LOG 2026-12-19 23:25 America/Campo_Grande (round 2, 10 landscapes, 10 min on 16 cores):
+# W4' passed (article convention: -3.9 species at 1e-5, +20.5 at d >= 1e-2; code convention:
+# 0.0 and +7.3, failed); W5'(a) failed with the article convention (g = 0.2, gamma 0 in 1 of
+# 10 landscapes at 1e-5, mean 2.6) and passed with the code convention (0 in 10 of 10); W5'(b)
+# passed with both. E4 counted as met by the user on 2026-12-20, with the failure of W5'(a)
+# explained by the survival convention.
