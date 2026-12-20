@@ -844,6 +844,9 @@ sem terminar) para refinar um teste que não será o principal.
     anfíbios (conferido em 2026-11-09; baixado só o que é de anfíbios);
   - ClaDS próprio sobre o Portik podado (RPANDA, em `data-raw/`);
   - DR com `dr_rates()`;
+  - mudança fenotípica por ramo com o `traittree` (Maitner et al. 2026; ver 4.1), com os
+    traits do TetrapodTraits (212 das 222 espécies do pool), como covariável de ramo. A
+    árvore do ajuste continua datada; só a covariável vem da árvore reescalada;
   - GeoSSE de Benício et al. (2021) como referência da diferença costa contra interior.
 - **E3. Ajuste base:** `damocles_fit(shared = TRUE)` com γ e μ constantes, pools de 248 e
   112, e `sympatry` livre e fixa em 0.
@@ -851,7 +854,11 @@ sem terminar) para refinar um teste que não será o principal.
   - LRT e intervalos por perfil;
   - `damocles_samples()` sobre as configurações do posterior, com o estimador vencedor
     de S3;
-  - `damocles_partition_test()` com a melhor configuração.
+  - `damocles_partition_test()` com a melhor configuração;
+  - mudança fenotípica por ramo como `edge_covariate`, ao lado de DR e ClaDS: hipótese
+    distinta, de que a evolução fenotípica, e não a taxa de diversificação, se associa à
+    dinâmica local. Se os regimes derem nulo, este teste é a resposta ao argumento de que
+    sinal fraco na árvore datada não exclui estrutura por traits (Maitner et al. 2026).
 - **E5. Robustez:**
   - bootstrap em blocos (S5);
   - 100 árvores do Portik e 97 da Feng (S7);
@@ -942,7 +949,43 @@ persistência de linhagem; a ligação com a diversificação é premissa.
    candidato a proxy de persistência no próprio pool. Antes, decidir como separar
    abundância de detectabilidade (p.ex., Royle–Nichols no NAAMP com o índice de canto) e
    como padronizar abundância entre estudos com esforço desigual.
-3. Discutir com o Januário antes de investir mais (nota curta em pt-BR).
+3. Discutir com o Januário antes de investir mais (nota curta em pt-BR). Reunião feita
+   antes de 20/12/2026, sem decisão: ele ficou de olhar os resultados do NAAMP e ainda não
+   respondeu. A escolha da abundância como proxy espera esse retorno.
+
+#### Literatura nova (lida em 20/12/2026)
+
+- **Rocho, Kalusche & Kuczynski (2026, preprint no Authorea).** Aves aquáticas do Mar de
+  Wadden (73 espécies, 7 ilhas, 1996–2020). Calculam o desequilíbrio entre colonizações e
+  extinções locais, NICE = (C − E)/(C + E), com eventos estimados pelo OLE do `sExtinct`
+  (sem modelo de detecção), e a contribuição de cada espécie por jackknife: C<sub>i</sub>
+  com sinal (tendência) e A<sub>i</sub> em módulo (peso no turnover). λ de Pagel ≈ 0 para
+  as duas, em 100 árvores. O PC1 de história de vida (massa, incubação, tempo até o voo)
+  reduz C<sub>i</sub> (β = −0,0023 ± 0,0009, p = 0,021, R² = 0,13): espécies lentas puxam
+  para extinções. A amplitude de dieta reduz A<sub>i</sub> (p = 0,032); a história de vida
+  não prediz A<sub>i</sub>. Testes univariados, exploratórios; os autores citam a densidade
+  populacional como o fator que faltou.
+- **Maitner et al. (2026, preprint no bioRxiv).** A falha da filogenia como proxy de traits
+  vem das unidades dos ramos, não da topologia. Reescalam cada ramo pela mudança fenotípica
+  reconstruída (browniano multivariado, Rphylopars; pacote `traittree`). Em simulação, a
+  árvore reescalada é o melhor proxy em ~2/3 dos cenários e a datada em menos de 4%; em
+  aves e mamíferos, surrogacy de 0,89–0,99 contra ~0–0,6. Com um só trait, a árvore
+  reescalada prediz a unicidade funcional melhor que o próprio trait. Não trata de
+  demografia; o único elo é Lavergne et al. (2013), citado por eles e ainda não lido.
+
+**Consequências (interpretação minha).**
+
+4. **Separar tendência de turnover.** O análogo da nossa persistência (e, τ) é o
+   A<sub>i</sub> do Rocho, não o NICE nem o C<sub>i</sub>, que medem saldo direcional. Lá,
+   a história de vida prediz o saldo, mas não o turnover, o que é coerente com o nulo da
+   longevidade contra e no NAAMP. No texto: traits de vida dizem para onde a comunidade vai,
+   não quanto ela se renova.
+5. **A abundância fica como o candidato principal** (o Rocho aponta a densidade como o
+   fator ausente), ainda condicionada ao retorno do Januário.
+6. **Teste opcional e barato no NAAMP:** amplitude de habitat (TetrapodTraits) contra e,
+   análogo ao preditor de A<sub>i</sub> no Rocho. Dieta de anuros tem pouca cobertura.
+7. **Ler Lavergne et al. (2013)** antes de citar o elo entre ramos reescalados e tendências
+   populacionais (precisa do PDF).
 
 ## 5. Cronograma (estimativa)
 
@@ -982,8 +1025,30 @@ Pendentes: nenhuma no momento.
   reduz o problema (2.2), mas não fixa esforço mínimo. Pode exigir
   um modelo de detecção. Com E6 dentro do artigo único, esse risco fica central: filtrar
   sítios por esforço e simular o efeito de detecção imperfeita sobre γ e μ (variante de S6).
+  Exemplo para os Métodos: Rocho et al. (2026) estimam colonizações e extinções locais sem
+  modelo de detecção; o S6b mostra que a falsa ausência vira extinção local.
+- **Regimes por clado podem explicar pouco da dinâmica local.** Rocho et al. (2026) não
+  acham sinal filogenético (λ ≈ 0) na contribuição de 73 espécies de aves ao turnover
+  local. Mitigação: o S2 mostra poder alto para γ, e a covariável fenotípica por ramo (E4)
+  cobre o caso em que a estrutura está nos traits e não nos clados.
 
 ## Referências (verificadas no Crossref, OpenAlex ou servidor de preprints em 2026-11-09)
+
+Acrescentadas em 2026-12-20 (lidas no PDF; metadados do Maitner conferidos na API do
+bioRxiv):
+
+- Maitner, B. S., Pearse, W. D., Roehrdanz, P. R., Román-Palacios, C., Violle, C., &
+  Enquist, B. J. (2026). Phylogenies capture functional diversity when branch lengths
+  measure phenotypic change. *bioRxiv* (preprint). doi:10.64898/2026.12.08.772359
+- Rocho, M., Kalusche, J. B., & Kuczynski, L. (2026). Functional traits rather than
+  phylogeny shape species' contributions to the colonisation-extinction imbalance in
+  Wadden Sea birds. *Authorea* (preprint). doi:10.22541/authorea.15007586/v1
+- Lavergne, S., Evans, M. E. K., Burfield, I. J., Jiguet, F., & Thuiller, W. (2013). Are
+  species' responses to global change predicted by past niche evolution? *Philosophical
+  Transactions of the Royal Society B*, 368, 20120091. (Citado por Maitner et al.; não lido
+  nem conferido no Crossref.)
+
+Anteriores:
 
 - Benício, R., Provete, D. B., Lyra, M., Heino, J., Haddad, C. F. B., Rossa-Feres, D. C., &
   da Silva, F. R. (2021). Differential speciation rates, colonization time and niche
