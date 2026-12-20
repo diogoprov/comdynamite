@@ -1312,6 +1312,21 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    T1(b) post hoc com consumidor persistente (mortalidade 0,2) passa. Implementação do
    subagente Fable. Faltam PR B (T6, T7) e PR C (T8–T10); o registro no apêndice e no artigo
    das funções experimentais vem com a PR C.
+2zzza. **E3 de `trophic_control()`, PR B (loteria), em 2026-12-20.** `trophic` com
+   `recruitment = "lottery"`, com e sem `evolution`: os microsítios limitam só as espécies
+   basais e os consumidores ficam fora deles (escolha do pacote, sem modelo publicado por
+   trás; decisão do usuário). Adultos basais sobrevivem com (1 - mortality) exp(-p dt), a
+   prole basal disputa as vagas, consumidores recrutam todos sem sorteio; sobreviventes e
+   prole recebem a resposta trófica; `deterministic = TRUE` ganha a loteria de campo médio
+   (`lottery_expected()`); `basal = "ricker"` com loteria é erro documentado e `dormancy` com
+   loteria segue recusada. T1 com loteria (a, b) e T6 (a–e) passam na primeira rodada (25 de
+   25 com T1–T5, que ficaram idênticos); T7 em testes unitários. Desvios para o usuário
+   aceitar: T1(b) não se forma sem evolução (`trait_attack` exige `evolution`); em T6(d) a
+   rodada com ataque 0 começa sem o predador (sem presa ele seria basal e não caberia nos
+   microsítios). Cobertura fraca a declarar: em T1 com um trait o consumidor resta em 1 de 25
+   sítios no passo 150; em T6(d) a prole basal enche os microsítios nos 200 passos, então a
+   queda do total não aparece. Implementação do subagente Fable. Falta a PR C (T8–T10), com
+   o registro no apêndice e no artigo das funções experimentais.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.

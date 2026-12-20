@@ -150,7 +150,8 @@ test_that("inputs are checked", {
   expect_error(mc_dynamics(r, diag(2), 0.1, n_steps = 1, species = c("a", "z"),
                            trophic = trophic_control(a)), "name the species")
   expect_error(mc_dynamics(r, diag(2), 0.1, n_steps = 1, species = sp, recruitment = "lottery",
-                           microsites = 10, trophic = trophic_control(a)), "not yet work")
+                           microsites = 10, trophic = trophic_control(a, basal = "ricker")),
+               "both are forms of the competition among basal species")
   arr <- array(0, c(2, 2, 3), list(sp, sp, NULL))
   expect_error(mc_dynamics(r, diag(2), 0.1, n_steps = 1, species = sp,
                            trophic = trophic_control(arr)), "one matrix per site")

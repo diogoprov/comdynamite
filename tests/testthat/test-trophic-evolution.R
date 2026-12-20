@@ -193,8 +193,10 @@ test_that("the inputs of trait_attack and of evolution with trophic are checked"
   det <- trophic_control(a, deterministic = TRUE, trait_attack = ok$trait_attack)
   expect_error(te_run(det, te_evolution(0.5, 0.05, immigrant_selection = TRUE)),
                "`immigrant_selection` needs a spatially explicit landscape")
-  expect_error(te_run(trophic_control(a), te_evolution(0.5, 0.05), recruitment = "lottery",
-                      microsites = 10), "lottery")
+  # a lottery works with `trophic` (test-trophic-lottery.R), but not with Ricker basal growth
+  expect_error(te_run(trophic_control(a, basal = "ricker"), te_evolution(0.5, 0.05),
+                      recruitment = "lottery", microsites = 10),
+               "both are forms of the competition among basal species")
 })
 
 test_that("interference enters the response with an evolving trait", {

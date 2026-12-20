@@ -51,6 +51,44 @@
 #' existed, for the same seed. The interface will change when the engine gets a general
 #' description of food webs (block A of the roadmap).
 #'
+#' @section Recruitment by lottery:
+#' **Experimental.** With `recruitment = "lottery"` of [simulate_metacommunity()] or
+#' [mc_dynamics()], the microsites are the limiting resource of basal species only: consumers
+#' stay outside the microsites and are limited by their food, as without a lottery. The
+#' lottery takes the place of the competition among basal species (`alpha`) and of nothing
+#' else. This is a choice of this package, by analogy with its Beverton-Holt engine, in which
+#' competition also acts among basal species only; it does not follow a published model.
+#' With \eqn{p_j} the per capita rate at which basal species \eqn{j} is eaten, at the
+#' abundances of the start of the step:
+#'
+#' * a basal adult survives the step with probability
+#'   \eqn{(1 - \mathrm{mortality}) \exp(-p_j \Delta t)}{(1 - mortality) exp(-p_j dt)}, with
+#'   `mortality` that of the lottery, so that consumption frees microsites;
+#' * basal offspring are Poisson with mean
+#'   \eqn{r N_j \exp(-p_j \Delta t)}{r N_j exp(-p_j dt)};
+#' * the microsites left by the basal survivors of a site are filled by a draw among the
+#'   basal offspring there, and `initial` must fit in the microsites counting basal species
+#'   only;
+#' * consumers are Poisson with the mean given above for a consumer; none survives as an
+#'   adult of the lottery (their mortality is that of `trophic_control()`) and all of them
+#'   recruit, without a draw.
+#'
+#' While the basal offspring fill the vacant microsites, consumption changes the composition
+#' of the basal species and not their total, which falls only when the offspring that escape
+#' the consumers no longer fill the microsites. With `evolution`, being eaten selects the
+#' adults too: the survivors and the offspring both receive the trophic response
+#' (\eqn{G \beta \Delta t}{G beta dt}, see the next section), the offspring also the response
+#' to the environment, and drift and the dynamics of the genetic variance of a consumer are
+#' those of a population that is renewed at each step. With `deterministic = TRUE` the
+#' lottery takes expected values (a mean field): the survivors are
+#' \eqn{N_j (1 - \mathrm{mortality}) \exp(-p_j \Delta t)}{N_j (1 - mortality) exp(-p_j dt)},
+#' each basal species recruits its offspring times
+#' \eqn{\min(1, V / \sum_l O_l)}{min(1, V / sum(O))}, with \eqn{V} the vacant microsites and
+#' \eqn{O} the basal offspring of the site, and the immigrants among the recruits are in the
+#' proportion of the immigrants among the offspring. `basal = "ricker"` is an error with a
+#' lottery, since both are forms of the competition among basal species, and so is
+#' `dormancy` (see [dormancy_control()]).
+#'
 #' @section Rates that depend on an evolving trait:
 #' **Experimental.** With `evolution` (from [evolution_control()]), `trait_attack`
 #' makes the attack rates depend on the trait of each population, so that the trait evolves
@@ -139,8 +177,8 @@
 #'   those of its merged mean, an approximation: the classes differ within a population,
 #'   and the variance within populations does not enter the rates.
 #'
-#' These combinations follow recursions written apart from the engine
-#' (`data-raw/validation_trophic_e3.R`).
+#' These combinations, and the lottery with consumers, follow recursions written apart from
+#' the engine (`data-raw/validation_trophic_e3.R`).
 #'
 #' The example of Guariento et al. (2026) is a prey that allocates \eqn{x} between
 #' competition and defence: it eats the resource at the rate \eqn{g x} and is eaten by the
@@ -182,7 +220,8 @@
 #'   Needs `evolution`; see the section on rates that depend on an evolving trait.
 #' @param basal How basal species grow: `"beverton_holt"` (the default), as without `trophic`,
 #'   or `"ricker"`, the growth rate times the exponential of minus the competition they
-#'   experience (see the description).
+#'   experience (see the description). `"ricker"` does not work with
+#'   `recruitment = "lottery"`.
 #' @return A list of class `trophic_control` with the settings.
 #' @references Beddington, J. R. (1975). Mutual interference between parasites or predators and
 #'   its effect on searching efficiency. *Journal of Animal Ecology*, 44, 331--340.
@@ -495,8 +534,10 @@ mc_setup_trophic <- function(st) {
         stop("`trophic` must name the species of the simulation (", k_all, ") in `attack`",
              call. = FALSE)
       }
-      if (lottery) {
-        stop("`trophic` does not yet work with `recruitment = \"lottery\"`", call. = FALSE)
+      if (lottery && !is.null(trophic$basal)) {
+        stop("`basal = \"ricker\"` of `trophic` does not work with `recruitment = ",
+             "\"lottery\"`: both are forms of the competition among basal species",
+             call. = FALSE)
       }
       trophic_check_evolution(evolution, trophic)
       o <- match(species, rownames(trophic$attack))
@@ -576,6 +617,39 @@ trophic_lambda <- function(n, lam, troph, alive, per_capita = FALSE) {
   out <- lam
   out[, cons] <- if (per_capita) exp(rate[, cons] * dt) else n[, cons] * exp(rate[, cons] * dt)
   out * exp(-eaten * dt)
+}
+
+#' reproduction with a lottery and consumers, from the abundances at the start `n` and the
+#' growth rates `r` (sites x alive species); see trophic_control(). Consumers stay outside the
+#' microsites. `keep` is the probability that an adult of a basal species is not eaten in the
+#' step, exp(-p dt), and 0 for consumers, none of which survives as an adult of the lottery;
+#' `lambda` holds the expected offspring of basal species, r n exp(-p dt), and the expected
+#' abundance of consumers, as without a lottery. With `evolution`, `x` holds the phenotypes
+#' and the result is that of trophic_lambda_trait(), with these two elements
+#' @noRd
+trophic_lottery <- function(n, r, troph, alive, x = NULL) {
+  # the individuals that are not eaten: n exp(-p dt) for basal species
+  fed <- if (is.null(x)) list(lambda = trophic_lambda(n, n, troph, alive)) else
+    trophic_lambda_trait(n, n, troph, alive, x)
+  cons <- troph$consumer[alive]
+  fed$keep <- ifelse(n > 0, fed$lambda / n, 1)
+  fed$keep[, cons] <- 0
+  fed$lambda[, !cons] <- (r * fed$lambda)[, !cons]
+  fed
+}
+
+#' recruits of a lottery with `trophic`: the `vacant` microsites of each site are filled
+#' among the offspring `pool` (sites x alive species) of basal species only, by a draw or,
+#' with `deterministic`, by its expected values; consumers are not in the microsites and all
+#' of them recruit. Without `trophic`, the draw among all species
+#' @noRd
+trophic_lottery_recruits <- function(pool, vacant, troph, alive) {
+  if (is.null(troph)) return(lottery_draw(pool, as.integer(vacant)))
+  basal <- !troph$consumer[alive]
+  sub <- pool[, basal, drop = FALSE]
+  pool[, basal] <- if (troph$deterministic) lottery_expected(sub, vacant) else
+    lottery_draw(sub, as.integer(vacant))
+  pool
 }
 
 #' the interference term of the functional responses, c_i N_i (sites x alive species), 0

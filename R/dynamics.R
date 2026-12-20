@@ -145,10 +145,12 @@
 #'   while offspring outnumber the vacancies. Competition is through the shared microsites, so
 #'   `alpha` is not used. With `evolution`, one trait or several (a list of `traits`), with
 #'   `steps_per_generation = 1`: drift acts on the survivors and on the recruits, which are
-#'   samples of the adults and of the offspring. Not available in
-#'   [simulate_evolving_metacommunity()].
+#'   samples of the adults and of the offspring. With `trophic`, the microsites limit basal
+#'   species only and consumers stay outside them (see the section on recruitment by lottery
+#'   of [trophic_control()]). Not available in [simulate_evolving_metacommunity()].
 #' @param microsites With `recruitment = "lottery"`, the number of microsites of each site (one
-#'   value or one per site), whole numbers, 1 or more. `initial` must fit in them; seeds take vacant
+#'   value or one per site), whole numbers, 1 or more. `initial` must fit in them (with `trophic`,
+#'   counting basal species only); seeds take vacant
 #'   microsites by lottery with the residents. In the colonisation history, `immigrants` and the
 #'   migrant load count immigrant recruits, and `propagule` the individuals of a new population
 #'   after recruitment.
@@ -184,7 +186,8 @@
 #'   populations.
 #' @param trophic Optional settings from [trophic_control()] that make some species consumers of
 #'   others (experimental). With `evolution`, the attack rates can depend on the evolving
-#'   trait (`trait_attack`). Not yet available with a lottery.
+#'   trait (`trait_attack`). With `recruitment = "lottery"`, consumers stay outside the
+#'   microsites, which limit basal species only; `basal = "ricker"` is then an error.
 #' @param dormancy Optional settings from [dormancy_control()] for a local bank of dormant
 #'   individuals in each population (experimental). Not available with a lottery, by design
 #'   (see [dormancy_control()]). With `evolution`, the bank keeps its own genetic state (the
@@ -889,11 +892,15 @@ mc_setup_abundance <- function(st) {
     }
     if (!is.null(inside)) n[!inside] <- 0L
     if (lottery) {
-      if (!is.null(initial) && any(rowSums(n) > microsites)) {
-        stop("`initial` has more individuals than `microsites` in some sites", call. = FALSE)
+      # with `trophic`, consumers are not in the microsites
+      held <- if (is.null(troph)) n else n[, !troph$consumer, drop = FALSE]
+      if (!is.null(initial) && any(rowSums(held) > microsites)) {
+        stop("`initial` has more individuals than `microsites` in some sites",
+             if (!is.null(troph)) " (basal species; consumers are not in the microsites)",
+             call. = FALSE)
       }
       # seeds at the start take the microsites by lottery
-      n <- lottery_draw(n, microsites)
+      n <- trophic_lottery_recruits(n, microsites, troph, alive)
     }
     last_seed <- max(c(0, seed_steps))
     competition_hook <- NULL
@@ -1131,7 +1138,7 @@ mc_step_seeds <- function(st) {
       }
       n <- n + added
       # with a lottery, seeds compete with residents for the microsites
-      if (lottery) n <- lottery_draw(n, microsites)
+      if (lottery) n <- trophic_lottery_recruits(n, microsites, troph, alive)
     }
   }), st)
   invisible(st)
@@ -1346,7 +1353,16 @@ mc_step_reproduce <- function(st) {
     troph_fed <- NULL
     if (lottery) {
       # adults that survive the step, whatever their phenotype; n becomes the offspring
-      surv <- matrix(stats::rbinom(m * k, n, 1 - mortality), m, k)
+      if (is.null(troph)) {
+        surv <- matrix(stats::rbinom(m * k, n, 1 - mortality), m, k)
+      } else {
+        # with consumers, which stay outside the microsites: basal adults also survive
+        # being eaten, and no consumer survives as an adult of the lottery (trophic_lottery())
+        fed <- trophic_lottery(n, r_now, troph, alive, if (!is.null(ev)) pa)
+        if (!is.null(ev)) troph_fed <- fed
+        surv <- if (troph$deterministic) n * (1 - mortality) * fed$keep else
+          matrix(stats::rbinom(m * k, n, (1 - mortality) * fed$keep), m, k)
+      }
       # extra sampling variance and cells without drift for populations founded this step
       extra_v <- matrix(0, m, k)
       no_drift <- matrix(FALSE, m, k)
@@ -1355,6 +1371,10 @@ mc_step_reproduce <- function(st) {
         # the survivors, a sample of the adults, drift with the covariances of G
         extra_v <- array(0, c(m, k, ev$q))
         z_surv <- mv_survive(ev, za, surv, n, alive)
+        # being eaten selects the adults too: the trophic response of the survivors
+        if (!is.null(troph_fed$field)) {
+          z_surv <- z_surv + trophic_select_mv(ev, troph_fed, troph, alive, e_now)$extra
+        }
       } else if (!is.null(ev)) {
         z_surv <- za
         if (isTRUE(ev$dyn)) g_surv <- ga
@@ -1372,8 +1392,13 @@ mc_step_reproduce <- function(st) {
           if (isTRUE(ev$dyn)) g_surv[sd_s] <- (g_surv * pmax(1 - x / (2 * ev$nu), 0))[sd_s]
           if (isTRUE(ev$sexual)) d_surv[sd_s] <- (d_surv * pmax(1 - x / (2 * ev$nu), 0))[sd_s]
         }
+        # being eaten selects the adults too: the trophic response of the survivors (with
+        # `loci`, in loci_step_survive())
+        if (!is.null(troph_fed) && !isTRUE(ev$loci_on)) {
+          z_surv <- trophic_selection(z_surv, g0, troph_fed$gradient, troph)
+        }
       }
-      lam <- r_now * n
+      lam <- if (is.null(troph)) r_now * n else fed$lambda
     } else {
       # crowding; simulate_evolving_metacommunity() may replace it with competition that
       # depends on the phenotypes in each site
@@ -1665,13 +1690,15 @@ mc_step_recruit <- function(st) {
   eval(quote({
     # the microsites left by the survivors are filled by a draw among the offspring there
     if (!is.null(inside)) n[!inside] <- 0L
-    rec <- lottery_draw(n, as.integer(pmax(microsites - rowSums(surv), 0)))
+    # with `trophic`, among the offspring of basal species; consumers all recruit
+    rec <- trophic_lottery_recruits(n, pmax(microsites - rowSums(surv), 0), troph, alive)
     # immigrants among the recruits, for the colonisation history
     imm <- imm + matrix(0L, m, k)
     from_imm <- rec > 0 & imm > 0
     if (any(from_imm)) {
-      imm[from_imm] <- stats::rhyper(sum(from_imm), pmin(imm, n)[from_imm],
-                                     pmax(n - imm, 0)[from_imm], rec[from_imm])
+      imm[from_imm] <- if (isTRUE(troph$deterministic)) (imm * rec / n)[from_imm] else
+        stats::rhyper(sum(from_imm), pmin(imm, n)[from_imm], pmax(n - imm, 0)[from_imm],
+                      rec[from_imm])
     }
     imm[!from_imm] <- 0L
     n_new <- surv + rec
@@ -2085,6 +2112,15 @@ lottery_draw <- function(pool, vacant) {
     out[full, ] <- res
   }
   out
+}
+
+#' the expected recruits of a lottery (mean field, for `deterministic` of `trophic`): where
+#' the offspring `pool` (sites x species) of a site outnumber its `vacant` microsites, each
+#' species recruits its share of them, the expectation of the draw of lottery_draw()
+#' @noRd
+lottery_expected <- function(pool, vacant) {
+  total <- rowSums(pool)
+  pool * ifelse(total > vacant, vacant / total, 1)
 }
 
 #' immigrants when the emigrants of each species at each site go to the other sites
