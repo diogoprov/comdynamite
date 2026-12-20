@@ -101,16 +101,21 @@ species assigned to it and <code>persisting</code> the share of them with indivi
 
 
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p>An <code>mc_sim</code> object, a matrix with one row per site and one column per species, or
-an array of sites x species x steps. From an <code>mc_sim</code>, the statistics that are not
-temporal come from <code>abundance</code> and the temporal ones from <code>history</code>.</p></dd>
+<dd><p>An <code>mc_sim</code> object, an <code>mc_data</code> object (its <code>comm</code> and, if present, <code>series</code>), a
+matrix or data frame with one row per site and one column per species, or an array of
+sites x species x steps. The columns must be named by species, and the abundances must
+be numbers, 0 or more, without missing or infinite values. From an <code>mc_sim</code>, the
+statistics that are not temporal come from <code>abundance</code> and the temporal ones from
+<code>history</code>.</p></dd>
 
 
 <dt id="arg-levels">levels<a class="anchor" aria-label="anchor" href="#arg-levels"></a></dt>
-<dd><p>The trophic level of each species: a vector named by species (numbers or
-labels), or a <code>trophic_control</code> object, from which <code><a href="trophic_levels.html">trophic_levels()</a></code> takes them. For an
-<code>mc_sim</code> simulated with <code>trophic</code>, the levels of its settings by default. Species without
-a level (<code>NA</code>) are left out.</p></dd>
+<dd><p>The trophic level of each species: a numeric or character vector (finite
+numbers or labels) with unique species names, holding at least every species of <code>x</code>, or
+a <code>trophic_control</code> object, from which <code><a href="trophic_levels.html">trophic_levels()</a></code> takes them. For an <code>mc_sim</code>
+simulated with <code>trophic</code>, the levels of its settings by default; otherwise required.
+Species without a level (<code>NA</code>) are left out, and it is an error if no species of <code>x</code> has
+a level.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -118,6 +123,43 @@ a level (<code>NA</code>) are left out.</p></dd>
     <p>A data frame with one row per level, in increasing order: <code>level</code>, <code>species</code>,
 <code>persisting</code> and the statistics above.</p>
     </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>The function only splits the species: for the species \(S_g\) of level \(g\), each
+statistic is the one <code><a href="summary_stats.html">summary_stats()</a></code> gives for the columns \(S_g\) of <code>x</code>, and
+<code>persisting</code> is the share of \(S_g\) whose abundance summed over the sites is above 0.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="conventions">Conventions<a class="anchor" aria-label="anchor" href="#conventions"></a></h2>
+
+
+<ul><li><p>The levels are those of <code><a href="trophic_levels.html">trophic_levels()</a></code> unless given: the shortest chain to a basal
+species, from binary links. This is one of several definitions (see the Conventions of
+<code><a href="trophic_levels.html">trophic_levels()</a></code>); prey-averaged or other fractional levels can be given in <code>levels</code>,
+and then each distinct value is one group, so round or bin them first.</p></li>
+<li><p><code>persisting</code> is judged on the last step alone (<code>abundance</code> of an <code>mc_sim</code> or <code>mc_data</code>,
+the last step of an array): a species that went extinct and recolonised counts as
+persisting, and one absent at the last step does not, whatever its history.</p></li>
+<li><p><code>species</code> counts the species assigned to the level, extinct ones included, so that
+<code>persisting</code> has the same denominator in every run of the same food web.</p></li>
+<li><p>Species whose level is <code>NA</code> (consumers that reach no basal species, or species the user
+leaves without a level) are left out of every row instead of forming a group.</p></li>
+</ul></div>
+    <div class="section level2">
+    <h2 id="limits">Limits<a class="anchor" aria-label="anchor" href="#limits"></a></h2>
+
+
+<ul><li><p>From an <code>mc_sim</code> simulated with <code>trait_attack</code>, or with attack rates per site, the
+default levels are those of the base rates, with a link counted if present in any site
+(see the Limits of <code><a href="trophic_levels.html">trophic_levels()</a></code>).</p></li>
+<li><p><code><a href="mc_dynamics.html">mc_dynamics()</a></code> returns a plain list without species names or settings, which is
+refused: give its <code>history</code> (or <code>abundance</code>) with the species named, and <code>levels</code>.</p></li>
+<li><p>The result of <code><a href="food_web_dynamics.html">food_web_dynamics()</a></code> is refused by design: that model has one site and
+one population per level, so there is no diversity within a level to summarise; its
+abundances by level are already the columns <code>R</code>, <code>N</code> and <code>P</code>.</p></li>
+<li><p>The individual-based engine is not covered: give the abundances of
+<code><a href="simulate_individuals.html">simulate_individuals()</a></code> as a matrix or array, with <code>levels</code>.</p></li>
+</ul></div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Guzman, L. M., Germain, R. M., Forbes, C., Straus, S., O'Connor, M. I., Gravel,

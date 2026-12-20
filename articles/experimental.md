@@ -76,8 +76,8 @@ mention it, and `NEWS.md` records the change and points to this article.
 |----|----|----|
 | [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md) | 2026-12-12, E5 2026-12-13, E3 2026-12-19, E4 2026-12-20 | E6 (see below) |
 | [`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md), including `trait_attack` | not yet |  |
-| [`trophic_levels()`](https://provetelab.org/comdynamite/reference/trophic_levels.md) and [`trophic_stats()`](https://provetelab.org/comdynamite/reference/trophic_stats.md) | not yet |  |
 | [`adaptive_dynamics()`](https://provetelab.org/comdynamite/reference/adaptive_dynamics.md) | 2026-12-20 | E6 (see below) |
+| [`trophic_levels()`](https://provetelab.org/comdynamite/reference/trophic_levels.md) and [`trophic_stats()`](https://provetelab.org/comdynamite/reference/trophic_stats.md) | 2026-12-20 | E6 (see below) |
 | [`dispersal_lineages()`](https://provetelab.org/comdynamite/reference/dispersal_lineages.md) | not yet |  |
 
 ### `dormancy_control()`
@@ -252,7 +252,88 @@ strategy being detected.
 **E6, in its waiting period.** E1 to E5 were met on 2026-12-20, so the
 period started then, with the interface that includes the argument `tol`
 and the columns `curvature` and `convergence`. E6 is met if it does not
-change until the next minor release after 0.19.0.
+change until the next minor release after 0.19.0. \###
+[`trophic_levels()`](https://provetelab.org/comdynamite/reference/trophic_levels.md)
+and
+[`trophic_stats()`](https://provetelab.org/comdynamite/reference/trophic_stats.md)
+
+Assessed on 2026-12-20, against the main branch after version 0.19.0.
+
+**E1, met.** The help page of
+[`trophic_levels()`](https://provetelab.org/comdynamite/reference/trophic_levels.md)
+gives the equation of the levels (1 for a basal species, otherwise one
+plus the lowest level among the prey) and its equivalence with the
+shortest path to a basal species, the admissible values of the attack
+rates, and the limits: with `trait_attack` the levels come from the base
+rates alone, with rates per site a link counts if present in any site,
+and the list returned by
+[`mc_dynamics()`](https://provetelab.org/comdynamite/reference/mc_dynamics.md)
+carries no settings. The help page of
+[`trophic_stats()`](https://provetelab.org/comdynamite/reference/trophic_stats.md)
+states that each statistic is the one of
+[`summary_stats()`](https://provetelab.org/comdynamite/reference/summary_stats.md)
+on the species of a level, defines `species` and `persisting`, and gives
+the admissible values of `x` and `levels`. The references (Guzman et
+al. 2019; Williams & Martinez 2004) were checked against their digital
+object identifiers.
+
+**E2, met.** The tests of `tests/testthat/test-trophic-stats.R` cover
+every line of `R/trophic_stats.R` and check each input error, including
+those raised through the shared check of the abundances (missing,
+infinite, negative and non-numeric values). The exact results are the
+levels of a web with an omnivore and a loop without basal species,
+written by hand, and the identity between each row of
+[`trophic_stats()`](https://provetelab.org/comdynamite/reference/trophic_stats.md)
+and
+[`summary_stats()`](https://provetelab.org/comdynamite/reference/summary_stats.md)
+on the species of that level.
+
+**E3, met.** Both functions read the settings of an `mc_sim` from
+[`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md)
+with `trophic`, including `trait_attack` with `evolution` and attack
+rates per site, both tested.
+[`trophic_stats()`](https://provetelab.org/comdynamite/reference/trophic_stats.md)
+also takes `mc_data` objects, matrices, data frames and arrays. Two
+inputs are refused by design, with the reason on the help page and in
+the error: the result of
+[`food_web_dynamics()`](https://provetelab.org/comdynamite/reference/food_web_dynamics.md),
+which has one site and one population per level, so that there is no
+diversity within a level to summarise, and the list returned by
+[`mc_dynamics()`](https://provetelab.org/comdynamite/reference/mc_dynamics.md),
+which has neither species names nor settings; its `history` is taken
+with the species named and `levels`. The abundances of
+[`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md)
+are taken as a matrix or array with `levels`.
+
+**E4, met.** The functions implement a statistic, without a published
+model to reproduce, so the criterion is met with independent software:
+on 200 random food webs of 2 to 15 species, with loops and chains of
+four or more levels, the levels are identical to one plus the shortest
+path to a basal species computed by igraph
+([`igraph::distances()`](https://r.igraph.org/reference/distances.html),
+with edges from consumer to prey), and the direction of the edges is
+itself tested on a chain. The statistics by level are those of
+[`summary_stats()`](https://provetelab.org/comdynamite/reference/summary_stats.md),
+tested for identity.
+
+**E5, met.** Trophic level has competing definitions that differ with
+omnivory (Williams & Martinez 2004). The help page states the choice of
+the package, the shortest chain, and its reason (whole levels that can
+group species, and no need for diet proportions), and
+[`trophic_stats()`](https://provetelab.org/comdynamite/reference/trophic_stats.md)
+takes any other levels in `levels`, so the alternatives are available
+without an argument. The other conventions are documented: links are
+binary (a rate above 0), cannibalism is refused as in
+[`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md),
+a species without links counts as basal, species without a level are
+left out, `species` counts extinct species, and `persisting` is judged
+on the last step alone.
+
+**E6, in its waiting period.** E1 to E5 were met on 2026-12-20, so the
+period started then. E6 is met if the names and defaults of the
+arguments of both functions and the structure of their output do not
+change until the next minor release after 0.19.0; the label is then
+removed.
 
 ## References
 
@@ -276,6 +357,14 @@ Guariento, R. D., Meirelles-Pereira, F., da Rocha Gripp, A., Santangelo,
 J. M., Carneiro, L. S., & Caliman, A. (2026). Defense-competition
 trade-offs shape prey eco-evolutionary dynamics across environmental
 gradients. *Ecology*, 107, e70518. <https://doi.org/10.1002/ecy.70518>
+Guzman, L. M., Germain, R. M., Forbes, C., Straus, S., O’Connor, M. I.,
+Gravel, D., Srivastava, D. S., & Thompson, P. L. (2019). Towards a
+multi-trophic extension of metacommunity ecology. *Ecology Letters*, 22,
+19–33. <https://doi.org/10.1111/ele.13162>
+
+Williams, R. J., & Martinez, N. D. (2004). Limits to trophic levels and
+omnivory in complex food webs: theory and data. *The American
+Naturalist*, 163, 458–468. <https://doi.org/10.1086/381964>
 
 Wisnoski, N. I., & Shoemaker, L. G. (2022). Seed banks alter
 metacommunity diversity: the interactive effects of competition,

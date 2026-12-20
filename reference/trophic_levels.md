@@ -22,22 +22,76 @@ trophic_levels(x)
 - x:
 
   A `trophic_control` object, an `mc_sim` object simulated with
-  `trophic`, or a matrix (or array) of attack rates with consumers on
-  rows and prey on columns, named by species.
+  `trophic`, or a square matrix of attack rates with consumers on rows
+  and prey on columns, or an array of such matrices (consumers x prey x
+  sites). The rates must be finite numbers, 0 or more, without missing
+  values and with a diagonal of 0; rows and columns must carry the same
+  species names in the same order, each name once.
 
 ## Value
 
-An integer vector of levels, named by species.
+An integer vector of levels (1 or more, or `NA`), named by species.
 
 ## Details
 
-The shortest chain gives whole levels, which can group species for
+With \\a\_{ij}\\ the rate at which consumer \\i\\ attacks prey \\j\\,
+the level of species \\i\\ is \$\$TL_i = 1 \quad \textrm{if } a\_{ij} =
+0 \textrm{ for every } j, \qquad TL_i = 1 + \min\_{j:\\ a\_{ij} \> 0}
+TL_j \quad \textrm{otherwise,}\$\$ solved from the basal species
+upwards. The result is the same as one plus the shortest path, in links,
+from the species to any basal species in the directed graph with one
+edge from each consumer to each of its prey.
+
+## Conventions
+
+Trophic level has competing definitions, which agree in a food chain and
+differ with omnivory (Williams & Martinez 2004): the shortest chain to a
+basal species, used here; the prey-averaged level, one plus the mean
+level of the prey; and the short-weighted level, the mean of the two.
+The shortest chain is the choice of the package because it gives whole
+levels, which can group species for
+[`trophic_stats()`](https://provetelab.org/comdynamite/reference/trophic_stats.md),
+and needs no diet proportions. For fractional levels, compute them
+elsewhere and give them to `levels` of
 [`trophic_stats()`](https://provetelab.org/comdynamite/reference/trophic_stats.md).
-With omnivory, other definitions place a consumer between levels (for
-example, one plus the mean level of its prey); give such levels directly
-to
-[`trophic_stats()`](https://provetelab.org/comdynamite/reference/trophic_stats.md)
-if needed.
+The other conventions follow from this choice:
+
+- links are binary and unweighted: a link exists when its attack rate is
+  above 0, whatever its size, and handling times, efficiencies and
+  abundances are not used;
+
+- cannibalism is refused: the diagonal of the attack rates must be 0, as
+  in
+  [`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md);
+
+- a species that neither eats nor is eaten counts as basal (level 1);
+
+- the levels describe the links that are possible, not those realised:
+  an extinct prey still counts for the level of its consumers.
+
+## Limits
+
+- With `trait_attack` in
+  [`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md),
+  the levels come from the base rates in `attack` alone. The functions
+  of `trait_attack` scale these rates and can bring a rate to 0 as a
+  trait evolves, but they cannot create a link whose base rate is 0, so
+  the levels are those of the links that the settings allow.
+
+- With an array of attack rates, one set of levels is returned for the
+  whole metacommunity, from the links present in any site; the levels
+  within one site may be higher, or `NA`, where some links are absent.
+
+- [`mc_dynamics()`](https://provetelab.org/comdynamite/reference/mc_dynamics.md)
+  returns a plain list without its settings: give the attack rates or
+  the `trophic_control` object used, not its result.
+
+## References
+
+Williams, R. J., & Martinez, N. D. (2004). Limits to trophic levels and
+omnivory in complex food webs: Theory and data. *The American
+Naturalist*, 163, 458–468.
+[doi:10.1086/381964](https://doi.org/10.1086/381964)
 
 ## See also
 

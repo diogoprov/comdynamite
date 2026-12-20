@@ -26,23 +26,82 @@ trophic_stats(x, levels = NULL)
 
 - x:
 
-  An `mc_sim` object, a matrix with one row per site and one column per
-  species, or an array of sites x species x steps. From an `mc_sim`, the
-  statistics that are not temporal come from `abundance` and the
-  temporal ones from `history`.
+  An `mc_sim` object, an `mc_data` object (its `comm` and, if present,
+  `series`), a matrix or data frame with one row per site and one column
+  per species, or an array of sites x species x steps. The columns must
+  be named by species, and the abundances must be numbers, 0 or more,
+  without missing or infinite values. From an `mc_sim`, the statistics
+  that are not temporal come from `abundance` and the temporal ones from
+  `history`.
 
 - levels:
 
-  The trophic level of each species: a vector named by species (numbers
-  or labels), or a `trophic_control` object, from which
+  The trophic level of each species: a numeric or character vector
+  (finite numbers or labels) with unique species names, holding at least
+  every species of `x`, or a `trophic_control` object, from which
   [`trophic_levels()`](https://provetelab.org/comdynamite/reference/trophic_levels.md)
   takes them. For an `mc_sim` simulated with `trophic`, the levels of
-  its settings by default. Species without a level (`NA`) are left out.
+  its settings by default; otherwise required. Species without a level
+  (`NA`) are left out, and it is an error if no species of `x` has a
+  level.
 
 ## Value
 
 A data frame with one row per level, in increasing order: `level`,
 `species`, `persisting` and the statistics above.
+
+## Details
+
+The function only splits the species: for the species \\S_g\\ of level
+\\g\\, each statistic is the one
+[`summary_stats()`](https://provetelab.org/comdynamite/reference/summary_stats.md)
+gives for the columns \\S_g\\ of `x`, and `persisting` is the share of
+\\S_g\\ whose abundance summed over the sites is above 0.
+
+## Conventions
+
+- The levels are those of
+  [`trophic_levels()`](https://provetelab.org/comdynamite/reference/trophic_levels.md)
+  unless given: the shortest chain to a basal species, from binary
+  links. This is one of several definitions (see the Conventions of
+  [`trophic_levels()`](https://provetelab.org/comdynamite/reference/trophic_levels.md));
+  prey-averaged or other fractional levels can be given in `levels`, and
+  then each distinct value is one group, so round or bin them first.
+
+- `persisting` is judged on the last step alone (`abundance` of an
+  `mc_sim` or `mc_data`, the last step of an array): a species that went
+  extinct and recolonised counts as persisting, and one absent at the
+  last step does not, whatever its history.
+
+- `species` counts the species assigned to the level, extinct ones
+  included, so that `persisting` has the same denominator in every run
+  of the same food web.
+
+- Species whose level is `NA` (consumers that reach no basal species, or
+  species the user leaves without a level) are left out of every row
+  instead of forming a group.
+
+## Limits
+
+- From an `mc_sim` simulated with `trait_attack`, or with attack rates
+  per site, the default levels are those of the base rates, with a link
+  counted if present in any site (see the Limits of
+  [`trophic_levels()`](https://provetelab.org/comdynamite/reference/trophic_levels.md)).
+
+- [`mc_dynamics()`](https://provetelab.org/comdynamite/reference/mc_dynamics.md)
+  returns a plain list without species names or settings, which is
+  refused: give its `history` (or `abundance`) with the species named,
+  and `levels`.
+
+- The result of
+  [`food_web_dynamics()`](https://provetelab.org/comdynamite/reference/food_web_dynamics.md)
+  is refused by design: that model has one site and one population per
+  level, so there is no diversity within a level to summarise; its
+  abundances by level are already the columns `R`, `N` and `P`.
+
+- The individual-based engine is not covered: give the abundances of
+  [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md)
+  as a matrix or array, with `levels`.
 
 ## References
 

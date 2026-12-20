@@ -92,19 +92,64 @@ that eat only each other, gets <code>NA</code>.</p>
 
 
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p>A <code>trophic_control</code> object, an <code>mc_sim</code> object simulated with <code>trophic</code>, or a matrix
-(or array) of attack rates with consumers on rows and prey on columns, named by species.</p></dd>
+<dd><p>A <code>trophic_control</code> object, an <code>mc_sim</code> object simulated with <code>trophic</code>, or a
+square matrix of attack rates with consumers on rows and prey on columns, or an array of
+such matrices (consumers x prey x sites). The rates must be finite numbers, 0 or more,
+without missing values and with a diagonal of 0; rows and columns must carry the same
+species names in the same order, each name once.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>An integer vector of levels, named by species.</p>
+    <p>An integer vector of levels (1 or more, or <code>NA</code>), named by species.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The shortest chain gives whole levels, which can group species for <code><a href="trophic_stats.html">trophic_stats()</a></code>. With
-omnivory, other definitions place a consumer between levels (for example, one plus the
-mean level of its prey); give such levels directly to <code><a href="trophic_stats.html">trophic_stats()</a></code> if needed.</p>
+    <p>With \(a_{ij}\) the rate at which consumer \(i\) attacks prey \(j\), the level of
+species \(i\) is
+$$TL_i = 1 \quad \textrm{if } a_{ij} = 0 \textrm{ for every } j, \qquad
+  TL_i = 1 + \min_{j:\, a_{ij} &gt; 0} TL_j \quad \textrm{otherwise,}$$
+solved from the basal species upwards. The result is the same as one plus the shortest
+path, in links, from the species to any basal species in the directed graph with one edge
+from each consumer to each of its prey.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="conventions">Conventions<a class="anchor" aria-label="anchor" href="#conventions"></a></h2>
+
+
+<p>Trophic level has competing definitions, which agree in a food chain and differ with
+omnivory (Williams &amp; Martinez 2004): the shortest chain to a basal species, used here; the
+prey-averaged level, one plus the mean level of the prey; and the short-weighted level, the
+mean of the two. The shortest chain is the choice of the package because it gives whole
+levels, which can group species for <code><a href="trophic_stats.html">trophic_stats()</a></code>, and needs no diet proportions. For
+fractional levels, compute them elsewhere and give them to <code>levels</code> of <code><a href="trophic_stats.html">trophic_stats()</a></code>.
+The other conventions follow from this choice:</p><ul><li><p>links are binary and unweighted: a link exists when its attack rate is above 0, whatever
+its size, and handling times, efficiencies and abundances are not used;</p></li>
+<li><p>cannibalism is refused: the diagonal of the attack rates must be 0, as in
+<code><a href="trophic_control.html">trophic_control()</a></code>;</p></li>
+<li><p>a species that neither eats nor is eaten counts as basal (level 1);</p></li>
+<li><p>the levels describe the links that are possible, not those realised: an extinct prey
+still counts for the level of its consumers.</p></li>
+</ul></div>
+    <div class="section level2">
+    <h2 id="limits">Limits<a class="anchor" aria-label="anchor" href="#limits"></a></h2>
+
+
+<ul><li><p>With <code>trait_attack</code> in <code><a href="trophic_control.html">trophic_control()</a></code>, the levels come from the base rates in
+<code>attack</code> alone. The functions of <code>trait_attack</code> scale these rates and can bring a rate to
+0 as a trait evolves, but they cannot create a link whose base rate is 0, so the levels
+are those of the links that the settings allow.</p></li>
+<li><p>With an array of attack rates, one set of levels is returned for the whole metacommunity,
+from the links present in any site; the levels within one site may be higher, or <code>NA</code>,
+where some links are absent.</p></li>
+<li><p><code><a href="mc_dynamics.html">mc_dynamics()</a></code> returns a plain list without its settings: give the attack rates or the
+<code>trophic_control</code> object used, not its result.</p></li>
+</ul></div>
+    <div class="section level2">
+    <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
+    <p>Williams, R. J., &amp; Martinez, N. D. (2004). Limits to trophic levels and omnivory
+in complex food webs: Theory and data. <em>The American Naturalist</em>, 163, 458–468.
+<a href="https://doi.org/10.1086/381964" class="external-link">doi:10.1086/381964</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
