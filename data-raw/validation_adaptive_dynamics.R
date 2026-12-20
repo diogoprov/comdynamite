@@ -25,7 +25,23 @@
 # and alpha = (r - 1) / K is the exact solution of the logistic over a step; A1 and A2 are
 # rerun with it (exact = TRUE) and reported as post hoc.
 #
-# Run from the root of the package: Rscript data-raw/validation_adaptive_dynamics.R
+# Round 2, criteria fixed on 2026-12-20 before its run (E4 of the article on experimental
+# functions, which does not count a post hoc pass). The exact one-step solution of the logistic
+# for the resource (exact = TRUE) is the only encoding, at carrying capacities not used before,
+# K = 7.5, 15, 30 and 40. With alpha = 2 the singular strategy of their model is x* = 3.7 / K
+# (0.4933, 0.2467, 0.1233 and 0.0925): this closed form is our derivation from the invasion
+# fitness, D(x) = 0 giving x* = (2 d_N / (e_N g) + g d_P / (e_P f lambda)) / K, and it agrees
+# with the values above at K = 5 to 50 up to their rounding.
+#   A1' with alpha = 2, adaptive_dynamics() with the fitness from the engine (range 0.02 to 1,
+#       n = 50) finds a single singular strategy at each K, within 0.005 of x* = 3.7 / K,
+#       classified as a CSS;
+#   A2' with alpha = 0.5 and 1, it finds no interior singular strategy at any of these K, and
+#       selection leads to the upper limit of x.
+# A warning of adaptive_dynamics() that W(x, x) is not zero within its tolerance is recorded
+# and does not fail A1' or A2'. The first run above stays reported as it is.
+#
+# Run from the root of the package: Rscript data-raw/validation_adaptive_dynamics.R, or with
+# the argument round2 for the second round only.
 library(comdynamite)
 options(comdynamite.cite = FALSE)
 p <- list(dN = 0.3, dP = 0.2, f = 4, g = 5, eN = 0.1, eP = 0.1, lambda = 1)
@@ -70,8 +86,8 @@ engine_fitness <- function(K, a, exact = FALSE) {
 
 analytic <- c("5" = 0.739, "10" = 0.37, "20" = 0.1845, "50" = 0.074)
 
-validate <- function(exact) {
-  grid <- expand.grid(K = c(5, 10, 20, 50), alpha = c(0.5, 1, 2))
+validate <- function(exact, Ks = c(5, 10, 20, 50), x_star = analytic, tolerance = 0.01) {
+  grid <- expand.grid(K = Ks, alpha = c(0.5, 1, 2))
   res <- parallel::mclapply(seq_len(nrow(grid)), function(i) {
     adaptive_dynamics(engine_fitness(grid$K[i], grid$alpha[i], exact), range = c(0.02, 1),
                       n = 50)
@@ -82,16 +98,28 @@ validate <- function(exact) {
                x_star = if (nrow(s)) paste(signif(s$x, 4), collapse = ", ") else NA,
                type = if (nrow(s)) paste(s$type, collapse = ", ") else NA,
                direction = res[[i]]$direction,
-               analytic = if (grid$alpha[i] == 2) analytic[[as.character(grid$K[i])]] else 1)
+               analytic = if (grid$alpha[i] == 2) x_star[[as.character(grid$K[i])]] else 1)
   }))
   two <- tab[tab$alpha == 2, ]
-  A1 <- all(two$n_singular == 1) && all(abs(as.numeric(two$x_star) - two$analytic) < 0.01) &&
+  A1 <- all(two$n_singular == 1) && all(abs(as.numeric(two$x_star) - two$analytic) < tolerance) &&
     all(two$type == "CSS")
   A2 <- all(tab$n_singular[tab$alpha < 2] == 0) && all(tab$direction[tab$alpha < 2] == "upper")
   list(table = tab, criteria = c(A1 = A1, A2 = A2), pip = lapply(res, `[[`, "pip"), grid = grid)
 }
 
-if (sys.nframe() == 0) {
+if (sys.nframe() == 0 && identical(commandArgs(TRUE)[1], "round2")) {
+  Ks <- c(7.5, 15, 30, 40)
+  round2 <- withCallingHandlers(
+    validate(TRUE, Ks, stats::setNames(3.7 / Ks, Ks), tolerance = 0.005),
+    warning = function(w) {
+      message("warning recorded: ", conditionMessage(w))
+      invokeRestart("muffleWarning")
+    })
+  names(round2$criteria) <- c("A1'", "A2'")
+  print(round2$table, row.names = FALSE)
+  print(round2$criteria)
+  saveRDS(round2, "data-raw/validation_adaptive_dynamics_round2.rds", version = 2)
+} else if (sys.nframe() == 0) {
   pre <- validate(FALSE)
   print(pre$table, row.names = FALSE)
   print(pre$criteria)
