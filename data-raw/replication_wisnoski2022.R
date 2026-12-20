@@ -22,7 +22,30 @@
 #   W4 with s = 0.99 and d < 1e-4, gamma is lower with g = 0.1 than without a bank;
 #   W5 with s = 0.5 and g = 0.1, no species persists at d < 1e-3, and some do at higher rates.
 #
+# Round 2 (criteria W4' and W5' fixed and committed on 2026-12-20, before the run, criterion E4
+# of dormancy_control()). Reasons: round 1 found the sign of W4 only at the lowest rate (d =
+# 1e-5: gamma 29.2 with a bank and 34.2 without), seen after the run, so W4' is tested on new
+# landscapes; the threshold of "low dispersal" in the article is an inline equation we could not
+# read, and the article calls the effect slight (a "slightly negative effect" on beta). W5 could
+# not pass in our model or in theirs: with g = 0.1 and s = 0.5 the largest per-capita change is
+# g r_max + (1 - g) s = 0.95 (0.905 with their s (1 - g)), below 1. Reading their code
+# (metacom-seedbank, read only) showed three differences from round 1: optima evenly spaced on
+# [0, 1], initial abundances Poisson(0.5) + 1, and the seeds of the first 100 steps going to the
+# bank as well; round 2 takes the first two, and the third is not possible in our engine (seeds
+# go to the active individuals). Design: 10 new landscapes (seed 20261220), 20 dispersal rates
+# from 1e-5 to 1, g in {0.1, 0.2, 0.3, 0.5, 1}, s in {0.5, 0.99}, both conventions of survival
+# (s as in their eqn 4, the package's; s (1 - g) as in their code). Criteria use the article's
+# convention; the code's is reported.
+#   W4' with s = 0.99 and g = 0.1, paired by landscape: the mean of gamma with a bank minus gamma
+#       without one is < 0 at d = 1e-5 and > 0 over the rates d >= 1e-2.
+#   W5' (a) with s = 0.5, at the lowest g in {0.1, 0.2, 0.3, 0.5} at which mean gamma is > 0 at
+#       d = 1, gamma is 0 in all 10 landscapes at d = 1e-5 (a minimum dispersal for any species
+#       to persist, their Figure S1); (b) with g = 0.1 and s = 0.5, gamma is 0 at every rate in
+#       every landscape, under both conventions.
+# Failures are reported as failures.
+#
 # Run from the root of the package: Rscript data-raw/replication_wisnoski2022.R [n_rep]
+# Round 2: Rscript data-raw/replication_wisnoski2022.R round2
 library(comdynamite)
 options(comdynamite.cite = FALSE)
 args <- commandArgs(trailingOnly = TRUE)
