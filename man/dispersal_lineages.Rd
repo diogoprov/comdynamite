@@ -23,27 +23,29 @@ dispersal_lineages(
 
 \item{propensity}{Dispersal propensities of the lineages, between 0 and 1 and without
 repeats: a vector for the same lineages in every species, or a list named by species
-with one vector for each.}
+with one vector for each. Two propensities of a species must differ in their first 10
+significant digits.}
 
-\item{alpha}{Optional competition matrix (species x species), named by species or in the
-order of \code{species}.}
+\item{alpha}{Optional competition matrix (species x species), 0 or more and without \code{NA},
+named by species or in the order of \code{species}; a single value is returned as it is.}
 
 \item{attack}{Optional attack rates, as in \code{\link[=trophic_control]{trophic_control()}}: a matrix (species x
-species) or an array with one matrix per site.}
+species) or an array with one matrix per site, 0 or more.}
 
-\item{handling, efficiency}{Optional matrices like \code{attack}; single values are returned as
-they are.}
+\item{handling, efficiency}{Optional matrices like \code{attack}, 0 or more; single values are
+returned as they are.}
 
-\item{mortality, interference}{Optional rates with one value per species, or, for
-\code{mortality}, a matrix of sites x species; single values are returned as they are.}
+\item{mortality, interference}{Optional rates with one value per species, 0 or more, or,
+for \code{mortality}, a matrix of sites x species; single values are returned as they are.}
 
-\item{r}{Optional matrix (sites x species) of growth rates.}
+\item{r}{Optional matrix (sites x species) of growth rates, 0 or more.}
 
-\item{initial}{Optional matrix (sites x species) of abundances at the start, divided
-equally among the lineages of each species.}
+\item{initial}{Optional matrix (sites x species) of abundances at the start, 0 or more:
+the total of each species, divided equally among its lineages (see Conventions).}
 
-\item{traits}{Optional data frame with one row per species, named by species or in the
-order of \code{species}.}
+\item{traits}{Optional data frame with one row per species, with all the species as row
+names or without row names, in the order of \code{species}. A tree in the attribute \code{tree}
+is rebuilt for the lineages (see Limits).}
 }
 \value{
 A list of class \code{dispersal_lineages} with \code{lineages} (a data frame with the
@@ -62,8 +64,99 @@ growth rate of the species in each site. The result goes to \code{\link[=mc_dyna
 \code{dispersal}, \code{species}, \code{initial}) and \code{\link[=trophic_control]{trophic_control()}} (\code{attack}, \code{handling},
 \code{efficiency}, \code{mortality}, \code{interference}), with \code{dispersal_rule} for passive dispersal or
 habitat selection; \code{summary()} gives the frequencies of the propensities in the
-abundances of a run.
+abundances of a run. The lineages cannot be combined with \code{evolution} (see Limits).
 }
+\details{
+With species \eqn{s = 1, \dots, S}, each split into \eqn{L_s} lineages, the engine receives
+\eqn{\sum_s L_s}{sum(L_s)} "species". Writing \eqn{s(l)} for the species of lineage \eqn{l},
+every input is expanded in blocks:
+\deqn{\alpha'_{lm} = \alpha_{s(l)\,s(m)}, \quad a'_{lm} = a_{s(l)\,s(m)}, \quad
+  r'_{il} = r_{i\,s(l)}, \quad f'_{il} = f_{i\,s(l)},}{alpha'[l, m] = alpha[s(l), s(m)],
+  a'[l, m] = a[s(l), s(m)], r'[i, l] = r[i, s(l)], f'[i, l] = f[i, s(l)],}
+for the competition coefficients \eqn{\alpha}, the attack rates \eqn{a} (and likewise
+\code{handling} and \code{efficiency}), the growth rates \eqn{r} in site \eqn{i} and the mortality
+\eqn{f} (and likewise \code{interference}). The lineages of a species therefore compete with
+each other as individuals of one species do (\eqn{\alpha'_{lm} = \alpha_{ss}}{alpha'[l, m]
+= alpha[s, s]} when \eqn{s(l) = s(m) = s}), and the block of \code{attack} among them is its
+diagonal value, which \code{\link[=trophic_control]{trophic_control()}} requires to be 0. Since every term of the per
+capita growth rate depends on the lineage only through its species, the lineages of a
+species have the same per capita growth rate \eqn{w_{is}}{w[i, s]} in each site, whatever
+their frequencies. The abundances at the start are
+\eqn{N'_{il}(0) = N_{i\,s(l)}(0) / L_{s(l)}}{N'[i, l](0) = N[i, s(l)](0) / L[s(l)]}.
+
+The lineages differ only in the propensity \eqn{d_l}, the \code{dispersal} of the engine: at
+each step, lineage \eqn{l} sends \eqn{N_{il} d_l}{N[i, l] d[l]} emigrants out of site
+\eqn{i} (their expected number; drawn at random in runs with random draws, see
+\code{immigration} in \code{\link[=mc_dynamics]{mc_dynamics()}}), which survive with probability \code{disperser_survival} and settle according to \code{dispersal_rule} (see
+\code{\link[=mc_dynamics]{mc_dynamics()}}). The frequency of lineage \eqn{l} in its species changes because
+lineages with different propensities end up distributed differently over sites with
+different \eqn{w_{is}}{w[i, s]}; there is no mutation and no new propensity appears.
+
+\code{summary()} gives, for a set of sites \eqn{A} (all of them, or one of the \code{groups}), the
+frequency \eqn{p_l = \sum_{i \in A} N_{il} / \sum_{m: s(m) = s(l)} \sum_{i \in A}
+N_{im}}{p[l] = sum_i N[i, l] / sum_m sum_i N[i, m]} (\eqn{m} over the lineages of the
+species of \eqn{l}), the mean propensity \eqn{\bar d_s = \sum_l p_l d_l}{mean(d) =
+sum(p[l] d[l])} and its variance \eqn{\sum_l p_l (d_l - \bar d_s)^2}{sum(p[l] (d[l] -
+mean(d))^2)}, with the sums over the lineages of species \eqn{s}.
+
+\strong{Assumptions.} Reproduction is clonal and the propensity is inherited without error;
+the propensity has no cost other than \code{disperser_survival} and does not depend on the
+site, the density or the step; the lineages of a species are identical in everything
+else. The other arguments are not checked here beyond their dimensions and names: their
+admissible ranges are those of the function that receives them, \code{\link[=trophic_control]{trophic_control()}} for
+\code{attack}, \code{handling}, \code{efficiency}, \code{mortality} and \code{interference} (all 0 or more) and
+\code{\link[=mc_dynamics]{mc_dynamics()}} for \code{r} (0 or more) and \code{initial} (0 or more; whole numbers in runs with
+random draws, see Limits).
+
+\strong{Limits.} (i) \code{dispersal_rule = "habitat_selection"} works on expected flows and needs
+\code{trophic} with \code{deterministic = TRUE}. (ii) The lineages are the species of the engine, so
+every output counts lineages: richness, diversity and the columns of the abundances refer
+to lineages, and the abundances of a species are the sum of those of its lineages (use
+\code{summary()}). (iii) In runs with random draws each lineage is a separate population, so
+the frequencies also change by drift among lineages, and a start that is not a whole
+number per lineage is not valid there: give \code{initial} as a multiple of the number of
+lineages. (iv) There is no evolution of other traits: the engines
+(\code{\link[=simulate_metacommunity]{simulate_metacommunity()}}, \code{\link[=mc_dynamics]{mc_dynamics()}}, \code{\link[=simulate_individuals]{simulate_individuals()}} and
+\code{\link[=simulate_evolving_metacommunity]{simulate_evolving_metacommunity()}}) stop when \code{evolution} is given together with
+lineages. This is a design decision: with \code{evolution} each "species" of the engine, here
+each lineage, evolves its own genetic mean, so the lineages of a species would diverge
+in their trait, stop sharing their per capita growth rate and no longer be types of one
+species that differ only in dispersal. The engines recognise the lineages by the
+attribute \code{"dispersal_lineages"} of \code{dispersal}, \code{alpha} and \code{traits}. (v) A tree in
+\code{traits} (from \code{\link[=species_traits]{species_traits()}}) is rebuilt with the lineages of each species as a
+polytomy with branches of length 0 at the tip of the species; the attribute \code{nodes}, if
+any, is dropped, since the nodes are renumbered.
+}
+\section{Conventions}{
+
+\emph{Abundances at the start.} \code{initial} is the total of each species in each site, divided
+equally among its lineages. The Java code of McPeek et al. (2024) gives the starting
+value of the species to each of its lineages instead; to reproduce it, leave \code{initial}
+out and give the engine a matrix of sites x lineages with that value in every column
+(or multiply \code{initial} by the number of lineages).
+
+\emph{Propensities.} The default, \code{seq(0, 1, 0.05)}, is the 21 types of their article.
+
+\emph{Summary.} \code{summary()} weights each lineage by its abundance, so the mean and the
+variance are those among the individuals of the species, and the variance is that of the
+population (divisor \eqn{N}, not \eqn{N - 1}).
+
+\emph{Names.} A lineage is named \verb{<species>_d<propensity>}, with the propensity formatted
+to 10 significant digits (\code{R_d0.05}); propensities that differ by less than that are
+refused, since their names would be the same.
+
+\emph{Order of events and census.} The engine reproduces and then disperses, and returns the
+abundances after dispersal; McPeek et al. (2024) disperse and then regulate, and count
+after regulation. The sequence of events is the same and only the census differs (see
+\code{dispersal_rule} in \code{\link[=mc_dynamics]{mc_dynamics()}}).
+
+\emph{Equal starts with habitat selection.} An emigrant settles only where the per capita
+growth rate is strictly greater. When sites of the same type start with the same
+abundances they stay equal, and the strict comparison between them then depends on the
+rounding of floating-point sums, here as in the code of the authors; start from
+abundances that differ among sites when the result must not depend on it.
+}
+
 \examples{
 # a resource and its consumer in four patches, two of them poor for the resource; each
 # species has three lineages, and dispersers settle only where their fitness is higher
@@ -84,7 +177,8 @@ summary(lin, out, groups = c("rich", "rich", "poor", "poor"))$mean
 \references{
 McPeek, M. A., Resetarits, W. J., Jr, & Holt, R. D. (2024). The evolution of
 passive dispersal versus habitat selection have differing emergent consequences in
-metacommunities. \emph{Philosophical Transactions of the Royal Society B}, 379, 20230126.
+metacommunities. \emph{Philosophical Transactions of the Royal Society B}, 379(1907),
+20230126.
 \doi{10.1098/rstb.2023.0126}
 }
 \seealso{

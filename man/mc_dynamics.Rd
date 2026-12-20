@@ -84,7 +84,9 @@ founder sampling and plasticity. \code{NULL} (the default) keeps the optimum of 
 all its populations, as before. With a niche of several axes, one trait evolves per axis,
 with covariance matrices \eqn{G}{G} and \eqn{E}{E} (see the section Several traits of
 \code{\link[=evolution_control]{evolution_control()}} and \code{\link[=genetic_matrices]{genetic_matrices()}}); a correlation between the axes of the
-niche (\code{\link[=niche_correlation]{niche_correlation()}}) enters growth and selection.}
+niche (\code{\link[=niche_correlation]{niche_correlation()}}) enters growth and selection. It stops with species that are
+lineages from \code{\link[=dispersal_lineages]{dispersal_lineages()}}: each lineage would evolve its own optimum, and the
+lineages of a species must share it.}
 
 \item{disturbance}{Probability that a site is disturbed at each time step, losing all its
 populations unless \code{disturbance_sensitivity} is below 1:

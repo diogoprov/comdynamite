@@ -528,7 +528,8 @@
 #' @param evolution Genetic settings from [evolution_control()]: `genetic_var`, `env_var`,
 #'   `plasticity`, `mutation_var` and `loci` are used (see the sections Inheritance,
 #'   Plasticity and Several traits). `NULL` (the default) is
-#'   `evolution_control(genetic_var = 0)`: no genetic or environmental variance.
+#'   `evolution_control(genetic_var = 0)`: no genetic or environmental variance. It stops
+#'   with lineages from [dispersal_lineages()], which must share the trait of their species.
 #' @param control Settings of the individuals and of their life cycle, from
 #'   [individual_control()].
 #' @param pool_from Optional matrix (sites x species) with the first step at which each species
@@ -719,6 +720,7 @@ simulate_individuals <- function(landscape, traits, initial, dispersal = 0.01, n
                                  env_var_scale = NULL, canalization = NULL,
                                  stage_kernels = NULL) {
   cite_method("simulate_individuals")
+  check_lineages_evolution(evolution, "simulate_individuals", traits, dispersal)
   st <- individuals_inputs(landscape, traits, initial, dispersal, n_steps, record_steps,
                            disturbance, evolution, control, pool_from, env, env_time,
                            omega_scale, env_var_scale, canalization, stage_kernels)
