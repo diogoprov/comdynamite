@@ -1207,6 +1207,23 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    Inf`, `founder = FALSE`); V2 em dois sítios desacoplados (landscape_implicit exige 2); V3 com
    300 passos de burn-in no ótimo inicial. Fase 2 pendente: variância dinâmica, loci, vários
    traços, `immigrant_selection`; habitat_selection com evolução segue recusado.
+2zzs. **E3 de `dormancy_control()`, parte c (fase 2): banco com variância dinâmica, loci,
+   vários traços e `immigrant_selection`, feito em 2026-12-20** (pedido do usuário). Critérios
+   P1–P6 fixados e commitados antes de implementar (d164a18b), em
+   `data-raw/validation_dormancy_evolution_2.R`; implementação por subagente Fable. O banco
+   guarda variância, desequilíbrio, frequências alélicas ou vetor de médias; a junção é a média
+   ponderada, como no fluxo gênico (sem termo entre médias); em "two_class" o banco conta como
+   residente (fração q N / (N + D)). Todos passam: P1 idêntico com g = 1 nas 7 variantes; P2
+   1e-13; P3 0 exato; P4 loci, junção exata e memória genética (mediana 22 passos sem banco, 53
+   com banco, 20 de 20 réplicas); P5 refundação e classes. Desvios declarados no script e
+   aceitos pelo usuário em 2026-12-20: P2 rodou em dois desenhos (Ne enorme, sem drift da média;
+   Ne = 1 com os mesmos desvios na recursão), porque Ne finito sempre deriva a média; P3 rodou
+   com transições aleatórias e recursão condicionada aos N e D do motor, porque o modo
+   determinístico (`trophic_control()`) recusa vários traços, teste mais fraco que o
+   pré-registrado. Com isso o E3 fica cumprido: restam recusas por desenho (loteria, `env_cue`
+   em `mc_dynamics()`) e limitações de outras funções (habitat_selection com evolução;
+   `trophic_control()` com vários traços, loci, `immigrant_selection`, `variance_selection`).
+   Faltam E4 (Wisnoski: W4 e W5) e E6.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.
@@ -2789,6 +2806,30 @@ Objetivo: API estável e pacote no CRAN.
       pcps-sim (ver abaixo).
 
 **Concluído quando:** o pacote estiver aceito no CRAN.
+
+**Levantamento de 2026-12-20 (pedido do usuário): o que falta para a 1.0.0 e o CRAN.**
+Situação: versão 0.18.0.9000, 151 funções exportadas, nenhuma issue aberta, R CMD check limpo
+nas cinco plataformas do CI (passo de check de cerca de 15 minutos no GitHub Actions, com
+testes e vignettes). Pré-requisitos da linha "v1.0.0 (CRAN)" acima: bloco A fechado (0.10.0);
+blocos I, K e L fechados; ainda abertos o bloco J (artigo-vitrine, combinado antes da 1.0.0) e
+a Fase 4 do bloco B (só `data-raw`, não muda a API, pode ir depois). O que falta, por ordem:
+(a) as cinco funções experimentais: `dormancy_control()` (E3 fase 2 em andamento em 2026-12-20;
+depois E4, replicação de Wisnoski & Shoemaker com W4 explicado e W5 trocado, e E6),
+`trophic_control()`, `trophic_levels()`/`trophic_stats()`, `adaptive_dynamics()` e
+`dispersal_lineages()`, ainda sem avaliação. Decisão: na 1.0.0, ou cada uma sai do rótulo, ou
+continua exportada como experimental, com o rótulo e o aviso de que a API pode mudar (o CRAN
+aceita); a segunda opção não bloqueia o CRAN. (b) Decidir o nome final de
+`simulate_evolving_metacommunity()` (recomendado manter) e congelar a API: as renomeações com
+`.Deprecated()` saem na 1.0.0, como prometido em CONTRIBUTING. (c) DESCRIPTION: tirar `Remotes`;
+`treeshapesim` e `cmdstanr` não estão no CRAN e ficam em `Suggests` com
+`Additional_repositories` (r-universe), usados só com `requireNamespace()`; conferir que testes,
+exemplos e vignettes passam sem eles (`_R_CHECK_FORCE_SUGGESTS_=false`). (d) Tempo: o CRAN pede
+check de cerca de 10 minutos; medir testes, exemplos e as três vignettes do pacote, e mover o que
+for lento para `skip_on_cran()` ou para os artigos (hoje só um `skip_on_cran()`). (e)
+`cran-comments.md`, `R CMD check --as-cran` local, `rhub` e `win-builder`. (f) Bloco J. (g)
+Submissão e tag `v1.0.0`. Estimativa: (b) a (e) e (g) são cerca de uma semana de trabalho; (a)
+depende de quantas funções saem do rótulo (cada uma é uma rodada de critérios, como a da
+`dormancy_control()`); (f) é um artigo longo.
 
 ## Pendências e decisões
 

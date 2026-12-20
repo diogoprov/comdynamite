@@ -54,14 +54,33 @@
 #' active (\eqn{N}, mean \eqn{\bar z}{z}) and dormant (\eqn{D}) individuals pool, with mean
 #' \deqn{\bar z_p = \frac{N \bar z + D \bar z_b}{N + D},}{zp = (N z + D zb) / (N + D),}
 #' and the individuals that become active and those that stay dormant both take
-#' \eqn{\bar z_p}{zp}. Only the active individuals are then selected, drift and receive gene
-#' flow, as without a bank; the dormant ones keep \eqn{\bar z_p}{zp} until the next step. A
-#' population that loses its active individuals while its bank persists is founded again by
-#' germination with the mean of its bank, not with that of the regional pool. The means of the
-#' banks are returned in `evolution` as `bank_genetic` (sites x species, `NA` where the bank is
-#' empty) and, with `record_steps`, `bank_history`. For now this works with one evolving trait
-#' with a fixed genetic variance (`genetic_var`): `mutation_var`, `loci`, several traits and
-#' `immigrant_selection` stop with a message.
+#' \eqn{\bar z_p}{zp}. Only the active individuals are then selected, drift, mutate and
+#' receive gene flow, as without a bank; the dormant ones keep \eqn{\bar z_p}{zp} until the
+#' next step. A population that loses its active individuals while its bank persists is
+#' founded again by germination with the mean of its bank, not with that of the regional
+#' pool.
+#'
+#' The same rule holds for the rest of the genetic state, with every option of
+#' [evolution_control()]. With a genetic variance that changes (`mutation_var`, with or
+#' without `variance_selection`), the bank carries its own variance, and the pooled variance
+#' is \eqn{(N G + D G_b) / (N + D)}{(N G + D Gb) / (N + D)}; with
+#' `variance_selection = "sexual"`, the same for the linkage disequilibrium. With `loci`, the
+#' bank carries its own allele frequencies, each locus pools as
+#' \eqn{(N p + D p_b) / (N + D)}{(N p + D pb) / (N + D)}, and the mean and the variance of
+#' both parts follow from the frequencies. With several traits, the vector of means pools
+#' trait by trait. A population founded again from its bank takes the variance, the
+#' frequencies or the vector of means of the bank. With `immigrant_selection = TRUE`,
+#' immigrants are selected before they join the active individuals, as without a bank, and
+#' the bank is not affected; with `"two_class"`, the bank counts as residents, so that the
+#' share of immigrants after pooling is \eqn{q N / (N + D)}{q N / (N + D)}, with \eqn{q} their
+#' share among the active individuals, and the mean of the immigrant class does not change.
+#'
+#' The state of the banks is returned in `evolution`, `NA` where the bank is empty: the means
+#' as `bank_genetic` (sites x species, or sites x species x traits with several traits) and,
+#' with `record_steps`, `bank_history`; the variances as `bank_genetic_variance` (with
+#' `mutation_var` or `loci`); the linkage disequilibrium as `bank_linkage_disequilibrium`
+#' (`variance_selection = "sexual"`); and the allele frequencies as `bank_allele_frequency`
+#' (sites x species x loci).
 #'
 #' With `germination = 1` for every species the bank stays empty and results are the same as
 #' without `dormancy`, for the same seed. With `deterministic = TRUE` in `trophic`, the
@@ -90,14 +109,24 @@
 #' (`data-raw/validation_dormancy_storage_effect.R`).
 #'
 #' With `evolution`, the split between active and dormant individuals adds no drift: both
-#' parts take the pooled mean exactly, although each is a sample of the pooled population, so
-#' that with few individuals the means of the two parts differ less here than they would by
-#' sampling. Drift acts on the active individuals after reproduction, as without a bank. The
-#' genetic variance is the same in the bank and among the active individuals, and seeds from
-#' the regional pool mix with the active individuals before they pool with the bank. The
-#' means of the active individuals and of the bank follow a recursion written apart from the
-#' engine, and the response to an abrupt change of the optimum is slower with a bank and with
-#' lower germination (`data-raw/validation_dormancy_evolution.R`).
+#' parts take the pooled state exactly, although each is a sample of the pooled population, so
+#' that with few individuals the two parts differ less here than they would by sampling. Drift
+#' acts on the active individuals after reproduction, as without a bank. Seeds from the
+#' regional pool mix with the active individuals before they pool with the bank. The pooled
+#' state follows the rule by which the engine mixes residents and immigrants in gene flow,
+#' with the bank in the place of the immigrants: the pooled variance is the mean of the
+#' variances of the two parts, without a term for the difference between their means (see
+#' `mutation_var` in [evolution_control()]), so that a bank that lags behind the active
+#' individuals does not raise the variance when it germinates; with a fixed `genetic_var`
+#' the variance is the same in both parts. The means of the active individuals and of the
+#' bank follow a recursion written apart from the engine, and the response to an abrupt
+#' change of the optimum is slower with a bank and with lower germination
+#' (`data-raw/validation_dormancy_evolution.R`); so do the variances, the linkage
+#' disequilibrium and the vectors of means of several traits, and with loci the same slower
+#' response is found (`data-raw/validation_dormancy_evolution_2.R`). `trophic` does not yet
+#' work with several traits, `loci`, `immigrant_selection` or `variance_selection` in
+#' `evolution`, with or without a bank (see [trophic_control()]), and habitat selection does
+#' not yet work with `evolution`.
 #'
 #' @param germination Probability that an individual is active in a step, greater than 0 and
 #'   up to 1: one value or one per species (named, or in the order of the species).
@@ -213,8 +242,12 @@ mc_setup_dormancy <- function(st) {
     dorm <- NULL
     bank <- NULL
     bank_history <- NULL
+    # the genetic state of the banks with `evolution`, filled in by mc_setup_bank_traits()
     bank_z <- NULL
     bank_z_history <- NULL
+    bank_vg <- NULL
+    bank_vd <- NULL
+    bank_lp <- NULL
     if (!is.null(dormancy)) {
       if (!inherits(dormancy, "dormancy_control")) {
         stop("`dormancy` must come from `dormancy_control()`", call. = FALSE)
@@ -225,7 +258,6 @@ mc_setup_dormancy <- function(st) {
              "would free the microsites of adults, and the lottery already stores through ",
              "the adults that survive (`mortality` below 1)", call. = FALSE)
       }
-      if (!is.null(evolution)) mc_check_dormancy_evolution(check_evolution(evolution))
       per_species <- function(x, name) {
         if (length(x) == 1) return(rep(x, k_all))
         if (length(x) != k_all) {
@@ -264,30 +296,32 @@ mc_setup_dormancy <- function(st) {
       }
       bank <- matrix(0, m, k_all)
       if (!is.null(history)) bank_history <- array(0, dim(history), dimnames(history))
-      if (!is.null(evolution)) {
-        # with evolution, the genetic mean of the optimum in the bank of every population
-        # (sites x all species, as `z`); NA where the bank is empty
-        bank_z <- matrix(NA_real_, m, k_all)
-        if (!is.null(history)) bank_z_history <- array(NA_real_, dim(history), dimnames(history))
-      }
     }
   }), st)
   invisible(st)
 }
 
-#' stops when the settings of `evolution` are outside what the bank follows (phase 1: one
-#' trait with a fixed genetic variance), naming the option
+#' prepares, in the frame `st`, the genetic state of the bank of every population with
+#' `evolution`, in the shapes of the state of the active individuals and NA where the bank is
+#' empty: the genetic means `bank_z` (sites x all species, or sites x species x traits with
+#' several traits) and their history, the genetic variances `bank_vg` when they change
+#' (`mutation_var` or `loci`), the linkage disequilibria `bank_vd` (variance_selection =
+#' "sexual") and the allele frequencies `bank_lp` (`loci`); called after mc_setup_evolution(),
+#' which gives `ev`
 #' @noRd
-mc_check_dormancy_evolution <- function(evolution) {
-  outside <- c(if (!is.null(evolution$mutation_var)) "`mutation_var`",
-               if (!is.null(evolution$loci)) "`loci`",
-               if (evolution_is_mv(evolution)) "several traits",
-               if (!isFALSE(evolution$immigrant_selection)) "`immigrant_selection`")
-  if (length(outside)) {
-    stop("`dormancy` with `evolution` does not yet work with ", outside[1],
-         ": the bank follows one trait with a fixed `genetic_var`", call. = FALSE)
-  }
-  invisible(evolution)
+mc_setup_bank_traits <- function(st) {
+  eval(quote({
+    if (!is.null(dorm) && !is.null(ev)) {
+      bank_z <- array(NA_real_, dim(z))
+      if (!is.null(z_history)) {
+        bank_z_history <- array(NA_real_, dim(z_history), dimnames(z_history))
+      }
+      if (isTRUE(ev$dyn)) bank_vg <- matrix(NA_real_, m, k_all)
+      if (isTRUE(ev$sexual)) bank_vd <- matrix(NA_real_, m, k_all)
+      if (isTRUE(ev$loci_on)) bank_lp <- array(NA_real_, dim(lp))
+    }
+  }), st)
+  invisible(st)
 }
 
 #' germination probabilities of this step (sites x alive species), from the settings `dorm`,
@@ -331,10 +365,9 @@ mc_step_dormancy <- function(st) {
         # everyone is active and the bank is empty: no draws, so that results are those
         # without a bank
       } else {
-        # the genetic means pool before the split, while `n` and `bank` are those of the
+        # the genetic state pools before the split, while `n` and `bank` are those of the
         # end of the last step (and the seeds of this one)
-        if (!is.null(bank_z)) zp <- dormancy_pooled_mean(n, z[, alive, drop = FALSE], bank,
-                                                         bank_z[, alive, drop = FALSE])
+        if (!is.null(bank_z)) mc_bank_pool(environment())
         if (isTRUE(troph$deterministic)) {
           n <- g * tot
           bank <- s * (tot - n)
@@ -342,22 +375,138 @@ mc_step_dormancy <- function(st) {
           n <- matrix(stats::rbinom(m * k, tot, g), m, k)
           bank <- matrix(stats::rbinom(m * k, tot - n, s), m, k)
         }
-        if (!is.null(bank_z)) {
-          # both parts take the pooled mean, without drift from the split; a population
-          # with a bank and no active individuals is so founded again with the mean of its
-          # bank, not with that of the regional pool
-          z[, alive] <- ifelse(n > 0, zp, NA_real_)
-          bank_z[, alive] <- ifelse(bank > 0, zp, NA_real_)
-        }
+        # both parts take the pooled state, without drift from the split; a population
+        # with a bank and no active individuals is so founded again with the state of its
+        # bank, not with that of the regional pool
+        if (!is.null(bank_z)) mc_bank_split(environment())
       }
     }
   }), st)
   invisible(st)
 }
 
+#' the alive species of a state array: the columns `alive` of a matrix of sites x species or
+#' of an array of sites x species x traits (or loci)
+#' @noRd
+alive_columns <- function(x, alive) {
+  if (length(dim(x)) == 3) x[, alive, , drop = FALSE] else x[, alive, drop = FALSE]
+}
+
+#' the genetic state of the active and dormant individuals of each population pooled before
+#' the split, in the state `st`: `bank_pooled` holds, for the alive species, the pooled
+#' genetic means (`z`, one trait or several), genetic variances (`vg`, with `mutation_var`)
+#' and linkage disequilibria (`vd`, sexual) or, with `loci`, the pooled allele frequencies
+#' (`lp`), from which mean and variance follow. Each is the mean of the two parts weighted by
+#' their numbers, the rule of gene flow with the bank in the place of the immigrants: the
+#' pooled variance has no term for the difference between the means of the parts, as in
+#' mc_flow_merge(). With immigrant_selection = "two_class" the bank counts as residents, so
+#' the share of immigrants `imm_share` falls to q N / (N + D) and their mean stays
+#' @noRd
+mc_bank_pool <- function(st) {
+  ev <- st$ev
+  alive <- st$alive
+  pool <- function(x, xb) {
+    dormancy_pooled_mean(st$n, alive_columns(x, alive), st$bank, alive_columns(xb, alive))
+  }
+  st$bank_pooled <- if (isTRUE(ev$loci_on)) list(lp = pool(st$lp, st$bank_lp)) else
+    list(z = pool(st$z, st$bank_z), vg = if (isTRUE(ev$dyn)) pool(st$vg, st$bank_vg),
+         vd = if (isTRUE(ev$sexual)) pool(st$vd, st$bank_vd))
+  if (isTRUE(ev$two_class)) {
+    # the weights of the pooled mean: a part without a mean does not count
+    cells <- seq_len(st$m * st$k)
+    wa <- st$n * !is.na(alive_columns(st$z, alive)[cells])
+    wb <- st$bank * !is.na(alive_columns(st$bank_z, alive)[cells])
+    st$imm_share[, alive] <- st$imm_share[, alive, drop = FALSE] *
+      ifelse(wb > 0, wa / (wa + wb), 1)
+  }
+  invisible(st)
+}
+
+#' after the split, the active (`n` > 0) and the dormant (`bank` > 0) individuals of each
+#' population both take the pooled state of mc_bank_pool(), in the state `st`; a part that is
+#' empty has none (NA)
+#' @noRd
+mc_bank_split <- function(st) {
+  ev <- st$ev
+  alive <- st$alive
+  pooled <- st$bank_pooled
+  # the pooled state `x` where a part is present (`keep`, sites x species), NA elsewhere
+  part <- function(x, keep) {
+    x[rep(!keep, length(x) / length(keep))] <- NA_real_
+    x
+  }
+  act <- st$n > 0
+  dor <- st$bank > 0
+  if (isTRUE(ev$loci_on)) {
+    la <- part(pooled$lp, act)
+    lb <- part(pooled$lp, dor)
+    st$lp[, alive, ] <- la
+    st$bank_lp[, alive, ] <- lb
+    st$z[, alive] <- loci_mean(la, ev$loci)
+    st$vg[, alive] <- loci_variance(la, ev$loci)
+    st$bank_z[, alive] <- loci_mean(lb, ev$loci)
+    st$bank_vg[, alive] <- loci_variance(lb, ev$loci)
+  } else if (isTRUE(ev$mv)) {
+    st$z[, alive, ] <- part(pooled$z, act)
+    st$bank_z[, alive, ] <- part(pooled$z, dor)
+  } else {
+    st$z[, alive] <- part(pooled$z, act)
+    st$bank_z[, alive] <- part(pooled$z, dor)
+    if (isTRUE(ev$dyn)) {
+      st$vg[, alive] <- part(pooled$vg, act)
+      st$bank_vg[, alive] <- part(pooled$vg, dor)
+    }
+    if (isTRUE(ev$sexual)) {
+      st$vd[, alive] <- part(pooled$vd, act)
+      st$bank_vd[, alive] <- part(pooled$vd, dor)
+    }
+  }
+  invisible(st)
+}
+
+#' the genetic state of a bank goes with it: NA in every array of the state `st` that holds
+#' the state of the banks, where the bank of the alive species is empty
+#' @noRd
+mc_bank_lost <- function(st) {
+  alive <- st$alive
+  empty <- st$bank == 0
+  for (name in c("bank_z", "bank_vg", "bank_vd", "bank_lp")) {
+    x <- st[[name]]
+    if (is.null(x)) next
+    sub <- alive_columns(x, alive)
+    sub[rep(empty, length(sub) / length(empty))] <- NA_real_
+    if (length(dim(x)) == 3) x[, alive, ] <- sub else x[, alive] <- sub
+    st[[name]] <- x
+  }
+  invisible(st)
+}
+
+#' adds to the output `out` of the state `st` the genetic state of the banks, with the names
+#' of the state of the active individuals after `bank_`
+#' @noRd
+mc_finish_bank_traits <- function(st) {
+  ev <- st$ev
+  out <- st$out
+  named <- function(x) {
+    dimnames(x) <- c(st$labels, if (length(dim(x)) == 3) list(ev$axes))
+    x
+  }
+  out$evolution$bank_genetic <- named(st$bank_z)
+  out$evolution$bank_history <- st$bank_z_history
+  if (!is.null(st$bank_vg)) out$evolution$bank_genetic_variance <- named(st$bank_vg)
+  if (!is.null(st$bank_vd)) out$evolution$bank_linkage_disequilibrium <- named(st$bank_vd)
+  if (!is.null(st$bank_lp)) {
+    out$evolution$bank_allele_frequency <- loci_output(st$bank_lp, out$bank == 0, st$sites,
+                                                       st$species)
+  }
+  st$out <- out
+  invisible(st)
+}
+
 #' the genetic mean of the active (`n`, mean `z`) and dormant (`bank`, mean `zb`) individuals
 #' of each population pooled, weighted by their numbers: that of one part alone where the
-#' other is empty or has no mean, and NA where both are
+#' other is empty or has no mean, and NA where both are; `z` and `zb` may also be arrays of
+#' sites x species x traits (or loci), or hold another quantity that pools in the same way
 #' @noRd
 dormancy_pooled_mean <- function(n, z, bank, zb) {
   wa <- ifelse(is.na(z), 0, n)

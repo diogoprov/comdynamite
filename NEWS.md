@@ -1,5 +1,29 @@
 # comdynamite (development version)
 
+- `dormancy_control()` now works with every option of `evolution_control()` (experimental,
+  phase 2): the bank of each population also carries its own genetic variance with
+  `mutation_var` (and its linkage disequilibrium with `variance_selection = "sexual"`), its
+  allele frequencies with `loci` and its vector of means with several traits. At the start of
+  each step these pool with those of the active individuals, weighted by their numbers, by the
+  rule of gene flow with the bank in the place of the immigrants (the pooled variance has no
+  term for the difference between the means of the two parts), and a population founded again
+  from its bank takes the state of the bank. With `immigrant_selection = TRUE` the bank is not
+  affected, and with `"two_class"` it counts as residents, so that the share of immigrants
+  after pooling is q N / (N + D). `evolution` returns, besides `bank_genetic` and
+  `bank_history` (with the traits as a third dimension when there are several),
+  `bank_genetic_variance`, `bank_linkage_disequilibrium` and `bank_allele_frequency`. The
+  refusals of phase 1 are gone; the lottery stays refused by design. With `germination = 1`
+  the results are identical to those without a bank for each option; means, variances and
+  linkage disequilibrium match recursions written apart within 1e-10, and with 20 loci the
+  lag of the pooled mean after an abrupt change of the optimum halved in a median of 22 steps
+  without a bank and 53 with germination 0.3, in 20 runs
+  (`data-raw/validation_dormancy_evolution_2.R`,
+  which records two departures from the designs fixed beforehand: the deterministic
+  transitions are not available with several traits, so that recursion takes the numbers of
+  individuals from the run, and the mean drifts whenever the effective size is finite, so the
+  recursion of the variance was run without drift and with the deviates of the engine).
+  Evolution without a bank is unchanged.
+
 - `dormancy_control()` now works with `evolution_control()` (experimental, phase 1): the bank
   of each population carries its own genetic mean of the optimum, a genetic memory that slows
   the response to selection (Templeton & Levin 1979; Hairston & De Stasio 1988). At the start
