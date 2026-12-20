@@ -873,11 +873,16 @@ sem terminar) para refinar um teste que não será o principal.
     pontas), e não sobre o pool podado, porque o pool cobre Hyloidea e Microhylidae. Script em
     `data-raw/benicio2021_clads.jl`. O PANDA.jl 0.0.8 limita o RCall a 0.13, que falha com R
     4.6; roda num ambiente com cópia local do PANDA e limite do RCall relaxado para 0.14, sem
-    mudar código. Piloto: ~6,9 s por iteração (3 cadeias). Pendente: (i) a fração amostral `f`
-    precisa do número de anuros descritos de uma fonte verificada [CONFIRMAR]; (ii) custo: com
-    ~3000–5000 iterações até o critério de Gelman, ~6–10 h só na melhor árvore, inviável nas
-    100 de bootstrap. Falta também o script R que leva as taxas aos ramos do pool (mesmo
-    método do BAMM).
+    mudar código. Piloto: ~6,9 s por iteração (3 cadeias), o que torna inviável rodar nas 100
+    árvores de bootstrap; só a melhor árvore. Fração amostral f = 5326/8085 = 0,659 (8085
+    espécies de Anura no AmphibiaWeb, consultado em 20/12/2026; o Amphibian Species of the
+    World 6.2 dá 8075 na mesma data), única para a árvore toda. Agendado para a madrugada de
+    27 para 28/12/2026 (LaunchAgent `com.comdynamite.clads`, 00:05, uma vez só, com
+    `caffeinate`; ambiente em `~/.julia/environments/clads-r46`): checagem de Gelman a cada
+    500 iterações, alvo 1,05, teto de 5000 (~10 h). Em seguida, `data-raw/benicio2021_clads.R`
+    leva a taxa MAP de cada ramo aos ramos do pool pelo mesmo método do BAMM (198/222 espécies
+    do regional estão no Portik; as 24 enxertadas herdam do ramo pai). Log em
+    `data-raw/benicio2021_clads.log`.
 - **E3. Ajuste base:** `damocles_fit(shared = TRUE)` com γ e μ constantes, pools de 248 e
   112, e `sympatry` livre e fixa em 0.
 - **E4. Regimes e covariáveis:**
