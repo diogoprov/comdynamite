@@ -1,6 +1,7 @@
 # comdynamite: estado e próximos passos
 
-Atualizado em 2026-12-20. Versão atual: 0.19.0 (tag `v0.19.0`), após a 0.18.0 (tag `v0.18.0`,
+Atualizado em 2026-12-20. Versão atual: 0.19.0 (tag `v0.19.0`, release, DOI
+`10.5281/zenodo.25438534`), após a 0.18.0 (tag `v0.18.0`,
 release, DOI `10.5281/zenodo.25108602`), a 0.17.0 (tag
 `v0.17.0`, release, DOI `10.5281/zenodo.24958608`), a 0.16.0 (tag
 `v0.16.0`, release, DOI `10.5281/zenodo.24947836`), a 0.15.0 (tag
@@ -9,7 +10,7 @@ release, DOI `10.5281/zenodo.24691747`), a 0.13.0 (tag `v0.13.0`, release, DOI
 `10.5281/zenodo.24668892`), a 0.12.0 (tag `v0.12.0`, release, DOI `10.5281/zenodo.24588970`),
 a 0.11.0 (tag `v0.11.0`, release, DOI `10.5281/zenodo.24446713`), a 0.10.0 (tag `v0.10.0`,
 release, DOI `10.5281/zenodo.24423302`) e a 0.9.0 (DOI `10.5281/zenodo.24341231`; DOI de
-conceito `10.5281/zenodo.23993533`). Em desenvolvimento: 0.19.0.
+conceito `10.5281/zenodo.23993533`). Em desenvolvimento: 0.19.0.9000.
 Tags: `v0.1.0`, `v0.2.0`, `v0.5.0`, `v0.5.1`, `v0.5.2`, `v0.6.0` a `v0.6.3`, `v0.7.0`, `v0.8.0`,
 `v0.9.0`, `v0.10.0`, `v0.11.0`, `v0.12.0`, `v0.13.0`, `v0.14.0`, `v0.15.0`, `v0.16.0`, `v0.17.0`, `v0.18.0` e `v0.19.0`.
 O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
@@ -37,8 +38,8 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    loci ficarem caros, por exemplo com populações muito grandes.
    Fechados desde o levantamento anterior: o excesso da covariância realizada (2zt) e a opção
    de duas classes para os imigrantes (2zu).
-0. **0.19.0 em 2026-12-20** (tag `v0.19.0`; release no GitHub em 2026-12-20, DOI a
-   registrar): o caminho de `dormancy_control()` pelos critérios do artigo de funções
+0. **0.19.0 em 2026-12-20** (tag `v0.19.0`; release no GitHub em 2026-12-20, DOI
+   `10.5281/zenodo.25438534`): o caminho de `dormancy_control()` pelos critérios do artigo de funções
    experimentais (2zzm a 2zzt, PRs #285 a #297): os critérios E1 a E6, `env_cue` e
    `germination_min`, a validação do storage effect e `storage_effect()`, as Conventions (E5),
    seleção de hábitat com banco (E3a), evolução com banco nas fases 1 e 2 (E3b e E3c) e a rodada
