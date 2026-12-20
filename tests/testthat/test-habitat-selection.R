@@ -296,7 +296,8 @@ test_that("dispersal_lineages() expands the inputs of the engine", {
   expect_s3_class(lin, "dispersal_lineages")
   expect_identical(lin$species, c("R_d0", "R_d1", "N_d0", "N_d1"))
   expect_identical(lin$lineages$propensity, c(0, 1, 0, 1))
-  expect_identical(unname(lin$dispersal), c(0, 1, 0, 1))
+  expect_identical(as.vector(lin$dispersal), c(0, 1, 0, 1))
+  expect_identical(names(lin$dispersal), lin$species)
   expect_identical(lin$alpha["R_d0", ], c(R_d0 = 0.2, R_d1 = 0.2, N_d0 = 0, N_d1 = 0))
   expect_identical(dim(lin$attack), c(4L, 4L, 2L))
   expect_identical(lin$attack["N_d1", "R_d0", ], c(0.5, 1))
@@ -333,6 +334,87 @@ test_that("dispersal_lineages() checks its arguments", {
   expect_error(dispersal_lineages(mod$sp, 0.1, r = matrix(1, 2, 3)), "`r`")
   expect_error(dispersal_lineages(mod$sp, 0.1, initial = 1:2), "`initial`")
   expect_error(dispersal_lineages(mod$sp, 0.1, traits = data.frame(x = 1:3)), "`traits`")
+  # propensities that the names of the lineages cannot tell apart
+  expect_error(dispersal_lineages("a", c(0.1, 0.1 + 1e-12)), "same name \\(a_d0.1\\)")
+  # row names of `traits`: all the species or none
+  expect_error(dispersal_lineages(mod$sp, 0.1,
+                                  traits = data.frame(x = 1:2, row.names = c("R", "other"))),
+               "row names of `traits`")
+  # competition coefficients
+  expect_error(dispersal_lineages(mod$sp, 0.1, alpha = matrix(c(0.2, NA, 0, 0), 2)), "`alpha`")
+  expect_error(dispersal_lineages(mod$sp, 0.1, alpha = matrix(c(0.2, -1, 0, 0), 2)), "`alpha`")
+  expect_error(dispersal_lineages(mod$sp, 0.1, alpha = -1), "`alpha`")
+  expect_error(dispersal_lineages(mod$sp, 0.1, alpha = "a"), "`alpha`")
+})
+
+test_that("the engines refuse evolution with lineages", {
+  set.seed(1)
+  tree <- ape::rcoal(3)
+  tr <- species_traits(tree)
+  lin <- dispersal_lineages(rownames(tr), c(0, 0.2), traits = tr,
+                            alpha = competition_matrix(tree, "phylo"))
+  expect_true(attr(lin$traits, "dispersal_lineages"))
+  expect_true(attr(lin$alpha, "dispersal_lineages"))
+  expect_true(attr(lin$dispersal, "dispersal_lineages"))
+  ls <- landscape_implicit(4)
+  evo <- evolution_control(0.01)
+  msg <- "`evolution` cannot be used with lineages"
+  # each carrier of the mark is enough
+  expect_error(simulate_metacommunity(ls, lin$traits, unname(lin$alpha), dispersal = 0.1,
+                                      n_steps = 5, evolution = evo), msg)
+  expect_error(simulate_metacommunity(ls, list(a = lin$traits), unname(lin$alpha),
+                                      dispersal = 0.1, n_steps = 5, evolution = evo,
+                                      env = data.frame(a = ls$env)), msg)
+  plain <- as.data.frame(unclass(lin$traits)[1:3], row.names = lin$species)
+  expect_error(simulate_metacommunity(ls, plain, lin$alpha, dispersal = 0.1, n_steps = 5,
+                                      evolution = evo), msg)
+  expect_error(simulate_metacommunity(ls, plain, unname(lin$alpha), dispersal = lin$dispersal,
+                                      n_steps = 5, evolution = evo), msg)
+  r <- matrix(2, 4, 6)
+  evo$traits <- plain
+  evo$env <- ls$env
+  expect_error(mc_dynamics(r, lin$alpha, dispersal = 0.1, n_steps = 5, evolution = evo),
+               "mc_dynamics\\(\\): `evolution` cannot")
+  expect_error(mc_dynamics(r, unname(lin$alpha), dispersal = lin$dispersal, n_steps = 5,
+                           evolution = evo), msg)
+  start <- matrix(5, 4, 6, dimnames = list(NULL, lin$species))
+  expect_error(simulate_individuals(ls, lin$traits, start, n_steps = 5, evolution = evo), msg)
+  spec <- speciation_control("point", rate = 0.01)
+  expect_error(simulate_evolving_metacommunity(ls, lin$traits, spec, evolution = evo,
+                                               n_steps = 5), msg)
+  # without evolution the lineages run, and the output counts them as species
+  sim <- simulate_metacommunity(ls, lin$traits, lin$alpha, dispersal = lin$dispersal,
+                                n_steps = 5, initial = start)
+  expect_identical(colnames(sim$abundance), lin$species)
+  expect_identical(sort(sim$tree$tip.label), sort(lin$species))
+})
+
+test_that("the tree of the traits is rebuilt for the lineages", {
+  set.seed(2)
+  tree <- ape::rcoal(3)
+  tr <- species_traits(tree, nodes = TRUE)
+  sp <- rownames(tr)
+  lin <- dispersal_lineages(sp, stats::setNames(list(c(0, 0.5, 1), 0.2, c(0, 1)), sp),
+                            traits = tr)
+  new <- attr(lin$traits, "tree")
+  expect_s3_class(new, "phylo")
+  expect_setequal(new$tip.label, lin$species)
+  expect_null(attr(lin$traits, "nodes"))
+  # lineages of a species are at distance 0, and those of two species at that of the species
+  d <- ape::cophenetic.phylo(new)[lin$species, lin$species]
+  expect_equal(unname(d), unname(ape::cophenetic.phylo(tree)[lin$lineages$species,
+                                                             lin$lineages$species]))
+  # a tree without branch lengths keeps none
+  bare <- tr
+  attr(bare, "tree")$edge.length <- NULL
+  topo <- attr(dispersal_lineages(sp, c(0, 1), traits = bare)$traits, "tree")
+  expect_null(topo$edge.length)
+  expect_identical(ape::Ntip(topo), 6L)
+  # a tree that is not that of the species is dropped, as is the absence of one
+  other <- tr
+  attr(other, "tree") <- ape::rcoal(4)
+  expect_null(attr(dispersal_lineages(sp, c(0, 1), traits = other)$traits, "tree"))
+  expect_null(attr(dispersal_lineages(sp, 0.5, traits = data.frame(x = 1:3))$traits, "tree"))
 })
 
 test_that("summary() gives the frequencies of the propensities", {
