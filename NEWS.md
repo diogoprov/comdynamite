@@ -30,6 +30,17 @@
   strategies of Guariento et al. (2026); both are registered in the technical appendix of the
   replication article.
 
+- `trophic_levels()` and `trophic_stats()` (experimental) meet criteria E1 to E5 of the article
+  on experimental functions. `trophic_levels()` now refuses attack rates given directly that
+  are negative or not finite, that have a positive diagonal (as `trophic_control()` does) or
+  that repeat a species name. `trophic_stats()` takes `mc_data` objects, checks `levels` (a
+  numeric or character vector with unique species names) and every step of the abundances,
+  stops when no species has a level, and refuses with a reason the result of
+  `food_web_dynamics()` and the list of `mc_dynamics()`. The help pages give the equation of
+  the levels and sections on conventions and limits, and the levels are tested against the
+  shortest paths of igraph (now in Suggests) on random food webs. Both stay experimental
+  until their interface has been stable for one minor release (E6).
+
 - `Remotes` is gone from DESCRIPTION, as CRAN requires: `treeshapesim` and `cmdstanr` stay in
   `Suggests` and install from r-universe through `Additional_repositories`. Every example and
   test that uses `treeshapesim` now runs only when it is installed, so the package checks

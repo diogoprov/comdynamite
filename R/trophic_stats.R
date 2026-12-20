@@ -8,13 +8,50 @@
 #' consumer that reaches no basal species through its prey, for example one of two consumers
 #' that eat only each other, gets `NA`.
 #'
-#' The shortest chain gives whole levels, which can group species for [trophic_stats()]. With
-#' omnivory, other definitions place a consumer between levels (for example, one plus the
-#' mean level of its prey); give such levels directly to [trophic_stats()] if needed.
+#' With \eqn{a_{ij}} the rate at which consumer \eqn{i} attacks prey \eqn{j}, the level of
+#' species \eqn{i} is
+#' \deqn{TL_i = 1 \quad \textrm{if } a_{ij} = 0 \textrm{ for every } j, \qquad
+#'   TL_i = 1 + \min_{j:\, a_{ij} > 0} TL_j \quad \textrm{otherwise,}}
+#' solved from the basal species upwards. The result is the same as one plus the shortest
+#' path, in links, from the species to any basal species in the directed graph with one edge
+#' from each consumer to each of its prey.
 #'
-#' @param x A `trophic_control` object, an `mc_sim` object simulated with `trophic`, or a matrix
-#'   (or array) of attack rates with consumers on rows and prey on columns, named by species.
-#' @return An integer vector of levels, named by species.
+#' @section Conventions:
+#' Trophic level has competing definitions, which agree in a food chain and differ with
+#' omnivory (Williams & Martinez 2004): the shortest chain to a basal species, used here; the
+#' prey-averaged level, one plus the mean level of the prey; and the short-weighted level, the
+#' mean of the two. The shortest chain is the choice of the package because it gives whole
+#' levels, which can group species for [trophic_stats()], and needs no diet proportions. For
+#' fractional levels, compute them elsewhere and give them to `levels` of [trophic_stats()].
+#' The other conventions follow from this choice:
+#' * links are binary and unweighted: a link exists when its attack rate is above 0, whatever
+#'   its size, and handling times, efficiencies and abundances are not used;
+#' * cannibalism is refused: the diagonal of the attack rates must be 0, as in
+#'   [trophic_control()];
+#' * a species that neither eats nor is eaten counts as basal (level 1);
+#' * the levels describe the links that are possible, not those realised: an extinct prey
+#'   still counts for the level of its consumers.
+#'
+#' @section Limits:
+#' * With `trait_attack` in [trophic_control()], the levels come from the base rates in
+#'   `attack` alone. The functions of `trait_attack` scale these rates and can bring a rate to
+#'   0 as a trait evolves, but they cannot create a link whose base rate is 0, so the levels
+#'   are those of the links that the settings allow.
+#' * With an array of attack rates, one set of levels is returned for the whole metacommunity,
+#'   from the links present in any site; the levels within one site may be higher, or `NA`,
+#'   where some links are absent.
+#' * [mc_dynamics()] returns a plain list without its settings: give the attack rates or the
+#'   `trophic_control` object used, not its result.
+#'
+#' @param x A `trophic_control` object, an `mc_sim` object simulated with `trophic`, or a
+#'   square matrix of attack rates with consumers on rows and prey on columns, or an array of
+#'   such matrices (consumers x prey x sites). The rates must be finite numbers, 0 or more,
+#'   without missing values and with a diagonal of 0; rows and columns must carry the same
+#'   species names in the same order, each name once.
+#' @return An integer vector of levels (1 or more, or `NA`), named by species.
+#' @references Williams, R. J., & Martinez, N. D. (2004). Limits to trophic levels and omnivory
+#'   in complex food webs: Theory and data. *The American Naturalist*, 163, 458--468.
+#'   \doi{10.1086/381964}
 #' @family simulate metacommunities
 #' @examples
 #' sp <- c("R1", "R2", "N", "P", "O")
@@ -40,7 +77,19 @@ trophic_levels <- function(x) {
     stop("the attack rates must name the same species, in the same order, on rows and columns",
          call. = FALSE)
   }
+  if (anyDuplicated(species)) {
+    stop("the attack rates have repeated species names: ",
+         toString(utils::head(unique(species[duplicated(species)]), 3)), call. = FALSE)
+  }
   if (anyNA(attack)) stop("the attack rates have missing values", call. = FALSE)
+  if (any(!is.finite(attack)) || any(attack < 0)) {
+    stop("the attack rates must be finite numbers, 0 or more", call. = FALSE)
+  }
+  self <- if (length(dim(attack)) == 3) apply(attack, 3, diag) else diag(attack)
+  if (any(self > 0)) {
+    stop("a species cannot eat itself: the diagonal of the attack rates must be 0",
+         call. = FALSE)
+  }
   eats <- if (length(dim(attack)) == 3) apply(attack > 0, c(1, 2), any) else attack > 0
   level <- ifelse(rowSums(eats) == 0, 1L, NA_integer_)
   repeat {
@@ -69,13 +118,47 @@ trophic_levels <- function(x) {
 #' `cv_site`, `cv_regional` and `turnover`. A level without individuals has `alpha` and
 #' `gamma` 0 and `NA` for the statistics that need individuals.
 #'
-#' @param x An `mc_sim` object, a matrix with one row per site and one column per species, or
-#'   an array of sites x species x steps. From an `mc_sim`, the statistics that are not
-#'   temporal come from `abundance` and the temporal ones from `history`.
-#' @param levels The trophic level of each species: a vector named by species (numbers or
-#'   labels), or a `trophic_control` object, from which [trophic_levels()] takes them. For an
-#'   `mc_sim` simulated with `trophic`, the levels of its settings by default. Species without
-#'   a level (`NA`) are left out.
+#' The function only splits the species: for the species \eqn{S_g} of level \eqn{g}, each
+#' statistic is the one [summary_stats()] gives for the columns \eqn{S_g} of `x`, and
+#' `persisting` is the share of \eqn{S_g} whose abundance summed over the sites is above 0.
+#'
+#' @section Conventions:
+#' * The levels are those of [trophic_levels()] unless given: the shortest chain to a basal
+#'   species, from binary links. This is one of several definitions (see the Conventions of
+#'   [trophic_levels()]); prey-averaged or other fractional levels can be given in `levels`,
+#'   and then each distinct value is one group, so round or bin them first.
+#' * `persisting` is judged on the last step alone (`abundance` of an `mc_sim` or `mc_data`,
+#'   the last step of an array): a species that went extinct and recolonised counts as
+#'   persisting, and one absent at the last step does not, whatever its history.
+#' * `species` counts the species assigned to the level, extinct ones included, so that
+#'   `persisting` has the same denominator in every run of the same food web.
+#' * Species whose level is `NA` (consumers that reach no basal species, or species the user
+#'   leaves without a level) are left out of every row instead of forming a group.
+#'
+#' @section Limits:
+#' * From an `mc_sim` simulated with `trait_attack`, or with attack rates per site, the
+#'   default levels are those of the base rates, with a link counted if present in any site
+#'   (see the Limits of [trophic_levels()]).
+#' * [mc_dynamics()] returns a plain list without species names or settings, which is
+#'   refused: give its `history` (or `abundance`) with the species named, and `levels`.
+#' * The result of [food_web_dynamics()] is refused by design: that model has one site and
+#'   one population per level, so there is no diversity within a level to summarise; its
+#'   abundances by level are already the columns `R`, `N` and `P`.
+#' * The individual-based engine is not covered: give the abundances of
+#'   [simulate_individuals()] as a matrix or array, with `levels`.
+#'
+#' @param x An `mc_sim` object, an `mc_data` object (its `comm` and, if present, `series`), a
+#'   matrix or data frame with one row per site and one column per species, or an array of
+#'   sites x species x steps. The columns must be named by species, and the abundances must
+#'   be numbers, 0 or more, without missing or infinite values. From an `mc_sim`, the
+#'   statistics that are not temporal come from `abundance` and the temporal ones from
+#'   `history`.
+#' @param levels The trophic level of each species: a numeric or character vector (finite
+#'   numbers or labels) with unique species names, holding at least every species of `x`, or
+#'   a `trophic_control` object, from which [trophic_levels()] takes them. For an `mc_sim`
+#'   simulated with `trophic`, the levels of its settings by default; otherwise required.
+#'   Species without a level (`NA`) are left out, and it is an error if no species of `x` has
+#'   a level.
 #' @return A data frame with one row per level, in increasing order: `level`, `species`,
 #'   `persisting` and the statistics above.
 #' @references Guzman, L. M., Germain, R. M., Forbes, C., Straus, S., O'Connor, M. I., Gravel,
@@ -98,7 +181,14 @@ trophic_levels <- function(x) {
 #' @export
 trophic_stats <- function(x, levels = NULL) {
   series <- NULL
-  if (inherits(x, "mc_sim")) {
+  if (inherits(x, "food_web")) {
+    stop("`x` is the result of food_web_dynamics(), which has one site and one population per ",
+         "level: there is no diversity within a level to summarise", call. = FALSE)
+  }
+  if (inherits(x, "mc_data")) {
+    comm <- x$comm
+    series <- x$series
+  } else if (inherits(x, "mc_sim")) {
     if (is.null(levels) && !is.null(x$trophic)) levels <- x$trophic
     comm <- x$abundance
     series <- x$history
@@ -106,6 +196,10 @@ trophic_stats <- function(x, levels = NULL) {
     series <- x
     comm <- x[, , dim(x)[3]]
     if (is.null(dim(comm))) comm <- matrix(comm, dim(x)[1], dimnames = dimnames(x)[1:2])
+  } else if (is.list(x) && !is.data.frame(x)) {
+    stop("`x` must be an `mc_sim` or `mc_data` object, a matrix or an array; from the list of ",
+         "mc_dynamics(), give `history` or `abundance` with the species named, and `levels`",
+         call. = FALSE)
   } else {
     comm <- x
   }
@@ -113,10 +207,19 @@ trophic_stats <- function(x, levels = NULL) {
     stop("`levels` is needed unless `x` was simulated with `trophic`", call. = FALSE)
   }
   if (inherits(levels, "trophic_control")) levels <- trophic_levels(levels)
+  if (is.logical(levels) && all(is.na(levels))) storage.mode(levels) <- "integer"
+  if (!is.null(dim(levels)) || !(is.numeric(levels) || is.character(levels)) ||
+      any(is.infinite(levels)) || any(is.nan(levels))) {
+    stop("`levels` must be a `trophic_control` object or a vector of finite numbers or of ",
+         "labels (character), named by species", call. = FALSE)
+  }
   comm <- check_comm(comm)
   species <- colnames(comm)
   if (is.null(species) || is.null(names(levels))) {
     stop("`x` and `levels` must name the species", call. = FALSE)
+  }
+  if (anyDuplicated(species) || anyDuplicated(names(levels))) {
+    stop("`x` and `levels` must name each species once", call. = FALSE)
   }
   if (!all(species %in% names(levels))) {
     stop("`levels` lacks species of `x`: ",
@@ -130,6 +233,12 @@ trophic_stats <- function(x, levels = NULL) {
       stop("the steps of `x` must have the species of its abundances", call. = FALSE)
     }
   }
+  if (!is.null(series) && (!is.numeric(series) || anyNA(series) || any(is.infinite(series)) ||
+                           any(series < 0))) {
+    stop("the steps of `x` must hold numbers, 0 or more, without missing or infinite values",
+         call. = FALSE)
+  }
+  if (all(is.na(levels))) stop("no species of `x` has a trophic level", call. = FALSE)
   groups <- sort(unique(levels[!is.na(levels)]))
   rows <- lapply(groups, function(g) {
     members <- species[!is.na(levels) & levels == g]

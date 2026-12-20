@@ -1291,6 +1291,15 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    A1′ e A2′ passam, com viés constante de +0,004 em x* e 11 avisos de W(x, x) ≠ 0 (residentes
    fora do equilíbrio). O usuário contou o E4 como cumprido. Registrado no apêndice técnico
    (`#adaptive`) e no artigo das funções experimentais. Começa o E6.
+2zzw. **E1 a E5 de `trophic_levels()` e `trophic_stats()`, cumpridos em 2026-12-20** (pedido do
+   usuário, item (a) do levantamento da 1.0.0; auditoria e trabalho por subagente Fable).
+   `trophic_levels()` recusa taxas negativas ou não finitas, diagonal positiva e nomes
+   repetidos; `trophic_stats()` aceita `mc_data`, confere `levels` e todos os passos, e recusa
+   por projeto `food_web_dynamics()` (um sítio, uma população por nível) e a lista de
+   `mc_dynamics()` (sem nomes nem ajustes). Equação, convenções (cadeia mais curta, Williams &
+   Martinez 2004, conferido no Crossref e no resumo) e limites no help. E4 por software
+   independente: igraph (agora em Suggests) em 200 teias aleatórias, idêntico. Começa o
+   período do E6 até a minor seguinte à 0.19.0.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.
