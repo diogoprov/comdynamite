@@ -28,3 +28,9 @@ paper/*.pdf
 paper/*.docx
 paper/~$*
 data-raw/persistence_proxy/fits/
+data-raw/benicio2021_edge_covariates.rds
+data-raw/benicio2021_bamm.rds
+data-raw/benicio2021_bamm_jobs/
+data-raw/benicio2021_clads.rds
+data-raw/benicio2021_clads_jobs/
+data-raw/benicio2021_clads.Rdata
