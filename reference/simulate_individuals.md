@@ -100,7 +100,9 @@ simulate_individuals(
   `genetic_var`, `env_var`, `plasticity`, `mutation_var` and `loci` are
   used (see the sections Inheritance, Plasticity and Several traits).
   `NULL` (the default) is `evolution_control(genetic_var = 0)`: no
-  genetic or environmental variance.
+  genetic or environmental variance. It stops with lineages from
+  [`dispersal_lineages()`](https://provetelab.org/comdynamite/reference/dispersal_lineages.md),
+  which must share the trait of their species.
 
 - control:
 

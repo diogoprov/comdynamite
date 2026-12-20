@@ -69,7 +69,9 @@ simulate_evolving_metacommunity(
   Settings from
   [`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md);
   `NULL` keeps the optimum of each species fixed (`genetic_var = 0`),
-  which rules out ecological speciation.
+  which rules out ecological speciation. It stops with lineages from
+  [`dispersal_lineages()`](https://provetelab.org/comdynamite/reference/dispersal_lineages.md),
+  which must share the trait of their species.
 
 - dispersal:
 

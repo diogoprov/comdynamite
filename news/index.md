@@ -11,6 +11,23 @@
   compares it with the derivative of the growth rate of a mutant written
   by hand. No registered result used this combination.
 
+- [`dispersal_lineages()`](https://provetelab.org/comdynamite/reference/dispersal_lineages.md)
+  (experimental): the engines
+  ([`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md),
+  [`mc_dynamics()`](https://provetelab.org/comdynamite/reference/mc_dynamics.md),
+  [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md)
+  and
+  [`simulate_evolving_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_evolving_metacommunity.md))
+  now stop when `evolution` is given with lineages, which used to run
+  silently with each lineage evolving its own optimum; this is a design
+  decision, since the lineages of a species must share its trait. A tree
+  in `traits` is rebuilt with the lineages of each species as a polytomy
+  of zero-length branches, and the attribute `nodes` is dropped. New
+  input errors: propensities whose lineage names collide, `traits` with
+  row names that are not those of the species, and `alpha` with `NA` or
+  negative values. The help page gains the equations, the ranges of the
+  arguments, the assumptions, the limits and a section on conventions.
+
 - `Remotes` is gone from DESCRIPTION, as CRAN requires: `treeshapesim`
   and `cmdstanr` stay in `Suggests` and install from r-universe through
   `Additional_repositories`. Every example and test that uses

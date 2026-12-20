@@ -159,7 +159,8 @@ value between 0 and 1 (0, the default, for none), or a matrix of sites x steps, 
 <dd><p>Genetic settings from <code><a href="evolution_control.html">evolution_control()</a></code>: <code>genetic_var</code>, <code>env_var</code>,
 <code>plasticity</code>, <code>mutation_var</code> and <code>loci</code> are used (see the sections Inheritance,
 Plasticity and Several traits). <code>NULL</code> (the default) is
-<code>evolution_control(genetic_var = 0)</code>: no genetic or environmental variance.</p></dd>
+<code>evolution_control(genetic_var = 0)</code>: no genetic or environmental variance. It stops
+with lineages from <code><a href="dispersal_lineages.html">dispersal_lineages()</a></code>, which must share the trait of their species.</p></dd>
 
 
 <dt id="arg-control">control<a class="anchor" aria-label="anchor" href="#arg-control"></a></dt>

@@ -129,7 +129,11 @@ mc_dynamics(
   [`genetic_matrices()`](https://provetelab.org/comdynamite/reference/genetic_matrices.md));
   a correlation between the axes of the niche
   ([`niche_correlation()`](https://provetelab.org/comdynamite/reference/niche_correlation.md))
-  enters growth and selection.
+  enters growth and selection. It stops with species that are lineages
+  from
+  [`dispersal_lineages()`](https://provetelab.org/comdynamite/reference/dispersal_lineages.md):
+  each lineage would evolve its own optimum, and the lineages of a
+  species must share it.
 
 - disturbance:
 

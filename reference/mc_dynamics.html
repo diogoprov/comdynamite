@@ -180,7 +180,9 @@ founder sampling and plasticity. <code>NULL</code> (the default) keeps the optim
 all its populations, as before. With a niche of several axes, one trait evolves per axis,
 with covariance matrices \(G\) and \(E\) (see the section Several traits of
 <code><a href="evolution_control.html">evolution_control()</a></code> and <code><a href="genetic_matrices.html">genetic_matrices()</a></code>); a correlation between the axes of the
-niche (<code><a href="niche_correlation.html">niche_correlation()</a></code>) enters growth and selection.</p></dd>
+niche (<code><a href="niche_correlation.html">niche_correlation()</a></code>) enters growth and selection. It stops with species that are
+lineages from <code><a href="dispersal_lineages.html">dispersal_lineages()</a></code>: each lineage would evolve its own optimum, and the
+lineages of a species must share it.</p></dd>
 
 
 <dt id="arg-disturbance">disturbance<a class="anchor" aria-label="anchor" href="#arg-disturbance"></a></dt>
