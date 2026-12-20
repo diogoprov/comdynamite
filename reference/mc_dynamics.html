@@ -290,7 +290,9 @@ trait (<code>trait_attack</code>). Not yet available with a lottery.</p></dd>
 <dt id="arg-dormancy">dormancy<a class="anchor" aria-label="anchor" href="#arg-dormancy"></a></dt>
 <dd><p>Optional settings from <code><a href="dormancy_control.html">dormancy_control()</a></code> for a local bank of dormant
 individuals in each population (experimental). Not available with a lottery, by design
-(see <code><a href="dormancy_control.html">dormancy_control()</a></code>), and not yet available with <code>evolution</code>.</p></dd>
+(see <code><a href="dormancy_control.html">dormancy_control()</a></code>). With <code>evolution</code>, the bank keeps its own genetic mean of the
+optimum, for one trait with a fixed genetic variance (without <code>mutation_var</code>, <code>loci</code>,
+several traits or <code>immigrant_selection</code>, which are not yet available with a bank).</p></dd>
 
 
 <dt id="arg-dispersal-rule">dispersal_rule<a class="anchor" aria-label="anchor" href="#arg-dispersal-rule"></a></dt>

@@ -282,8 +282,11 @@ simulate_metacommunity(
   [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md)
   for a local bank of dormant individuals in each population
   (experimental). Not available with a lottery, by design (see
-  [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md)),
-  and not yet available with `evolution`.
+  [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md)).
+  With `evolution`, the bank keeps its own genetic mean of the optimum,
+  for one trait with a fixed genetic variance (without `mutation_var`,
+  `loci`, several traits or `immigrant_selection`, which are not yet
+  available with a bank).
 
 - dispersal_rule:
 
@@ -354,11 +357,14 @@ changed), the reference environment and the settings, and, with
 `allele_frequency` is an array of sites x species x loci with the
 frequency of allele 1 at each locus in each population at the last step,
 `NA` where a population is absent, and `genetic_variance` is the
-variance that follows from them. With several evolving traits,
-`genetic`, `plastic` and `phenotype` are arrays of sites x species x
-traits, `history` has the recorded steps as a fourth dimension, and
-`genetic_var`, `env_var` (one matrix per species) and `plasticity`
-(species x traits) are kept. With a niche of several axes,
+variance that follows from them. With `dormancy`, also the genetic mean
+of the bank of each population at the last step (`bank_genetic`, `NA`
+where the bank is empty) and at `record_steps` (`bank_history`). With
+several evolving traits, `genetic`, `plastic` and `phenotype` are arrays
+of sites x species x traits, `history` has the recorded steps as a
+fourth dimension, and `genetic_var`, `env_var` (one matrix per species)
+and `plasticity` (species x traits) are kept. With a niche of several
+axes,
 [`as_mc_data()`](https://provetelab.org/comdynamite/reference/mc_data.md)
 keeps every axis (`env` and one `optimum_` column of traits per axis),
 while

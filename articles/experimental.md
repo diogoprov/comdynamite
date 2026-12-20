@@ -118,10 +118,14 @@ called directly, which receives growth rates rather than niches. The
 individual-based engine,
 [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md),
 does not take `dormancy` at all; a bank there would be a new feature of
-that engine rather than a combination this function refuses. What
-remains is `evolution`, refused as “not yet available”: a bank that
-keeps old genotypes is a genetic memory of the population, and it will
-be implemented.
+that engine rather than a combination this function refuses. With
+`evolution`, a bank that keeps old genotypes is a genetic memory of the
+population. A first phase is done (2026-12-19): one evolving trait with
+a fixed genetic variance, in which the bank carries its own genetic mean
+(`data-raw/validation_dormancy_evolution.R`). What remains is the second
+phase, refused as “not yet available” with a message that names each
+option: a dynamic genetic variance (`mutation_var`), `loci`, several
+traits and `immigrant_selection`.
 
 **E4, not met.** The replication of Wisnoski & Shoemaker (2022), in
 `data-raw/replication_wisnoski2022.R` with criteria fixed before the

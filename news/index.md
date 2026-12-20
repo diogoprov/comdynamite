@@ -2,6 +2,30 @@
 
 ## comdynamite (development version)
 
+- [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md)
+  now works with
+  [`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md)
+  (experimental, phase 1): the bank of each population carries its own
+  genetic mean of the optimum, a genetic memory that slows the response
+  to selection (Templeton & Levin 1979; Hairston & De Stasio 1988). At
+  the start of each step active and dormant individuals pool their
+  means, weighted by their numbers, and both parts take the pooled mean
+  (the split adds no drift); only the active individuals are then
+  selected, drift and receive gene flow. A population that loses its
+  active individuals while its bank persists is founded again with the
+  mean of its bank, not with that of the regional pool. The means of the
+  banks are returned in `evolution` as `bank_genetic` and, with
+  `record_steps`, `bank_history`. This covers one trait with a fixed
+  `genetic_var`: `mutation_var`, `loci`, several traits and
+  `immigrant_selection` stop with a message that names them, and the
+  lottery stays refused by design. With `germination = 1` the results
+  are identical to those without a bank; the engine matches a recursion
+  written apart within 1e-10, and after an abrupt change of the optimum
+  the lag of the pooled mean halved in 18 steps without a bank, 49 with
+  germination 0.3 and 96 with germination 0.1
+  (`data-raw/validation_dormancy_evolution.R`). Evolution without a bank
+  is unchanged.
+
 - [`summary_stats()`](https://provetelab.org/comdynamite/reference/summary_stats.md)
   computes `ses_mpd` and `ses_mntd` about twice as fast: MNTD is
   vectorised over sites instead of looping over them, and each draw of

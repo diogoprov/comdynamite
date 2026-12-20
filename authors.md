@@ -268,6 +268,34 @@ https://doi.org/10.1086/704168
       doi = {10.1086/704168},
     }
 
+Templeton, A. R., & Levin, D. A. (1979). Evolutionary consequences of
+seed pools. The American Naturalist, 114, 232-249.
+https://doi.org/10.1086/283471
+
+    @Article{,
+      author = {A. R. Templeton and D. A. Levin},
+      year = {1979},
+      title = {Evolutionary consequences of seed pools},
+      journal = {The American Naturalist},
+      volume = {114},
+      pages = {232--249},
+      doi = {10.1086/283471},
+    }
+
+Hairston, N. G., Jr., & De Stasio, B. T., Jr. (1988). Rate of evolution
+slowed by a dormant propagule pool. Nature, 336, 239-242.
+https://doi.org/10.1038/336239a0
+
+    @Article{,
+      author = {N. G., Jr. Hairston and B. T., Jr. {De Stasio}},
+      year = {1988},
+      title = {Rate of evolution slowed by a dormant propagule pool},
+      journal = {Nature},
+      volume = {336},
+      pages = {239--242},
+      doi = {10.1038/336239a0},
+    }
+
 Wisnoski, N. I., & Shoemaker, L. G. (2022). Seed banks alter
 metacommunity diversity: the interactive effects of competition,
 dispersal and dormancy. Ecology Letters, 25, 740-753.

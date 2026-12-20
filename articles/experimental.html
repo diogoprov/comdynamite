@@ -242,10 +242,15 @@ environmental cue in <code><a href="../reference/mc_dynamics.html">mc_dynamics()
 receives growth rates rather than niches. The individual-based engine,
 <code><a href="../reference/simulate_individuals.html">simulate_individuals()</a></code>, does not take <code>dormancy</code>
 at all; a bank there would be a new feature of that engine rather than a
-combination this function refuses. What remains is
-<code>evolution</code>, refused as “not yet available”: a bank that
-keeps old genotypes is a genetic memory of the population, and it will
-be implemented.</p>
+combination this function refuses. With <code>evolution</code>, a bank
+that keeps old genotypes is a genetic memory of the population. A first
+phase is done (2026-12-19): one evolving trait with a fixed genetic
+variance, in which the bank carries its own genetic mean
+(<code>data-raw/validation_dormancy_evolution.R</code>). What remains is
+the second phase, refused as “not yet available” with a message that
+names each option: a dynamic genetic variance
+(<code>mutation_var</code>), <code>loci</code>, several traits and
+<code>immigrant_selection</code>.</p>
 <p><strong>E4, not met.</strong> The replication of Wisnoski &amp;
 Shoemaker (2022), in <code>data-raw/replication_wisnoski2022.R</code>
 with criteria fixed before the run, passed three of its five criteria

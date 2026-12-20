@@ -54,11 +54,31 @@ takes individuals out of the population at the start of each step, which
 in the lottery would free the microsites of adults, and the lottery
 already has a stage that stores recruitment through good and bad steps,
 the adults that survive (`mortality` below 1). A bank of propagules that
-compete for microsites would be a different model. The bank is not yet
-available with `evolution`. With `dispersal_rule = "habitat_selection"`,
-emigrants compare sites by their expected per capita change including
-germination and survival in the bank (see `dispersal_rule` in
+compete for microsites would be a different model. With
+`dispersal_rule = "habitat_selection"`, emigrants compare sites by their
+expected per capita change including germination and survival in the
+bank (see `dispersal_rule` in
 [`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md)).
+
+With `evolution` (see
+[`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md)),
+the bank is a genetic memory of the population: it keeps the genotypes
+of earlier steps, which slows the response to selection (Templeton &
+Levin 1979; Hairston & De Stasio 1988). The bank of each population
+carries its own genetic mean of the optimum, \\\bar z_b\\. At the start
+of each step the active (\\N\\, mean \\\bar z\\) and dormant (\\D\\)
+individuals pool, with mean \$\$\bar z_p = \frac{N \bar z + D \bar
+z_b}{N + D},\$\$ and the individuals that become active and those that
+stay dormant both take \\\bar z_p\\. Only the active individuals are
+then selected, drift and receive gene flow, as without a bank; the
+dormant ones keep \\\bar z_p\\ until the next step. A population that
+loses its active individuals while its bank persists is founded again by
+germination with the mean of its bank, not with that of the regional
+pool. The means of the banks are returned in `evolution` as
+`bank_genetic` (sites x species, `NA` where the bank is empty) and, with
+`record_steps`, `bank_history`. For now this works with one evolving
+trait with a fixed genetic variance (`genetic_var`): `mutation_var`,
+`loci`, several traits and `immigrant_selection` stop with a message.
 
 With `germination = 1` for every species the bank stays empty and
 results are the same as without `dormancy`, for the same seed. With
@@ -153,6 +173,19 @@ without dispersal or seeding, and produces a storage effect that
 [`storage_effect()`](https://provetelab.org/comdynamite/reference/storage_effect.md)
 measures (`data-raw/validation_dormancy_storage_effect.R`).
 
+With `evolution`, the split between active and dormant individuals adds
+no drift: both parts take the pooled mean exactly, although each is a
+sample of the pooled population, so that with few individuals the means
+of the two parts differ less here than they would by sampling. Drift
+acts on the active individuals after reproduction, as without a bank.
+The genetic variance is the same in the bank and among the active
+individuals, and seeds from the regional pool mix with the active
+individuals before they pool with the bank. The means of the active
+individuals and of the bank follow a recursion written apart from the
+engine, and the response to an abrupt change of the optimum is slower
+with a bank and with lower germination
+(`data-raw/validation_dormancy_evolution.R`).
+
 ## References
 
 Chesson, P. (1994). Multispecies competition in variable environments.
@@ -162,6 +195,14 @@ Chesson, P. (1994). Multispecies competition in variable environments.
 Chesson, P. (2000). Mechanisms of maintenance of species diversity.
 *Annual Review of Ecology and Systematics*, 31, 343–366.
 [doi:10.1146/annurev.ecolsys.31.1.343](https://doi.org/10.1146/annurev.ecolsys.31.1.343)
+
+Hairston, N. G., Jr., & De Stasio, B. T., Jr. (1988). Rate of evolution
+slowed by a dormant propagule pool. *Nature*, 336, 239–242.
+[doi:10.1038/336239a0](https://doi.org/10.1038/336239a0)
+
+Templeton, A. R., & Levin, D. A. (1979). Evolutionary consequences of
+seed pools. *The American Naturalist*, 114, 232–249.
+[doi:10.1086/283471](https://doi.org/10.1086/283471)
 
 Wisnoski, N. I., Leibold, M. A., & Lennon, J. T. (2019). Dormancy in
 metacommunities. *The American Naturalist*, 194, 135–151.
@@ -212,6 +253,8 @@ bank <- dormancy_control(germination = 0.3, survival = 0.9)
 #>   Wisnoski, N. I., Leibold, M. A., & Lennon, J. T. (2019). Dormancy in metacommunities. The American Naturalist, 194, 135-151. https://doi.org/10.1086/704168
 #>   Chesson, P. (1994). Multispecies competition in variable environments. Theoretical Population Biology, 45, 227-276. https://doi.org/10.1006/tpbi.1994.1013
 #>   Chesson, P. (2000). Mechanisms of maintenance of species diversity. Annual Review of Ecology and Systematics, 31, 343-366. https://doi.org/10.1146/annurev.ecolsys.31.1.343
+#>   Templeton, A. R., & Levin, D. A. (1979). Evolutionary consequences of seed pools. The American Naturalist, 114, 232-249. https://doi.org/10.1086/283471
+#>   Hairston, N. G., Jr., & De Stasio, B. T., Jr. (1988). Rate of evolution slowed by a dormant propagule pool. Nature, 336, 239-242. https://doi.org/10.1038/336239a0
 #> Please cite these papers together with comdynamite (citation("comdynamite")).
 #> This message is shown once per session; options(comdynamite.cite = FALSE) turns it off.
 sim <- simulate_metacommunity(land, tr, alpha = matrix(0.05, 4, 4), n_steps = 50,

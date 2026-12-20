@@ -260,8 +260,11 @@ mc_dynamics(
   [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md)
   for a local bank of dormant individuals in each population
   (experimental). Not available with a lottery, by design (see
-  [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md)),
-  and not yet available with `evolution`.
+  [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md)).
+  With `evolution`, the bank keeps its own genetic mean of the optimum,
+  for one trait with a fixed genetic variance (without `mutation_var`,
+  `loci`, several traits or `immigrant_selection`, which are not yet
+  available with a bank).
 
 - dispersal_rule:
 

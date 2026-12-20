@@ -317,7 +317,9 @@ trait (<code>trait_attack</code>). Not yet available with a lottery.</p></dd>
 <dt id="arg-dormancy">dormancy<a class="anchor" aria-label="anchor" href="#arg-dormancy"></a></dt>
 <dd><p>Optional settings from <code><a href="dormancy_control.html">dormancy_control()</a></code> for a local bank of dormant
 individuals in each population (experimental). Not available with a lottery, by design
-(see <code><a href="dormancy_control.html">dormancy_control()</a></code>), and not yet available with <code>evolution</code>.</p></dd>
+(see <code><a href="dormancy_control.html">dormancy_control()</a></code>). With <code>evolution</code>, the bank keeps its own genetic mean of the
+optimum, for one trait with a fixed genetic variance (without <code>mutation_var</code>, <code>loci</code>,
+several traits or <code>immigrant_selection</code>, which are not yet available with a bank).</p></dd>
 
 
 <dt id="arg-dispersal-rule">dispersal_rule<a class="anchor" aria-label="anchor" href="#arg-dispersal-rule"></a></dt>
@@ -376,7 +378,9 @@ settings, and, with <code>mutation_var</code>, the genetic variance of each popu
 step (<code>genetic_variance</code>); <code>NA</code> where a population is absent. With <code>loci</code>,
 <code>allele_frequency</code> is an array of sites x species x loci with the frequency of allele 1 at
 each locus in each population at the last step, <code>NA</code> where a population is absent, and
-<code>genetic_variance</code> is the variance that follows from them. With several evolving traits,
+<code>genetic_variance</code> is the variance that follows from them. With <code>dormancy</code>, also the
+genetic mean of the bank of each population at the last step (<code>bank_genetic</code>, <code>NA</code> where
+the bank is empty) and at <code>record_steps</code> (<code>bank_history</code>). With several evolving traits,
 <code>genetic</code>,
 <code>plastic</code> and <code>phenotype</code> are arrays of sites x species x traits, <code>history</code> has the
 recorded steps as a fourth dimension, and <code>genetic_var</code>, <code>env_var</code> (one matrix per species)
