@@ -69,11 +69,13 @@
 #' with respect to its own trait, at the mean of its population (Lande 1976; Iwasa et al.
 #' 1991), with the functional responses of its consumers held at that mean:
 #' \deqn{\Delta \bar x_i = G\, \frac{\partial w_i}{\partial x}\, \Delta t, \qquad
-#' \frac{\partial w_i}{\partial x} = c_i'(x) \frac{\sum_j e_{ij} a_{ij} v_j N_j}{(1 +
-#' c_i \sum_l a_{il} h_{il} v_l N_l)^2} - v_i'(x) \sum_c \frac{a_{ci} c_c N_c}{1 + c_c
-#' \sum_l a_{cl} h_{cl} v_l N_l},}{Delta xbar_i = G dw_i/dx dt, dw_i/dx = c_i'(x) sum_j
-#' e_ij a_ij v_j N_j / (1 + c_i sum_l a_il h_il v_l N_l)^2 - v_i'(x) sum_c a_ci c_c N_c /
-#' (1 + c_c sum_l a_cl h_cl v_l N_l),}
+#' \frac{\partial w_i}{\partial x} = c_i'(x) \frac{(1 + q_i N_i) \sum_j e_{ij} a_{ij} v_j
+#' N_j}{(1 + c_i \sum_l a_{il} h_{il} v_l N_l + q_i N_i)^2} - v_i'(x) \sum_c \frac{a_{ci}
+#' c_c N_c}{1 + c_c \sum_l a_{cl} h_{cl} v_l N_l + q_c N_c},}{Delta xbar_i = G dw_i/dx dt,
+#' dw_i/dx = c_i'(x) (1 + q_i N_i) sum_j e_ij a_ij v_j N_j / (1 + c_i sum_l a_il h_il v_l N_l
+#' + q_i N_i)^2 - v_i'(x) sum_c a_ci c_c N_c / (1 + c_c sum_l a_cl h_cl v_l N_l + q_c N_c),}
+#' where \eqn{q} is `interference` (0 without it), which does not depend on the trait of
+#' the focal individual,
 #' with \eqn{G} the `genetic_var` of `evolution`, the abundances at the start of the step and
 #' the derivatives \eqn{c'} and \eqn{v'} taken numerically (central differences inside
 #' `range`). The change is per unit of time, so `steps_per_generation` does not scale it. The
@@ -594,7 +596,9 @@ trophic_lambda_trait <- function(n, lam, troph, alive, x) {
     busy <- vn %*% t(a * h)
     intake <- vn %*% t(a * e)
   }
-  denom <- 1 + mult$consumption * busy + trophic_interference(n, troph, alive)
+  # interference of conspecifics: it does not depend on the trait of the focal individual
+  interf <- trophic_interference(n, troph, alive)
+  denom <- 1 + mult$consumption * busy + interf
   hunters <- mult$consumption * n / denom
   # per unit of the vulnerability multiplier: per capita rate at which each prey is eaten
   pressure <- zero
@@ -610,7 +614,8 @@ trophic_lambda_trait <- function(n, lam, troph, alive, x) {
   out <- lam
   out[, cons] <- n[, cons] * exp(rate[, cons] * dt)
   list(lambda = out * exp(-eaten * dt),
-       gradient = mult$d_consumption * intake / denom^2 - mult$d_vulnerability * pressure)
+       gradient = mult$d_consumption * intake * (1 + interf) / denom^2 -
+         mult$d_vulnerability * pressure)
 }
 
 #' the change of the genetic means by selection in a step with `trophic`: consumers are not

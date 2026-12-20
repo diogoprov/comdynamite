@@ -1,5 +1,11 @@
 # comdynamite (development version)
 
+- Bug fix: in `trophic_control()`, with `trait_attack` and `interference`, the selection
+  gradient on consumption left out the factor \(1 + q_i N_i\) of interference, so the trait
+  evolved at a wrong rate and could evolve in the wrong direction. The help page now gives the
+  gradient with interference, and a test compares it with the derivative of the growth rate
+  of a mutant written by hand. No registered result used this combination.
+
 - `Remotes` is gone from DESCRIPTION, as CRAN requires: `treeshapesim` and `cmdstanr` stay in
   `Suggests` and install from r-universe through `Additional_repositories`. Every example and
   test that uses `treeshapesim` now runs only when it is installed, so the package checks
