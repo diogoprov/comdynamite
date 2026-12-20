@@ -771,6 +771,136 @@ sem terminar) para refinar um teste que não será o principal.
   - (ii) a união das espécies observadas (como a árvore de 112).
 - Medir o viés em γ, μ e β, e o efeito no teste de regime.
 
+#### Resultados (20/12/2026, `data-raw/s6_pool.R` e `.rds`)
+
+Desenho:
+
+- Pool verdadeiro de 250 espécies; árvores e comunidades como no S2/S6b (regime focal com
+  0,25 das pontas), n = 14 ou 40, 200 réplicas por cenário.
+- Cada réplica é ajustada duas vezes, pareada (mesma árvore, mesmas comunidades):
+  - (i) com o pool verdadeiro, as espécies nunca observadas como ausências em todas as
+    comunidades;
+  - (ii) com a união observada: essas espécies saem da matriz e são podadas da árvore
+    (`ape::keep.tip()`, ultramétrica). Se o ancestral comum das observadas fosse mais novo
+    que a raiz, um ramo de raiz restauraria a idade original; isso não aconteceu em nenhuma
+    réplica.
+  - Na árvore podada, o regime de um ramo é o da sua ponta inferior, e a covariável é a
+    média de log x ponderada pelo comprimento dos ramos originais que ele junta.
+- **Duas taxas de base.** Com γ = 5 e μ = 1 (base "high", a do S2/S6b), cada comunidade tem
+  ~93 das 250 espécies, e a união de 14 comunidades já tem 244 (P10–P90: 238–248). Essa
+  base não imita a árvore de 112. Por isso entrou uma base "low", γ = 0,5 e μ = 1, calibrada
+  num piloto: riqueza ~15; união de 134 espécies com n = 14 (115–154) e de 208 com n = 40
+  (192–223). Com n = 14, a união tem ~54% do pool, perto de 112/222 em Benício.
+- Efeitos: nenhum, ou razão 1,5 e 3 em γ ou em μ no regime focal (os quatro modelos da
+  camada C do S2). Covariável como no S3 (log x browniano, DP 0,5, γ = base ×
+  exp(β(log x − média)), β = 0 ou 1, ajuste com covariável em γ).
+- 28 cenários × 200 réplicas × 2 pools: 11.200 ajustes em 220 min (14 núcleos), sem erros
+  nem falhas de convergência.
+
+**Base high (união com 97–100% do pool): nenhum efeito prático.** As taxas, as razões
+entre regimes, β e as rejeições coincidem entre os dois pools. A maior diferença é com
+n = 14: γ constante 1% maior e μ 6% maior na mediana pareada. A decisão do teste é a mesma em
+97–100% das réplicas. Com n = 40, a união é o pool inteiro na maioria das réplicas.
+
+**Base low.** Medianas (verdadeiro: γ₀ = 0,5, μ₀ = 1); "pareado" é a mediana da razão
+união/pool verdadeiro dentro da réplica, sem efeito de regime:
+
+| n | pool | espécies | γ constante | μ constante | ocupação γ/(γ+μ) | pareado γ | pareado μ |
+|---|---|---|---|---|---|---|---|
+| 14 | verdadeiro | 250 | 0,50 | 0,98 | 0,33 | | |
+| 14 | união | 132 | 1,40 | 7,34 | 0,16 | 2,69 | 8,50 |
+| 40 | verdadeiro | 250 | 0,50 | 0,88 | 0,36 | | |
+| 40 | união | 206 | 0,58 | 1,65 | 0,26 | 1,17 | 1,81 |
+
+- **Taxas absolutas:** com metade do pool podada, γ sai ~2,7× e μ ~8,5× maiores. A ocupação
+  implícita cai à metade, e a escala das taxas sobe.
+- **Tamanho dos testes (sem efeito), rejeição a 5% com IC de Wilson de 95%:**
+
+  | n | pool | p_both | p_gamma | p_mu |
+  |---|---|---|---|---|
+  | 14 | verdadeiro | 0,03 (0,01–0,06) | 0,06 | 0,04 |
+  | 14 | união | 0,02 (0,01–0,05) | 0,00 | 0,005 |
+  | 40 | verdadeiro | 0,04 (0,02–0,08) | 0,07 | 0,05 |
+  | 40 | união | **0,14 (0,09–0,19)** | 0,05 | 0,04 |
+
+  - Com n = 14, a união torna os testes conservadores.
+  - Com n = 40, o teste conjunto (df 2) fica inflado. Os testes de uma taxa ficam no nível
+    nominal.
+- **Razões entre regimes sem efeito:** a mediana de γ₁/γ₀ sobe de 1,11 para 2,53 com n = 14
+  e de 1,02 para 1,39 com n = 40. A de μ₁/μ₀ sobe de 1,46 para 4,77 e de 0,99 para 3,48. A
+  dispersão explode: com n = 14, o P90 de γ₁/γ₀ vai de 2,0 para 73. A poda cria uma diferença
+  aparente entre regimes. O teste quase não rejeita porque a verossimilhança é plana.
+- **Poder (teste correspondente ao efeito):**
+
+  | efeito | razão | n | verdadeiro | união | razão estimada (verd. → união) |
+  |---|---|---|---|---|---|
+  | γ | 1,5 | 14 | 0,58 (0,51–0,65) | **0,11 (0,07–0,16)** | 1,62 → 2,43 |
+  | γ | 1,5 | 40 | 0,93 (0,88–0,95) | 0,91 (0,86–0,94) | 1,53 → 1,58 |
+  | γ | 3 | 14 | 1,00 (0,98–1,00) | 0,88 (0,83–0,92) | 3,17 → 1,55 |
+  | γ | 3 | 40 | 1,00 (0,98–1,00) | 1,00 (0,98–1,00) | 3,06 → 2,79 |
+  | μ | 1,5 | 14 | 0,03 (0,01–0,06) | 0,01 (0,00–0,04) | 1,42 → 5,13 |
+  | μ | 1,5 | 40 | 0,08 (0,05–0,13) | 0,06 (0,03–0,10) | 1,14 → 3,65 |
+  | μ | 3 | 14 | 0,14 (0,09–0,19) | 0,03 (0,01–0,06) | 4,11 → 6,79 |
+  | μ | 3 | 40 | 0,42 (0,36–0,49) | 0,35 (0,29–0,42) | 3,30 → 7,74 |
+
+  - Com n = 14 e razão 1,5 em γ, a união derruba o poder de 0,58 para 0,11. Os efeitos
+    detectados são atribuídos à taxa certa em 0,64 dos casos, contra 0,91 com o pool
+    verdadeiro.
+  - Com razão 3, a razão estimada de γ cai para 1,55, e a mediana de μ₁/μ₀ vai a 0,48: parte
+    do efeito em γ passa para μ.
+  - Com n = 40 (união com ~83% do pool), o poder e a razão de γ quase não mudam.
+  - Para μ, que já tinha pouco poder, a razão estimada fica inflada (3,7–7,7) mesmo com
+    efeito de 1,5. Interpretar μ₁/μ₀ com o pool da união não faz sentido.
+- **Covariável (β):**
+
+  | β | n | verdadeiro: mediana (P10–P90), rejeição | união: mediana (P10–P90), rejeição |
+  |---|---|---|---|
+  | 0 | 14 | −0,02 (−0,22–0,23), 0,07 | 0,01 (−0,18–0,16), 0,01 |
+  | 0 | 40 | 0,00 (−0,13–0,12), 0,05 | 0,00 (−0,10–0,11), 0,04 |
+  | 1 | 14 | 1,04 (0,82–1,24), 1,00 | **0,56 (0,32–0,79)**, 0,90 |
+  | 1 | 40 | 1,01 (0,89–1,14), 1,00 | 0,88 (0,77–1,01), 1,00 |
+
+  - Sem efeito, a união não cria β espúrio, e o teste fica conservador com n = 14.
+  - Com β = 1, a magnitude é atenuada: ~45% com n = 14 e ~12% com n = 40. O teste perde
+    pouco poder (0,90 com n = 14).
+
+**Implicações para E3/E5** (interpretação minha):
+
+- **A árvore de 112 é o cenário low com n = 14:** união de 14 comunidades com ~50% do pool.
+  O S6 prevê, com o pool de 112 contra o verdadeiro:
+  - γ absoluto ~3× e μ ~8× maiores;
+  - testes de regime conservadores e com pouco poder para efeitos moderados;
+  - razões de γ e μ entre regimes instáveis e sem relação confiável com as verdadeiras;
+  - β atenuado à metade.
+
+  O pool de 112 fica só como sensibilidade, como já decidido em 2.2. Uma divergência entre
+  112 e 222 em taxas absolutas ou razões é o esperado e não indica, por si, problema no pool
+  regional.
+- **Pool regional de 222 como principal:** se ele for o pool verdadeiro, o S6 mostra que é
+  com ele que o teste de γ, a razão de γ e β são recuperados. Uma ressalva: o S6 só testa o
+  pool pequeno demais.
+- **Pool de 248:** é o erro oposto (pool grande demais, com espécies do Nordeste e da
+  Amazônia que nunca poderiam colonizar os 14 sítios). O S6 não o cobre; ele fica só como
+  sensibilidade, sem expectativa quantitativa de viés.
+- **Taxas absolutas:** como no S6b, não reportar γ e μ como taxas biológicas. Elas mudam
+  várias vezes conforme o pool, mesmo com o modelo certo.
+  - O que sobrevive: o teste de γ e a sua razão com pool completo ou quase completo (base
+    high; base low com n = 40).
+  - Com S6b e S6 juntos: reportar razões de γ e o teste de β com o pool regional, e tratar
+    μ e as magnitudes como secundárias.
+- **Uma ressalva sobre os dados reais, a checar:**
+  - Em Benício, a riqueza média é 31,6 por sítio, e a união de 14 sítios tem 112 das 222
+    espécies.
+  - Num ajuste rápido (constante, árvore melhor escalada à altura 1, feito neste piloto e
+    não registrado em script), a ocupação implícita com o pool de 222 é ~0,14 e as taxas
+    são muito altas (γ ~2.400, μ ~14.500).
+  - No DAMOCLES, com comunidades independentes, essa ocupação daria uma união de 14 sítios
+    bem maior que 50%.
+  - Se isso se confirmar, os ~110 nunca observados refletem também estrutura espacial
+    (espécies paulistas que não ocorrem nessas áreas), algo fora do modelo e do S6. Isso
+    reforça regiões ou blocos (2.2, S5) e pede uma checagem própria: comparar a união
+    esperada sob as taxas ajustadas com a observada.
+
 ### S6b. Detecção imperfeita (feito em 16/11/2026)
 
 - `data-raw/s6_detection.R` e `.rds`: árvores e comunidades como no S2 (112 pontas, regime
