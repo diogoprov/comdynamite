@@ -89,6 +89,59 @@
 #' lottery, since both are forms of the competition among basal species, and so is
 #' `dormancy` (see [dormancy_control()]).
 #'
+#' @section Habitat selection:
+#' **Experimental.** `dispersal_rule = "habitat_selection"` of [simulate_metacommunity()] or
+#' [mc_dynamics()] (McPeek et al. 2024) works on expected flows, so it needs
+#' `deterministic = TRUE`, by design; this is also why it does not run with a lottery with
+#' random draws. The emigrants that head from site \eqn{i} to site \eqn{j} settle there only
+#' if their rate in \eqn{j} is strictly greater than at home, and otherwise return; all of
+#' them pay `disperser_survival`. The rate is the expected per capita change at the next
+#' step, at the abundances after reproduction and before dispersal.
+#'
+#' * **`pool_from`.** A site closed to a species is not a destination: the emigrants that
+#'   would head there do not leave, and do not pay `disperser_survival`. An empty site that
+#'   opens has a rate without competitors and is colonised at that step if the rate is
+#'   greater than at home.
+#' * **`evolution`.** An emigrant compares its own prospects, not those of the residents:
+#'   the rate of species \eqn{s} from \eqn{i} in \eqn{j} is that of an individual with the
+#'   genetic state of the population of \eqn{i} (its mean or vector of means, its genetic
+#'   variance or allele frequencies), with the phenotype it would express in \eqn{j}, at the
+#'   abundances of \eqn{j} and against the trophic background that the mean phenotypes of
+#'   the residents of \eqn{j} set (the sums \eqn{I}, \eqn{H} and \eqn{Q} of the next
+#'   section). For \eqn{i = j} this is the rate of the population itself. The emigrants
+#'   that settle carry the genetic state of their source, and gene flow mixes them with the
+#'   residents by their numbers, as with passive dispersal, through the flows that settled:
+#'   gene flow is directional, towards the sites where the genotypes of the source do
+#'   better than at home. All individuals of a population decide alike, since the variance
+#'   within populations does not enter the rates, so habitat selection does not sort
+#'   genotypes within a population. `immigrant_selection = TRUE` then filters the settlers
+#'   by their fitness in the site, and `"two_class"` takes them as the immigrant class.
+#'   With a bank (`dormancy`), the genetic state compared is that of the active individuals.
+#' * **`recruitment = "lottery"`** (mean field). The dispersers of a basal species are its
+#'   offspring, before recruitment. With \eqn{S} the basal survivors, \eqn{O} the basal
+#'   offspring and \eqn{C} the consumers of a site after reproduction and before
+#'   dispersal, \eqn{q = \min(1, V / \sum O)}{q = min(1, V / sum(O))} the share of the
+#'   offspring that would recruit in the \eqn{V} vacant microsites and
+#'   \eqn{N^* = S + q O}{N* = S + q O} the basal abundances that the site would have
+#'   without dispersal, the rate is the expected number of individuals at the end of the
+#'   next step per disperser that settles,
+#'   \deqn{q\, \bigl((1 - \mathrm{mortality}) + r' q'\bigr) \exp(-p' \Delta t)}{q ((1 -
+#'   mortality) + r' q') exp(-p' dt)}
+#'   for a basal species and
+#'   \eqn{\exp((\mathrm{gain}' - m' - p') \Delta t)}{exp((gain' - m' - p') dt)} for a
+#'   consumer, where \eqn{r'}, the gain, the mortality \eqn{m'} and the rate of being
+#'   eaten \eqn{p'} are those of the next step at \eqn{(N^*, C)}{(N*, C)}, and \eqn{q'} is
+#'   the share of the offspring that would recruit then. With `evolution`, \eqn{r'} and the
+#'   attack rates are those of the disperser, \eqn{q} and \eqn{q'} those of the site, and
+#'   the residents of the next step have the mean of survivors and recruits weighted by
+#'   their numbers. This rate is a choice of this package, without a published model behind
+#'   it. Since \eqn{q} is larger where consumers leave fewer offspring, the offspring of a
+#'   prey can prefer the site with its predator, as they do in the validation below.
+#'
+#' With `evolution`, the lineages of [dispersal_lineages()] would be separate populations
+#' that no longer share the rate of their species once their traits differ; the engines stop
+#' when both are given.
+#'
 #' @section Rates that depend on an evolving trait:
 #' **Experimental.** With `evolution` (from [evolution_control()]), `trait_attack`
 #' makes the attack rates depend on the trait of each population, so that the trait evolves
@@ -177,8 +230,9 @@
 #'   those of its merged mean, an approximation: the classes differ within a population,
 #'   and the variance within populations does not enter the rates.
 #'
-#' These combinations, and the lottery with consumers, follow recursions written apart from
-#' the engine (`data-raw/validation_trophic_e3.R`).
+#' These combinations, the lottery with consumers and habitat selection with `evolution`,
+#' `pool_from` and a lottery follow recursions and hand calculations written apart from the
+#' engine (`data-raw/validation_trophic_e3.R`).
 #'
 #' The example of Guariento et al. (2026) is a prey that allocates \eqn{x} between
 #' competition and defence: it eats the resource at the rate \eqn{g x} and is eaten by the

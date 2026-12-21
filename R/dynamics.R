@@ -188,6 +188,7 @@
 #'   others (experimental). With `evolution`, the attack rates can depend on the evolving
 #'   trait (`trait_attack`). With `recruitment = "lottery"`, consumers stay outside the
 #'   microsites, which limit basal species only; `basal = "ricker"` is then an error.
+#'   `dispersal_rule = "habitat_selection"` needs `trophic` with `deterministic = TRUE`.
 #' @param dormancy Optional settings from [dormancy_control()] for a local bank of dormant
 #'   individuals in each population (experimental). Not available with a lottery, by design
 #'   (see [dormancy_control()]). With `evolution`, the bank keeps its own genetic state (the
@@ -208,12 +209,18 @@
 #'   the abundances returned here are those after dispersal and theirs those after
 #'   regulation. Habitat selection works on expected flows, so it needs `trophic` with
 #'   `deterministic = TRUE` (an `attack` matrix of zeros for species without consumers) and
-#'   stops otherwise; it is not yet available with `evolution`, `pool_from` or a lottery.
-#'   With `dormancy`, an emigrant that settles is active at the next step with the germination
-#'   probability \eqn{g} of that step and otherwise stays dormant and survives with probability
-#'   \eqn{s}, so the rate compared is \eqn{g w + (1 - g) s}{g w + (1 - g) s}, where \eqn{w} is
-#'   the per capita change of the active individuals, with competition from the active part
-#'   \eqn{g (N + D)}{g (N + D)} of the population and its bank.
+#'   stops otherwise, by design; for the same reason a lottery must be the mean-field one of
+#'   `deterministic = TRUE`. With `pool_from`, a site closed to a species is not a
+#'   destination: the emigrants that would head there do not leave and do not pay
+#'   `disperser_survival`. With `evolution`, an emigrant compares its own prospects and not
+#'   those of the residents, and with `recruitment = "lottery"` the dispersers are the
+#'   offspring before recruitment; both rules are given in the section on habitat selection
+#'   of [trophic_control()]. With `dormancy`, an emigrant that settles is active at the next
+#'   step with the germination probability \eqn{g} of that step and otherwise stays dormant
+#'   and survives with probability \eqn{s}, so the rate compared is
+#'   \eqn{g w + (1 - g) s}{g w + (1 - g) s}, where \eqn{w} is the per capita change of the
+#'   active individuals, with competition from the active part \eqn{g (N + D)}{g (N + D)} of
+#'   the population and its bank.
 #' @param disperser_survival Probability that an emigrant survives dispersal, between 0 and 1:
 #'   one value or one per species. With habitat selection, the emigrants that return to their
 #'   site pay it too, as the cost of testing another site. In runs with random draws, the
@@ -604,58 +611,193 @@ mc_setup_habitat <- function(st) {
   eval(quote({
     dispersal_rule <- match.arg(dispersal_rule, c("passive", "habitat_selection"))
     habitat <- dispersal_rule == "habitat_selection"
-    if (habitat) {
-      mc_check_habitat(isTRUE(troph$deterministic), lottery,
-                       is.null(evolution) && is.null(pool_from))
-    }
+    if (habitat) mc_check_habitat(isTRUE(troph$deterministic))
     probabilities_per_species(disperser_survival, "disperser_survival", k_all)
     surv_d <- rep_len(as.numeric(disperser_survival), k_all)
   }), st)
   invisible(st)
 }
 
-#' stops when habitat selection cannot go with the other settings of the engine
+#' stops when habitat selection cannot go with the other settings of the engine: it works
+#' on expected flows, so it needs `deterministic` of `trophic` (hence no lottery with random
+#' draws either)
 #' @noRd
-mc_check_habitat <- function(deterministic, lottery, alone) {
+mc_check_habitat <- function(deterministic) {
   if (!deterministic) {
     stop("`dispersal_rule = \"habitat_selection\"` works on expected flows: it needs ",
          "`trophic` from `trophic_control()` with `deterministic = TRUE`", call. = FALSE)
   }
-  if (lottery || !alone) {
-    stop("`dispersal_rule = \"habitat_selection\"` does not yet work with `evolution`, ",
-         "`pool_from` or `recruitment = \"lottery\"`", call. = FALSE)
-  }
   invisible(TRUE)
 }
 
-#' the expected per capita change of each population at abundances `n` (sites x alive
-#' species), with growth rates `r`, the crowding matrix `at` and the trophic settings: what
-#' habitat selection compares among sites
+#' the per capita rates of individuals in every site (sites x alive species) at abundances
+#' `n`, from the per capita expectation `lam` of basal species (consumers take
+#' exp((gain - mortality) dt)) and the trophic settings. With the phenotypes `x` of the
+#' individuals and the trophic background `field` that the residents set (from
+#' trophic_lambda_trait()), the attack rates are those of the individuals
+#' (trophic_class_rate()); otherwise those of trophic_lambda()
 #' @noRd
-mc_per_capita <- function(n, r, at, troph, alive) {
-  crowding <- n %*% at
-  w <- if (troph$ricker) r * exp(-crowding) else r / (1 + crowding)
-  trophic_lambda(n, w, troph, alive, per_capita = TRUE)
+habitat_trophic <- function(n, lam, troph, alive, x = NULL, field = NULL) {
+  if (is.null(field)) return(trophic_lambda(n, lam, troph, alive, per_capita = TRUE))
+  cons <- troph$consumer[alive]
+  w <- trophic_class_rate(x, field, troph$trait, alive)$w
+  lam[, cons] <- exp(-trophic_mortality(troph, alive, cons, nrow(n)) * troph$dt)
+  lam * exp(w * troph$dt)
+}
+
+#' what habitat selection compares, in the state `st` after reproduction and before
+#' dispersal: the expected per capita change at the next step in each site, at the abundances
+#' the site has now. Without `evolution`, a matrix of sites x alive species. With
+#' `evolution`, an array [i, j, s] of sources x destinations x alive species: the rate in j of
+#' an individual of species s with the genetic state of the population of i and the
+#' phenotype that it would express in j, against the trophic background that the mean
+#' phenotypes of the residents of j set; [i, i, s] is the rate of the population itself.
+#' With a bank, g w + (1 - g) s at the active abundances g (N + D). With a lottery (mean
+#' field), the dispersers are the offspring, before recruitment: with S the survivors, O the
+#' offspring, q the share of the offspring of basal species that recruit and N* = S + q O the
+#' abundances that the site would have without dispersal, the rate of a basal species is
+#' q ((1 - mortality) + r' q') exp(-p' dt) and that of a consumer exp((gain' - m' - p') dt),
+#' with r', gain', m', p' and q' those of the next step at N*; a choice of this package
+#' @noRd
+mc_habitat_rates <- function(st) {
+  ev <- st$ev
+  alive <- st$alive
+  m <- st$m
+  k <- st$k
+  step_next <- min(st$step + 1, st$n_steps)
+  troph <- trophic_at(st$troph, step_next)
+  n_at <- st$n
+  several <- isTRUE(ev$mv)
+  r_site <- if (is.null(ev) || !is.null(st$dorm$env_cue)) {
+    st$r_fun(step_next)[, alive, drop = FALSE]
+  }
+  if (!is.null(st$dorm)) {
+    # with a bank, an individual that arrives is active next step with probability g and
+    # otherwise stays dormant and survives with probability s; competition comes from the
+    # active part of the population and the bank
+    g_next <- dormancy_germination(st$dorm, n_at, troph, alive, r_site)
+    s_next <- matrix(st$dorm$s[alive], m, k, byrow = TRUE)
+    n_at <- g_next * (n_at + st$bank)
+  }
+  if (!is.null(ev)) {
+    # the genetic state of the dispersers: the means after selection and, with one trait,
+    # the genetic variances; those of the pool where a population is absent
+    e <- ev$env(step_next)
+    z <- st$za
+    pool_z <- alive_columns(st$pool_mean, alive)
+    z[is.na(z)] <- pool_z[is.na(z)]
+    g <- NULL
+    if (!several) {
+      g <- if (isTRUE(ev$dyn)) st$ga else matrix(ev$g[alive], m, k, byrow = TRUE)
+      g[is.na(g)] <- st$pool_g[, alive, drop = FALSE][is.na(g)]
+    }
+    # the phenotype that genetic means `z` (rows: sites of destination) express there, and
+    # the growth rate of that phenotype there
+    phenotype <- function(z) {
+      if (several) return(mv_phenotype(ev, z, e, alive))
+      z + sweep(matrix(e - ev$ref, m, k), 2, ev$b[alive], "*")
+    }
+    growth <- function(p, g) {
+      if (several) return(mv_growth(ev, p, e, alive))
+      evolution_growth_cells(p, e, ev$sigma[alive], ev$r_max[alive],
+                             sweep(g, 2, ev$ve[alive], "+"))
+    }
+    z_site <- z
+    g_site <- g
+  }
+  if (st$lottery) {
+    basal <- !troph$consumer[alive]
+    # the share q of the basal offspring of each site that would recruit without dispersal,
+    # and the abundances N* that follow (consumers are not in the microsites)
+    born <- rowSums(n_at[, basal, drop = FALSE])
+    vacant <- pmax(st$microsites - rowSums(st$surv), 0)
+    q <- ifelse(born > vacant, vacant / born, 1)
+    n_at[, basal] <- (st$surv + q * n_at)[, basal]
+    if (!is.null(ev)) {
+      # the residents of the next step: survivors and recruits, weighted by their numbers
+      w <- c(ifelse(n_at > 0, st$surv / n_at, 0))
+      z_surv <- st$z_surv
+      z_surv[is.na(z_surv)] <- 0
+      z_site <- w * z_surv + (1 - w) * z
+      if (isTRUE(ev$dyn)) {
+        g_surv <- st$g_surv
+        g_surv[is.na(g_surv)] <- 0
+        g_site <- w * g_surv + (1 - w) * g
+      }
+    }
+  }
+  x_site <- NULL
+  field <- NULL
+  if (!is.null(ev)) {
+    x_site <- phenotype(z_site)
+    if (st$lottery) r_site <- growth(x_site, g_site)
+    # the trophic background of each site, set by the mean phenotypes of its residents
+    if (!is.null(troph$trait)) {
+      field <- trophic_lambda_trait(n_at, n_at, troph, alive, x_site)$field
+    }
+  }
+  if (st$lottery) {
+    # the lottery of the next step at N*: the basal individuals that are not eaten, the
+    # microsites that their survivors leave and their offspring
+    kept <- (n_at * habitat_trophic(n_at, matrix(1, m, k), troph, alive, x_site, field))[
+      , basal, drop = FALSE]
+    vacant <- pmax(st$microsites - (1 - st$mortality) * rowSums(kept), 0)
+    offspring <- rowSums(r_site[, basal, drop = FALSE] * kept)
+    q_next <- ifelse(offspring > vacant, vacant / offspring, 1)
+    base <- function(r) q * ((1 - st$mortality) + r * q_next)
+  } else {
+    crowding <- n_at %*% st$at
+    base <- function(r) if (troph$ricker) r * exp(-crowding) else r / (1 + crowding)
+  }
+  rate <- function(r, x = NULL) {
+    out <- habitat_trophic(n_at, base(r), troph, alive, x, field)
+    if (!is.null(st$dorm)) out <- g_next * out + (1 - g_next) * s_next
+    out
+  }
+  if (is.null(ev)) return(rate(r_site))
+  out <- array(0, c(m, m, k))
+  for (i in seq_len(m)) {
+    # the population of site i in every site
+    from <- rep(i, m)
+    x <- phenotype(if (several) z[from, , , drop = FALSE] else z[from, , drop = FALSE])
+    out[i, , ] <- rate(growth(x, if (!several) g[from, , drop = FALSE]), x)
+  }
+  out
 }
 
 #' habitat selection (McPeek et al. 2024): the emigrants `em` (sites x species) that head
-#' from site i to site j settle in j only if the per capita rate `fit` of their species
-#' there is strictly greater than in i, and otherwise return to i; all of them survive with
-#' the probability `survival` of their species. Returns the immigrants that settle (`imm`)
-#' and the losses of each population (`em`: the emigrants less the survivors that return)
+#' from site i to site j settle in j only if the per capita rate of their species there is
+#' strictly greater than in i, and otherwise return to i; all of them survive with the
+#' probability `survival` of their species. `fit` holds the rates: sites x species, or, with
+#' `evolution`, sources x destinations x species (mc_habitat_rates()), each emigrant then
+#' comparing its own rate in j with its own rate at home. A site closed to a species
+#' (`open_to`, sites x species, from `pool_from`) is not a destination: the emigrants that
+#' would head there do not leave and do not pay the survival. Returns the immigrants that
+#' settle (`imm`), the losses of each population (`em`: the emigrants that left less the
+#' survivors that return) and the flows that settled per emigrant, as one dispersal matrix
+#' per species (`kernel`), for gene flow
 #' @noRd
-habitat_flow <- function(em, fit, disp_matrix, survival) {
+habitat_flow <- function(em, fit, disp_matrix, survival, open_to = NULL) {
   m <- nrow(em)
   imm <- matrix(0, m, ncol(em))
   uniform <- if (is.null(disp_matrix)) (1 - diag(m)) / (m - 1)
+  by_source <- length(dim(fit)) == 3
+  kernel <- vector("list", ncol(em))
   for (s in seq_len(ncol(em))) {
     d <- uniform %||% species_kernel(disp_matrix, s)
+    shut <- 0
+    if (!is.null(open_to)) {
+      shut <- em[, s] * c(d %*% !open_to[, s])
+      d <- d * rep(open_to[, s], each = m)
+    }
     # better[i, j]: the rate in j is strictly greater than in i
-    better <- outer(fit[, s], fit[, s], "<")
-    imm[, s] <- survival[s] * crossprod(d * better, em[, s])
-    em[, s] <- em[, s] - survival[s] * em[, s] * rowSums(d * !better)
+    better <- if (by_source) fit[, , s] > diag(fit[, , s]) else
+      outer(fit[, s], fit[, s], "<")
+    kernel[[s]] <- d * better
+    imm[, s] <- survival[s] * crossprod(kernel[[s]], em[, s])
+    em[, s] <- em[, s] - survival[s] * em[, s] * rowSums(d * !better) - shut
   }
-  list(em = em, imm = imm)
+  list(em = em, imm = imm, kernel = structure(kernel, group = seq_len(ncol(em))))
 }
 
 #' the immigrants `imm` (sites x species) that survive dispersal with the probability
@@ -1482,14 +1624,16 @@ mc_step_emigrate <- function(st) {
       disp_matrix <- if (is.null(kernel_group)) kernels[[kernel_step[step]]] else
         structure(kernels[kernel_step[step, ]], group = kernel_group[alive])
     }
-    if (is.null(pool_from)) {
+    # sites not yet open through `pool_from` are not destinations
+    open_to <- if (!is.null(pool_from)) pool_from[, alive, drop = FALSE] <= step
+    if (is.null(pool_from) || habitat) {
+      # with habitat selection, the emigrants that would go to a closed site are held back
+      # by habitat_flow()
       em <- em_to <- if (isTRUE(troph$deterministic)) n * p_go else
         matrix(stats::rbinom(m * k, n, p_go), m, k)
-      open_to <- NULL
     } else {
-      # sites not yet open through `pool_from` are not destinations: the emigrants that would
-      # go there stay home, and the flows into open sites are unchanged
-      open_to <- pool_from[, alive, drop = FALSE] <= step
+      # the emigrants that would go to a closed site stay home, and the flows into open
+      # sites are unchanged
       share <- if (is.null(disp_matrix)) {
         (matrix(colSums(open_to), m, k, byrow = TRUE) - open_to) / (m - 1)
       } else kernel_product(disp_matrix, open_to)
@@ -1501,23 +1645,7 @@ mc_step_emigrate <- function(st) {
     imm <- 0L
     # what habitat selection compares: the rates of the next step at the abundances after
     # reproduction and before dispersal
-    if (habitat) {
-      step_next <- min(step + 1, n_steps)
-      r_next <- r_fun(step_next)[, alive, drop = FALSE]
-      troph_next <- trophic_at(troph, step_next)
-      if (is.null(dorm)) {
-        fit <- mc_per_capita(n, r_next, at, troph_next, alive)
-      } else {
-        # with a bank, an individual that arrives is active next step with probability g and
-        # otherwise stays dormant and survives with probability s; competition comes from the
-        # active part of the population and the bank
-        g_next <- dormancy_germination(dorm, n, troph_next, alive,
-                                       if (!is.null(dorm$env_cue)) r_next)
-        s_next <- matrix(dorm$s[alive], m, k, byrow = TRUE)
-        fit <- g_next * mc_per_capita(g_next * (n + bank), r_next, at, troph_next, alive) +
-          (1 - g_next) * s_next
-      }
-    }
+    if (habitat) fit <- mc_habitat_rates(environment())
   }), st)
   invisible(st)
 }
@@ -1527,10 +1655,18 @@ mc_step_emigrate <- function(st) {
 #' @noRd
 mc_step_immigrate <- function(st) {
   eval(quote({
+    # the dispersal matrix that gene flow follows
+    flow_matrix <- disp_matrix
     if (habitat) {
-      moved <- habitat_flow(em, fit, disp_matrix, surv_d[alive])
+      moved <- habitat_flow(em, fit, disp_matrix, surv_d[alive], open_to)
       em <- moved$em
       imm <- moved$imm
+      if (!is.null(ev)) {
+        # gene flow follows the flows that settled; with immigrant_selection = TRUE, the
+        # settlers are then filtered by their fitness in the site
+        flow_matrix <- moved$kernel
+        if (isTRUE(ev$imm_sel)) mc_habitat_filter(environment())
+      }
     } else if (is.null(disp_matrix)) {
       # an implicit landscape: the emigrants of the other sites, pooled
       w <- sweep(-em, 2, tot, "+")
@@ -1570,12 +1706,33 @@ mc_step_immigrate <- function(st) {
   invisible(st)
 }
 
+#' immigrant_selection = TRUE with habitat selection, in the state `st`: the emigrants that
+#' settle (the flows of `flow_matrix`) are filtered by their fitness in the site, as those of
+#' passive dispersal are; sets `sel` and the expected immigrants `imm`, which also pay the
+#' survival of dispersers
+#' @noRd
+mc_habitat_filter <- function(st) {
+  eval(quote({
+    if (isTRUE(ev$mv)) {
+      sel <- mv_immigrants_selected(ev, em_to, za, pa, e_now, flow_matrix, alive)
+    } else {
+      g_src <- if (isTRUE(ev$dyn)) ifelse(is.na(ga), 0, ga) else
+        matrix(ev$g[alive], m, k, byrow = TRUE)
+      sel <- immigrants_selected(em_to, ifelse(is.na(za), 0, za), ifelse(is.na(pa), 0, pa),
+                                 e_now, selection_width(ev, alive, g_src), flow_matrix,
+                                 g_src)
+    }
+    imm <- sel$lambda * rep(surv_d[alive], each = m)
+  }), st)
+  invisible(st)
+}
+
 #' gene flow: residents and immigrants mixed by their numbers, in the state `st`
 #' @noRd
 mc_step_gene_flow <- function(st) {
   if (isTRUE(st$ev$mv)) {
     eval(quote({
-      flowed <- mv_flow(ev, za, pa, n - em + em_to, em_to, imm, disp_matrix, alive,
+      flowed <- mv_flow(ev, za, pa, n - em + em_to, em_to, imm, flow_matrix, alive,
                         sel = if (isTRUE(ev$imm_sel) && !is.null(disp_matrix)) sel,
                         lottery = lottery)
       za <- flowed$za
@@ -1616,17 +1773,17 @@ mc_flow_sources <- function(st) {
       p_imm <- sel$phenotype
       vi <- sel$variance
     } else {
-      zi <- immigrant_mean(em_to, za, disp_matrix, za)
-      between <- pmax(immigrant_mean(em_to, za^2, disp_matrix, za^2) - zi^2, 0)
-      p_imm <- immigrant_mean(em_to, pa, disp_matrix, pa)
+      zi <- immigrant_mean(em_to, za, flow_matrix, za)
+      between <- pmax(immigrant_mean(em_to, za^2, flow_matrix, za^2) - zi^2, 0)
+      p_imm <- immigrant_mean(em_to, pa, flow_matrix, pa)
       if (isTRUE(ev$dyn)) {
         g0 <- ifelse(is.na(ga), 0, ga)
-        vi <- immigrant_mean(em_to, g0, disp_matrix, g0)
+        vi <- immigrant_mean(em_to, g0, flow_matrix, g0)
       }
     }
     if (isTRUE(ev$sexual)) {
       d0 <- ifelse(is.na(da), 0, da)
-      vi_d <- immigrant_mean(em_to, d0, disp_matrix, d0)
+      vi_d <- immigrant_mean(em_to, d0, flow_matrix, d0)
     }
   }), st)
   invisible(st)

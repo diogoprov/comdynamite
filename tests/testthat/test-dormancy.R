@@ -282,7 +282,7 @@ test_that("with the environmental cue one site is the annual plant model of Ches
   }
 })
 
-test_that("habitat selection works with the environmental cue, and not with evolution", {
+test_that("habitat selection works with the environmental cue, and with evolution", {
   sp <- c("A", "B")
   traits <- data.frame(optimum = c(35, 65), sigma = 15, r_max = 5, row.names = sp)
   det <- trophic_control(matrix(0, 2, 2, dimnames = list(sp, sp)), deterministic = TRUE)
@@ -298,11 +298,11 @@ test_that("habitat selection works with the environmental cue, and not with evol
   cued <- run(dormancy = dormancy_control(0.5, 0.9, env_cue = TRUE, germination_min = 0.1))
   expect_true(all(is.finite(cued$abundance)))
   expect_true(any(cued$bank > 0))
-  expect_error(simulate_metacommunity(land, traits, matrix(0.05, 2, 2), n_steps = 2,
-                                      evolution = evolution_control(genetic_var = 1),
-                                      dormancy = dormancy_control(0.5), trophic = det,
-                                      dispersal_rule = "habitat_selection"),
-               "does not yet work with `evolution`")
+  evolving <- run(dormancy = dormancy_control(0.5, 0.9),
+                  evolution = evolution_control(genetic_var = 1, ne_ratio = Inf,
+                                                founder = FALSE))
+  expect_true(all(is.finite(evolving$abundance)))
+  expect_true(any(evolving$bank > 0))
 })
 
 # the design of data-raw/validation_dormancy_evolution.R: one species in two uncoupled sites,

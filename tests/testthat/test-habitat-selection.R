@@ -189,7 +189,7 @@ test_that("habitat selection matches a hand calculation in two sites", {
   expect_equal(unname(even$immigrants[, 1]), c(0, 0))
 })
 
-test_that("habitat selection needs expected flows and stops with what it cannot handle", {
+test_that("habitat selection needs expected flows", {
   zero <- matrix(0, 1, 1, dimnames = list("a", "a"))
   run <- function(troph, ...) {
     mc_dynamics(matrix(2, 2, 1), matrix(0.2), dispersal = 0.5, n_steps = 1, species = "a",
@@ -198,12 +198,12 @@ test_that("habitat selection needs expected flows and stops with what it cannot 
   expect_error(run(NULL), "deterministic = TRUE")
   expect_error(run(trophic_control(zero)), "deterministic = TRUE")
   det <- trophic_control(zero, deterministic = TRUE)
-  expect_error(run(det, pool_from = matrix(1, 2, 1, dimnames = list(NULL, "a"))),
-               "does not yet work")
   expect_error(run(det, disperser_survival = 1.2), "`disperser_survival`")
   expect_error(run(det, disperser_survival = c(1, 1)), "`disperser_survival`")
-  expect_error(mc_check_habitat(TRUE, TRUE, TRUE), "does not yet work")
-  expect_true(mc_check_habitat(TRUE, FALSE, TRUE))
+  # a lottery with random draws has no expected flows either
+  expect_error(run(trophic_control(zero), recruitment = "lottery", microsites = 10),
+               "deterministic = TRUE")
+  expect_true(mc_check_habitat(TRUE))
 })
 
 test_that("the survival of dispersers thins immigrants in runs with random draws", {
@@ -260,7 +260,8 @@ test_that("the lineages of a species share its fitness and its decisions", {
   inner <- list(attack = lin$attack, handling = troph$handling,
                 efficiency = troph$efficiency, mortality = unname(troph$mortality),
                 consumer = unname(troph$consumer), dt = 1, ricker = TRUE)
-  fit <- mc_per_capita(unname(lin$initial), lin$r, at, inner, 1:5)
+  start <- unname(lin$initial)
+  fit <- habitat_trophic(start, lin$r * exp(-start %*% at), inner, 1:5)
   expect_equal(fit[, 1], fit[, 2], tolerance = 1e-14)
   expect_equal(fit[, 3], fit[, 4], tolerance = 1e-14)
   expect_equal(fit[, 3], fit[, 5], tolerance = 1e-14)

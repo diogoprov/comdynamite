@@ -121,7 +121,10 @@ lineages. (iv) There is no evolution of other traits: the engines
 lineages. This is a design decision: with \code{evolution} each "species" of the engine, here
 each lineage, evolves its own genetic mean, so the lineages of a species would diverge
 in their trait, stop sharing their per capita growth rate and no longer be types of one
-species that differ only in dispersal. The engines recognise the lineages by the
+species that differ only in dispersal. Habitat selection itself works with \code{evolution}
+(see \code{\link[=trophic_control]{trophic_control()}}): each population then compares the sites by its own prospects,
+so that lineages would be separate populations that no longer share the rate of their
+species once their traits differ. The engines recognise the lineages by the
 attribute \code{"dispersal_lineages"} of \code{dispersal}, \code{alpha} and \code{traits}. (v) A tree in
 \code{traits} (from \code{\link[=species_traits]{species_traits()}}) is rebuilt with the lineages of each species as a
 polytomy with branches of length 0 at the tip of the species; the attribute \code{nodes}, if

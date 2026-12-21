@@ -181,7 +181,8 @@ populations.}
 \item{trophic}{Optional settings from \code{\link[=trophic_control]{trophic_control()}} that make some species consumers of
 others (experimental). With \code{evolution}, the attack rates can depend on the evolving
 trait (\code{trait_attack}). With \code{recruitment = "lottery"}, consumers stay outside the
-microsites, which limit basal species only; \code{basal = "ricker"} is then an error.}
+microsites, which limit basal species only; \code{basal = "ricker"} is then an error.
+\code{dispersal_rule = "habitat_selection"} needs \code{trophic} with \code{deterministic = TRUE}.}
 
 \item{dormancy}{Optional settings from \code{\link[=dormancy_control]{dormancy_control()}} for a local bank of dormant
 individuals in each population (experimental). Not available with a lottery, by design
@@ -204,12 +205,18 @@ the populations: the sequence of events is the same and only the census differs,
 the abundances returned here are those after dispersal and theirs those after
 regulation. Habitat selection works on expected flows, so it needs \code{trophic} with
 \code{deterministic = TRUE} (an \code{attack} matrix of zeros for species without consumers) and
-stops otherwise; it is not yet available with \code{evolution}, \code{pool_from} or a lottery.
-With \code{dormancy}, an emigrant that settles is active at the next step with the germination
-probability \eqn{g} of that step and otherwise stays dormant and survives with probability
-\eqn{s}, so the rate compared is \eqn{g w + (1 - g) s}{g w + (1 - g) s}, where \eqn{w} is
-the per capita change of the active individuals, with competition from the active part
-\eqn{g (N + D)}{g (N + D)} of the population and its bank.}
+stops otherwise, by design; for the same reason a lottery must be the mean-field one of
+\code{deterministic = TRUE}. With \code{pool_from}, a site closed to a species is not a
+destination: the emigrants that would head there do not leave and do not pay
+\code{disperser_survival}. With \code{evolution}, an emigrant compares its own prospects and not
+those of the residents, and with \code{recruitment = "lottery"} the dispersers are the
+offspring before recruitment; both rules are given in the section on habitat selection
+of \code{\link[=trophic_control]{trophic_control()}}. With \code{dormancy}, an emigrant that settles is active at the next
+step with the germination probability \eqn{g} of that step and otherwise stays dormant
+and survives with probability \eqn{s}, so the rate compared is
+\eqn{g w + (1 - g) s}{g w + (1 - g) s}, where \eqn{w} is the per capita change of the
+active individuals, with competition from the active part \eqn{g (N + D)}{g (N + D)} of
+the population and its bank.}
 
 \item{disperser_survival}{Probability that an emigrant survives dispersal, between 0 and 1:
 one value or one per species. With habitat selection, the emigrants that return to their

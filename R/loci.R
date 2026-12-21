@@ -316,7 +316,7 @@ loci_step_flow <- function(st) {
   imm <- st$imm_m
   both <- res > 0 & imm > 0
   founded <- res == 0 & imm > 0
-  li <- loci_immigrants(st$em_to, st$la, st$disp_matrix)
+  li <- loci_immigrants(st$em_to, st$la, st$flow_matrix)
   la <- loci_mix(st$la, li, res / pmax(res + imm, 1), both | founded)
   pa_now <- st$pa
   pa_now[both] <- ((res * st$pa + imm * st$p_imm) / (res + imm))[both]

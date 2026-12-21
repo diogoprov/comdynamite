@@ -245,7 +245,11 @@ trait or several, and the allele frequencies of \code{loci}, but not the genetic
 \code{variance_selection}, and it does not filter the immigrants of
 \code{immigrant_selection = TRUE}. With \code{recruitment = "lottery"}, consumers stay outside the
 microsites, and the adults of basal species that survive a step receive the trophic
-response too, since being eaten selects them.
+response too, since being eaten selects them. With \code{dispersal_rule = "habitat_selection"},
+an emigrant compares the sites by its own prospects, with the genetic state of its
+population and the phenotype that it would express in each site, and gene flow follows
+the emigrants that settle, with every option below (see the section on habitat selection
+of \code{\link[=trophic_control]{trophic_control()}}).
 }
 \section{Several traits}{
 

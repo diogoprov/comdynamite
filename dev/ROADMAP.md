@@ -1327,6 +1327,34 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    sítios no passo 150; em T6(d) a prole basal enche os microsítios nos 200 passos, então a
    queda do total não aparece. Implementação do subagente Fable. Falta a PR C (T8–T10), com
    o registro no apêndice e no artigo das funções experimentais.
+2zzzb. **E3 de `trophic_control()`, PR C (seleção de habitat), em 2026-12-20.**
+   `dispersal_rule = "habitat_selection"` com `evolution`, `pool_from` e loteria (campo
+   médio). Com evolução o emigrante compara as próprias perspectivas (estado genético da
+   origem, fenótipo que expressaria no destino, fundo trófico dos residentes do destino;
+   `mc_habitat_rates()`), e o fluxo gênico segue os fluxos que se instalaram (kernel efetivo
+   por espécie, em todas as opções de `evolution_control()`); com `pool_from`, sítio fechado
+   não é destino e quem iria para lá não sai nem paga `disperser_survival`; com loteria quem
+   dispersa é a prole antes do recrutamento e a taxa projeta o sorteio deste passo e do
+   seguinte (escolha do pacote, sem modelo publicado por trás). `mc_check_habitat()` fica só
+   com a exigência de `deterministic = TRUE` (recusa de desenho, que cobre a loteria com
+   sorteios). T8 (a–f), T9 (a–e) e T10 (a–d, f) passam na primeira rodada; **T10 (e) falha**:
+   com o predador só no sítio 1, a prole das presas se instala no sítio 1 e não no 2 (menos
+   prole disputa os microsítios onde há predador: q = 0,2946 contra 0,2857; taxas da presa 1
+   de 0,3130 e 0,3045), expectativa ecológica errada, não defeito (motor e conta à mão
+   concordam). T1–T6 ficaram idênticos (41 de 42 no total). Desvio para o usuário aceitar:
+   em T10 (f) os sítios diferem no ambiente (0,05 e 0,5; r = 1,99 e 2,94 no início), porque
+   com evolução o r vem do nicho e não pode ser fixado por sítio. Escolhas que os critérios
+   deixaram abertas, a conferir: residentes do passo seguinte na loteria = média de
+   sobreviventes e recrutas; `disperser_survival = 1` nos itens "off" (T8 e, T10 c);
+   `ne_ratio = 1e30` na opção com `mutation_var`; com `immigrant_selection = TRUE` os
+   instalados passam pelo filtro e pagam a sobrevivência; com banco e evolução compara-se o
+   estado genético dos ativos. Cobertura fraca: em T8 (e) as opções além de um trait só têm
+   critério "desligado" (fluxos reais só em testes unitários de fumaça e uma conta à mão de
+   `immigrant_selection`); em T8 (f) só há instalação no passo 1 (empate decidido por
+   arredondamento), então a diferença é ausência de fluxo gênico; em T10 (f) o predador não
+   persiste. A recusa de `evolution` com `dispersal_lineages()` (2zzx) continua, embora o
+   plano dissesse "documentar, não recusar". Implementação do subagente Fable. Falta o
+   registro no apêndice e no artigo das funções experimentais (T11), que vem à parte.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.

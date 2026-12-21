@@ -272,7 +272,8 @@
 # departures from their designs, and the choices they left open, are in the dated note at the
 # end of this file, below the results (T2 ecological, T5). Those of the lottery (T1 with a
 # lottery, T6; 2026-12-20, second note at the end of this file): T1 (b) without evolution and
-# the run with attack 0 of T6 (d).
+# the run with attack 0 of T6 (d). Those of habitat selection (T8 to T10; 2026-12-20, third
+# note at the end of this file): the growth rates by site of T10 (f), and T10 (e), which fails.
 
 # ⚙️ Settings ----
 # =================================================================================================
@@ -291,9 +292,9 @@ seed_t3 <- 50301         # T3
 seed_t4 <- 50401         # T4: states of one step
 seed_t5 <- 50501         # T5: drift deviates, engine and recursion
 seed_t6 <- 50601         # T6 (c): replicates with random draws
-seed_t8 <- 50801         # T8
-seed_t9 <- 50901         # T9
-seed_t10 <- 51001        # T10
+seed_t8 <- 50801         # T8 (e): the drift deviates of `mutation_var`
+seed_t9 <- 50901         # T9: not used, its runs have no random draws
+seed_t10 <- 51001        # T10: not used, its runs have no random draws
 
 devtools::load_all(quiet = TRUE)
 options(comdynamite.cite = FALSE)
@@ -1072,28 +1073,591 @@ cat("\u23f1\ufe0f", stamp(), "T6 done\n")
 
 # 7. T8: habitat selection with evolution ----
 # =================================================================================================
-# TODO: after phase 7.
+# One basal species `a` with Ricker growth, n' = r n exp(-alpha n), in an implicit landscape
+# (the emigrants of a site head to every other site equally). Values that the criteria did not
+# give: optimum 50, sigma 10, r_max 3, alpha 0.01, disperser_survival 0.9 unless stated, no
+# plasticity, no drift and no sampling of founders (ne_ratio = Inf, founder = FALSE).
+alpha_8 <- 0.01
+sigma_8 <- 10
+rmax_8 <- 3
+optimum_8 <- 50
+ricker_8 <- trophic_control(matrix(0, 1, 1, dimnames = list("a", "a")), basal = "ricker",
+                            deterministic = TRUE, threshold = 0)
+traits_8 <- data.frame(optimum = optimum_8, sigma = sigma_8, r_max = rmax_8, row.names = "a")
+evo_8 <- function(genetic_var, env, ...) {
+  evolution_control(genetic_var = genetic_var, ne_ratio = Inf, founder = FALSE, env = env,
+                    traits = traits_8, ...)
+}
+args_8 <- function(env, evolution, initial, dispersal, n_steps, rule = "habitat_selection",
+                   survival = 0.9, r = matrix(1, length(env), 1), ...) {
+  list(r, matrix(alpha_8), dispersal, n_steps = n_steps, seed_steps = numeric(0),
+       species = "a", evolution = evolution, trophic = ricker_8,
+       initial = matrix(initial, length(env), 1, dimnames = list(NULL, "a")),
+       dispersal_rule = rule, disperser_survival = survival, ...)
+}
+run_8 <- function(..., n_steps) {
+  do.call(mc_dynamics, c(args_8(..., n_steps = n_steps), list(record_steps = seq_len(n_steps))))
+}
+# the phases of mc_step() without a lottery, one step of the state `st`: returns what the
+# criteria read on the way (the rates compared, the emigrants that head out, the abundances
+# before dispersal, the losses and the immigrants)
+phases <- function(st, t) {
+  assign("step", t, envir = st)
+  mc_step_seeds(st)
+  mc_step_prune(st)
+  mc_step_dormancy(st)
+  mc_step_growth(st)
+  mc_step_reproduce(st)
+  mc_step_select(st)
+  mc_step_emigrate(st)
+  out <- list(fit = st$fit, before = st$n, heading = st$em, imm = 0 * st$n, lost = 0 * st$n)
+  if (any(st$tot > 0)) {
+    mc_step_immigrate(st)
+    mc_step_gene_flow(st)
+    st$n <- st$n - st$em + st$imm
+    out$imm <- st$imm + 0 * st$n
+    out$lost <- st$em
+  }
+  if (st$lottery) mc_step_recruit(st)
+  mc_step_losses(st)
+  mc_step_store(st)
+  mc_step_colonisation(st)
+  mc_step_record(st)
+  # with a lottery, the immigrants among the recruits
+  out$recruited <- st$imm + 0 * st$n
+  out$n <- st$n
+  out$z <- st$z
+  out
+}
+# one step of the species in sites with environments `env`, written apart from the engine:
+# abundances `n`, genetic means `z` and genetic variance `g` (V = g + sigma^2):
+#   offspring r(z_i, E_i) n_i exp(-alpha n_i),
+#   r(z, E) = r_max sqrt(sigma^2 / V) exp(-(E - z)^2 / (2 V))
+#   z_i' = z_i + (g / V) (E_i - z_i)
+#   rate[i, j] = r(z_i', E_j) exp(-alpha offspring_j); better[i, j] = rate[i, j] > rate[i, i]
+# and the two formulas of the model for the immigrants and the losses, with `open` sites
+step_8 <- function(n, z, env, g, dispersal, survival = 0.9, open = rep(TRUE, length(n))) {
+  m <- length(n)
+  v <- g + sigma_8^2
+  grow <- function(z, e) rmax_8 * sqrt(sigma_8^2 / v) * exp(-(e - z)^2 / (2 * v))
+  z <- ifelse(n > 0, z, 0)
+  born <- grow(z, env) * n * exp(-alpha_8 * n)
+  z1 <- z + g / v * (env - z)
+  rate <- outer(z1, env, grow) * rep(exp(-alpha_8 * born), each = m)
+  better <- rate > diag(rate)
+  d <- (1 - diag(m)) / (m - 1) * rep(open, each = m)
+  heading <- dispersal * born
+  settled <- survival * d * better * heading
+  lost <- heading * rowSums(d * (1 - survival * !better))
+  imm <- colSums(settled)
+  res <- born - lost
+  list(n = res + imm, z = (res * z1 + colSums(settled * z1)) / (res + imm), imm = imm,
+       lost = lost, rate = rate, born = born, z1 = z1, settled = settled)
+}
+# (a) reduction: genetic_var = 0 and every population at the optimum, against the run without
+# `evolution` and with `r` from growth_rates(); environments 38, 46, 55 and 63, 10 individuals
+# in each site at the start, dispersal 0.2
+env_8a <- c(38, 46, 55, 63)
+with_8a <- run_8(env_8a, evo_8(0, env_8a), 10, 0.2, n_steps = n_exact)
+none_8a <- run_8(env_8a, NULL, 10, 0.2, n_steps = n_exact,
+                 r = unname(growth_rates(env_8a, traits_8)))
+still_8a <- run_8(env_8a, evo_8(0, env_8a), 10, 0, n_steps = n_exact)
+res_t8a <- c(abundance = gap_rel(with_8a$history, none_8a$history),
+             # what the run covers: how far dispersal carries the abundances from those of
+             # the run without it, and for how many steps
+             moved = gap_rel(with_8a$history, still_8a$history),
+             steps_moved = sum(apply(abs(with_8a$history / still_8a$history - 1), 3, max) >
+                                 tol_exact))
+# (b) one step, two sites: environments 60 and 42, means 55 and 45, genetic_var 4, dispersal
+# 0.5, disperser_survival 0.9; 80 and 5 individuals at the start (not given by the criterion)
+env_8b <- c(60, 42)
+state_8 <- function(env, means, initial, dispersal, genetic_var = 4, ...) {
+  st <- do.call(mc_state, args_8(env, evo_8(genetic_var, env), initial, dispersal, 2, ...))
+  st$z[, 1] <- means
+  st
+}
+eng_8b <- phases(state_8(env_8b, c(55, 45), c(80, 5), 0.5), 1)
+hand_8b <- step_8(c(80, 5), c(55, 45), env_8b, 4, 0.5)
+res_t8b <- c(immigrants = gap_abs(eng_8b$imm[, 1], hand_8b$imm),
+             abundance = gap_rel(eng_8b$n[, 1], hand_8b$n),
+             means = gap_abs(eng_8b$z[, 1], hand_8b$z),
+             rates = gap_rel(eng_8b$fit[, , 1], hand_8b$rate),
+             # what the step covers: the immigrants of each site and the change of the mean
+             # of the site that receives them by gene flow
+             immigrants_1 = hand_8b$imm[1], immigrants_2 = hand_8b$imm[2],
+             gene_flow = max(abs(hand_8b$z - hand_8b$z1)))
+# (c) own prospects: two sites with environments 60 and 42 and populations at their optima
+# (means 60 and 42), 60 and 20 individuals: the residents of site 2 do better than those of
+# site 1, and an individual of site 1 would do worse in site 2 than at home
+eng_8c <- phases(state_8(env_8b, c(60, 42), c(60, 20), 0.5), 1)
+hand_8c <- step_8(c(60, 20), c(60, 42), env_8b, 4, 0.5)
+res_t8c <- c(residents_2_above_1 = hand_8c$rate[2, 2] > hand_8c$rate[1, 1],
+             own_in_2_below_home = hand_8c$rate[1, 2] < hand_8c$rate[1, 1],
+             immigrants_2 = eng_8c$imm[2, 1],
+             rates = gap_rel(eng_8c$fit[, , 1], hand_8c$rate),
+             # the rates: residents of 1 and 2, and an individual of 1 in 2; with the rule
+             # of the residents, site 2 would receive these immigrants
+             rate_11 = hand_8c$rate[1, 1], rate_22 = hand_8c$rate[2, 2],
+             rate_12 = hand_8c$rate[1, 2],
+             immigrants_2_residents_rule = 0.9 * 0.5 * hand_8c$born[1])
+# (d) the consumer N with consumption(x) = x: the resource R (Ricker growth, r and alpha of
+# the web) and N in two sites with 5 and 2 of R and 0.5 of N, means of N 0.3 and 0.7; only N
+# disperses (0.5, disperser_survival 0.9). By hand, with c(x) = x and no handling:
+#   R' = r R exp(-alpha R) exp(-a x N dt); N' = N exp((e a x R - m) dt); x' = x + G e a R dt
+#   rate[i, j] = exp((e a x_i' R_j' - m) dt)
+sp_8d <- c("R", "N")
+attack_8d <- matrix(c(0, 5, 0, 0), 2, dimnames = list(sp_8d, sp_8d))
+start_8d <- cbind(R = c(5, 2), N = c(0.5, 0.5))
+means_8d <- c(0.3, 0.7)
+st_8d <- mc_state(matrix(1, 2, 2), diag(c(alpha_res, 0)), c(0, 0.5), n_steps = 2,
+                  seed_steps = numeric(0), species = sp_8d,
+                  evolution = evolution_control(
+                    genetic_var = c(0, g_web), ne_ratio = Inf, founder = FALSE, env = c(0, 0),
+                    traits = data.frame(optimum = c(0, x0), sigma = 1, r_max = c(r_res, 1),
+                                        row.names = sp_8d)),
+                  trophic = trophic_control(
+                    attack_8d, efficiency = eff, mortality = c(R = 0, N = 0.3),
+                    step_length = dt_web, basal = "ricker", deterministic = TRUE, threshold = 0,
+                    trait_attack = list(N = list(consumption = function(x) x))),
+                  initial = start_8d, dispersal_rule = "habitat_selection",
+                  disperser_survival = 0.9)
+st_8d$z[, 2] <- means_8d
+eng_8d <- phases(st_8d, 1)
+hand_8d <- local({
+  res <- start_8d[, "R"]
+  con <- start_8d[, "N"]
+  res1 <- r_res * res * exp(-alpha_res * res) * exp(-5 * means_8d * con * dt_web)
+  con1 <- con * exp((eff * 5 * means_8d * res - 0.3) * dt_web)
+  x1 <- means_8d + g_web * eff * 5 * res * dt_web
+  rate <- exp((eff * 5 * outer(x1, res1) - 0.3) * dt_web)
+  better <- rate > diag(rate)
+  swap <- 1 - diag(2)
+  list(rate = rate, imm = 0.9 * colSums(swap * better * 0.5 * con1), con1 = con1)
+})
+res_t8d <- c(immigrants = gap_abs(eng_8d$imm[, 2], hand_8d$imm),
+             rates = gap_rel(eng_8d$fit[, , 2], hand_8d$rate),
+             immigrants_1 = hand_8d$imm[1], immigrants_2 = hand_8d$imm[2],
+             # the rate of an individual of site 2 in site 1 against that of the residents
+             # of site 1: they differ, since c(x) does
+             own_against_residents = hand_8d$rate[2, 1] / hand_8d$rate[1, 1] - 1)
+# (e) off, for each option of evolution_control(): three sites in a ring of equal flows (an
+# explicit landscape, which `immigrant_selection` needs), 20 individuals in each at the
+# start, 50 steps, disperser_survival 1 (with a lower one the emigrants that return would
+# pay it, and the run could not equal that without dispersal). First part: environments 42,
+# 50 and 58 and dispersal 0, against passive dispersal with dispersal 0. Second part: the
+# environment 45 in the three sites, dispersal 0.3, against dispersal 0
+ring_8e <- (1 - diag(3)) / 2
+two_axes <- function(env) cbind(t1 = env, t2 = env)
+options_8e <- list(
+  one_trait = function(env) evo_8(4, env),
+  two_traits = function(env) {
+    evolution_control(genetic_var = matrix(c(4, 1.5, 1.5, 3), 2), ne_ratio = Inf,
+                      founder = FALSE, env = two_axes(env),
+                      traits = list(t1 = traits_8, t2 = transform(traits_8, r_max = 1)))
+  },
+  loci = function(env) {
+    evolution_control(loci = list(n = 20, effect = 2.5, mutation = 1e-3), ne_ratio = Inf,
+                      founder = FALSE, env = env, traits = traits_8)
+  },
+  # `mutation_var` needs drift: ne_ratio = 1e30, as in T5 (b), keeps its deviates below the
+  # rounding of the means
+  variance_selection = function(env) {
+    evolution_control(genetic_var = 4, mutation_var = 0.01, variance_selection = TRUE,
+                      ne_ratio = 1e30, founder = FALSE, env = env, traits = traits_8)
+  },
+  immigrant_selection = function(env) evo_8(4, env, immigrant_selection = TRUE),
+  two_class = function(env) evo_8(4, env, immigrant_selection = "two_class"))
+same_run <- function(a, b) {
+  identical(a[c("abundance", "history")], b[c("abundance", "history")]) &&
+    identical(a$evolution, b$evolution)
+}
+t8e <- vapply(names(options_8e), function(name) {
+  control <- options_8e[[name]]
+  go <- function(env, dispersal, rule) {
+    set.seed(seed_t8)
+    run_8(env, control(env), 20, dispersal, n_steps = 50, rule = rule, survival = 1,
+          disp_matrix = ring_8e)
+  }
+  apart <- c(42, 50, 58)
+  alike <- rep(45, 3)
+  set.seed(seed_t8)
+  st <- do.call(mc_state, args_8(alike, control(alike), 20, 0.3, 50, survival = 1,
+                                 disp_matrix = ring_8e, record_steps = 1:50))
+  largest <- 0
+  heading <- Inf
+  for (t in 1:50) {
+    one <- phases(st, t)
+    largest <- max(largest, one$imm)
+    heading <- min(heading, one$heading)
+  }
+  moved <- mc_finish(st)
+  still <- go(alike, 0, "habitat_selection")
+  c(no_dispersal = same_run(go(apart, 0, "habitat_selection"), go(apart, 0, "passive")),
+    immigrants_max = largest, equal_sites = same_run(moved, still),
+    # what the runs cover: the emigrants that head out at every step (all return), the
+    # change of the trait in the run with equal sites and whether passive dispersal with
+    # different sites differs from no dispersal
+    heading_min = heading,
+    trait_change = max(abs(still$evolution$genetic - optimum_8), na.rm = TRUE),
+    passive_differs = !same_run(go(apart, 0.3, "passive"), go(apart, 0, "passive")))
+}, numeric(6))
+res_t8e <- t(t8e)
+# (f) ecological: environments 42 and 60, start at 50 (the optimum of the pool), sigma 10,
+# genetic_var 4, dispersal 0.2, 500 steps; disperser_survival 1 and 10 individuals in each
+# site at the start (not given by the criterion)
+env_8f <- c(42, 60)
+run_8f <- function(rule) {
+  run_8(env_8f, evo_8(4, env_8f), 10, 0.2, n_steps = 500, rule = rule, survival = 1)
+}
+habitat_8f <- run_8f("habitat_selection")
+passive_8f <- run_8f("passive")
+mismatch <- function(run) mean(abs(run$evolution$genetic[, 1] - env_8f))
+# the steps at which an emigrant settles with habitat selection
+st_8f <- do.call(mc_state, args_8(env_8f, evo_8(4, env_8f), 10, 0.2, 500, survival = 1))
+settled_8f <- vapply(1:500, function(t) sum(phases(st_8f, t)$imm), numeric(1))
+res_t8f <- c(habitat = mismatch(habitat_8f), passive = mismatch(passive_8f),
+             # what the runs cover: the abundances at the end, and at how many steps, at
+             # which first and last, an emigrant settles with habitat selection
+             n_habitat = habitat_8f$abundance[, 1], n_passive = passive_8f$abundance[, 1],
+             steps_settled = sum(settled_8f > 0), first = min(which(settled_8f > 0), Inf),
+             last = max(which(settled_8f > 0), -Inf), settled = sum(settled_8f))
+res_t8 <- list(a = res_t8a, b = res_t8b, c = res_t8c, d = res_t8d, e = res_t8e, f = res_t8f)
+res_t8$pass <- c(a = res_t8a[["abundance"]] <= tol_exact,
+                 b = all(res_t8b[c("immigrants", "abundance", "means")] <= tol_step),
+                 c = res_t8c[["residents_2_above_1"]] == 1 &&
+                   res_t8c[["own_in_2_below_home"]] == 1 && res_t8c[["immigrants_2"]] == 0,
+                 d = res_t8d[["immigrants"]] <= tol_step,
+                 e = all(res_t8e[, c("no_dispersal", "equal_sites")] == 1) &&
+                   all(res_t8e[, "immigrants_max"] == 0),
+                 f = res_t8f[["habitat"]] < res_t8f[["passive"]])
+cat("\u23f1\ufe0f", stamp(), "T8 done\n")
 
 # 8. T9: habitat selection with pool_from ----
 # =================================================================================================
-# TODO: after phase 6.
+# (a) `pool_from` of 1 everywhere: the chain R, N, P of the web (without traits) in three
+# sites that differ in the r of the resource (its r of the web times 1, 0.9 and 1.1) and at
+# the start, dispersal 0.2 for the three species, disperser_survival 0.9
+start_9a <- rbind(n_start, n_start * c(0.5, 1, 2), n_start * c(2, 0.2, 0.5),
+                  deparse.level = 0)
+run_9a <- function(...) {
+  mc_dynamics(cbind(r_res * c(1, 0.9, 1.1), 1, 1), alpha_web, 0.2, n_steps = 50,
+              seed_steps = numeric(0), species = sp, trophic = web(NULL), initial = start_9a,
+              record_steps = 1:50, dispersal_rule = "habitat_selection",
+              disperser_survival = 0.9, ...)
+}
+open_9a <- run_9a(pool_from = matrix(1, 3, 3, dimnames = list(NULL, sp)))
+none_9a <- run_9a()
+still_9a <- mc_dynamics(cbind(r_res * c(1, 0.9, 1.1), 1, 1), alpha_web, 0, n_steps = 50,
+                        seed_steps = numeric(0), species = sp, trophic = web(NULL),
+                        initial = start_9a, record_steps = 1:50)
+res_t9a <- c(identical = identical(open_9a, none_9a),
+             # what the run covers: how far dispersal carries the abundances
+             moved = gap_rel(none_9a$history, still_9a$history))
+# (b) to (d) the species `a` of T8 without `evolution`, in three sites with r 3, 2 and 2.5,
+# 40, 10 and 0 individuals at the start, dispersal 0.4, site 3 closed until step 11, 15
+# steps. At every step, the abundances at its start give, by hand:
+#   offspring_i = r_i n_i exp(-alpha n_i); rate_j = r_j exp(-alpha offspring_j)
+# and the two formulas of the model for the immigrants and the losses
+r_9 <- c(3, 2, 2.5)
+from_9 <- matrix(c(1, 1, 11), 3, 1, dimnames = list(NULL, "a"))
+state_9 <- function(survival, evolution = NULL, env = r_9) {
+  do.call(mc_state, args_8(env, evolution, c(40, 10, 0), 0.4, 15, survival = survival,
+                           r = matrix(r_9, 3, 1), pool_from = from_9))
+}
+hand_9 <- function(n, open, survival) {
+  born <- r_9 * n * exp(-alpha_8 * n)
+  rate <- r_9 * exp(-alpha_8 * born)
+  better <- outer(rate, rate, "<")
+  d <- (1 - diag(3)) / 2
+  heading <- 0.4 * born
+  imm <- survival * open * colSums(d * better * heading)
+  lost <- heading * rowSums(d * rep(open, each = 3) * (1 - survival * !better))
+  list(imm = imm, lost = lost, n = born - lost + imm, born = born)
+}
+walk_9 <- function(survival) {
+  st <- state_9(survival)
+  out <- matrix(NA_real_, 15, 7, dimnames = list(NULL, c(
+    "n_3", "imm_3", "gap_imm", "gap_lost", "gap_n", "total", "heading_3")))
+  for (t in 1:15) {
+    hand <- hand_9(st$n[, 1], c(TRUE, TRUE, t >= 11), survival)
+    one <- phases(st, t)
+    out[t, ] <- c(one$n[3, 1], one$imm[3, 1], gap_abs(one$imm[, 1], hand$imm),
+                  gap_abs(one$lost[, 1], hand$lost), gap_rel(one$n[, 1], hand$n),
+                  abs(sum(one$n) / sum(one$before) - 1),
+                  # the emigrants that would head to site 3, held back while it is closed
+                  0.4 * sum(hand$born[1:2]) / 2)
+  }
+  out
+}
+walk_9b <- walk_9(0.9)
+# (c) the same with disperser_survival = 1
+walk_9c <- walk_9(1)
+res_t9b <- c(closed_n = max(walk_9b[1:10, "n_3"]), closed_immigrants = max(walk_9b[1:10, "imm_3"]),
+             immigrants = max(walk_9b[, "gap_imm"]), losses = max(walk_9b[, "gap_lost"]),
+             abundance = max(walk_9b[, "gap_n"]),
+             # what the run covers: the emigrants held back at a step while site 3 is
+             # closed (the smallest value) and the immigrants of sites 1 and 2 in that time
+             held_back_min = min(walk_9b[1:10, "heading_3"]))
+res_t9c <- c(total = max(walk_9c[, "total"]), total_closed = max(walk_9c[1:10, "total"]),
+             total_open = max(walk_9c[11:15, "total"]))
+# (d) the step at which site 3 opens
+res_t9d <- c(immigrants_3 = walk_9b[[11, "imm_3"]], n_3 = walk_9b[[11, "n_3"]])
+# (e) with `evolution` (one trait, genetic_var 4): the same sites with environments 42, 60
+# and 50 in place of the r by site, which the niche now gives; one step of step_8() from the
+# abundances and the means of the engine at the start of every step
+env_9e <- c(42, 60, 50)
+st_9e <- state_9(0.9, evo_8(4, env_9e), env_9e)
+walk_9e <- matrix(NA_real_, 15, 6, dimnames = list(NULL, c("n_3", "imm_3", "gap_imm", "gap_n",
+                                                           "gap_z", "gap_founders")))
+for (t in 1:15) {
+  hand <- step_8(st_9e$n[, 1], st_9e$z[, 1], env_9e, 4, 0.4, 0.9, c(TRUE, TRUE, t >= 11))
+  one <- phases(st_9e, t)
+  present <- one$n[, 1] > 0
+  walk_9e[t, ] <- c(one$n[3, 1], one$imm[3, 1], gap_abs(one$imm[, 1], hand$imm),
+                    gap_rel(one$n[present, 1], hand$n[present]),
+                    gap_abs(one$z[present, 1], hand$z[present]),
+                    # the founders of site 3, at the step at which it opens: the mean of
+                    # their sources weighted by the flows that settled
+                    if (t == 11) abs(one$z[3, 1] - sum(hand$settled[, 3] * hand$z1) /
+                                       sum(hand$settled[, 3])) else NA)
+  if (t == 11) sources_9e <- c(hand$z1[1:2], founders = one$z[3, 1], hand$settled[1:2, 3])
+}
+res_t9e <- c(closed_n = max(walk_9e[1:10, "n_3"]),
+             closed_immigrants = max(walk_9e[1:10, "imm_3"]),
+             immigrants = max(walk_9e[, "gap_imm"]), abundance = max(walk_9e[, "gap_n"]),
+             means = max(walk_9e[, "gap_z"]), founders = walk_9e[[11, "gap_founders"]],
+             # the means of the two sources, that of the founders and the flows from each
+             stats::setNames(sources_9e, c("mean_source_1", "mean_source_2", "mean_founders",
+                                           "flow_source_1", "flow_source_2")))
+res_t9 <- list(a = res_t9a, b = res_t9b, c = res_t9c, d = res_t9d, e = res_t9e,
+               steps = list(b = walk_9b, c = walk_9c, e = walk_9e))
+res_t9$pass <- c(a = res_t9a[["identical"]] == 1,
+                 b = res_t9b[["closed_n"]] == 0 && res_t9b[["closed_immigrants"]] == 0 &&
+                   all(res_t9b[c("immigrants", "losses", "abundance")] <= tol_step),
+                 c = res_t9c[["total"]] <= tol_step,
+                 d = res_t9d[["immigrants_3"]] > 0,
+                 e = res_t9e[["closed_n"]] == 0 && res_t9e[["closed_immigrants"]] == 0 &&
+                   all(res_t9e[c("immigrants", "abundance", "founders")] <= tol_step))
+cat("\u23f1\ufe0f", stamp(), "T9 done\n")
 
 # 9. T10: habitat selection with a lottery ----
 # =================================================================================================
-# TODO: after phase 8.
+# (a) one step by hand: one basal species in two sites of 100 microsites, mortality = 1,
+# r = c(3, 1.5), 100 individuals in each site, dispersal 0.5, disperser_survival 0.9. The
+# offspring are 300 and 150 and q = c(1 / 3, 2 / 3); with N* = 100 in both sites, r' q' = 1
+# in both, so the rates are q. The 150 emigrants of site 1 settle in site 2 (135 survive)
+# and the 75 of site 2 return (67.5 survive): 150 and 277.5 offspring for 100 microsites
+st_10a <- mc_state(matrix(c(3, 1.5), 2, 1), matrix(0), 0.5, n_steps = 2,
+                   seed_steps = numeric(0), species = "a",
+                   trophic = trophic_control(matrix(0, 1, 1, dimnames = list("a", "a")),
+                                             deterministic = TRUE, threshold = 0),
+                   initial = matrix(100, 2, 1, dimnames = list(NULL, "a")),
+                   recruitment = "lottery", microsites = 100, mortality = 1,
+                   dispersal_rule = "habitat_selection", disperser_survival = 0.9)
+eng_10a <- phases(st_10a, 1)
+res_t10a <- c(rates = gap_abs(eng_10a$fit[, 1], c(1 / 3, 2 / 3)),
+              abundance = gap_abs(eng_10a$n[, 1], c(100, 100)),
+              immigrants_2 = abs(eng_10a$recruited[2, 1] - 135 * 100 / 277.5),
+              immigrants_1 = eng_10a$recruited[1, 1])
+# (b) to (f) the web of T6 (a) in two sites. One step of the mean-field lottery with habitat
+# selection, written apart: abundances `n` (sites x B1, B2, C), growth rates `r_at(x, j)` of
+# the two prey in site j for an individual of prey 1 with trait x, and the trait `x` of prey
+# 1 in each site (vulnerability x^2 when `evolving`, and then G = `g_6` and V = `width`:
+# survivors x + G beta, offspring x + G d / V + G beta, as in T6 (b)). The rates of the model:
+#   basal:    q ((1 - mortality) + r' q') exp(-p' dt), consumer: exp((gain' - m' - p') dt)
+# at N* = S + q O, with the vulnerability of the residents of the next step (the mean of
+# survivors and recruits, weighted by their numbers) in gain', q' and the p' of the
+# residents, and the r' and the vulnerability of the disperser (the mean of the offspring of
+# its site) in its own rate
+step_10 <- function(n, r_at, x = c(1, 1), evolving = FALSE, dispersal = c(0.2, 0.2, 0.2),
+                    survival = 0.9, sites = microsites, death = death_6, env = c(0, 0),
+                    width = g_6 + 1) {
+  v_of <- function(x) if (evolving) x^2 else 1 + 0 * x
+  sites <- rep_len(sites, 2)
+  s <- o <- matrix(0, 2, 2)
+  cons <- q <- numeric(2)
+  x_surv <- x_off <- x
+  for (j in 1:2) {
+    one <- step_6(n[j, ], r = r_at(x[j], j), v = c(v_of(x[j]), 1), sites = sites[j],
+                  death = death)
+    s[j, ] <- one$s
+    o[j, ] <- one$o
+    cons[j] <- one$n[[3]]
+    q[j] <- min(1, max(sites[j] - sum(one$s), 0) / sum(one$o))
+    if (evolving) {
+      beta <- -2 * x[j] * a_6[1] * n[j, 3]
+      x_surv[j] <- x[j] + g_6 * beta
+      x_off[j] <- x[j] + g_6 / width * (env[j] - x[j]) + g_6 * beta
+    }
+  }
+  # the abundances that each site would have without dispersal, and its residents
+  star <- s + q * o
+  x_star <- (s[, 1] * x_surv + q * o[, 1] * x_off) / star[, 1]
+  rate_basal <- array(NA_real_, c(2, 2, 2))          # source, destination, prey
+  rate_cons <- q_next <- numeric(2)
+  for (j in 1:2) {
+    v_res <- c(v_of(x_star[j]), 1)
+    keep <- exp(-a_6 * v_res * cons[j])
+    vacant <- max(sites[j] - sum((1 - death) * star[j, ] * keep), 0)
+    q_next[j] <- min(1, vacant / sum(r_at(x_star[j], j) * star[j, ] * keep))
+    rate_cons[j] <- exp(eff_6 * sum(a_6 * v_res * star[j, ]) - mort_6)
+    for (i in 1:2) {
+      # an individual with the trait of the offspring of site i, in site j
+      rate_basal[i, j, ] <- q[j] * ((1 - death) + r_at(x_off[i], j) * q_next[j]) *
+        exp(-a_6 * c(v_of(x_off[i]), 1) * cons[j])
+    }
+  }
+  # two sites: the emigrants of each head to the other
+  flow <- function(pool, better, p) {
+    heading <- p * pool
+    settle <- survival * heading * better
+    list(pool = pool - heading * (1 - survival * !better) + rev(settle), imm = rev(settle))
+  }
+  moved <- lapply(1:2, function(sp) {
+    flow(o[, sp], c(rate_basal[1, 2, sp] > rate_basal[1, 1, sp],
+                    rate_basal[2, 1, sp] > rate_basal[2, 2, sp]), dispersal[sp])
+  })
+  moved_c <- flow(cons, c(rate_cons[2] > rate_cons[1], rate_cons[1] > rate_cons[2]),
+                  dispersal[3])
+  pool <- cbind(moved[[1]]$pool, moved[[2]]$pool)
+  # gene flow among the offspring of prey 1, then the lottery
+  x_pool <- ((pool[, 1] - moved[[1]]$imm) * x_off + moved[[1]]$imm * rev(x_off)) / pool[, 1]
+  share <- pmin(1, pmax(sites - rowSums(s), 0) / rowSums(pool))
+  recruits <- share * pool
+  x_new <- (s[, 1] * x_surv + recruits[, 1] * x_pool) / (s[, 1] + recruits[, 1])
+  list(n = cbind(s + recruits, moved_c$pool), x = pmin(pmax(x_new, 0), 1),
+       imm = cbind(moved[[1]]$imm, moved[[2]]$imm, moved_c$imm),
+       recruited = cbind(share * moved[[1]]$imm, share * moved[[2]]$imm, moved_c$imm),
+       rate_basal = rate_basal, rate_cons = rate_cons, star = star, q = q)
+}
+args_10 <- function(start, n_steps, r = rbind(c(r_6, 1), c(r_6, 1)), dispersal = 0.2,
+                    survival = 0.9, sites = microsites, trophic = web_6(), evolution = NULL) {
+  list(r, matrix(0, 3, 3), dispersal, n_steps = n_steps, seed_steps = numeric(0),
+       species = sp_6, trophic = trophic, evolution = evolution,
+       initial = matrix(start, 2, 3, byrow = is.null(dim(start)), dimnames = list(NULL, sp_6)),
+       recruitment = "lottery", microsites = sites, mortality = death_6,
+       dispersal_rule = "habitat_selection", disperser_survival = survival)
+}
+run_10 <- function(..., n_steps = n_exact) {
+  do.call(mc_dynamics, c(args_10(..., n_steps = n_steps), list(record_steps = seq_len(n_steps))))
+}
+# (b) recursion: the sites differ in the r of prey 1 (2 and 3); 50 of each prey and 10
+# predators in both sites at the start, disperser_survival 0.9
+r_10b <- rbind(c(2, r_6[2], 1), c(3, r_6[2], 1))
+eng_10b <- run_10(start_6, r = r_10b)$history
+rec_10b <- eng_10b
+moves_10b <- matrix(NA_real_, n_exact, 3)
+n <- matrix(start_6, 2, 3, byrow = TRUE)
+for (t in seq_len(n_exact)) {
+  one <- step_10(n, function(x, j) r_10b[j, 1:2])
+  n <- rec_10b[, , t] <- one$n
+  moves_10b[t, ] <- colSums(one$imm)
+}
+still_10b <- run_10(start_6, r = r_10b, dispersal = 0)$history
+res_t10b <- c(abundance = gap_rel(eng_10b, rec_10b),
+              # what the run covers: the steps at which each species has immigrants, the
+              # distance from the run without dispersal and the abundances at the end
+              steps_moved = colSums(moves_10b > 0),
+              moved = gap_rel(eng_10b[, c(1, 3), ], still_10b[, c(1, 3), ]),
+              end = c(eng_10b[, , n_exact]))
+# (c) off: equal sites and equal starts, disperser_survival 1 (as in T8 (e))
+st_10c <- do.call(mc_state, c(args_10(start_6, 50, survival = 1), list(record_steps = 1:50)))
+largest_10c <- 0
+heading_10c <- Inf
+for (t in 1:50) {
+  one <- phases(st_10c, t)
+  largest_10c <- max(largest_10c, one$imm, one$recruited)
+  heading_10c <- min(heading_10c, one$heading[, 1])
+}
+moved_10c <- mc_finish(st_10c)
+still_10c <- run_10(start_6, n_steps = 50, survival = 1, dispersal = 0)
+res_t10c <- c(immigrants_max = largest_10c,
+              identical = identical(moved_10c[c("abundance", "history")],
+                                    still_10c[c("abundance", "history")]),
+              heading_min = heading_10c)
+# (d) the rate of the consumer: one step of a state with 50, 50 and 10 in site 1 and 30, 60
+# and 5 in site 2, with 1000 microsites (both sites have vacancies) and with 2000
+start_10d <- rbind(c(50, 50, 10), c(30, 60, 5))
+state_10d <- function(sites) phases(do.call(mc_state, args_10(start_10d, 2, sites = sites)), 1)
+eng_10d <- state_10d(1000)
+double_10d <- state_10d(2000)
+hand_10d <- step_10(start_10d, function(x, j) r_6, sites = c(1000, 1000))
+res_t10d <- c(rate = gap_rel(eng_10d$fit[, 3], hand_10d$rate_cons),
+              doubled = identical(double_10d$fit[, 3], eng_10d$fit[, 3]),
+              vacancies = all(hand_10d$q == 1),
+              rate_1 = hand_10d$rate_cons[1], rate_2 = hand_10d$rate_cons[2])
+# (e) ecological: two equal sites of the web, 50 of each prey, the 10 predators in site 1
+# only and without dispersal of their own
+start_10e <- rbind(c(50, 50, 10), c(50, 50, 0))
+eng_10e <- phases(do.call(mc_state, args_10(start_10e, 2, dispersal = c(0.2, 0.2, 0))), 1)
+hand_10e <- step_10(start_10e, function(x, j) r_6, dispersal = c(0.2, 0.2, 0))
+res_t10e <- c(immigrants_1 = eng_10e$recruited[1, 1:2], immigrants_2 = eng_10e$recruited[2, 1:2],
+              # why: the share q of the offspring that recruit and the rates of the two prey
+              # in each site (those of the residents; no evolution)
+              q = hand_10e$q, rate_site1 = hand_10e$rate_basal[1, 1, ],
+              rate_site2 = hand_10e$rate_basal[2, 2, ])
+# (f) the run of (b) with one evolving trait, the vulnerability of prey 1 (v(x) = x^2,
+# G = 0.01, trait 0.5 at the start). With `evolution` the growth rates come from the niche,
+# so the sites cannot differ in a given r: they differ in the environment (0.05 and 0.5),
+# with r_max 3, optimum 0.5 and sigma 0.5 for prey 1, which gives it r = 1.99 and 2.94 at the
+# start (see the departures at the end of this file). Prey 2 and the predator have no
+# genetic variance and a niche of infinite breadth, so the r of prey 2 stays 1.5
+env_10f <- c(0.05, 0.5)
+sigma_10f <- 0.5
+width_10f <- g_6 + sigma_10f^2
+r_10f <- function(x, j) {
+  c(3 * sqrt(sigma_10f^2 / width_10f) * exp(-(env_10f[j] - x)^2 / (2 * width_10f)), r_6[2])
+}
+evo_10f <- evolution_control(genetic_var = c(g_6, 0, 0), ne_ratio = Inf, founder = FALSE,
+                             env = env_10f,
+                             traits = data.frame(optimum = c(x0, 0, 0),
+                                                 sigma = c(sigma_10f, Inf, Inf),
+                                                 r_max = c(3, r_6[2], 1), row.names = sp_6))
+vulnerable_10f <- list(B1 = list(vulnerability = function(x) x^2))
+whole_10f <- run_10(start_6, trophic = web_6(trait_attack = vulnerable_10f),
+                    evolution = evo_10f)
+eng_10f <- whole_10f$history
+trait_10f <- whole_10f$evolution$history[, "B1", ]
+rec_10f <- eng_10f
+rec_trait_10f <- trait_10f
+moves_10f <- matrix(NA_real_, n_exact, 3)
+n <- matrix(start_6, 2, 3, byrow = TRUE)
+x <- c(x0, x0)
+for (t in seq_len(n_exact)) {
+  one <- step_10(n, r_10f, x, evolving = TRUE, env = env_10f, width = width_10f)
+  n <- rec_10f[, , t] <- one$n
+  x <- rec_trait_10f[, t] <- one$x
+  moves_10f[t, ] <- colSums(one$imm)
+}
+res_t10f <- c(abundance = gap_rel(eng_10f, rec_10f), means = gap_abs(trait_10f, rec_trait_10f),
+              # what the run covers: the growth rates of prey 1 at the start, the steps at
+              # which each species has immigrants, and the traits and abundances at the end
+              r_start = c(r_10f(x0, 1)[1], r_10f(x0, 2)[1]),
+              steps_moved = colSums(moves_10f > 0), trait_end = trait_10f[, n_exact],
+              end = c(eng_10f[, , n_exact]))
+res_t10 <- list(a = res_t10a, b = res_t10b, c = res_t10c, d = res_t10d, e = res_t10e,
+                f = res_t10f)
+res_t10$pass <- c(a = all(res_t10a <= tol_step),
+                  b = res_t10b[["abundance"]] <= tol_exact,
+                  c = res_t10c[["immigrants_max"]] == 0 && res_t10c[["identical"]] == 1,
+                  d = res_t10d[["rate"]] <= tol_step && res_t10d[["doubled"]] == 1 &&
+                    res_t10d[["vacancies"]] == 1,
+                  e = all(res_t10e[c("immigrants_1.B1", "immigrants_1.B2")] == 0) &&
+                    all(res_t10e[c("immigrants_2.B1", "immigrants_2.B2")] > 0),
+                  f = res_t10f[["abundance"]] <= tol_exact && res_t10f[["means"]] <= tol_exact)
+cat("\u23f1\ufe0f", stamp(), "T10 done\n")
 
 # 10. Results ----
 # =================================================================================================
-# T1 to T6 (phases 1 to 5 of the plan); T8 to T10 are TODO, and T7 and T11 are checked by
-# the unit tests.
+# T1 to T6 and T8 to T10; T7 and T11 are checked by the unit tests.
 results <- list(T1 = res_t1, T2 = res_t2, T3 = res_t3, T4 = res_t4, T5 = res_t5, T6 = res_t6,
+                T8 = res_t8, T9 = res_t9, T10 = res_t10,
                 settings = list(dt = dt_web, genetic_var = g_web, x0 = x0, n_steps = n_exact,
                                 tol_exact = tol_exact, tol_step = tol_step,
                                 microsites = microsites, microsites_t1 = microsites_t1,
                                 mortality_t1 = mortality_t1,
                                 seeds = c(T1 = seed_t1, T4 = seed_t4, T5 = seed_t5,
-                                          T6 = seed_t6)),
-                pending = c("T8", "T9", "T10"),
+                                          T6 = seed_t6, T8 = seed_t8)),
                 date = stamp(), version = as.character(utils::packageVersion("comdynamite")))
 verdict <- c("T1 (a)" = res_t1$pass_a, "T1 (b)" = res_t1$pass_b, "T1 (c)" = res_t1$pass_c,
              "T1 (b) post hoc" = res_t1$pass_posthoc_b,
@@ -1102,7 +1666,10 @@ verdict <- c("T1 (a)" = res_t1$pass_a, "T1 (b)" = res_t1$pass_b, "T1 (c)" = res_
              stats::setNames(res_t3$pass, paste0("T3 (", names(res_t3$pass), ")")),
              stats::setNames(res_t4$pass, paste0("T4 (", names(res_t4$pass), ")")),
              stats::setNames(res_t5$pass, paste0("T5 (", names(res_t5$pass), ")")),
-             stats::setNames(res_t6$pass, paste0("T6 (", names(res_t6$pass), ")")))
+             stats::setNames(res_t6$pass, paste0("T6 (", names(res_t6$pass), ")")),
+             stats::setNames(res_t8$pass, paste0("T8 (", names(res_t8$pass), ")")),
+             stats::setNames(res_t9$pass, paste0("T9 (", names(res_t9$pass), ")")),
+             stats::setNames(res_t10$pass, paste0("T10 (", names(res_t10$pass), ")")))
 results$verdict <- verdict
 print(res_t1$table)
 print(res_t1$c)
@@ -1112,6 +1679,9 @@ print(res_t3[c("a", "moved", "b", "c", "d", "e")])
 print(res_t4[c("a", "b", "c", "d")])
 print(res_t5[c("a", "table")])
 print(res_t6[c("a", "b", "c", "d", "e")])
+print(res_t8[c("a", "b", "c", "d", "e", "f")])
+print(res_t9[c("a", "b", "c", "d", "e")])
+print(res_t10[c("a", "b", "c", "d", "e", "f")])
 cat("\n")
 print(data.frame(criterion = names(verdict), pass = unname(verdict)))
 saveRDS(results, "data-raw/validation_trophic_e3.rds")
@@ -1222,3 +1792,100 @@ cat("\u23f1\ufe0f", stamp(), "saved data-raw/validation_trophic_e3.rds\n")
 # of prey 1 from 0.5 to 1.5e-4, 0 from 0.5 with attack 0, total within 2.2e-16 of 1000 at 200
 # of 200 steps; (e) the documented error. Every result of T1 to T5 is identical() to that of
 # the second run.
+#
+# Habitat selection: T8 to T10 (phases 6 to 8) ----
+# =================================================================================================
+# Recorded 2026-12-20 America/Campo_Grande with the first run of these parts, before the
+# results were used anywhere; no criterion and no tolerance was changed. They are for the
+# author to accept or to revise.
+# A failure: T10 (e). With the web of T6 (a) in two equal sites and the 10 predators in site 1
+#       only, the immigrants of the two prey at step 1 are 4.56 and 3.42 in site 1 and 0 in
+#       site 2: the opposite of the expectation. The predators leave fewer survivors and
+#       fewer offspring in site 1, so a larger share of its offspring recruits (q = 0.2946
+#       against 0.2857) and of those of the next step too, and this outweighs being eaten
+#       there (rates of prey 1: 0.3130 in site 1, 0.3045 in site 2; of prey 2: 0.2735 and
+#       0.2641). The engine and the hand calculation of the model agree on these rates (they
+#       are those of T10 (b), which passes), so the expectation, not the implementation of
+#       the model, is what fails. The design was the web that the rest of T10 uses, chosen
+#       before the run; no other attack rate or number of predators was tried.
+# Departures from the design fixed beforehand:
+#   T10 (f), "the run of (b)". With `evolution` the growth rates come from the niche (r_max,
+#       optimum, sigma) and the environment, so the sites cannot differ in a given r of prey
+#       1 (2 and 3). They differ in the environment instead (0.05 and 0.5), with r_max 3,
+#       optimum 0.5 and sigma 0.5 for prey 1: r = 1.99 and 2.94 at the start, and it changes
+#       as the trait evolves. Prey 2 and the predator have a niche of infinite breadth.
+#   T9 (e) has the same cause and no departure: the r by site of (b) (3, 2 and 2.5) were not
+#       given by the criterion, and with `evolution` the three sites differ in the
+#       environment (42, 60 and 50).
+# Choices that the criteria left open (no departure):
+#   The model. (i) The environment and the mortality of "the next step" are those of step
+#       t + 1 (of the last step, at the last one), as the growth rates already were. (ii)
+#       With a lottery and `evolution`, "the residents" of the next step, which set the
+#       trophic background and q', have the mean (and, with `mutation_var` or `loci`, the
+#       genetic variance) of survivors and recruits weighted by their numbers in N*; the
+#       disperser has the mean of the offspring of its site. (iii) With
+#       `immigrant_selection = TRUE` the settlers are filtered by their fitness in the site
+#       and also pay `disperser_survival`; those that the filter removes are lost. (iv) With
+#       `dormancy` and `evolution`, the genetic state compared is that of the active
+#       individuals (no criterion covers this combination; a unit test compares one step
+#       with a hand calculation). (v) The refusal of `evolution` with the lineages of
+#       dispersal_lineages() (a design decision of the package, made after the plan of this
+#       validation) stays: the statement declared before the run is in the help pages as
+#       the reason for it.
+#   T8. One species with optimum 50, sigma 10, r_max 3, alpha 0.01, an implicit landscape,
+#       disperser_survival 0.9 except in (e) and (f), ne_ratio = Inf and founder = FALSE.
+#       (a) environments 38, 46, 55 and 63, 10 individuals per site, dispersal 0.2. (b) 80
+#       and 5 individuals. (c) means 60 and 42 (each population at its optimum), 60 and 20
+#       individuals. (d) R and N alone, Ricker growth of R with the r and alpha of the web,
+#       5 and 2 of R, 0.5 of N, only N disperses. (b) to (d) also compare the rates of the
+#       engine with those by hand. (e) three sites in a ring of equal flows (an explicit
+#       landscape, for `immigrant_selection`), disperser_survival 1, since with a lower one
+#       the emigrants that return pay it and no run could equal that without dispersal;
+#       `mutation_var` needs a finite ne_ratio, so that option runs with 1e30, as T5 (b);
+#       environments 42, 50 and 58 in the first part and 45 in the second, so that the
+#       trait evolves. (f) disperser_survival 1 and 10 individuals per site.
+#   T9. (a) the chain R, N, P of the web without traits in three sites. (b) to (d) r of 3, 2
+#       and 2.5, 40, 10 and 0 individuals, dispersal 0.4, 15 steps; "one step from a given
+#       state" is checked at each of the 15 steps, from the state of the engine at its start.
+#   T10. (b), (c) 50 of each prey and 10 predators per site; disperser_survival 0.9 in (b)
+#       and (f) and 1 in (c), for the reason of T8 (e). (d) 50, 50, 10 and 30, 60, 5 with 1000
+#       and 2000 microsites. (e) dispersal 0.2 of the two prey.
+# What the runs cover, to weigh the results:
+#   T8 (d): c(x) multiplies the gain in every site, so the decision of the consumer does not
+#       depend on its trait here (it goes where R is more abundant); the rates do, and they
+#       are compared too.
+#   T8 (e): the options other than one trait have no criterion with emigrants that settle.
+#       Unit tests run each of them with flows (finite results that differ from passive
+#       dispersal) and compare `immigrant_selection = TRUE` with a hand calculation of one
+#       step; there is no recursion over many steps for `loci`, two traits,
+#       `variance_selection` and "two_class" with habitat selection.
+#   T8 (f): with habitat selection emigrants settle at step 1 only (3.29 individuals, into
+#       site 1): the two sites start as mirror images, with equal rates, and the strict
+#       comparison is then decided by rounding (the caveat on equal starts in the help of
+#       dispersal_lineages()). After that nobody settles, since an individual that adapts
+#       to one site does worse in the other: the smaller mismatch is the absence of gene
+#       flow, not a directional flow.
+#   T10 (b): prey 2 is almost gone at the end (2e-18 and 1e-23) and the predator too in site
+#       1 (6e-15); the predator has immigrants at 152 of 200 steps and the prey at all.
+#   T10 (d): both sites have vacancies, as the criterion asks, so q = 1 there; q < 1 is in
+#       (a), (b) and (f).
+#   T10 (f): with v(x) = x^2 near 0.25 the predator does not persist (2e-25 and 1e-7 at the
+#       end), so late in the run the trophic part of the rates is negligible; the trait of
+#       prey 1 ends at 0.439 in site 1 (environment 0.05) and 0.500 in site 2.
+#
+# RUN LOG 2026-12-20 20:55 America/Campo_Grande (fourth run, with T8 to T10; 41 of 42 parts
+# pass, T10 (e) fails; a snapshot, the saved results are the record; run again at 20:56 after
+# these notes were written, with identical() results, which are the saved ones): T8 (a) 0
+# (abundances, 200 steps), with dispersal acting at all of them; (b) 0 (immigrants), 0
+# (abundances), 7.1e-15 (means), 42.2 immigrants into site 2; (c) immigrants of site 2 exactly
+# 0, rates 1.117 (residents of 1), 1.817 (residents of 2) and 0.383 (an individual of 1 in 2);
+# (d) 0 (immigrants, 0.226 into site 1) and 0 (rates); (e) identical() in 6 of 6 options and
+# immigrants 0 at every step in all of them; (f) mean |z - E| of 2.8e-8 with habitat
+# selection against 8.76 with passive dispersal. T9 (a) identical; (b) site 3 exactly 0
+# until step 10, formulas within 0 (immigrants), 3.6e-15 (losses) and 2.2e-16 (abundances);
+# (c) total within 2.2e-16; (d) 31.2 immigrants in site 3 at step 11; (e) 0 until step 10,
+# 0 (immigrants), 2.2e-16 (abundances), founders within 0 of the weighted mean (50.09, from
+# sources at 47.20 and 53.32). T10 (a) all four within 0; (b) 1.9e-15; (c) immigrants 0 and
+# identical(); (d) 0 and identical when the microsites are doubled; (e) fails: immigrants
+# 4.56 and 3.42 in site 1 and 0 in site 2; (f) 3.5e-14 (abundances) and 4.2e-15 (means).
+# Every result of T1 to T6 is identical() to that of the third run.
