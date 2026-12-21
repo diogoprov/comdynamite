@@ -806,6 +806,65 @@ Em negrito, p = 0,002 (o mínimo), exceto costa 25 km, singletons (p = 0,03).
 50 km, onde a escala é identificada. A pergunta é se algum deles traz singletons, difundidas
 e Jaccard para dentro do intervalo simulado. O ClaDS entra depois da rodada de 28/12.
 
+#### Covariáveis de ramo e regimes (20/12/2026, `data-raw/benicio2021_union_covariates.R` e `.rds`)
+
+Feito no interior, com pools de 0, 25 e 50 km, como acima.
+- **Modelos:** constante; DR, taxa de mudança fenotípica e λ médio do BAMM como `edge_covariate`
+  em γ, em μ e nos dois; regimes da melhor configuração do BAMM (árvore 1 de Vasquez-Restrepo)
+  com γ e μ por regime.
+- **Transporte para a árvore podada:** a covariável é a média geométrica ponderada pelo
+  comprimento dos ramos originais que o ramo junta; o regime é o do ramo mais baixo.
+- **Taxa fenotípica:** os 11 ramos terminais sem traços herdam o valor do ramo pai (opção
+  "herdar" da decisão aberta do E4).
+- **Estatística nova:** a variância da ocupação (número de áreas) entre as espécies do pool,
+  que mede a sobredispersão diretamente.
+- 999 simulações por modelo.
+
+Observado contra o intervalo simulado de 95%, entre todos os modelos (melhor ΔAIC = 0):
+
+| d (km) | melhor modelo (AIC) | ΔAIC do constante | variância da ocupação obs. (sim., todos os modelos) | Jaccard obs. (sim.) | união obs. (sim.) | difundidas obs. (sim.) |
+|---|---|---|---|---|---|---|
+| 0 | regimes do BAMM | 10,2 | 5,2 (1,0–3,4) | 0,59 (0,37–0,54) | 37 (35–37) | 18 (10–23) |
+| 25 | regimes do BAMM | 14,5 | 7,6 (1,2–2,9) | 0,59 (0,19–0,31) | 37 (52–59) | 18 (1–10) |
+| 50 | DR em γ e μ | 7,8 | 7,5 (1,1–2,6) | 0,59 (0,18–0,28) | 37 (55–62) | 18 (1–10) |
+
+- **Nenhum modelo reproduz a sobredispersão.** Em todos os 33 ajustes (3 pools × 11
+  modelos), a variância da ocupação, o Jaccard e os singletons (d = 0) ou a união e as
+  difundidas (d = 25 e 50) ficam fora do intervalo simulado, com p = 0,002.
+- O melhor modelo sobe a variância simulada só de ~2 para ~3. A observada é 5 a 8.
+- **As covariáveis melhoram a verossimilhança, mas pouco o ajuste:**
+  - os regimes do BAMM ganham 10 a 14 de AIC sobre o constante com d = 0 e 25;
+  - DR ganha 8 com d = 50 (β em γ ≈ −0,8, ou em μ ≈ +0,8);
+  - a taxa fenotípica não melhora nada (β ≈ 0 em todos os casos).
+- Alguns ajustes vão a bordas: DR em γ e μ com d = 0 e 50, e λ do BAMM em γ e μ com d = 0.
+  Em todos eles, as taxas vão a 10⁸–10¹⁰¹ e β a valores enormes, com regimes de taxa
+  infinita ou nula. Os ganhos de AIC desses modelos não devem ser lidos como efeitos.
+
+**Interpretação (minha):**
+- A heterogeneidade de ocupação entre espécies do interior é, em sua maior parte, de nível de
+  espécie e sem a estrutura ao longo dos ramos que DR, BAMM ou mudança fenotípica capturam.
+  Exemplos possíveis: nicho e habitat, abundância, detectabilidade.
+- O DAMOCLES com comunidades independentes trata essa heterogeneidade como ruído binomial,
+  e ela não é.
+- **Risco para o artigo:** os LRTs de regime e de covariável (E3/E5) estão sendo aplicados a
+  um modelo que não descreve a variação principal dos dados. Por analogia com GLMs
+  sobredispersos, eles tendem a ficar anticonservadores. O S1–S6 simulou sempre o próprio
+  DAMOCLES e não cobre isso. Os ganhos de AIC acima não podem ser lidos como evidência de
+  efeito antes dessa calibração.
+
+**Proposta (a decidir):**
+1. **S8, calibração sob sobredispersão.** Simular comunidades com ocupação heterogênea entre
+   espécies que não depende dos regimes, por exemplo p da espécie tirado de uma Beta com a
+   variância observada, com e sem sinal filogenético. Depois, medir o tamanho dos LRTs de
+   regime e covariável e do bootstrap paramétrico do S1. Se o tamanho inflar, os testes
+   empíricos passam a exigir um nulo que preserve a heterogeneidade: um bootstrap que
+   reamostra espécies, ou permutações de rótulos na árvore que mantêm a ocupação de cada
+   espécie.
+2. **Reenquadrar a pergunta:** de "regimes de diversificação mudam γ e μ" para "a ocupação
+   tem sinal filogenético além do que a diversificação explica". O teste fica contra um nulo
+   que preserva a distribuição de ocupação observada.
+3. ClaDS (após 28/12) entra nesta mesma checagem; a expectativa é o mesmo padrão.
+
 #### Simulação (16/11/2026, `data-raw/s5_spatial.R` e `.rds`)
 
 - Árvores do S2 (112 pontas, regime focal com 0,25 das pontas, γ = 5, μ = 1), 200 réplicas por
