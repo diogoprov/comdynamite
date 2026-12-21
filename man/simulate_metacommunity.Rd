@@ -123,11 +123,13 @@ present there (local and immigrant), so that emigration costs the site of origin
 while offspring outnumber the vacancies. Competition is through the shared microsites, so
 \code{alpha} is not used. With \code{evolution}, one trait or several (a list of \code{traits}), with
 \code{steps_per_generation = 1}: drift acts on the survivors and on the recruits, which are
-samples of the adults and of the offspring. Not available in
-\code{\link[=simulate_evolving_metacommunity]{simulate_evolving_metacommunity()}}.}
+samples of the adults and of the offspring. With \code{trophic}, the microsites limit basal
+species only and consumers stay outside them (see the section on recruitment by lottery
+of \code{\link[=trophic_control]{trophic_control()}}). Not available in \code{\link[=simulate_evolving_metacommunity]{simulate_evolving_metacommunity()}}.}
 
 \item{microsites}{With \code{recruitment = "lottery"}, the number of microsites of each site (one
-value or one per site), whole numbers, 1 or more. \code{initial} must fit in them; seeds take vacant
+value or one per site), whole numbers, 1 or more. \code{initial} must fit in them (with \code{trophic},
+counting basal species only); seeds take vacant
 microsites by lottery with the residents. In the colonisation history, \code{immigrants} and the
 migrant load count immigrant recruits, and \code{propagule} the individuals of a new population
 after recruitment.}
@@ -178,7 +180,8 @@ populations.}
 
 \item{trophic}{Optional settings from \code{\link[=trophic_control]{trophic_control()}} that make some species consumers of
 others (experimental). With \code{evolution}, the attack rates can depend on the evolving
-trait (\code{trait_attack}). Not yet available with a lottery.}
+trait (\code{trait_attack}). With \code{recruitment = "lottery"}, consumers stay outside the
+microsites, which limit basal species only; \code{basal = "ricker"} is then an error.}
 
 \item{dormancy}{Optional settings from \code{\link[=dormancy_control]{dormancy_control()}} for a local bank of dormant
 individuals in each population (experimental). Not available with a lottery, by design

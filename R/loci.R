@@ -276,7 +276,14 @@ loci_update <- function(st, la, pa = NULL) {
 loci_step_survive <- function(st) {
   ev <- st$ev
   cells <- st$surv > 0 & st$x > 0 & is.finite(ev$nu)
-  st$l_surv <- loci_drift(st$la, cells, 2 * ev$nu / ifelse(cells, st$x, 1))
+  la <- st$la
+  # with `trophic`, being eaten selects the adults too: p (1 - p) a beta dt (loci_select())
+  beta <- st$troph_fed$gradient
+  if (!is.null(beta)) {
+    la <- la + la * (1 - la) * ev$loci$effect * rep(beta * st$troph$dt, ev$loci$n)
+    la <- pmin(pmax(la, 0), 1)
+  }
+  st$l_surv <- loci_drift(la, cells, 2 * ev$nu / ifelse(cells, st$x, 1))
   st$z_surv <- loci_mean(st$l_surv, ev$loci)
   st$g_surv <- loci_variance(st$l_surv, ev$loci)
   invisible(st)

@@ -270,7 +270,9 @@
 #
 # Departures (2026-12-20 America/Campo_Grande): the criteria above are as they were fixed. Two
 # departures from their designs, and the choices they left open, are in the dated note at the
-# end of this file, below the results (T2 ecological, T5).
+# end of this file, below the results (T2 ecological, T5). Those of the lottery (T1 with a
+# lottery, T6; 2026-12-20, second note at the end of this file): T1 (b) without evolution and
+# the run with attack 0 of T6 (d).
 
 # ⚙️ Settings ----
 # =================================================================================================
@@ -279,6 +281,8 @@ g_web <- 0.05            # T2 to T5: genetic variance G
 x0 <- 0.5                # T2 to T5: trait at the start
 n_exact <- 200           # steps of the runs compared with recursions
 microsites <- 100        # T6, T10: microsites per site
+microsites_t1 <- 100     # T1 with a lottery: microsites per site
+mortality_t1 <- 0.5      # T1 with a lottery: mortality of the adults
 tol_exact <- 1e-10       # recursions over `n_exact` steps
 tol_step <- 1e-12        # one step
 seed_t1 <- 50101         # T1: runs with random draws
@@ -354,8 +358,8 @@ step_web <- function(n, c_n = 1, v_n = 1, v_r = 1, r = r_res, a_nr = 5, a_pn = 4
 
 # 1. T1: off is identical ----
 # =================================================================================================
-# The options of the lottery (two of the eight of T1) wait for phase 5 of the plan: TODO.
-# Runs with random draws as P1 of data-raw/validation_dormancy_evolution_2.R.
+# Runs with random draws as P1 of data-raw/validation_dormancy_evolution_2.R. The two options
+# with a lottery (of the eight of T1) are run after the other six, below.
 set.seed(seed_t1)
 land_t1 <- landscape_grid(side = 5)
 traits_t1 <- species_traits(6)
@@ -364,12 +368,13 @@ sp_t1 <- rownames(traits_t1)
 alpha_t1 <- matrix(0.05, 6, 6)
 env_t1 <- cbind(a = land_t1$env, b = rev(land_t1$env))
 g_mv_t1 <- matrix(c(4, 1.5, 1.5, 3), 2)
-run_t1 <- function(evolution, trophic, several = FALSE) {
+run_t1 <- function(evolution, trophic, several = FALSE, lottery = FALSE) {
   set.seed(seed_t1 + 1)
   simulate_metacommunity(land_t1, if (several) list(a = traits_t1, b = traits_t1b) else
     traits_t1, alpha = alpha_t1, n_steps = 150, extirpation = 0.02,
     record_steps = seq(10, 150, 10), env = if (several) env_t1, evolution = evolution,
-    trophic = trophic)
+    trophic = trophic, recruitment = if (lottery) "lottery" else "beverton_holt",
+    microsites = if (lottery) microsites_t1, mortality = if (lottery) mortality_t1 else 1)
 }
 # the optima of species_traits() lie between 0 and 100: 20 loci of effect 2.5 span them
 options_t1 <- list(
@@ -440,9 +445,49 @@ res_t1 <- list(table = t1_table, c = t1c,
                pass_a = all(t1_table[, c("a_abundance", "a_history", "a_evolution")] == 1),
                pass_b = all(t1_table[, c("b_abundance", "b_history")] == 1) &&
                  all(t1_table[, "b_evolution_gap"] <= tol_step),
-               pass_c = all(t1c[c("abundance", "trait")] <= tol_exact),
-               pending = "lottery without evolution and lottery with one trait (phase 5)")
+               pass_c = all(t1c[c("abundance", "trait")] <= tol_exact))
 cat("\u23f1\ufe0f", stamp(), "T1 done\n")
+
+# T1 with a lottery: the two options left, `microsites_t1` microsites per site and mortality
+# `mortality_t1` of the adults (values that the criterion did not give). Without `evolution`
+# there is no `trait_attack` (it is an error), so (a) compares the `attack` matrix of zeros
+# alone and (b) cannot be formed; (c) is about two traits.
+options_lottery <- list(lottery = NULL, lottery_one_trait = evolution_control(genetic_var = 4))
+t1_lottery <- lapply(names(options_lottery), function(name) {
+  evolution <- options_lottery[[name]]
+  evolving <- !is.null(evolution)
+  none <- run_t1(evolution, NULL, lottery = TRUE)
+  zero <- run_t1(evolution, trophic_control(zero_t1, trait_attack = if (evolving) by_trait),
+                 lottery = TRUE)
+  fed <- run_t1(evolution, trophic_control(web_t1, efficiency = 0.5, mortality = 0.5),
+                lottery = TRUE)
+  fed_flat <- if (evolving) {
+    run_t1(evolution, trophic_control(web_t1, efficiency = 0.5, mortality = 0.5,
+                                      trait_attack = constant), lottery = TRUE)
+  }
+  basal_sum <- apply(fed$history[, sp_t1[-1], , drop = FALSE], c(1, 3), sum)
+  c(a_abundance = identical(zero$abundance, none$abundance),
+    a_history = identical(zero$history, none$history),
+    a_evolution = identical(zero$evolution, none$evolution),
+    b_abundance = if (evolving) identical(fed_flat$abundance, fed$abundance) else NA,
+    b_history = if (evolving) identical(fed_flat$history, fed$history) else NA,
+    b_evolution_gap = if (evolving) evolution_gap(fed_flat$evolution, fed$evolution) else NA,
+    b_evolution_identical = if (evolving) identical(fed_flat$evolution, fed$evolution) else NA,
+    # what the runs cover: populations left, consumers among them, the fullest site (basal
+    # species) at the recorded steps
+    populations = sum(fed$abundance > 0), consumers = sum(fed$abundance[, sp_t1[1]] > 0),
+    web_differs = !identical(fed$abundance, none$abundance), basal_max = max(basal_sum))
+})
+names(t1_lottery) <- names(options_lottery)
+t1_lottery_table <- do.call(rbind, t1_lottery)
+res_t1$lottery <- t1_lottery_table
+res_t1$pass_lottery_a <- all(t1_lottery_table[, c("a_abundance", "a_history",
+                                                   "a_evolution")] == 1)
+# (b) with the option that has `evolution`; without it, it cannot be formed (NA)
+res_t1$pass_lottery_b <- all(t1_lottery_table["lottery_one_trait",
+                                              c("b_abundance", "b_history")] == 1) &&
+  t1_lottery_table[["lottery_one_trait", "b_evolution_gap"]] <= tol_step
+cat("\u23f1\ufe0f", stamp(), "T1 with a lottery done\n")
 
 # T1 (b) post hoc, two traits (added 2026-12-20 America/Campo_Grande, after the first run and
 # before this block was run; accepted by the author). In the run above the consumer of T1 (b)
@@ -853,7 +898,177 @@ cat("\u23f1\ufe0f", stamp(), "T5 done\n")
 
 # 6. T6: lottery, consumers outside the microsites ----
 # =================================================================================================
-# TODO: after phase 5.
+# The web: two basal prey and one predator in one site, without dispersal. At the start, 50
+# of each prey and 10 predators (values that the criterion did not give, in the proportions
+# of (d)).
+sp_6 <- c("B1", "B2", "C")
+r_6 <- c(2, 1.5)                 # growth rates (fecundities) of the prey
+a_6 <- c(0.002, 0.001)           # attack rates of the predator on each prey
+eff_6 <- 0.5
+mort_6 <- 0.1                    # mortality of the predator
+death_6 <- 0.5                   # mortality of the adults in the lottery
+start_6 <- c(B1 = 50, B2 = 50, C = 10)
+web_6 <- function(attack = a_6, deterministic = TRUE, trait_attack = NULL, ...) {
+  a <- matrix(0, 3, 3, dimnames = list(sp_6, sp_6))
+  a["C", c("B1", "B2")] <- attack
+  trophic_control(a, efficiency = eff_6, mortality = mort_6, step_length = 1,
+                  deterministic = deterministic, threshold = 0, trait_attack = trait_attack, ...)
+}
+args_6 <- function(trophic, n_steps, start = start_6, r = c(r_6, 1), sites = microsites,
+                   death = death_6, evolution = NULL) {
+  list(matrix(r, 1, 3), matrix(0, 3, 3), 0, n_steps = n_steps, seed_steps = numeric(0),
+       species = sp_6, trophic = trophic, evolution = evolution,
+       initial = matrix(start, 1, 3, dimnames = list(NULL, sp_6)), recruitment = "lottery",
+       microsites = sites, mortality = death)
+}
+run_6 <- function(trophic = web_6(), n_steps = n_exact, ...) {
+  do.call(mc_dynamics, c(args_6(trophic, n_steps, ...), list(record_steps = seq_len(n_steps))))
+}
+# one step of the mean-field lottery, written apart: abundances `n` (B1, B2, C), growth rates
+# `r` and vulnerability multipliers `v` of the two prey. Returns the abundances after the step
+# and the survivors `s`, the offspring `o` and the recruits of the two prey
+step_6 <- function(n, r = r_6, v = c(1, 1), attack = a_6, sites = microsites, death = death_6) {
+  p <- attack * v * n[[3]]
+  gain <- eff_6 * sum(attack * v * n[1:2])
+  s <- n[1:2] * (1 - death) * exp(-p)
+  o <- r * n[1:2] * exp(-p)
+  vacant <- max(sites - sum(s), 0)
+  recruits <- o * min(1, vacant / sum(o))
+  list(n = c(s + recruits, n[[3]] * exp(gain - mort_6)), s = s, o = o, recruits = recruits)
+}
+# (a) mean field, without evolution
+eng_6a <- t(run_6()$history[1, , ])
+rec_6a <- matrix(NA_real_, n_exact, 3, dimnames = list(NULL, sp_6))
+full_6a <- logical(n_exact)
+n <- start_6
+for (t in seq_len(n_exact)) {
+  one <- step_6(n)
+  full_6a[t] <- sum(one$o) > max(microsites - sum(one$s), 0)
+  n <- rec_6a[t, ] <- one$n
+}
+res_t6a <- c(abundance = gap_rel(eng_6a, rec_6a),
+             # what the run covers: steps at which the offspring outnumber the vacancies, the
+             # abundances at the end
+             steps_full = sum(full_6a), end = eng_6a[n_exact, ])
+# (b) the same with a vulnerability trait in prey 1: v(x) = x^2, G = 0.01, trait 0.5 at the
+# start (the optimum of its niche), sigma 1, in an environment of 0.3, so that the environment
+# selects the offspring too; prey 2 has no genetic variance and sits at its optimum. The
+# recursion, written apart (V = G + sigma^2, d = E - x, beta = -2 x a_1 C):
+#   r_1 = r_max sqrt(sigma^2 / V) exp(-d^2 / (2 V))
+#   survivors x + G beta dt; offspring x + G d / V + G beta dt
+#   x' = (S_1 survivors + recruits_1 offspring) / (S_1 + recruits_1), kept in [0, 1]
+g_6 <- 0.01
+env_6 <- 0.3
+evo_6 <- evolution_control(genetic_var = c(g_6, 0, 0), ne_ratio = Inf, founder = FALSE,
+                           env = env_6,
+                           traits = data.frame(optimum = c(x0, env_6, 0), sigma = 1,
+                                               r_max = c(r_6, 1), row.names = sp_6))
+vulnerable_6 <- list(B1 = list(vulnerability = function(x) x^2))
+st_6b <- do.call(mc_state, args_6(web_6(trait_attack = vulnerable_6), n_exact,
+                                  evolution = evo_6))
+eng_6b <- matrix(NA_real_, n_exact, 6,
+                 dimnames = list(NULL, c(sp_6, "survivors", "offspring", "population")))
+for (t in seq_len(n_exact)) {
+  # the phases of mc_step(), to read the means of survivors and offspring on the way
+  assign("step", t, envir = st_6b)
+  mc_step_seeds(st_6b)
+  mc_step_prune(st_6b)
+  mc_step_dormancy(st_6b)
+  mc_step_growth(st_6b)
+  mc_step_reproduce(st_6b)
+  z_survivors <- st_6b$z_surv[1, 1]
+  mc_step_select(st_6b)
+  z_offspring <- st_6b$za[1, 1]
+  mc_step_emigrate(st_6b)
+  mc_step_recruit(st_6b)
+  mc_step_losses(st_6b)
+  mc_step_store(st_6b)
+  mc_step_colonisation(st_6b)
+  mc_step_record(st_6b)
+  eng_6b[t, ] <- c(st_6b$n[1, ], z_survivors, z_offspring, st_6b$z[1, 1])
+}
+rec_6b <- eng_6b
+n <- start_6
+x <- x0
+for (t in seq_len(n_exact)) {
+  width <- g_6 + 1
+  d <- env_6 - x
+  beta <- -2 * x * a_6[1] * n[[3]]
+  one <- step_6(n, r = c(r_6[1] * sqrt(1 / width) * exp(-d^2 / (2 * width)), r_6[2]),
+                v = c(x^2, 1))
+  z_survivors <- x + g_6 * beta
+  z_offspring <- x + g_6 / width * d + g_6 * beta
+  x <- (one$s[1] * z_survivors + one$recruits[1] * z_offspring) / (one$s[1] + one$recruits[1])
+  x <- min(max(x, 0), 1)
+  n <- one$n
+  rec_6b[t, ] <- c(n, z_survivors, z_offspring, x)
+}
+# the same run through mc_dynamics(): the phases above are those of mc_step()
+whole_6b <- run_6(web_6(trait_attack = vulnerable_6), evolution = evo_6)
+res_t6b <- c(abundance = gap_rel(eng_6b[, sp_6], rec_6b[, sp_6]),
+             survivors = gap_abs(eng_6b[, "survivors"], rec_6b[, "survivors"]),
+             offspring = gap_abs(eng_6b[, "offspring"], rec_6b[, "offspring"]),
+             population = gap_abs(eng_6b[, "population"], rec_6b[, "population"]),
+             phases_are_the_step = identical(unname(t(whole_6b$history[1, , ])),
+                                             unname(eng_6b[, sp_6])) &&
+               identical(unname(whole_6b$evolution$history[1, "B1", ]),
+                         unname(eng_6b[, "population"])),
+             # what the run covers: the trait at the end and how far survivors and offspring
+             # were apart
+             trait_end = eng_6b[n_exact, "population"],
+             largest_split = max(abs(eng_6b[, "survivors"] - eng_6b[, "offspring"])))
+# (c) random draws: 20 replicates of 50 steps of the web of (a)
+set.seed(seed_t6)
+t6c <- vapply(1:20, function(i) {
+  h <- run_6(web_6(deterministic = FALSE), n_steps = 50)$history[1, , ]
+  c(basal_max = max(colSums(h[c("B1", "B2"), ])), all_max = max(colSums(h)),
+    # steps at which the basal species fit and all the species together would not
+    over = sum(colSums(h) > microsites & colSums(h[c("B1", "B2"), ]) <= microsites),
+    predators_end = h[["C", 50]])
+}, numeric(4))
+res_t6c <- c(basal_max = max(t6c["basal_max", ]), all_max = max(t6c["all_max", ]),
+             steps_over = sum(t6c["over", ]), replicates_over = sum(t6c["over", ] > 0),
+             predators_end_min = min(t6c["predators_end", ]))
+# (d) ecological: two prey with r = 2, 1000 microsites, mortality = 1, a predator that eats
+# prey 1 only. With attack 0 no species has prey, so the predator would be a basal species of
+# trophic_control() and its 10 individuals would not fit in the microsites: that run starts
+# without it (see the departures at the end of this file)
+sites_6d <- 1000
+run_6d <- function(attack, predators) {
+  t(run_6(web_6(attack = c(attack, 0)), start = c(500, 500, predators), r = c(2, 2, 1),
+          sites = sites_6d, death = 1)$history[1, , ])
+}
+eng_6d <- run_6d(0.002, 10)
+eng_6d0 <- run_6d(0, 0)
+share_6d <- function(h) h[, "B1"] / (h[, "B1"] + h[, "B2"])
+# the basal offspring of each step, computed apart from the abundances at its start
+before_6d <- rbind(c(500, 500, 10), eng_6d[-n_exact, ])
+offspring_6d <- 2 * before_6d[, 1] * exp(-0.002 * before_6d[, 3]) + 2 * before_6d[, 2]
+enough_6d <- offspring_6d >= sites_6d
+total_6d <- eng_6d[, "B1"] + eng_6d[, "B2"]
+res_t6d <- c(share_start = 0.5, share_end = share_6d(eng_6d)[[n_exact]],
+             share_min = min(share_6d(eng_6d)),
+             share_off = max(abs(share_6d(eng_6d0) - 0.5)),
+             steps_enough = sum(enough_6d),
+             total_gap = if (any(enough_6d)) gap_rel(total_6d[enough_6d], sites_6d) else NA,
+             # what the run covers: the total where the offspring do not fill the microsites
+             total_min = min(total_6d), predators_max = max(eng_6d[, "C"]),
+             predators_end = eng_6d[n_exact, "C"])
+# (e) basal = "ricker" with a lottery
+t6e <- tryCatch({
+  run_6(web_6(basal = "ricker"), n_steps = 1)
+  "no error"
+}, error = conditionMessage)
+res_t6 <- list(a = res_t6a, b = res_t6b, c = res_t6c, d = res_t6d, e = t6e)
+res_t6$pass <- c(a = res_t6a[["abundance"]] <= tol_exact,
+                 b = all(res_t6b[c("abundance", "survivors", "offspring", "population")] <=
+                           tol_exact),
+                 c = res_t6c[["basal_max"]] <= microsites && res_t6c[["steps_over"]] > 0,
+                 d = res_t6d[["share_end"]] < res_t6d[["share_start"]] &&
+                   res_t6d[["share_off"]] <= tol_step && res_t6d[["steps_enough"]] > 0 &&
+                   res_t6d[["total_gap"]] <= tol_step,
+                 e = grepl("ricker", t6e) && grepl("lottery", t6e))
+cat("\u23f1\ufe0f", stamp(), "T6 done\n")
 
 # 7. T8: habitat selection with evolution ----
 # =================================================================================================
@@ -869,27 +1084,34 @@ cat("\u23f1\ufe0f", stamp(), "T5 done\n")
 
 # 10. Results ----
 # =================================================================================================
-# T1 to T5 (phases 1 to 4 of the plan); T6 and T8 to T10 are TODO, and T7 and T11 are checked
-# by the unit tests.
-results <- list(T1 = res_t1, T2 = res_t2, T3 = res_t3, T4 = res_t4, T5 = res_t5,
+# T1 to T6 (phases 1 to 5 of the plan); T8 to T10 are TODO, and T7 and T11 are checked by
+# the unit tests.
+results <- list(T1 = res_t1, T2 = res_t2, T3 = res_t3, T4 = res_t4, T5 = res_t5, T6 = res_t6,
                 settings = list(dt = dt_web, genetic_var = g_web, x0 = x0, n_steps = n_exact,
                                 tol_exact = tol_exact, tol_step = tol_step,
-                                seeds = c(T1 = seed_t1, T4 = seed_t4, T5 = seed_t5)),
-                pending = c("T1 (lottery options)", "T6", "T8", "T9", "T10"),
+                                microsites = microsites, microsites_t1 = microsites_t1,
+                                mortality_t1 = mortality_t1,
+                                seeds = c(T1 = seed_t1, T4 = seed_t4, T5 = seed_t5,
+                                          T6 = seed_t6)),
+                pending = c("T8", "T9", "T10"),
                 date = stamp(), version = as.character(utils::packageVersion("comdynamite")))
 verdict <- c("T1 (a)" = res_t1$pass_a, "T1 (b)" = res_t1$pass_b, "T1 (c)" = res_t1$pass_c,
              "T1 (b) post hoc" = res_t1$pass_posthoc_b,
+             "T1 (a) lottery" = res_t1$pass_lottery_a, "T1 (b) lottery" = res_t1$pass_lottery_b,
              "T2" = res_t2$pass, "T2 ecological" = res_t2$pass_ecological,
              stats::setNames(res_t3$pass, paste0("T3 (", names(res_t3$pass), ")")),
              stats::setNames(res_t4$pass, paste0("T4 (", names(res_t4$pass), ")")),
-             stats::setNames(res_t5$pass, paste0("T5 (", names(res_t5$pass), ")")))
+             stats::setNames(res_t5$pass, paste0("T5 (", names(res_t5$pass), ")")),
+             stats::setNames(res_t6$pass, paste0("T6 (", names(res_t6$pass), ")")))
 results$verdict <- verdict
 print(res_t1$table)
 print(res_t1$c)
+print(res_t1$lottery)
 print(res_t2[c("diff", "third_fixed", "moved")])
 print(res_t3[c("a", "moved", "b", "c", "d", "e")])
 print(res_t4[c("a", "b", "c", "d")])
 print(res_t5[c("a", "table")])
+print(res_t6[c("a", "b", "c", "d", "e")])
 cat("\n")
 print(data.frame(criterion = names(verdict), pass = unname(verdict)))
 saveRDS(results, "data-raw/validation_trophic_e3.rds")
@@ -921,7 +1143,7 @@ cat("\u23f1\ufe0f", stamp(), "saved data-raw/validation_trophic_e3.rds\n")
 #       environment 0.3, so that the environment selects it too) and N and P have none, and
 #       in (a) mutation_var is c(0, 1e-4, 0): values that the criterion did not give.
 # Choices that the criteria left open (no departure):
-#   T1. The two options with a lottery wait for phase 5 (`pending`). `range` is
+#   T1. The two options with a lottery came with phase 5 (second note, below). `range` is
 #       c(-1000, 1000) in (a) and (b), so that no genetic mean is brought to a limit and (b)
 #       compares the same evolution; (c) runs the web of T2 to T5.
 #   T3. `loci` are those of every species, so in (a), (b) and (d) the environment is 0.5,
@@ -951,3 +1173,52 @@ cat("\u23f1\ufe0f", stamp(), "saved data-raw/validation_trophic_e3.rds\n")
 # mortality tried, 0.2, leaves the consumer in 25 sites at step 150; abundance and history are
 # identical() and the evolution gap is 0, so T1 (b) post hoc passes. Every other result of
 # T1 to T5 is identical() to that of the first run.
+#
+# Lottery: T1 with a lottery and T6 (phase 5) ----
+# =================================================================================================
+# Recorded 2026-12-20 America/Campo_Grande with the first run of these parts, before the
+# results were used anywhere; no criterion and no tolerance was changed. They are for the
+# author to accept or to revise.
+# Departures from the design fixed beforehand:
+#   T1 (b), lottery without evolution. `trait_attack` needs `evolution` (an error without it),
+#       so "constant multipliers against the same web without `trait_attack`" cannot be formed
+#       for this option: it is NA in the table, and T1 (b) with a lottery rests on the option
+#       with one trait alone. For the same reason, (a) of this option compares the `attack`
+#       matrix of zeros without `trait_attack`.
+#   T6 (d), "with attack 0". With no positive attack rate the predator is not a consumer for
+#       trophic_control(): it would be a basal species and its 10 individuals, with the 1000
+#       prey, would not fit in the 1000 microsites (an error). That run starts without the
+#       predator (500, 500, 0); the run with attack 0.002 is as designed.
+# Choices that the criteria left open (no departure):
+#   T1. 100 microsites per site and mortality 0.5 of the adults, on the grid, the species and
+#       the web of the other options. (c) is about two traits and has no lottery.
+#   T6. (a) to (c) start with 50 of each prey and 10 predators. (b) v(x) = x^2 in prey 1 with
+#       the trait 0.5 at the start, sigma 1 and an environment of 0.3, so that the offspring
+#       respond to the environment too and survivors and offspring differ; prey 2 has no
+#       genetic variance and sits at its optimum, so its r stays 1.5. The means of survivors
+#       and offspring are read between the phases of mc_step(), and the same run through
+#       mc_dynamics() is identical() (`phases_are_the_step`). (c) passes if the basal species
+#       never exceed the microsites and there are steps at which they fit while all the
+#       species together would not. (d) "is the number of microsites" is read within tol_step
+#       (relative), and the basal offspring of each step are computed apart from the
+#       abundances at its start.
+# What the runs cover, to weigh the results:
+#   T1 with a lottery and one trait: the consumer is left in 1 site of 25 at step 150 (17
+#       without evolution), so its evolution is compared in few populations at the end.
+#   T6 (a): the offspring outnumber the vacancies at all 200 steps; prey 2 falls to 7e-10
+#       and the predator settles near 7.6 (its gain equals its mortality with 100 of prey 1).
+#   T6 (c): with the prey at 100 the predator is a critical branching process (gain = its
+#       mortality); it is lost in some replicates and reaches 192 in another.
+#   T6 (d): the basal offspring are at least the microsites at all 200 steps, so the total of
+#       the prey is 1000 throughout and the case in which it falls is not seen in this run.
+#
+# RUN LOG 2026-12-20 19:09 America/Campo_Grande (third run, with T1 with a lottery and T6; 25
+# of 25 parts pass; a snapshot, the saved results are the record; run again at 19:14 after
+# these notes were written, with identical() results, which are the saved ones): T1 with a lottery (a)
+# identical in 2 of 2 options, (b) abundance, history and evolution identical with one trait
+# (gap 0), not formed without evolution; T6 (a) 1.3e-15; (b) 6.3e-14 (abundances), 5.1e-15
+# (survivors), 5.1e-15 (offspring), 5.0e-15 (population), trait 0.373 at the end; (c) basal
+# species at most 100 of 100 in 20 replicates, 505 steps with all species above 100; (d) share
+# of prey 1 from 0.5 to 1.5e-4, 0 from 0.5 with attack 0, total within 2.2e-16 of 1000 at 200
+# of 200 steps; (e) the documented error. Every result of T1 to T5 is identical() to that of
+# the second run.

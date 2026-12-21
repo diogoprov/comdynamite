@@ -60,7 +60,8 @@ the response is the type II one above.}
 
 \item{basal}{How basal species grow: \code{"beverton_holt"} (the default), as without \code{trophic},
 or \code{"ricker"}, the growth rate times the exponential of minus the competition they
-experience (see the description).}
+experience (see the description). \code{"ricker"} does not work with
+\code{recruitment = "lottery"}.}
 }
 \value{
 A list of class \code{trophic_control} with the settings.
@@ -116,6 +117,47 @@ Without \code{trophic}, or with an \code{attack} matrix of zeros, results are th
 existed, for the same seed. The interface will change when the engine gets a general
 description of food webs (block A of the roadmap).
 }
+\section{Recruitment by lottery}{
+
+\strong{Experimental.} With \code{recruitment = "lottery"} of \code{\link[=simulate_metacommunity]{simulate_metacommunity()}} or
+\code{\link[=mc_dynamics]{mc_dynamics()}}, the microsites are the limiting resource of basal species only: consumers
+stay outside the microsites and are limited by their food, as without a lottery. The
+lottery takes the place of the competition among basal species (\code{alpha}) and of nothing
+else. This is a choice of this package, by analogy with its Beverton-Holt engine, in which
+competition also acts among basal species only; it does not follow a published model.
+With \eqn{p_j} the per capita rate at which basal species \eqn{j} is eaten, at the
+abundances of the start of the step:
+\itemize{
+\item a basal adult survives the step with probability
+\eqn{(1 - \mathrm{mortality}) \exp(-p_j \Delta t)}{(1 - mortality) exp(-p_j dt)}, with
+\code{mortality} that of the lottery, so that consumption frees microsites;
+\item basal offspring are Poisson with mean
+\eqn{r N_j \exp(-p_j \Delta t)}{r N_j exp(-p_j dt)};
+\item the microsites left by the basal survivors of a site are filled by a draw among the
+basal offspring there, and \code{initial} must fit in the microsites counting basal species
+only;
+\item consumers are Poisson with the mean given above for a consumer; none survives as an
+adult of the lottery (their mortality is that of \code{trophic_control()}) and all of them
+recruit, without a draw.
+}
+
+While the basal offspring fill the vacant microsites, consumption changes the composition
+of the basal species and not their total, which falls only when the offspring that escape
+the consumers no longer fill the microsites. With \code{evolution}, being eaten selects the
+adults too: the survivors and the offspring both receive the trophic response
+(\eqn{G \beta \Delta t}{G beta dt}, see the next section), the offspring also the response
+to the environment, and drift and the dynamics of the genetic variance of a consumer are
+those of a population that is renewed at each step. With \code{deterministic = TRUE} the
+lottery takes expected values (a mean field): the survivors are
+\eqn{N_j (1 - \mathrm{mortality}) \exp(-p_j \Delta t)}{N_j (1 - mortality) exp(-p_j dt)},
+each basal species recruits its offspring times
+\eqn{\min(1, V / \sum_l O_l)}{min(1, V / sum(O))}, with \eqn{V} the vacant microsites and
+\eqn{O} the basal offspring of the site, and the immigrants among the recruits are in the
+proportion of the immigrants among the offspring. \code{basal = "ricker"} is an error with a
+lottery, since both are forms of the competition among basal species, and so is
+\code{dormancy} (see \code{\link[=dormancy_control]{dormancy_control()}}).
+}
+
 \section{Rates that depend on an evolving trait}{
 
 \strong{Experimental.} With \code{evolution} (from \code{\link[=evolution_control]{evolution_control()}}), \code{trait_attack}
@@ -206,8 +248,8 @@ those of its merged mean, an approximation: the classes differ within a populati
 and the variance within populations does not enter the rates.
 }
 
-These combinations follow recursions written apart from the engine
-(\code{data-raw/validation_trophic_e3.R}).
+These combinations, and the lottery with consumers, follow recursions written apart from
+the engine (\code{data-raw/validation_trophic_e3.R}).
 
 The example of Guariento et al. (2026) is a prey that allocates \eqn{x} between
 competition and defence: it eats the resource at the rate \eqn{g x} and is eaten by the
