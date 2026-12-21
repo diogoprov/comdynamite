@@ -741,6 +741,71 @@ Pedida pela ressalva do S6 sobre os dados reais. Para cada pool (112, 222, 248):
    para explicá-la. Nesse caso, a checagem deve ser repetida com o melhor modelo de regime e
    com covariável, e não só com o constante.
 
+#### Pool por região (20/12/2026, `data-raw/benicio2021_union_region.R` e `.rds`)
+
+Consequência 1 acima. Para cada região (interior e costa, sete áreas cada), o pool tem duas
+partes:
+- as espécies observadas nas sete áreas;
+- os anuros do ATLANTIC AMPHIBIANS em sítios a até d km de pelo menos uma das áreas, restritos
+  às 222 espécies da árvore regional. Registros fora dela são contados e excluídos: 0 a 1 no
+  interior; 2 a 18 na costa, conforme d.
+
+Com d = 25, 50 e 100 km, e d = 0 como referência (só a união observada), a árvore regional é
+podada ao pool e reescalada à altura 1. Ajuste constante às sete comunidades, 999 conjuntos
+simulados de sete; "difundidas" são as espécies em ≥ 5 das 7 áreas.
+
+| região | d (km) | pool | γ, μ | ΔlogL a 0,01× | união obs. (sim.) | singletons obs. (sim.) | difundidas obs. (sim.) | Jaccard obs. (sim.) |
+|---|---|---|---|---|---|---|---|---|
+| interior | 0 | 37 | 141, 90 | −82 | 37 (36–37) | **7 (0–2)** | 18 (11–22) | **0,59 (0,38–0,51)** |
+| interior | 25 | 59 | 9,2, 13,7 | −347 | **37 (54–59)** | 7 (4–15) | **18 (2–10)** | **0,59 (0,20–0,29)** |
+| interior | 50 | 62 | 10,2, 16,8 | −325 | **37 (56–62)** | 7 (5–17) | **18 (1–8)** | **0,59 (0,18–0,27)** |
+| interior | 100 | 67 | 9,3, 16,7 | −331 | **37 (59–66)** | 7 (7–20) | **18 (0–7)** | **0,59 (0,17–0,25)** |
+| costa | 0 | 89 | 6870, 8200 | −2,5 | 89 (85–89) | **35 (3–13)** | **27 (8–21)** | **0,49 (0,26–0,34)** |
+| costa | 25 | 157 | ~10⁶ | 0 | **89 (130–145)** | 35 (36–59) | **27 (0–6)** | **0,49 (0,12–0,18)** |
+| costa | 50 | 178 | 9225, 31 250 | −2,1 | **89 (140–158)** | **35 (49–72)** | **27 (0–5)** | **0,49 (0,11–0,15)** |
+| costa | 100 | 202 | 7690, 30 600 | −2,3 | **89 (149–171)** | **35 (61–87)** | **27 (0–3)** | **0,49 (0,09–0,13)** |
+
+Em negrito, p = 0,002 (o mínimo), exceto costa 25 km, singletons (p = 0,03).
+
+- **Interior:** com pool do ATLANTIC, a escala das taxas passa a ser identificada (ΔlogL de
+  −325 a −347 a 0,01×). γ ≈ 9–10 e μ ≈ 14–17 na altura 1: um regime lento, da mesma ordem das
+  simulações S1–S6. Mesmo assim, a união esperada (57–63) passa muito da observada (37); o
+  modelo também espera muito menos espécies difundidas e um Jaccard muito menor.
+- **Costa:** a 25 km o ATLANTIC já dá 157 espécies (Serra do Mar), e as taxas continuam no
+  regime rápido, sem escala identificada. A união esperada vai de 138 a 160, contra 89.
+- **Até a união observada (d = 0) falha** em singletons e Jaccard nas duas regiões. Logo, a
+  falha não vem só do pool.
+
+**Por que o modelo constante não pode reproduzir isso (estrutural, conferido no código):**
+- Com taxas constantes numa árvore ultramétrica, a probabilidade marginal de presença numa
+  comunidade é a mesma para todas as espécies: depende só de γ, μ, da altura e do estado da
+  raiz (`root = "both"` sorteia 0 ou 1 com 1/2).
+- Como as comunidades são independentes, a ocupação de cada espécie entre as n áreas é
+  Binomial(n, p) com o mesmo p para todas.
+- A filogenia correlaciona espécies dentro de uma comunidade, mas não muda essa marginal.
+- Logo, a distribuição de frequência de ocupação, e com ela os singletons, as difundidas e o
+  Jaccard médio, é fixada só pela riqueza média. Os dados são muito sobredispersos em relação
+  a isso: espécies quase onipresentes ao lado de muitas raras ou ausentes.
+
+**Interpretação (minha):**
+- A sobredispersão da ocupação entre espécies é o sinal que regimes ou covariáveis de ramo
+  precisam explicar. Só taxas que variam entre ramos dão p diferente entre espécies. Isso
+  reposiciona o E3/E5: a pergunta "a diversificação explica a persistência local?" vira, em
+  parte, "regimes e DR, BAMM ou mudança fenotípica reduzem essa sobredispersão?".
+- O excesso de união esperada nos pools do ATLANTIC mistura três coisas que esta checagem não
+  separa:
+  - (a) a mesma sobredispersão: o modelo espalha a ocupação por todas as espécies;
+  - (b) detecção e esforço: Benício tem seis sítios de reprodução por área, e no S6b a
+    discordância entre as listas foi de 14% a 27% da união (`benicio2021_omission.rds`, 2 e
+    15 km);
+  - (c) um pool por distância que inclui espécies de outros habitats (altitude, bromélias,
+    riachos da Serra do Mar), sobretudo na costa.
+
+**Próximo passo proposto:** repetir esta checagem com os modelos com covariável de ramo
+(DR, mudança fenotípica e BAMM, já prontos no E2) e com regimes, no interior com pool de 25 a
+50 km, onde a escala é identificada. A pergunta é se algum deles traz singletons, difundidas
+e Jaccard para dentro do intervalo simulado. O ClaDS entra depois da rodada de 28/12.
+
 #### Simulação (16/11/2026, `data-raw/s5_spatial.R` e `.rds`)
 
 - Árvores do S2 (112 pontas, regime focal com 0,25 das pontas, γ = 5, μ = 1), 200 réplicas por
