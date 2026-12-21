@@ -1,5 +1,9 @@
 # comdynamite (development version)
 
+- The article "Experimental functions and how they become stable" records criteria E1 to E5
+  of `dispersal_lineages()` as met (E3 with the entry below, E4 with the replication of
+  McPeek et al. 2024), so its period of E6 started on 2026-12-21.
+
 - The article "Experimental functions and how they become stable" records criterion E3 of
   `trophic_control()` as met: every combination it refused as "does not yet work" now runs
   (see the three entries below), and what it still refuses is refused by design, with the
