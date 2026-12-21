@@ -354,9 +354,11 @@ test_that("the engines refuse evolution with lineages", {
   tr <- species_traits(tree)
   lin <- dispersal_lineages(rownames(tr), c(0, 0.2), traits = tr,
                             alpha = competition_matrix(tree, "phylo"))
-  expect_true(attr(lin$traits, "dispersal_lineages"))
-  expect_true(attr(lin$alpha, "dispersal_lineages"))
-  expect_true(attr(lin$dispersal, "dispersal_lineages"))
+  # the mark is the species of each lineage
+  map <- stats::setNames(lin$lineages$species, lin$species)
+  expect_identical(attr(lin$traits, "dispersal_lineages"), map)
+  expect_identical(attr(lin$alpha, "dispersal_lineages"), map)
+  expect_identical(attr(lin$dispersal, "dispersal_lineages"), map)
   ls <- landscape_implicit(4)
   evo <- evolution_control(0.01)
   msg <- "`evolution` cannot be used with lineages"
@@ -381,8 +383,13 @@ test_that("the engines refuse evolution with lineages", {
   start <- matrix(5, 4, 6, dimnames = list(NULL, lin$species))
   expect_error(simulate_individuals(ls, lin$traits, start, n_steps = 5, evolution = evo), msg)
   spec <- speciation_control("point", rate = 0.01)
+  # the evolving engine refuses lineages, with or without evolution, by each carrier
+  gone <- "lineages from `dispersal_lineages\\(\\)` cannot be used, with or without"
   expect_error(simulate_evolving_metacommunity(ls, lin$traits, spec, evolution = evo,
-                                               n_steps = 5), msg)
+                                               n_steps = 5), gone)
+  expect_error(simulate_evolving_metacommunity(ls, lin$traits, spec, n_steps = 5), gone)
+  expect_error(simulate_evolving_metacommunity(ls, plain, spec, dispersal = lin$dispersal,
+                                               n_steps = 5), gone)
   # without evolution the lineages run, and the output counts them as species
   sim <- simulate_metacommunity(ls, lin$traits, lin$alpha, dispersal = lin$dispersal,
                                 n_steps = 5, initial = start)
