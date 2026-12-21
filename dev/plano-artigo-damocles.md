@@ -1127,6 +1127,77 @@ união/pool verdadeiro dentro da réplica, sem efeito de regime:
   97 árvores da Feng.
 - Simulação: só um teste rápido de que a variação entre árvores não infla o erro tipo I.
 
+### S8. Ocupação sobredispersa (feito em 20/12/2026, `data-raw/s8_overdispersion.R` e `.rds`)
+
+Motivação: as checagens de união e ocupação em S5 mostraram que nenhum modelo DAMOCLES
+(constante, DR, taxa fenotípica, λ e regimes do BAMM) reproduz a variância da ocupação entre
+espécies no interior (7,6 observada, no máximo ~3 simulada). O S1–S6 sempre simulou o próprio
+DAMOCLES.
+
+**Desenho:**
+- Interior com pool de 25 km (59 espécies), melhor árvore regional podada e reescalada, com
+  DR, λ médio e regimes do BAMM (5 regimes na árvore podada) reais.
+- Três geradores, **nenhum com efeito de regime ou de covariável**:
+  - G0, DAMOCLES constante com as taxas ajustadas aos dados (γ = 9,2, μ = 13,7). É o
+    controle.
+  - G1, ocupação por espécie sorteada de uma Beta(0,26; 0,42), calibrada por momentos
+    (beta-binomial) na média (0,38) e na variância da ocupação observadas (ρ = 0,60). Cada
+    espécie está presente em cada comunidade de forma independente. Sem sinal filogenético.
+  - G2, a mesma Beta marginal, com sinal filogenético: z browniano na árvore, padronizado,
+    e p = qbeta(Φ(z)).
+- 7 ou 14 comunidades; 500 réplicas por cenário.
+- LRT χ² contra o constante para: DR em γ, em μ e nos dois; λ do BAMM em γ e em μ; regimes
+  do BAMM em γ e nos dois.
+- 21.000 ajustes em 41 min, sem erros; falhas de convergência ≤ 4%.
+
+**Tamanho (rejeição a 5%, IC de Wilson de 95%):**
+
+| teste | G0, n = 7 | G1, n = 7 | G2, n = 7 | G0, n = 14 | G1, n = 14 | G2, n = 14 |
+|---|---|---|---|---|---|---|
+| DR em γ | 0,04 | **0,38** (0,34–0,43) | **0,37** | 0,05 | **0,47** | **0,55** |
+| DR em μ | 0,05 | **0,41** | **0,39** | 0,05 | **0,47** | **0,53** |
+| DR nos dois | 0,06 | **0,43** | **0,46** | 0,06 | **0,57** | **0,65** |
+| λ do BAMM em γ | 0,05 | **0,34** | **0,65** | 0,05 | **0,52** | **0,72** |
+| λ do BAMM em μ | 0,05 | **0,34** | **0,64** | 0,05 | **0,54** | **0,71** |
+| regimes do BAMM em γ | 0,08 (0,06–0,11) | **0,89** | **0,99** | 0,06 | **0,98** | **1,00** |
+| regimes do BAMM nos dois | 0,01 | **0,78** | **0,97** | 0,01 | **0,97** | **0,99** |
+
+- **Controle (G0):** tamanho perto do nominal, de 0,01 a 0,08. Só os regimes em γ ficam levemente
+  liberais com n = 7, e os regimes nos dois ficam conservadores. O que se vê em G1 e G2 não
+  vem da árvore nem do desenho.
+- **Com ocupação sobredispersa e sem nenhum sinal filogenético (G1)**, os LRTs rejeitam em
+  34–43% das réplicas (covariáveis) e em 78–89% (regimes) com n = 7, e mais com n = 14. Com
+  14 comunidades, a sobredispersão pesa mais: cada espécie tem mais áreas para mostrar que
+  seu p é diferente.
+- Com sinal filogenético na ocupação, mas não ligado à diversificação (G2), a rejeição
+  chega a 0,65–0,72 para o λ do BAMM e a ~1 para os regimes.
+- **G1 basta para inflar:** o modelo constante, binomial, não tem como absorver a variação
+  entre espécies, e qualquer termo que dê p diferente a grupos de ramos ganha
+  verossimilhança, mesmo quando os grupos são arbitrários em relação à ocupação.
+
+**Consequências (interpretação minha):**
+1. **Os LRTs χ² do E3/E5 não podem ser usados nos dados de Benício.** A variância observada
+   (7,6) é a do G1/G2, e o tamanho real do teste de regimes fica perto de 0,9. Os ganhos de
+   AIC de 8 a 14 das covariáveis e dos regimes em S5 são o esperado sob G1.
+2. **O bootstrap paramétrico do S1 (nulo DAMOCLES constante) não corrige isso.** Ele gera
+   ocupação binomial e reproduz a distribuição do G0, não a dos dados. Isso é dedução; não
+   foi rodado.
+3. **Um nulo válido tem de preservar a ocupação de cada espécie.** Candidatos, a testar num
+   S8b:
+   - (a) permutação dos rótulos das espécies na árvore. É exata sob G1, mas rejeita sob G2,
+     o que é correto se a pergunta for "há sinal filogenético", e não "a diversificação
+     explica";
+   - (b) nulo de ocupação com sinal filogenético ajustado (G2 ajustado aos dados, com o
+     parâmetro de sinal estimado), em bootstrap paramétrico. Isso testa se regimes ou
+     covariáveis explicam a ocupação além do sinal filogenético geral;
+   - (c) modelo com heterogeneidade por espécie dentro da verossimilhança. Isso não existe no
+     DAMOCLES e seria extensão de método.
+4. **Pergunta do artigo.** Com (b), a pergunta vira "a diversificação explica a ocupação além
+   do sinal filogenético", que é a forma defensável. Com (a), o artigo pode no máximo afirmar
+   sinal filogenético na persistência local.
+5. O S2/S6 continua válido como estudo de poder sob o modelo correto, mas o caso de estudo
+   precisa do nulo novo antes de qualquer teste.
+
 ### 3.8 Extensões de código que o plano exige
 
 1. Verossimilhança integrada sobre configurações (S3c): feito em 22/11/2026, `damocles_samples(integrate = TRUE)`.
