@@ -109,7 +109,7 @@ res
 #>  trait         total     42.50   2.6700 45.20 1.34e-03
 formula(res)
 #> ~moisture
-#> <environment: 0x55beb28fb7a8>
+#> <environment: 0x5558e1cae938>
 head(residuals(res))
 #> [1]  0.9149881 -1.2164700  0.1542713 -0.1912190  0.2105633  0.1278662
 ```
