@@ -77,7 +77,11 @@
 #' `variance_selection`, and it does not filter the immigrants of
 #' `immigrant_selection = TRUE`. With `recruitment = "lottery"`, consumers stay outside the
 #' microsites, and the adults of basal species that survive a step receive the trophic
-#' response too, since being eaten selects them.
+#' response too, since being eaten selects them. With `dispersal_rule = "habitat_selection"`,
+#' an emigrant compares the sites by its own prospects, with the genetic state of its
+#' population and the phenotype that it would express in each site, and gene flow follows
+#' the emigrants that settle, with every option below (see the section on habitat selection
+#' of [trophic_control()]).
 #'
 #' @section Several traits:
 #' With a niche of several environmental axes (a list of `traits` and an `env` with one column
