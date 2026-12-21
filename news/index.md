@@ -2,6 +2,31 @@
 
 ## comdynamite (development version)
 
+- `dispersal_rule = "habitat_selection"` (experimental, with
+  [`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md))
+  now works with
+  [`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md),
+  with `pool_from` and with `recruitment = "lottery"`. With `evolution`,
+  an emigrant compares its own prospects and not those of the residents:
+  its rate in each site is that of an individual with the genetic state
+  of its population and the phenotype it would express there, against
+  the trophic background of the residents; gene flow follows the
+  emigrants that settle, with every option of
+  [`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md).
+  With `pool_from`, a closed site is not a destination, and the
+  emigrants that would head there do not leave and do not pay
+  `disperser_survival`. With a lottery (the mean-field one of
+  `deterministic = TRUE`), the dispersers are the offspring before
+  recruitment, and the rate projects the lottery of this step and of the
+  next; this rate is a choice of this package, without a published model
+  behind it. Habitat selection still needs `deterministic = TRUE`, by
+  design, so it does not run with a lottery with random draws. Results
+  without these combinations are unchanged. Validation with criteria
+  fixed beforehand in `data-raw/validation_trophic_e3.R` (T8 to T10):
+  all parts pass except the ecological expectation T10 (e), which fails:
+  with a lottery, the offspring of the prey settle in the site with the
+  predator, where fewer offspring compete for the microsites.
+
 - [`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md)
   (experimental) now works with `recruitment = "lottery"`, with or
   without
@@ -37,7 +62,7 @@
   numbers. Results without `trophic`, or with these options off, are
   unchanged. Validation with criteria fixed beforehand in
   `data-raw/validation_trophic_e3.R` (T1 to T5). Habitat selection with
-  evolution is still refused.
+  evolution came with the entry above.
 
 - Bug fix: in
   [`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md),

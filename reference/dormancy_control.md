@@ -216,8 +216,11 @@ response to an abrupt change of the optimum is slower with a bank and
 with lower germination (`data-raw/validation_dormancy_evolution.R`); so
 do the variances, the linkage disequilibrium and the vectors of means of
 several traits, and with loci the same slower response is found
-(`data-raw/validation_dormancy_evolution_2.R`). Habitat selection does
-not yet work with `evolution`, with or without a bank.
+(`data-raw/validation_dormancy_evolution_2.R`). With habitat selection
+and `evolution`, an emigrant compares \\g w + (1 - g) s\\ with its own
+\\w\\ in each site, from the genetic state of the active individuals of
+its population (see the section on habitat selection of
+[`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md)).
 
 ## References
 

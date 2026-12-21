@@ -285,6 +285,8 @@ simulate_metacommunity(
   (`trait_attack`). With `recruitment = "lottery"`, consumers stay
   outside the microsites, which limit basal species only;
   `basal = "ricker"` is then an error.
+  `dispersal_rule = "habitat_selection"` needs `trophic` with
+  `deterministic = TRUE`.
 
 - dormancy:
 
@@ -320,14 +322,22 @@ simulate_metacommunity(
   here are those after dispersal and theirs those after regulation.
   Habitat selection works on expected flows, so it needs `trophic` with
   `deterministic = TRUE` (an `attack` matrix of zeros for species
-  without consumers) and stops otherwise; it is not yet available with
-  `evolution`, `pool_from` or a lottery. With `dormancy`, an emigrant
-  that settles is active at the next step with the germination
-  probability \\g\\ of that step and otherwise stays dormant and
-  survives with probability \\s\\, so the rate compared is \\g w +
-  (1 - g) s\\, where \\w\\ is the per capita change of the active
-  individuals, with competition from the active part \\g (N + D)\\ of
-  the population and its bank.
+  without consumers) and stops otherwise, by design; for the same reason
+  a lottery must be the mean-field one of `deterministic = TRUE`. With
+  `pool_from`, a site closed to a species is not a destination: the
+  emigrants that would head there do not leave and do not pay
+  `disperser_survival`. With `evolution`, an emigrant compares its own
+  prospects and not those of the residents, and with
+  `recruitment = "lottery"` the dispersers are the offspring before
+  recruitment; both rules are given in the section on habitat selection
+  of
+  [`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md).
+  With `dormancy`, an emigrant that settles is active at the next step
+  with the germination probability \\g\\ of that step and otherwise
+  stays dormant and survives with probability \\s\\, so the rate
+  compared is \\g w + (1 - g) s\\, where \\w\\ is the per capita change
+  of the active individuals, with competition from the active part \\g
+  (N + D)\\ of the population and its bank.
 
 - disperser_survival:
 

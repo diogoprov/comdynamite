@@ -327,7 +327,11 @@ trait or several, and the allele frequencies of <code>loci</code>, but not the g
 <code>variance_selection</code>, and it does not filter the immigrants of
 <code>immigrant_selection = TRUE</code>. With <code>recruitment = "lottery"</code>, consumers stay outside the
 microsites, and the adults of basal species that survive a step receive the trophic
-response too, since being eaten selects them.</p>
+response too, since being eaten selects them. With <code>dispersal_rule = "habitat_selection"</code>,
+an emigrant compares the sites by its own prospects, with the genetic state of its
+population and the phenotype that it would express in each site, and gene flow follows
+the emigrants that settle, with every option below (see the section on habitat selection
+of <code><a href="trophic_control.html">trophic_control()</a></code>).</p>
     </div>
     <div class="section level2">
     <h2 id="several-traits">Several traits<a class="anchor" aria-label="anchor" href="#several-traits"></a></h2>

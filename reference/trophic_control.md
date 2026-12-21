@@ -213,6 +213,72 @@ an error with a lottery, since both are forms of the competition among
 basal species, and so is `dormancy` (see
 [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md)).
 
+## Habitat selection
+
+**Experimental.** `dispersal_rule = "habitat_selection"` of
+[`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md)
+or
+[`mc_dynamics()`](https://provetelab.org/comdynamite/reference/mc_dynamics.md)
+(McPeek et al. 2024) works on expected flows, so it needs
+`deterministic = TRUE`, by design; this is also why it does not run with
+a lottery with random draws. The emigrants that head from site \\i\\ to
+site \\j\\ settle there only if their rate in \\j\\ is strictly greater
+than at home, and otherwise return; all of them pay
+`disperser_survival`. The rate is the expected per capita change at the
+next step, at the abundances after reproduction and before dispersal.
+
+- **`pool_from`.** A site closed to a species is not a destination: the
+  emigrants that would head there do not leave, and do not pay
+  `disperser_survival`. An empty site that opens has a rate without
+  competitors and is colonised at that step if the rate is greater than
+  at home.
+
+- **`evolution`.** An emigrant compares its own prospects, not those of
+  the residents: the rate of species \\s\\ from \\i\\ in \\j\\ is that
+  of an individual with the genetic state of the population of \\i\\
+  (its mean or vector of means, its genetic variance or allele
+  frequencies), with the phenotype it would express in \\j\\, at the
+  abundances of \\j\\ and against the trophic background that the mean
+  phenotypes of the residents of \\j\\ set (the sums \\I\\, \\H\\ and
+  \\Q\\ of the next section). For \\i = j\\ this is the rate of the
+  population itself. The emigrants that settle carry the genetic state
+  of their source, and gene flow mixes them with the residents by their
+  numbers, as with passive dispersal, through the flows that settled:
+  gene flow is directional, towards the sites where the genotypes of the
+  source do better than at home. All individuals of a population decide
+  alike, since the variance within populations does not enter the rates,
+  so habitat selection does not sort genotypes within a population.
+  `immigrant_selection = TRUE` then filters the settlers by their
+  fitness in the site, and `"two_class"` takes them as the immigrant
+  class. With a bank (`dormancy`), the genetic state compared is that of
+  the active individuals.
+
+- **`recruitment = "lottery"`** (mean field). The dispersers of a basal
+  species are its offspring, before recruitment. With \\S\\ the basal
+  survivors, \\O\\ the basal offspring and \\C\\ the consumers of a site
+  after reproduction and before dispersal, \\q = \min(1, V / \sum O)\\
+  the share of the offspring that would recruit in the \\V\\ vacant
+  microsites and \\N^\* = S + q O\\ the basal abundances that the site
+  would have without dispersal, the rate is the expected number of
+  individuals at the end of the next step per disperser that settles,
+  \$\$q\\ \bigl((1 - \mathrm{mortality}) + r' q'\bigr) \exp(-p' \Delta
+  t)\$\$ for a basal species and \\\exp((\mathrm{gain}' - m' - p')
+  \Delta t)\\ for a consumer, where \\r'\\, the gain, the mortality
+  \\m'\\ and the rate of being eaten \\p'\\ are those of the next step
+  at \\(N^\*, C)\\, and \\q'\\ is the share of the offspring that would
+  recruit then. With `evolution`, \\r'\\ and the attack rates are those
+  of the disperser, \\q\\ and \\q'\\ those of the site, and the
+  residents of the next step have the mean of survivors and recruits
+  weighted by their numbers. This rate is a choice of this package,
+  without a published model behind it. Since \\q\\ is larger where
+  consumers leave fewer offspring, the offspring of a prey can prefer
+  the site with its predator, as they do in the validation below.
+
+With `evolution`, the lineages of
+[`dispersal_lineages()`](https://provetelab.org/comdynamite/reference/dispersal_lineages.md)
+would be separate populations that no longer share the rate of their
+species once their traits differ; the engines stop when both are given.
+
 ## Rates that depend on an evolving trait
 
 **Experimental.** With `evolution` (from
@@ -317,8 +383,10 @@ work with `trophic` as follows.
   within a population, and the variance within populations does not
   enter the rates.
 
-These combinations, and the lottery with consumers, follow recursions
-written apart from the engine (`data-raw/validation_trophic_e3.R`).
+These combinations, the lottery with consumers and habitat selection
+with `evolution`, `pool_from` and a lottery follow recursions and hand
+calculations written apart from the engine
+(`data-raw/validation_trophic_e3.R`).
 
 The example of Guariento et al. (2026) is a prey that allocates \\x\\
 between competition and defence: it eats the resource at the rate \\g
