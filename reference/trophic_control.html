@@ -255,7 +255,8 @@ sites with the mortality of the next step, as they do with the growth rates.</p>
 
 <dt id="arg-threshold">threshold<a class="anchor" aria-label="anchor" href="#arg-threshold"></a></dt>
 <dd><p>With <code>deterministic = TRUE</code>, the abundance below which a population is lost,
-0 or more.</p></dd>
+0 or more. With lineages from <code><a href="dispersal_lineages.html">dispersal_lineages()</a></code>, the abundance compared is that of
+the species in the site, summed over its lineages.</p></dd>
 
 
 <dt id="arg-trait-attack">trait_attack<a class="anchor" aria-label="anchor" href="#arg-trait-attack"></a></dt>
@@ -274,7 +275,8 @@ Needs <code>evolution</code>; see the section on rates that depend on an evolvin
 <dd><p>Interference among consumers of the same species (the coefficient
 \(c\) of a Beddington-DeAngelis functional response), 0 or more: one value or one per
 species, as <code>mortality</code>; the values of basal species are not used. With 0, the default,
-the response is the type II one above.</p></dd>
+the response is the type II one above. With lineages from <code><a href="dispersal_lineages.html">dispersal_lineages()</a></code>, the
+consumers that interfere are those of the whole species, not of the lineage.</p></dd>
 
 
 <dt id="arg-basal">basal<a class="anchor" aria-label="anchor" href="#arg-basal"></a></dt>

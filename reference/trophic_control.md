@@ -129,7 +129,10 @@ trophic_control(
 - threshold:
 
   With `deterministic = TRUE`, the abundance below which a population is
-  lost, 0 or more.
+  lost, 0 or more. With lineages from
+  [`dispersal_lineages()`](https://provetelab.org/comdynamite/reference/dispersal_lineages.md),
+  the abundance compared is that of the species in the site, summed over
+  its lineages.
 
 - trait_attack:
 
@@ -153,7 +156,10 @@ trophic_control(
   \\c\\ of a Beddington-DeAngelis functional response), 0 or more: one
   value or one per species, as `mortality`; the values of basal species
   are not used. With 0, the default, the response is the type II one
-  above.
+  above. With lineages from
+  [`dispersal_lineages()`](https://provetelab.org/comdynamite/reference/dispersal_lineages.md),
+  the consumers that interfere are those of the whole species, not of
+  the lineage.
 
 - basal:
 

@@ -6,7 +6,7 @@ evolves by the change in the frequencies of its lineages. The inputs of the engi
 expanded into blocks, so that the lineages of a species have the same growth rates,
 compete with and eat the same species at the same rates, and so share the per capita
 growth rate of the species in each site. The result goes to mc_dynamics() (r, alpha,
-dispersal, species, initial) and trophic_control() (attack, handling,
+dispersal, species, initial, seed_mean) and trophic_control() (attack, handling,
 efficiency, mortality, interference), with dispersal_rule for passive dispersal or
 habitat selection; summary() gives the frequencies of the propensities in the
 abundances of a run. The lineages cannot be combined with evolution (see Limits)."><meta property="og:description" content="Experimental. Splits each species into clonal lineages that differ only in the
@@ -16,7 +16,7 @@ evolves by the change in the frequencies of its lineages. The inputs of the engi
 expanded into blocks, so that the lineages of a species have the same growth rates,
 compete with and eat the same species at the same rates, and so share the per capita
 growth rate of the species in each site. The result goes to mc_dynamics() (r, alpha,
-dispersal, species, initial) and trophic_control() (attack, handling,
+dispersal, species, initial, seed_mean) and trophic_control() (attack, handling,
 efficiency, mortality, interference), with dispersal_rule for passive dispersal or
 habitat selection; summary() gives the frequencies of the propensities in the
 abundances of a run. The lineages cannot be combined with evolution (see Limits)."><meta property="og:image" content="https://provetelab.org/comdynamite/logo.png"></head><body>
@@ -88,7 +88,7 @@ evolves by the change in the frequencies of its lineages. The inputs of the engi
 expanded into blocks, so that the lineages of a species have the same growth rates,
 compete with and eat the same species at the same rates, and so share the per capita
 growth rate of the species in each site. The result goes to <code><a href="mc_dynamics.html">mc_dynamics()</a></code> (<code>r</code>, <code>alpha</code>,
-<code>dispersal</code>, <code>species</code>, <code>initial</code>) and <code><a href="trophic_control.html">trophic_control()</a></code> (<code>attack</code>, <code>handling</code>,
+<code>dispersal</code>, <code>species</code>, <code>initial</code>, <code>seed_mean</code>) and <code><a href="trophic_control.html">trophic_control()</a></code> (<code>attack</code>, <code>handling</code>,
 <code>efficiency</code>, <code>mortality</code>, <code>interference</code>), with <code>dispersal_rule</code> for passive dispersal or
 habitat selection; <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> gives the frequencies of the propensities in the
 abundances of a run. The lineages cannot be combined with <code>evolution</code> (see Limits).</p>
@@ -107,7 +107,8 @@ abundances of a run. The lineages cannot be combined with <code>evolution</code>
 <span>  interference <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  r <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  initial <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  traits <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  traits <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  seed_mean <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -160,6 +161,13 @@ the total of each species, divided equally among its lineages (see Conventions).
 names or without row names, in the order of <code>species</code>. A tree in the attribute <code>tree</code>
 is rebuilt for the lineages (see Limits).</p></dd>
 
+
+<dt id="arg-seed-mean">seed_mean<a class="anchor" aria-label="anchor" href="#arg-seed-mean"></a></dt>
+<dd><p>Optional mean number of seeds of each species in each site, 0 or more:
+one value, or one per species (named by species or in their order). It is returned
+divided by the number of lineages of the species, for <code>seed_mean</code> of the engine (see
+Conventions).</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -177,13 +185,26 @@ $$\alpha'_{lm} = \alpha_{s(l)\,s(m)}, \quad a'_{lm} = a_{s(l)\,s(m)}, \quad
   r'_{il} = r_{i\,s(l)}, \quad f'_{il} = f_{i\,s(l)},$$
 for the competition coefficients \(\alpha\), the attack rates \(a\) (and likewise
 <code>handling</code> and <code>efficiency</code>), the growth rates \(r\) in site \(i\) and the mortality
-\(f\) (and likewise <code>interference</code>). The lineages of a species therefore compete with
+\(f\). The coefficient of <code>interference</code> is expanded in the same way,
+\(c'_l = c_{s(l)}\), and the engine multiplies it by the abundance of
+the species, not of the lineage: the interference term of lineage \(l\) in site \(i\)
+is \(c_{s(l)} \sum_{m: s(m) = s(l)} N_{im}\), with \(m\) over
+the lineages of its species. The lineages of a species therefore compete with
 each other as individuals of one species do (\(\alpha'_{lm} = \alpha_{ss}\) when \(s(l) = s(m) = s\)), and the block of <code>attack</code> among them is its
 diagonal value, which <code><a href="trophic_control.html">trophic_control()</a></code> requires to be 0. Since every term of the per
 capita growth rate depends on the lineage only through its species, the lineages of a
 species have the same per capita growth rate \(w_{is}\) in each site, whatever
 their frequencies. The abundances at the start are
-\(N'_{il}(0) = N_{i\,s(l)}(0) / L_{s(l)}\).</p>
+\(N'_{il}(0) = N_{i\,s(l)}(0) / L_{s(l)}\), and
+the mean number of seeds of a lineage is that of its species divided in the same way.</p>
+<p>The inputs returned carry the species of each lineage (see Limits), and <code><a href="mc_dynamics.html">mc_dynamics()</a></code>
+uses it wherever the species, not the lineage, is the unit: the interference above; the
+losses of <code>extirpation</code>, of <code>disturbance</code> with a <code>disturbance_sensitivity</code> below 1 and of
+the bank with <code>bank_disturbance</code> of <code><a href="dormancy_control.html">dormancy_control()</a></code>, which take one random draw per
+species and site, so that the lineages of a species in a site are lost together; and
+the <code>threshold</code> of <code><a href="trophic_control.html">trophic_control()</a></code>, below which a population is set to 0, which is
+compared with the abundance of the species in the site (all its lineages there are
+removed, or none).</p>
 <p>The lineages differ only in the propensity \(d_l\), the <code>dispersal</code> of the engine: at
 each step, lineage \(l\) sends \(N_{il} d_l\) emigrants out of site
 \(i\) (their expected number; drawn at random in runs with random draws, see
@@ -211,19 +232,38 @@ to lineages, and the abundances of a species are the sum of those of its lineage
 the frequencies also change by drift among lineages, and a start that is not a whole
 number per lineage is not valid there: give <code>initial</code> as a multiple of the number of
 lineages. (iv) There is no evolution of other traits: the engines
-(<code><a href="simulate_metacommunity.html">simulate_metacommunity()</a></code>, <code><a href="mc_dynamics.html">mc_dynamics()</a></code>, <code><a href="simulate_individuals.html">simulate_individuals()</a></code> and
-<code><a href="simulate_evolving_metacommunity.html">simulate_evolving_metacommunity()</a></code>) stop when <code>evolution</code> is given together with
-lineages. This is a design decision: with <code>evolution</code> each "species" of the engine, here
-each lineage, evolves its own genetic mean, so the lineages of a species would diverge
+(<code><a href="simulate_metacommunity.html">simulate_metacommunity()</a></code>, <code><a href="mc_dynamics.html">mc_dynamics()</a></code> and <code><a href="simulate_individuals.html">simulate_individuals()</a></code>) stop when
+<code>evolution</code> is given together with lineages. This is a design decision: with
+<code>evolution</code> each "species" of the engine, here each lineage, evolves its own genetic mean, so the lineages of a species would diverge
 in their trait, stop sharing their per capita growth rate and no longer be types of one
 species that differ only in dispersal. Habitat selection itself works with <code>evolution</code>
 (see <code><a href="trophic_control.html">trophic_control()</a></code>): each population then compares the sites by its own prospects,
 so that lineages would be separate populations that no longer share the rate of their
 species once their traits differ. The engines recognise the lineages by the
-attribute <code>"dispersal_lineages"</code> of <code>dispersal</code>, <code>alpha</code> and <code>traits</code>. (v) A tree in
+attribute <code>"dispersal_lineages"</code> of <code>dispersal</code>, <code>alpha</code>, <code>traits</code> and <code>seed_mean</code>, which
+holds the species of each lineage: give these inputs to the engine as they are returned
+(an operation that drops the attributes, such as <code><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric()</a></code>, hides the lineages from
+the engine, which then treats them as separate species). (v) A tree in
 <code>traits</code> (from <code><a href="species_traits.html">species_traits()</a></code>) is rebuilt with the lineages of each species as a
 polytomy with branches of length 0 at the tip of the species; the attribute <code>nodes</code>, if
-any, is dropped, since the nodes are renumbered.</p>
+any, is dropped, since the nodes are renumbered. (vi) <code><a href="simulate_evolving_metacommunity.html">simulate_evolving_metacommunity()</a></code>
+stops when it is given lineages, with or without <code>evolution</code>. This is a design decision:
+competition in that engine comes from the separation times of the species, not from
+<code>alpha</code>, so the lineages of a species would not compete as one species, and they would
+speciate as separate species. (vii) The combinations that the engine refuses without
+lineages are refused with them: habitat selection without <code>deterministic = TRUE</code>, and
+<code>dormancy</code> with <code>recruitment = "lottery"</code> (see <code><a href="dormancy_control.html">dormancy_control()</a></code>). (viii) An argument
+of the engine with one value or one column per species that is not among those of this
+function (<code>pool</code>, <code>pool_from</code>, <code>extirpation</code>, <code>disturbance_sensitivity</code>,
+<code>disperser_survival</code>, <code>kernel_group</code>) must be expanded to the lineages by hand, with the
+value of the species in each of its lineages (<code>x[, lin$lineages$species]</code> for a matrix
+with columns named by species); with different values of <code>extirpation</code> or
+<code>disturbance_sensitivity</code> among the lineages of a species, the draw is still shared and
+the lineage with the larger probability is lost whenever the other is. (ix) With habitat
+selection and a lottery, sites whose microsites are all taken offer a consumer the same
+food when they have the same number of microsites; its rates in them are then equal and
+the strict comparison is decided by rounding, as with equal starts (see Conventions), so
+that a run with lineages and one without them may then differ.</p>
     </div>
     <div class="section level2">
     <h2 id="conventions">Conventions<a class="anchor" aria-label="anchor" href="#conventions"></a></h2>
@@ -234,6 +274,20 @@ equally among its lineages. The Java code of McPeek et al. (2024) gives the star
 value of the species to each of its lineages instead; to reproduce it, leave <code>initial</code>
 out and give the engine a matrix of sites x lineages with that value in every column
 (or multiply <code>initial</code> by the number of lineages).</p>
+<p><em>Seeds.</em> <code>seed_mean</code> here is the mean number of seeds of each species in each site
+(at the steps of <code>seed_steps</code> of the engine and, without <code>initial</code>, at the start). The
+value returned, for <code>seed_mean</code> of the engine, is that of the species divided by the
+number of its lineages, so that the species receives its seeds once, shared equally
+among its lineages. <code><a href="mc_dynamics.html">mc_dynamics()</a></code> and <code><a href="simulate_metacommunity.html">simulate_metacommunity()</a></code> stop when they are
+given lineages and seeds with a <code>seed_mean</code> that does not come from this function,
+since every lineage would then receive the seeds of its species; without seeds
+(<code>initial</code> given and <code>seed_steps = numeric(0)</code>) <code>seed_mean</code> is not needed.</p>
+<p><em>Losses and threshold.</em> With lineages, <code>extirpation</code>, <code>disturbance_sensitivity</code>, the
+<code>bank_disturbance</code> of <code><a href="dormancy_control.html">dormancy_control()</a></code> and the <code>threshold</code> of <code><a href="trophic_control.html">trophic_control()</a></code> act
+on the species in each site, as described in
+Details: a species with lineages is lost from a site with the probability of a species
+without them, and is set to 0 when its abundance in the site, summed over its lineages,
+is below the threshold.</p>
 <p><em>Propensities.</em> The default, <code>seq(0, 1, 0.05)</code>, is the 21 types of their article.</p>
 <p><em>Summary.</em> <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> weights each lineage by its abundance, so the mean and the
 variance are those among the individuals of the species, and the variance is that of the
@@ -302,6 +356,10 @@ metacommunities. <em>Philosophical Transactions of the Royal Society B</em>, 379
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   McPeek, M. A., Resetarits, W. J., Jr, &amp; Holt, R. D. (2024). The evolution of passive dispersal versus habitat selection have differing emergent consequences in metacommunities. Philosophical Transactions of the Royal Society B, 379, 20230126. https://doi.org/10.1098/rstb.2023.0126</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Please cite these papers together with comdynamite (citation("comdynamite")).</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> This message is shown once per session; options(comdynamite.cite = FALSE) turns it off.</span>
+<span class="r-in"><span><span class="co"># the lineages carry their species to the engine</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">lin</span><span class="op">$</span><span class="va">dispersal</span>, <span class="st">"dispersal_lineages"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   R_d0 R_d0.1 R_d0.5   N_d0 N_d0.1 N_d0.5 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    "R"    "R"    "R"    "N"    "N"    "N" </span>
 <span class="r-in"><span><span class="va">troph</span> <span class="op">&lt;-</span> <span class="fu"><a href="trophic_control.html">trophic_control</a></span><span class="op">(</span><span class="va">lin</span><span class="op">$</span><span class="va">attack</span>, efficiency <span class="op">=</span> <span class="fl">0.1</span>, mortality <span class="op">=</span> <span class="fl">0.2</span>, basal <span class="op">=</span> <span class="st">"ricker"</span>,</span></span>
 <span class="r-in"><span>                         deterministic <span class="op">=</span> <span class="cn">TRUE</span>, threshold <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> trophic_control() implements the method of:</span>

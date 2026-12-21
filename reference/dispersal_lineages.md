@@ -10,7 +10,7 @@ compete with and eat the same species at the same rates, and so share
 the per capita growth rate of the species in each site. The result goes
 to
 [`mc_dynamics()`](https://provetelab.org/comdynamite/reference/mc_dynamics.md)
-(`r`, `alpha`, `dispersal`, `species`, `initial`) and
+(`r`, `alpha`, `dispersal`, `species`, `initial`, `seed_mean`) and
 [`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md)
 (`attack`, `handling`, `efficiency`, `mortality`, `interference`), with
 `dispersal_rule` for passive dispersal or habitat selection;
@@ -32,7 +32,8 @@ dispersal_lineages(
   interference = NULL,
   r = NULL,
   initial = NULL,
-  traits = NULL
+  traits = NULL,
+  seed_mean = NULL
 )
 ```
 
@@ -89,6 +90,13 @@ dispersal_lineages(
   row names or without row names, in the order of `species`. A tree in
   the attribute `tree` is rebuilt for the lineages (see Limits).
 
+- seed_mean:
+
+  Optional mean number of seeds of each species in each site, 0 or more:
+  one value, or one per species (named by species or in their order). It
+  is returned divided by the number of lineages of the species, for
+  `seed_mean` of the engine (see Conventions).
+
 ## Value
 
 A list of class `dispersal_lineages` with `lineages` (a data frame with
@@ -106,17 +114,36 @@ species of lineage \\l\\, every input is expanded in blocks:
 a\_{s(l)\\s(m)}, \quad r'\_{il} = r\_{i\\s(l)}, \quad f'\_{il} =
 f\_{i\\s(l)},\$\$ for the competition coefficients \\\alpha\\, the
 attack rates \\a\\ (and likewise `handling` and `efficiency`), the
-growth rates \\r\\ in site \\i\\ and the mortality \\f\\ (and likewise
-`interference`). The lineages of a species therefore compete with each
-other as individuals of one species do (\\\alpha'\_{lm} = \alpha\_{ss}\\
-when \\s(l) = s(m) = s\\), and the block of `attack` among them is its
-diagonal value, which
+growth rates \\r\\ in site \\i\\ and the mortality \\f\\. The
+coefficient of `interference` is expanded in the same way, \\c'\_l =
+c\_{s(l)}\\, and the engine multiplies it by the abundance of the
+species, not of the lineage: the interference term of lineage \\l\\ in
+site \\i\\ is \\c\_{s(l)} \sum\_{m: s(m) = s(l)} N\_{im}\\, with \\m\\
+over the lineages of its species. The lineages of a species therefore
+compete with each other as individuals of one species do
+(\\\alpha'\_{lm} = \alpha\_{ss}\\ when \\s(l) = s(m) = s\\), and the
+block of `attack` among them is its diagonal value, which
 [`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md)
 requires to be 0. Since every term of the per capita growth rate depends
 on the lineage only through its species, the lineages of a species have
 the same per capita growth rate \\w\_{is}\\ in each site, whatever their
 frequencies. The abundances at the start are \\N'\_{il}(0) =
-N\_{i\\s(l)}(0) / L\_{s(l)}\\.
+N\_{i\\s(l)}(0) / L\_{s(l)}\\, and the mean number of seeds of a lineage
+is that of its species divided in the same way.
+
+The inputs returned carry the species of each lineage (see Limits), and
+[`mc_dynamics()`](https://provetelab.org/comdynamite/reference/mc_dynamics.md)
+uses it wherever the species, not the lineage, is the unit: the
+interference above; the losses of `extirpation`, of `disturbance` with a
+`disturbance_sensitivity` below 1 and of the bank with
+`bank_disturbance` of
+[`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md),
+which take one random draw per species and site, so that the lineages of
+a species in a site are lost together; and the `threshold` of
+[`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md),
+below which a population is set to 0, which is compared with the
+abundance of the species in the site (all its lineages there are
+removed, or none).
 
 The lineages differ only in the propensity \\d_l\\, the `dispersal` of
 the engine: at each step, lineage \\l\\ sends \\N\_{il} d_l\\ emigrants
@@ -163,10 +190,9 @@ a whole number per lineage is not valid there: give `initial` as a
 multiple of the number of lineages. (iv) There is no evolution of other
 traits: the engines
 ([`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md),
-[`mc_dynamics()`](https://provetelab.org/comdynamite/reference/mc_dynamics.md),
-[`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md)
+[`mc_dynamics()`](https://provetelab.org/comdynamite/reference/mc_dynamics.md)
 and
-[`simulate_evolving_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_evolving_metacommunity.md))
+[`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md))
 stop when `evolution` is given together with lineages. This is a design
 decision: with `evolution` each "species" of the engine, here each
 lineage, evolves its own genetic mean, so the lineages of a species
@@ -177,12 +203,40 @@ Habitat selection itself works with `evolution` (see
 each population then compares the sites by its own prospects, so that
 lineages would be separate populations that no longer share the rate of
 their species once their traits differ. The engines recognise the
-lineages by the attribute `"dispersal_lineages"` of `dispersal`, `alpha`
-and `traits`. (v) A tree in `traits` (from
+lineages by the attribute `"dispersal_lineages"` of `dispersal`,
+`alpha`, `traits` and `seed_mean`, which holds the species of each
+lineage: give these inputs to the engine as they are returned (an
+operation that drops the attributes, such as
+[`as.numeric()`](https://rdrr.io/r/base/numeric.html), hides the
+lineages from the engine, which then treats them as separate species).
+(v) A tree in `traits` (from
 [`species_traits()`](https://provetelab.org/comdynamite/reference/species_traits.md))
 is rebuilt with the lineages of each species as a polytomy with branches
 of length 0 at the tip of the species; the attribute `nodes`, if any, is
-dropped, since the nodes are renumbered.
+dropped, since the nodes are renumbered. (vi)
+[`simulate_evolving_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_evolving_metacommunity.md)
+stops when it is given lineages, with or without `evolution`. This is a
+design decision: competition in that engine comes from the separation
+times of the species, not from `alpha`, so the lineages of a species
+would not compete as one species, and they would speciate as separate
+species. (vii) The combinations that the engine refuses without lineages
+are refused with them: habitat selection without `deterministic = TRUE`,
+and `dormancy` with `recruitment = "lottery"` (see
+[`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md)).
+(viii) An argument of the engine with one value or one column per
+species that is not among those of this function (`pool`, `pool_from`,
+`extirpation`, `disturbance_sensitivity`, `disperser_survival`,
+`kernel_group`) must be expanded to the lineages by hand, with the value
+of the species in each of its lineages (`x[, lin$lineages$species]` for
+a matrix with columns named by species); with different values of
+`extirpation` or `disturbance_sensitivity` among the lineages of a
+species, the draw is still shared and the lineage with the larger
+probability is lost whenever the other is. (ix) With habitat selection
+and a lottery, sites whose microsites are all taken offer a consumer the
+same food when they have the same number of microsites; its rates in
+them are then equal and the strict comparison is decided by rounding, as
+with equal starts (see Conventions), so that a run with lineages and one
+without them may then differ.
 
 ## Conventions
 
@@ -192,6 +246,30 @@ et al. (2024) gives the starting value of the species to each of its
 lineages instead; to reproduce it, leave `initial` out and give the
 engine a matrix of sites x lineages with that value in every column (or
 multiply `initial` by the number of lineages).
+
+*Seeds.* `seed_mean` here is the mean number of seeds of each species in
+each site (at the steps of `seed_steps` of the engine and, without
+`initial`, at the start). The value returned, for `seed_mean` of the
+engine, is that of the species divided by the number of its lineages, so
+that the species receives its seeds once, shared equally among its
+lineages.
+[`mc_dynamics()`](https://provetelab.org/comdynamite/reference/mc_dynamics.md)
+and
+[`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md)
+stop when they are given lineages and seeds with a `seed_mean` that does
+not come from this function, since every lineage would then receive the
+seeds of its species; without seeds (`initial` given and
+`seed_steps = numeric(0)`) `seed_mean` is not needed.
+
+*Losses and threshold.* With lineages, `extirpation`,
+`disturbance_sensitivity`, the `bank_disturbance` of
+[`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md)
+and the `threshold` of
+[`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md)
+act on the species in each site, as described in Details: a species with
+lineages is lost from a site with the probability of a species without
+them, and is set to 0 when its abundance in the site, summed over its
+lineages, is below the threshold.
 
 *Propensities.* The default, `seq(0, 1, 0.05)`, is the 21 types of their
 article.
@@ -270,6 +348,10 @@ lin <- dispersal_lineages(sp, c(0, 0.1, 0.5), alpha = alpha, attack = a, r = r,
 #>   McPeek, M. A., Resetarits, W. J., Jr, & Holt, R. D. (2024). The evolution of passive dispersal versus habitat selection have differing emergent consequences in metacommunities. Philosophical Transactions of the Royal Society B, 379, 20230126. https://doi.org/10.1098/rstb.2023.0126
 #> Please cite these papers together with comdynamite (citation("comdynamite")).
 #> This message is shown once per session; options(comdynamite.cite = FALSE) turns it off.
+# the lineages carry their species to the engine
+attr(lin$dispersal, "dispersal_lineages")
+#>   R_d0 R_d0.1 R_d0.5   N_d0 N_d0.1 N_d0.5 
+#>    "R"    "R"    "R"    "N"    "N"    "N" 
 troph <- trophic_control(lin$attack, efficiency = 0.1, mortality = 0.2, basal = "ricker",
                          deterministic = TRUE, threshold = 0)
 #> trophic_control() implements the method of:

@@ -96,7 +96,11 @@ simulate_metacommunity(
   seeding step (and at the start), finite numbers, 0 or more: one value,
   or one per species (in the order of the species of `traits`), for
   colonisation from a region where some species are commoner than others
-  (species born by speciation get none).
+  (species born by speciation get none). With lineages from
+  [`dispersal_lineages()`](https://provetelab.org/comdynamite/reference/dispersal_lineages.md),
+  give the `seed_mean` that it returns, which divides the seeds of each
+  species among its lineages; seeds with another `seed_mean` are an
+  error.
 
 - record_steps:
 
@@ -106,7 +110,10 @@ simulate_metacommunity(
 - extirpation:
 
   Probability that a population is lost at each time step, between 0 and
-  1: one value or one per species.
+  1: one value or one per species. With lineages from
+  [`dispersal_lineages()`](https://provetelab.org/comdynamite/reference/dispersal_lineages.md),
+  the lineages of a species in a site are lost together, here and with
+  `disturbance_sensitivity`.
 
 - pool:
 

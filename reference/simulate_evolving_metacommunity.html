@@ -132,8 +132,10 @@ table).</p></dd>
 
 <dt id="arg-evolution">evolution<a class="anchor" aria-label="anchor" href="#arg-evolution"></a></dt>
 <dd><p>Settings from <code><a href="evolution_control.html">evolution_control()</a></code>; <code>NULL</code> keeps the optimum of each
-species fixed (<code>genetic_var = 0</code>), which rules out ecological speciation. It stops with
-lineages from <code><a href="dispersal_lineages.html">dispersal_lineages()</a></code>, which must share the trait of their species.</p></dd>
+species fixed (<code>genetic_var = 0</code>), which rules out ecological speciation. The engine
+stops with lineages from <code><a href="dispersal_lineages.html">dispersal_lineages()</a></code>, with or without <code>evolution</code>: competition
+here comes from the separation times of the species, so the lineages of a species would
+not compete as one species, and they would speciate.</p></dd>
 
 
 <dt id="arg-dispersal">dispersal<a class="anchor" aria-label="anchor" href="#arg-dispersal"></a></dt>
@@ -142,7 +144,8 @@ lineages from <code><a href="dispersal_lineages.html">dispersal_lineages()</a></
 
 <dt id="arg-extirpation">extirpation<a class="anchor" aria-label="anchor" href="#arg-extirpation"></a></dt>
 <dd><p>Probability that a population is lost at each time step, between 0 and
-1: one value or one per species.</p></dd>
+1: one value or one per species. With lineages from <code><a href="dispersal_lineages.html">dispersal_lineages()</a></code>, the lineages
+of a species in a site are lost together, here and with <code>disturbance_sensitivity</code>.</p></dd>
 
 
 <dt id="arg-n-steps">n_steps<a class="anchor" aria-label="anchor" href="#arg-n-steps"></a></dt>
@@ -176,7 +179,10 @@ Poisson(<code>seed_mean</code>) individuals of each species in every site.</p></
 <dd><p>Mean number of individuals of each species added to each
 site at each seeding step (and at the start), finite numbers, 0 or more: one value, or one
 per species (in the order of the species of <code>traits</code>), for colonisation from a region
-where some species are commoner than others (species born by speciation get none).</p></dd>
+where some species are commoner than others (species born by speciation get none). With
+lineages from <code><a href="dispersal_lineages.html">dispersal_lineages()</a></code>, give the <code>seed_mean</code> that it returns, which divides
+the seeds of each species among its lineages; seeds with another <code>seed_mean</code> are an
+error.</p></dd>
 
 
 <dt id="arg-record-steps">record_steps<a class="anchor" aria-label="anchor" href="#arg-record-steps"></a></dt>

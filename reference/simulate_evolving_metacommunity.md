@@ -69,9 +69,12 @@ simulate_evolving_metacommunity(
   Settings from
   [`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md);
   `NULL` keeps the optimum of each species fixed (`genetic_var = 0`),
-  which rules out ecological speciation. It stops with lineages from
+  which rules out ecological speciation. The engine stops with lineages
+  from
   [`dispersal_lineages()`](https://provetelab.org/comdynamite/reference/dispersal_lineages.md),
-  which must share the trait of their species.
+  with or without `evolution`: competition here comes from the
+  separation times of the species, so the lineages of a species would
+  not compete as one species, and they would speciate.
 
 - dispersal:
 
@@ -80,7 +83,10 @@ simulate_evolving_metacommunity(
 - extirpation:
 
   Probability that a population is lost at each time step, between 0 and
-  1: one value or one per species.
+  1: one value or one per species. With lineages from
+  [`dispersal_lineages()`](https://provetelab.org/comdynamite/reference/dispersal_lineages.md),
+  the lineages of a species in a site are lost together, here and with
+  `disturbance_sensitivity`.
 
 - n_steps:
 
@@ -117,7 +123,11 @@ simulate_evolving_metacommunity(
   seeding step (and at the start), finite numbers, 0 or more: one value,
   or one per species (in the order of the species of `traits`), for
   colonisation from a region where some species are commoner than others
-  (species born by speciation get none).
+  (species born by speciation get none). With lineages from
+  [`dispersal_lineages()`](https://provetelab.org/comdynamite/reference/dispersal_lineages.md),
+  give the `seed_mean` that it returns, which divides the seeds of each
+  species among its lineages; seeds with another `seed_mean` are an
+  error.
 
 - record_steps:
 
