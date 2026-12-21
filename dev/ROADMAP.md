@@ -1392,6 +1392,12 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    passos em A-B-N já passava antes da correção. O item opcional (função para expandir
    argumentos por espécie) não foi feito: o help diz como expandir à mão. Falta o registro
    no artigo das funções experimentais, que vem à parte.
+2zzze. **Registro de E1 a E5 de `dispersal_lineages()`, em 2026-12-21.** No artigo das funções
+   experimentais: E1 (help; a frase de `interference` agora confere com o código), E2
+   (cobertura de 100%, resultados exatos), E3 (2zzzd, L1–L12), E4 pela replicação de McPeek
+   et al. (2024) já registrada no apêndice (R0–R3 passam; R0 inalterado depois do E3), E5
+   (Conventions). Começa o E6. Pendente no bloco das experimentais: E1, E2, E4 e E5 de
+   `trophic_control()` (o E4 precisa de referência escolhida pelo usuário) e o E6 de todas.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.
