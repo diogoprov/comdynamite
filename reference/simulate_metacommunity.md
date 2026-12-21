@@ -195,17 +195,21 @@ simulate_metacommunity(
   `alpha` is not used. With `evolution`, one trait or several (a list of
   `traits`), with `steps_per_generation = 1`: drift acts on the
   survivors and on the recruits, which are samples of the adults and of
-  the offspring. Not available in
+  the offspring. With `trophic`, the microsites limit basal species only
+  and consumers stay outside them (see the section on recruitment by
+  lottery of
+  [`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md)).
+  Not available in
   [`simulate_evolving_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_evolving_metacommunity.md).
 
 - microsites:
 
   With `recruitment = "lottery"`, the number of microsites of each site
   (one value or one per site), whole numbers, 1 or more. `initial` must
-  fit in them; seeds take vacant microsites by lottery with the
-  residents. In the colonisation history, `immigrants` and the migrant
-  load count immigrant recruits, and `propagule` the individuals of a
-  new population after recruitment.
+  fit in them (with `trophic`, counting basal species only); seeds take
+  vacant microsites by lottery with the residents. In the colonisation
+  history, `immigrants` and the migrant load count immigrant recruits,
+  and `propagule` the individuals of a new population after recruitment.
 
 - mortality:
 
@@ -278,7 +282,9 @@ simulate_metacommunity(
   [`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md)
   that make some species consumers of others (experimental). With
   `evolution`, the attack rates can depend on the evolving trait
-  (`trait_attack`). Not yet available with a lottery.
+  (`trait_attack`). With `recruitment = "lottery"`, consumers stay
+  outside the microsites, which limit basal species only;
+  `basal = "ricker"` is then an error.
 
 - dormancy:
 

@@ -330,7 +330,10 @@ below, and the attack rates can depend on the evolving traits
 (`trait_attack`): trophic selection then changes the means, of one trait
 or several, and the allele frequencies of `loci`, but not the genetic
 variance of `variance_selection`, and it does not filter the immigrants
-of `immigrant_selection = TRUE`.
+of `immigrant_selection = TRUE`. With `recruitment = "lottery"`,
+consumers stay outside the microsites, and the adults of basal species
+that survive a step receive the trophic response too, since being eaten
+selects them.
 
 ## Several traits
 

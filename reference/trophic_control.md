@@ -160,10 +160,58 @@ trophic_control(
   How basal species grow: `"beverton_holt"` (the default), as without
   `trophic`, or `"ricker"`, the growth rate times the exponential of
   minus the competition they experience (see the description).
+  `"ricker"` does not work with `recruitment = "lottery"`.
 
 ## Value
 
 A list of class `trophic_control` with the settings.
+
+## Recruitment by lottery
+
+**Experimental.** With `recruitment = "lottery"` of
+[`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md)
+or
+[`mc_dynamics()`](https://provetelab.org/comdynamite/reference/mc_dynamics.md),
+the microsites are the limiting resource of basal species only:
+consumers stay outside the microsites and are limited by their food, as
+without a lottery. The lottery takes the place of the competition among
+basal species (`alpha`) and of nothing else. This is a choice of this
+package, by analogy with its Beverton-Holt engine, in which competition
+also acts among basal species only; it does not follow a published
+model. With \\p_j\\ the per capita rate at which basal species \\j\\ is
+eaten, at the abundances of the start of the step:
+
+- a basal adult survives the step with probability \\(1 -
+  \mathrm{mortality}) \exp(-p_j \Delta t)\\, with `mortality` that of
+  the lottery, so that consumption frees microsites;
+
+- basal offspring are Poisson with mean \\r N_j \exp(-p_j \Delta t)\\;
+
+- the microsites left by the basal survivors of a site are filled by a
+  draw among the basal offspring there, and `initial` must fit in the
+  microsites counting basal species only;
+
+- consumers are Poisson with the mean given above for a consumer; none
+  survives as an adult of the lottery (their mortality is that of
+  `trophic_control()`) and all of them recruit, without a draw.
+
+While the basal offspring fill the vacant microsites, consumption
+changes the composition of the basal species and not their total, which
+falls only when the offspring that escape the consumers no longer fill
+the microsites. With `evolution`, being eaten selects the adults too:
+the survivors and the offspring both receive the trophic response (\\G
+\beta \Delta t\\, see the next section), the offspring also the response
+to the environment, and drift and the dynamics of the genetic variance
+of a consumer are those of a population that is renewed at each step.
+With `deterministic = TRUE` the lottery takes expected values (a mean
+field): the survivors are \\N_j (1 - \mathrm{mortality}) \exp(-p_j
+\Delta t)\\, each basal species recruits its offspring times \\\min(1, V
+/ \sum_l O_l)\\, with \\V\\ the vacant microsites and \\O\\ the basal
+offspring of the site, and the immigrants among the recruits are in the
+proportion of the immigrants among the offspring. `basal = "ricker"` is
+an error with a lottery, since both are forms of the competition among
+basal species, and so is `dormancy` (see
+[`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md)).
 
 ## Rates that depend on an evolving trait
 
@@ -269,8 +317,8 @@ work with `trophic` as follows.
   within a population, and the variance within populations does not
   enter the rates.
 
-These combinations follow recursions written apart from the engine
-(`data-raw/validation_trophic_e3.R`).
+These combinations, and the lottery with consumers, follow recursions
+written apart from the engine (`data-raw/validation_trophic_e3.R`).
 
 The example of Guariento et al. (2026) is a prey that allocates \\x\\
 between competition and defence: it eats the resource at the rate \\g

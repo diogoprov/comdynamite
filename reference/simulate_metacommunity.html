@@ -242,13 +242,15 @@ present there (local and immigrant), so that emigration costs the site of origin
 while offspring outnumber the vacancies. Competition is through the shared microsites, so
 <code>alpha</code> is not used. With <code>evolution</code>, one trait or several (a list of <code>traits</code>), with
 <code>steps_per_generation = 1</code>: drift acts on the survivors and on the recruits, which are
-samples of the adults and of the offspring. Not available in
-<code><a href="simulate_evolving_metacommunity.html">simulate_evolving_metacommunity()</a></code>.</p></dd>
+samples of the adults and of the offspring. With <code>trophic</code>, the microsites limit basal
+species only and consumers stay outside them (see the section on recruitment by lottery
+of <code><a href="trophic_control.html">trophic_control()</a></code>). Not available in <code><a href="simulate_evolving_metacommunity.html">simulate_evolving_metacommunity()</a></code>.</p></dd>
 
 
 <dt id="arg-microsites">microsites<a class="anchor" aria-label="anchor" href="#arg-microsites"></a></dt>
 <dd><p>With <code>recruitment = "lottery"</code>, the number of microsites of each site (one
-value or one per site), whole numbers, 1 or more. <code>initial</code> must fit in them; seeds take vacant
+value or one per site), whole numbers, 1 or more. <code>initial</code> must fit in them (with <code>trophic</code>,
+counting basal species only); seeds take vacant
 microsites by lottery with the residents. In the colonisation history, <code>immigrants</code> and the
 migrant load count immigrant recruits, and <code>propagule</code> the individuals of a new population
 after recruitment.</p></dd>
@@ -313,7 +315,8 @@ populations.</p></dd>
 <dt id="arg-trophic">trophic<a class="anchor" aria-label="anchor" href="#arg-trophic"></a></dt>
 <dd><p>Optional settings from <code><a href="trophic_control.html">trophic_control()</a></code> that make some species consumers of
 others (experimental). With <code>evolution</code>, the attack rates can depend on the evolving
-trait (<code>trait_attack</code>). Not yet available with a lottery.</p></dd>
+trait (<code>trait_attack</code>). With <code>recruitment = "lottery"</code>, consumers stay outside the
+microsites, which limit basal species only; <code>basal = "ricker"</code> is then an error.</p></dd>
 
 
 <dt id="arg-dormancy">dormancy<a class="anchor" aria-label="anchor" href="#arg-dormancy"></a></dt>

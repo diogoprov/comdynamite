@@ -280,12 +280,51 @@ the response is the type II one above.</p></dd>
 <dt id="arg-basal">basal<a class="anchor" aria-label="anchor" href="#arg-basal"></a></dt>
 <dd><p>How basal species grow: <code>"beverton_holt"</code> (the default), as without <code>trophic</code>,
 or <code>"ricker"</code>, the growth rate times the exponential of minus the competition they
-experience (see the description).</p></dd>
+experience (see the description). <code>"ricker"</code> does not work with
+<code>recruitment = "lottery"</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A list of class <code>trophic_control</code> with the settings.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="recruitment-by-lottery">Recruitment by lottery<a class="anchor" aria-label="anchor" href="#recruitment-by-lottery"></a></h2>
+
+
+<p><strong>Experimental.</strong> With <code>recruitment = "lottery"</code> of <code><a href="simulate_metacommunity.html">simulate_metacommunity()</a></code> or
+<code><a href="mc_dynamics.html">mc_dynamics()</a></code>, the microsites are the limiting resource of basal species only: consumers
+stay outside the microsites and are limited by their food, as without a lottery. The
+lottery takes the place of the competition among basal species (<code>alpha</code>) and of nothing
+else. This is a choice of this package, by analogy with its Beverton-Holt engine, in which
+competition also acts among basal species only; it does not follow a published model.
+With \(p_j\) the per capita rate at which basal species \(j\) is eaten, at the
+abundances of the start of the step:</p><ul><li><p>a basal adult survives the step with probability
+\((1 - \mathrm{mortality}) \exp(-p_j \Delta t)\), with
+<code>mortality</code> that of the lottery, so that consumption frees microsites;</p></li>
+<li><p>basal offspring are Poisson with mean
+\(r N_j \exp(-p_j \Delta t)\);</p></li>
+<li><p>the microsites left by the basal survivors of a site are filled by a draw among the
+basal offspring there, and <code>initial</code> must fit in the microsites counting basal species
+only;</p></li>
+<li><p>consumers are Poisson with the mean given above for a consumer; none survives as an
+adult of the lottery (their mortality is that of <code>trophic_control()</code>) and all of them
+recruit, without a draw.</p></li>
+</ul><p>While the basal offspring fill the vacant microsites, consumption changes the composition
+of the basal species and not their total, which falls only when the offspring that escape
+the consumers no longer fill the microsites. With <code>evolution</code>, being eaten selects the
+adults too: the survivors and the offspring both receive the trophic response
+(\(G \beta \Delta t\), see the next section), the offspring also the response
+to the environment, and drift and the dynamics of the genetic variance of a consumer are
+those of a population that is renewed at each step. With <code>deterministic = TRUE</code> the
+lottery takes expected values (a mean field): the survivors are
+\(N_j (1 - \mathrm{mortality}) \exp(-p_j \Delta t)\),
+each basal species recruits its offspring times
+\(\min(1, V / \sum_l O_l)\), with \(V\) the vacant microsites and
+\(O\) the basal offspring of the site, and the immigrants among the recruits are in the
+proportion of the immigrants among the offspring. <code>basal = "ricker"</code> is an error with a
+lottery, since both are forms of the competition among basal species, and so is
+<code>dormancy</code> (see <code><a href="dormancy_control.html">dormancy_control()</a></code>).</p>
     </div>
     <div class="section level2">
     <h2 id="rates-that-depend-on-an-evolving-trait">Rates that depend on an evolving trait<a class="anchor" aria-label="anchor" href="#rates-that-depend-on-an-evolving-trait"></a></h2>
@@ -367,8 +406,8 @@ is the weighted mean of the classes, each shifted by its response to the environ
 and by \(G \beta(x) \Delta t\). The attack rates of the population stay
 those of its merged mean, an approximation: the classes differ within a population,
 and the variance within populations does not enter the rates.</p></li>
-</ul><p>These combinations follow recursions written apart from the engine
-(<code>data-raw/validation_trophic_e3.R</code>).</p>
+</ul><p>These combinations, and the lottery with consumers, follow recursions written apart from
+the engine (<code>data-raw/validation_trophic_e3.R</code>).</p>
 <p>The example of Guariento et al. (2026) is a prey that allocates \(x\) between
 competition and defence: it eats the resource at the rate \(g x\) and is eaten by the
 predator at the rate \(f x^\alpha\), i.e. <code>attack</code> holds \(g\) and \(f\)
