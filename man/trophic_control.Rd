@@ -41,7 +41,8 @@ sites with the mortality of the next step, as they do with the growth rates.}
 \item{deterministic}{Whether abundances are expected values instead of random draws.}
 
 \item{threshold}{With \code{deterministic = TRUE}, the abundance below which a population is lost,
-0 or more.}
+0 or more. With lineages from \code{\link[=dispersal_lineages]{dispersal_lineages()}}, the abundance compared is that of
+the species in the site, summed over its lineages.}
 
 \item{trait_attack}{Optional (experimental): a list named by species, each element a list
 with \code{consumption}, \code{vulnerability} or both, functions of the trait that return
@@ -56,7 +57,8 @@ Needs \code{evolution}; see the section on rates that depend on an evolving trai
 \item{interference}{Interference among consumers of the same species (the coefficient
 \eqn{c} of a Beddington-DeAngelis functional response), 0 or more: one value or one per
 species, as \code{mortality}; the values of basal species are not used. With 0, the default,
-the response is the type II one above.}
+the response is the type II one above. With lineages from \code{\link[=dispersal_lineages]{dispersal_lineages()}}, the
+consumers that interfere are those of the whole species, not of the lineage.}
 
 \item{basal}{How basal species grow: \code{"beverton_holt"} (the default), as without \code{trophic},
 or \code{"ricker"}, the growth rate times the exponential of minus the competition they

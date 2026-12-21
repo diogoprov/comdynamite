@@ -15,7 +15,8 @@ dispersal_lineages(
   interference = NULL,
   r = NULL,
   initial = NULL,
-  traits = NULL
+  traits = NULL,
+  seed_mean = NULL
 )
 }
 \arguments{
@@ -46,6 +47,11 @@ the total of each species, divided equally among its lineages (see Conventions).
 \item{traits}{Optional data frame with one row per species, with all the species as row
 names or without row names, in the order of \code{species}. A tree in the attribute \code{tree}
 is rebuilt for the lineages (see Limits).}
+
+\item{seed_mean}{Optional mean number of seeds of each species in each site, 0 or more:
+one value, or one per species (named by species or in their order). It is returned
+divided by the number of lineages of the species, for \code{seed_mean} of the engine (see
+Conventions).}
 }
 \value{
 A list of class \code{dispersal_lineages} with \code{lineages} (a data frame with the
@@ -61,7 +67,7 @@ evolves by the change in the frequencies of its lineages. The inputs of the engi
 expanded into blocks, so that the lineages of a species have the same growth rates,
 compete with and eat the same species at the same rates, and so share the per capita
 growth rate of the species in each site. The result goes to \code{\link[=mc_dynamics]{mc_dynamics()}} (\code{r}, \code{alpha},
-\code{dispersal}, \code{species}, \code{initial}) and \code{\link[=trophic_control]{trophic_control()}} (\code{attack}, \code{handling},
+\code{dispersal}, \code{species}, \code{initial}, \code{seed_mean}) and \code{\link[=trophic_control]{trophic_control()}} (\code{attack}, \code{handling},
 \code{efficiency}, \code{mortality}, \code{interference}), with \code{dispersal_rule} for passive dispersal or
 habitat selection; \code{summary()} gives the frequencies of the propensities in the
 abundances of a run. The lineages cannot be combined with \code{evolution} (see Limits).
@@ -75,14 +81,28 @@ every input is expanded in blocks:
   a'[l, m] = a[s(l), s(m)], r'[i, l] = r[i, s(l)], f'[i, l] = f[i, s(l)],}
 for the competition coefficients \eqn{\alpha}, the attack rates \eqn{a} (and likewise
 \code{handling} and \code{efficiency}), the growth rates \eqn{r} in site \eqn{i} and the mortality
-\eqn{f} (and likewise \code{interference}). The lineages of a species therefore compete with
+\eqn{f}. The coefficient of \code{interference} is expanded in the same way,
+\eqn{c'_l = c_{s(l)}}{c'[l] = c[s(l)]}, and the engine multiplies it by the abundance of
+the species, not of the lineage: the interference term of lineage \eqn{l} in site \eqn{i}
+is \eqn{c_{s(l)} \sum_{m: s(m) = s(l)} N_{im}}{c[s(l)] sum_m N[i, m]}, with \eqn{m} over
+the lineages of its species. The lineages of a species therefore compete with
 each other as individuals of one species do (\eqn{\alpha'_{lm} = \alpha_{ss}}{alpha'[l, m]
 = alpha[s, s]} when \eqn{s(l) = s(m) = s}), and the block of \code{attack} among them is its
 diagonal value, which \code{\link[=trophic_control]{trophic_control()}} requires to be 0. Since every term of the per
 capita growth rate depends on the lineage only through its species, the lineages of a
 species have the same per capita growth rate \eqn{w_{is}}{w[i, s]} in each site, whatever
 their frequencies. The abundances at the start are
-\eqn{N'_{il}(0) = N_{i\,s(l)}(0) / L_{s(l)}}{N'[i, l](0) = N[i, s(l)](0) / L[s(l)]}.
+\eqn{N'_{il}(0) = N_{i\,s(l)}(0) / L_{s(l)}}{N'[i, l](0) = N[i, s(l)](0) / L[s(l)]}, and
+the mean number of seeds of a lineage is that of its species divided in the same way.
+
+The inputs returned carry the species of each lineage (see Limits), and \code{\link[=mc_dynamics]{mc_dynamics()}}
+uses it wherever the species, not the lineage, is the unit: the interference above; the
+losses of \code{extirpation}, of \code{disturbance} with a \code{disturbance_sensitivity} below 1 and of
+the bank with \code{bank_disturbance} of \code{\link[=dormancy_control]{dormancy_control()}}, which take one random draw per
+species and site, so that the lineages of a species in a site are lost together; and
+the \code{threshold} of \code{\link[=trophic_control]{trophic_control()}}, below which a population is set to 0, which is
+compared with the abundance of the species in the site (all its lineages there are
+removed, or none).
 
 The lineages differ only in the propensity \eqn{d_l}, the \code{dispersal} of the engine: at
 each step, lineage \eqn{l} sends \eqn{N_{il} d_l}{N[i, l] d[l]} emigrants out of site
@@ -116,19 +136,38 @@ to lineages, and the abundances of a species are the sum of those of its lineage
 the frequencies also change by drift among lineages, and a start that is not a whole
 number per lineage is not valid there: give \code{initial} as a multiple of the number of
 lineages. (iv) There is no evolution of other traits: the engines
-(\code{\link[=simulate_metacommunity]{simulate_metacommunity()}}, \code{\link[=mc_dynamics]{mc_dynamics()}}, \code{\link[=simulate_individuals]{simulate_individuals()}} and
-\code{\link[=simulate_evolving_metacommunity]{simulate_evolving_metacommunity()}}) stop when \code{evolution} is given together with
-lineages. This is a design decision: with \code{evolution} each "species" of the engine, here
-each lineage, evolves its own genetic mean, so the lineages of a species would diverge
+(\code{\link[=simulate_metacommunity]{simulate_metacommunity()}}, \code{\link[=mc_dynamics]{mc_dynamics()}} and \code{\link[=simulate_individuals]{simulate_individuals()}}) stop when
+\code{evolution} is given together with lineages. This is a design decision: with
+\code{evolution} each "species" of the engine, here each lineage, evolves its own genetic mean, so the lineages of a species would diverge
 in their trait, stop sharing their per capita growth rate and no longer be types of one
 species that differ only in dispersal. Habitat selection itself works with \code{evolution}
 (see \code{\link[=trophic_control]{trophic_control()}}): each population then compares the sites by its own prospects,
 so that lineages would be separate populations that no longer share the rate of their
 species once their traits differ. The engines recognise the lineages by the
-attribute \code{"dispersal_lineages"} of \code{dispersal}, \code{alpha} and \code{traits}. (v) A tree in
+attribute \code{"dispersal_lineages"} of \code{dispersal}, \code{alpha}, \code{traits} and \code{seed_mean}, which
+holds the species of each lineage: give these inputs to the engine as they are returned
+(an operation that drops the attributes, such as \code{as.numeric()}, hides the lineages from
+the engine, which then treats them as separate species). (v) A tree in
 \code{traits} (from \code{\link[=species_traits]{species_traits()}}) is rebuilt with the lineages of each species as a
 polytomy with branches of length 0 at the tip of the species; the attribute \code{nodes}, if
-any, is dropped, since the nodes are renumbered.
+any, is dropped, since the nodes are renumbered. (vi) \code{\link[=simulate_evolving_metacommunity]{simulate_evolving_metacommunity()}}
+stops when it is given lineages, with or without \code{evolution}. This is a design decision:
+competition in that engine comes from the separation times of the species, not from
+\code{alpha}, so the lineages of a species would not compete as one species, and they would
+speciate as separate species. (vii) The combinations that the engine refuses without
+lineages are refused with them: habitat selection without \code{deterministic = TRUE}, and
+\code{dormancy} with \code{recruitment = "lottery"} (see \code{\link[=dormancy_control]{dormancy_control()}}). (viii) An argument
+of the engine with one value or one column per species that is not among those of this
+function (\code{pool}, \code{pool_from}, \code{extirpation}, \code{disturbance_sensitivity},
+\code{disperser_survival}, \code{kernel_group}) must be expanded to the lineages by hand, with the
+value of the species in each of its lineages (\code{x[, lin$lineages$species]} for a matrix
+with columns named by species); with different values of \code{extirpation} or
+\code{disturbance_sensitivity} among the lineages of a species, the draw is still shared and
+the lineage with the larger probability is lost whenever the other is. (ix) With habitat
+selection and a lottery, sites whose microsites are all taken offer a consumer the same
+food when they have the same number of microsites; its rates in them are then equal and
+the strict comparison is decided by rounding, as with equal starts (see Conventions), so
+that a run with lineages and one without them may then differ.
 }
 \section{Conventions}{
 
@@ -137,6 +176,22 @@ equally among its lineages. The Java code of McPeek et al. (2024) gives the star
 value of the species to each of its lineages instead; to reproduce it, leave \code{initial}
 out and give the engine a matrix of sites x lineages with that value in every column
 (or multiply \code{initial} by the number of lineages).
+
+\emph{Seeds.} \code{seed_mean} here is the mean number of seeds of each species in each site
+(at the steps of \code{seed_steps} of the engine and, without \code{initial}, at the start). The
+value returned, for \code{seed_mean} of the engine, is that of the species divided by the
+number of its lineages, so that the species receives its seeds once, shared equally
+among its lineages. \code{\link[=mc_dynamics]{mc_dynamics()}} and \code{\link[=simulate_metacommunity]{simulate_metacommunity()}} stop when they are
+given lineages and seeds with a \code{seed_mean} that does not come from this function,
+since every lineage would then receive the seeds of its species; without seeds
+(\code{initial} given and \code{seed_steps = numeric(0)}) \code{seed_mean} is not needed.
+
+\emph{Losses and threshold.} With lineages, \code{extirpation}, \code{disturbance_sensitivity}, the
+\code{bank_disturbance} of \code{\link[=dormancy_control]{dormancy_control()}} and the \code{threshold} of \code{\link[=trophic_control]{trophic_control()}} act
+on the species in each site, as described in
+Details: a species with lineages is lost from a site with the probability of a species
+without them, and is set to 0 when its abundance in the site, summed over its lineages,
+is below the threshold.
 
 \emph{Propensities.} The default, \code{seq(0, 1, 0.05)}, is the 21 types of their article.
 
@@ -169,6 +224,8 @@ alpha <- matrix(c(0.2, 0, 0, 0), 2, dimnames = list(sp, sp))
 r <- cbind(R = exp(c(2, 2, 1, 1)), N = 1)
 lin <- dispersal_lineages(sp, c(0, 0.1, 0.5), alpha = alpha, attack = a, r = r,
                           initial = matrix(3, 4, 2, dimnames = list(NULL, sp)))
+# the lineages carry their species to the engine
+attr(lin$dispersal, "dispersal_lineages")
 troph <- trophic_control(lin$attack, efficiency = 0.1, mortality = 0.2, basal = "ricker",
                          deterministic = TRUE, threshold = 0)
 out <- mc_dynamics(lin$r, lin$alpha, dispersal = lin$dispersal, n_steps = 500,

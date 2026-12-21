@@ -54,7 +54,10 @@ vector without \code{NA} (\code{numeric(0)} for none).}
 \item{seed_mean}{Mean number of individuals of each species added to each
 site at each seeding step (and at the start), finite numbers, 0 or more: one value, or one
 per species (in the order of the species of \code{traits}), for colonisation from a region
-where some species are commoner than others (species born by speciation get none).}
+where some species are commoner than others (species born by speciation get none). With
+lineages from \code{\link[=dispersal_lineages]{dispersal_lineages()}}, give the \code{seed_mean} that it returns, which divides
+the seeds of each species among its lineages; seeds with another \code{seed_mean} are an
+error.}
 
 \item{disp_matrix}{Row-stochastic dispersal matrix (sites x sites), or
 \code{NULL} for uniform dispersal.}
@@ -65,7 +68,8 @@ without \code{NA}; steps outside 1 to \code{n_steps} are dropped.}
 \item{sites, species}{Optional names of sites and species.}
 
 \item{extirpation}{Probability that a population is lost at each time step, between 0 and
-1: one value or one per species.}
+1: one value or one per species. With lineages from \code{\link[=dispersal_lineages]{dispersal_lineages()}}, the lineages
+of a species in a site are lost together, here and with \code{disturbance_sensitivity}.}
 
 \item{pool}{Optional matrix (sites x species), logical or 0/1, with the sites where each
 species can occur.}

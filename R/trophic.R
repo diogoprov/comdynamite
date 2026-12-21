@@ -257,11 +257,13 @@
 #' @param interference Interference among consumers of the same species (the coefficient
 #'   \eqn{c} of a Beddington-DeAngelis functional response), 0 or more: one value or one per
 #'   species, as `mortality`; the values of basal species are not used. With 0, the default,
-#'   the response is the type II one above.
+#'   the response is the type II one above. With lineages from [dispersal_lineages()], the
+#'   consumers that interfere are those of the whole species, not of the lineage.
 #' @param step_length Length of a step in the units of the rates, a positive number.
 #' @param deterministic Whether abundances are expected values instead of random draws.
 #' @param threshold With `deterministic = TRUE`, the abundance below which a population is lost,
-#'   0 or more.
+#'   0 or more. With lineages from [dispersal_lineages()], the abundance compared is that of
+#'   the species in the site, summed over its lineages.
 #' @param trait_attack Optional (experimental): a list named by species, each element a list
 #'   with `consumption`, `vulnerability` or both, functions of the trait that return
 #'   multipliers, 0 or more, of the attack rates of the species on its prey and of its
@@ -628,6 +630,7 @@ mc_setup_trophic <- function(st) {
           troph$interference <- unname(trophic$interference[o])
         }
         troph$ricker <- !is.null(trophic$basal)
+        troph$group <- lin_group
       }
     }
   }), st)
@@ -707,11 +710,12 @@ trophic_lottery_recruits <- function(pool, vacant, troph, alive) {
 }
 
 #' the interference term of the functional responses, c_i N_i (sites x alive species), 0
-#' without `interference`
+#' without `interference`; with lineages of dispersal_lineages() (`group` of `troph`), N_i is
+#' the abundance of the species of the lineage
 #' @noRd
 trophic_interference <- function(n, troph, alive) {
   if (is.null(troph$interference)) return(0 * n)
-  n * rep(troph$interference[alive], each = nrow(n))
+  lineage_total(n, troph$group[alive]) * rep(troph$interference[alive], each = nrow(n))
 }
 
 #' stops when the settings of `evolution` cannot go with those of `trophic`: `trait_attack`

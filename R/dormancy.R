@@ -517,7 +517,8 @@ dormancy_pooled_mean <- function(n, z, bank, zb) {
   zp
 }
 
-#' losses of the bank in the sites disturbed this step (`hit`), in the frame `st`
+#' losses of the bank in the sites disturbed this step (`hit`), in the frame `st`; with
+#' lineages of dispersal_lineages(), one draw per species and site
 #' @noRd
 mc_bank_losses <- function(st) {
   eval(quote({
@@ -525,7 +526,9 @@ mc_bank_losses <- function(st) {
       loss <- dorm$loss[alive]
       if (any(loss > 0)) {
         sub <- bank[hit, , drop = FALSE]
-        sub[stats::runif(length(sub)) < rep(loss, each = sum(hit))] <- 0
+        u <- if (is.null(lin_group)) stats::runif(length(sub)) else
+          lineage_draws(sum(hit), lin_group[alive])
+        sub[u < rep(loss, each = sum(hit))] <- 0
         bank[hit, ] <- sub
       }
     }

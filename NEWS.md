@@ -6,6 +6,30 @@
   reason on the help page and in the error. E1, E2, E4, E5 and E6 of `trophic_control()` have
   not yet been assessed.
 
+- `dispersal_lineages()` (experimental): the lineages of a species now act as one species
+  in everything but dispersal, in five cases that ran without an error and were wrong. Its
+  inputs carry the species of each lineage to `mc_dynamics()` (the attribute
+  `"dispersal_lineages"`, now the species of each lineage and not `TRUE`), and with them
+  (i) `interference` of `trophic_control()` counts the consumers of the whole species, not
+  of the lineage; (ii) `extirpation`, `disturbance` with a `disturbance_sensitivity` below
+  1 and `bank_disturbance` of `dormancy_control()` take one draw per species and site, so
+  that the lineages of a species in a site are lost together; (iii) the `threshold` of
+  `trophic_control()` is compared with the abundance of the species in the site, summed
+  over its lineages; (iv) the new argument `seed_mean` returns the seeds of each species
+  divided among its lineages, and the engine stops when it is given lineages and seeds
+  with another `seed_mean`, since every lineage would then receive the seeds of its
+  species; (v) `simulate_evolving_metacommunity()` now stops with lineages also without
+  `evolution`, because its competition comes from the separation times of the species
+  and the lineages would speciate. Runs with lineages that used any of these options
+  change; results without lineages are unchanged. Validation with criteria fixed
+  beforehand in `data-raw/validation_lineages_e3.R` (L1 to L12): with every lineage at
+  the same propensity, the sum of the lineages equals the run with the whole species to
+  rounding in deterministic runs and in distribution in runs with random draws, with
+  every option of the engine; all parts pass. One limit found on the way is in the help
+  page: with habitat selection and a lottery, sites with the same number of microsites,
+  all taken, give a consumer equal rates, and the strict comparison is then decided by
+  rounding.
+
 - `dispersal_rule = "habitat_selection"` (experimental, with `trophic_control()`) now works
   with `evolution_control()`, with `pool_from` and with `recruitment = "lottery"`. With
   `evolution`, an emigrant compares its own prospects and not those of the residents: its

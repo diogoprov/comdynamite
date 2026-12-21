@@ -235,8 +235,10 @@ print.mc_speciation <- function(x, ...) {
 #'   table).
 #' @param speciation Settings from [speciation_control()].
 #' @param evolution Settings from [evolution_control()]; `NULL` keeps the optimum of each
-#'   species fixed (`genetic_var = 0`), which rules out ecological speciation. It stops with
-#'   lineages from [dispersal_lineages()], which must share the trait of their species.
+#'   species fixed (`genetic_var = 0`), which rules out ecological speciation. The engine
+#'   stops with lineages from [dispersal_lineages()], with or without `evolution`: competition
+#'   here comes from the separation times of the species, so the lineages of a species would
+#'   not compete as one species, and they would speciate.
 #' @param competition `"phylo"` or `"none"`.
 #' @param inter_max,inter_min,scale,distance_scale Competition between species, relative to
 #'   competition within a species: between sisters just split (`inter_max`) and between
@@ -355,7 +357,7 @@ simulate_evolving_metacommunity <- function(landscape, traits, speciation, evolu
                                             disturbance_sensitivity = 1,
                                             kernel_group = NULL) {
   evolving_check_inputs(landscape, speciation)
-  check_lineages_evolution(evolution, "simulate_evolving_metacommunity", traits, dispersal)
+  check_lineages_evolving(traits, dispersal)
   competition <- match.arg(competition)
   if (!is.null(evolution$mutation_var)) {
     stop("`mutation_var` is not yet available in `simulate_evolving_metacommunity()`",

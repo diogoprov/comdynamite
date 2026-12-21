@@ -102,7 +102,8 @@
 #'   rows of `traits` by name, or by position if `alpha` has no names.
 #' @param dispersal Emigration probability, between 0 and 1: one value or one per species.
 #' @param extirpation Probability that a population is lost at each time step, between 0 and
-#'   1: one value or one per species.
+#'   1: one value or one per species. With lineages from [dispersal_lineages()], the lineages
+#'   of a species in a site are lost together, here and with `disturbance_sensitivity`.
 #' @param disturbance Probability that a site is disturbed at each time step, losing all its
 #'   populations unless `disturbance_sensitivity` is below 1:
 #'   one value (0, the default, for none), or a matrix of sites x steps with the probability of
@@ -118,7 +119,10 @@
 #' @param seed_mean Mean number of individuals of each species added to each
 #'   site at each seeding step (and at the start), finite numbers, 0 or more: one value, or one
 #'   per species (in the order of the species of `traits`), for colonisation from a region
-#'   where some species are commoner than others (species born by speciation get none).
+#'   where some species are commoner than others (species born by speciation get none). With
+#'   lineages from [dispersal_lineages()], give the `seed_mean` that it returns, which divides
+#'   the seeds of each species among its lineages; seeds with another `seed_mean` are an
+#'   error.
 #' @param record_steps Optional steps at which abundances are recorded, a numeric vector
 #'   without `NA`; steps outside 1 to `n_steps` are dropped.
 #' @param immigration How emigrants reach other sites on spatially explicit landscapes:
@@ -343,6 +347,8 @@ simulate_metacommunity <- function(landscape, traits, alpha, dispersal = 0.01,
   dispersal_rule <- match.arg(dispersal_rule)
   check_lineages_evolution(evolution, "simulate_metacommunity", traits, alpha, dispersal)
   inp <- mc_sim_inputs(landscape, traits, alpha, env, env_time, evolution, n_steps)
+  # the species of the lineages of dispersal_lineages(), if any, go on to the engine
+  attr(inp$alpha, "dispersal_lineages") <- lineage_map(traits, alpha, dispersal)
   # an environmental cue of germination scales growth by the maximum rate of each species
   dormancy_in <- dormancy
   if (isTRUE(dormancy$env_cue)) {
@@ -852,9 +858,14 @@ mc_setup_arguments <- function(st) {
     mc_check_matrices(alpha, disp_matrix, m, k_all)
     probabilities_per_species(dispersal, "dispersal", k_all)
     probabilities_per_species(extirpation, "extirpation", k_all)
+    lin_map <- lineage_map(dispersal, alpha)
     dispersal <- rep_len(dispersal, k_all)
     extirpation <- rep_len(extirpation, k_all)
     mc_check_seed_mean(seed_mean, k_all)
+    # with lineages of dispersal_lineages(): the species of each one, for the interference,
+    # the losses and the threshold, which act on the species
+    lin_group <- lineage_groups(lin_map, species, k_all)
+    check_lineages_seeds(lin_group, seed_mean, seed_steps, initial, n_steps)
     mc_check_disturbance(disturbance, m, n_steps)
     recruitment <- match.arg(recruitment, c("beverton_holt", "lottery"))
     lottery <- recruitment == "lottery"
@@ -1985,7 +1996,11 @@ mc_recruit_classes <- function(st) {
 mc_step_losses <- function(st) {
   eval(quote({
     # no draws without extirpation, so that seeds give the same results as before
-    if (any(p_ex > 0)) n[stats::runif(m * k) < p_ex] <- 0L
+    # with lineages, one draw per species and site: its lineages are lost together
+    if (any(p_ex > 0)) {
+      n[(if (is.null(lin_group)) stats::runif(m * k) else
+        lineage_draws(m, lin_group[alive])) < p_ex] <- 0L
+    }
     p_dist <- if (is.matrix(disturbance)) disturbance[, step] else disturbance
     if (any(p_dist > 0)) {
       hit <- stats::runif(m) < p_dist
@@ -1994,17 +2009,23 @@ mc_step_losses <- function(st) {
       } else if (any(hit)) {
         # each population of a disturbed site is lost with the sensitivity of its species
         sub <- n[hit, , drop = FALSE]
-        sub[stats::runif(length(sub)) < rep(disturbance_sensitivity[alive], each = sum(hit))] <-
-          0L
+        u <- if (is.null(lin_group)) stats::runif(length(sub)) else
+          lineage_draws(sum(hit), lin_group[alive])
+        sub[u < rep(disturbance_sensitivity[alive], each = sum(hit))] <- 0L
         n[hit, ] <- sub
       }
       mc_bank_losses(environment())
     }
     if (!is.null(inside)) n[!inside] <- 0L
-    if (isTRUE(troph$deterministic)) n[n < troph$threshold] <- 0
+    # the threshold acts on the species: with lineages, on the sum of those of each one
+    if (isTRUE(troph$deterministic)) {
+      n[lineage_total(n, lin_group[alive]) < troph$threshold] <- 0
+    }
     if (!is.null(bank)) {
       if (!is.null(inside)) bank[!inside] <- 0
-      if (isTRUE(troph$deterministic)) bank[bank < troph$threshold] <- 0
+      if (isTRUE(troph$deterministic)) {
+        bank[lineage_total(bank, lin_group[alive]) < troph$threshold] <- 0
+      }
       if (!is.null(bank_z)) mc_bank_lost(environment())
     }
   }), st)

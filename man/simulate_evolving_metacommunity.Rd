@@ -44,13 +44,16 @@ table).}
 \item{speciation}{Settings from \code{\link[=speciation_control]{speciation_control()}}.}
 
 \item{evolution}{Settings from \code{\link[=evolution_control]{evolution_control()}}; \code{NULL} keeps the optimum of each
-species fixed (\code{genetic_var = 0}), which rules out ecological speciation. It stops with
-lineages from \code{\link[=dispersal_lineages]{dispersal_lineages()}}, which must share the trait of their species.}
+species fixed (\code{genetic_var = 0}), which rules out ecological speciation. The engine
+stops with lineages from \code{\link[=dispersal_lineages]{dispersal_lineages()}}, with or without \code{evolution}: competition
+here comes from the separation times of the species, so the lineages of a species would
+not compete as one species, and they would speciate.}
 
 \item{dispersal}{Emigration probability, between 0 and 1: one value or one per species.}
 
 \item{extirpation}{Probability that a population is lost at each time step, between 0 and
-1: one value or one per species.}
+1: one value or one per species. With lineages from \code{\link[=dispersal_lineages]{dispersal_lineages()}}, the lineages
+of a species in a site are lost together, here and with \code{disturbance_sensitivity}.}
 
 \item{n_steps}{Number of time steps, one whole number, 1 or more.}
 
@@ -72,7 +75,10 @@ Poisson(\code{seed_mean}) individuals of each species in every site.}
 \item{seed_mean}{Mean number of individuals of each species added to each
 site at each seeding step (and at the start), finite numbers, 0 or more: one value, or one
 per species (in the order of the species of \code{traits}), for colonisation from a region
-where some species are commoner than others (species born by speciation get none).}
+where some species are commoner than others (species born by speciation get none). With
+lineages from \code{\link[=dispersal_lineages]{dispersal_lineages()}}, give the \code{seed_mean} that it returns, which divides
+the seeds of each species among its lineages; seeds with another \code{seed_mean} are an
+error.}
 
 \item{record_steps}{Optional steps at which abundances are recorded, a numeric vector
 without \code{NA}; steps outside 1 to \code{n_steps} are dropped.}

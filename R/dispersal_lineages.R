@@ -8,7 +8,7 @@
 #' expanded into blocks, so that the lineages of a species have the same growth rates,
 #' compete with and eat the same species at the same rates, and so share the per capita
 #' growth rate of the species in each site. The result goes to [mc_dynamics()] (`r`, `alpha`,
-#' `dispersal`, `species`, `initial`) and [trophic_control()] (`attack`, `handling`,
+#' `dispersal`, `species`, `initial`, `seed_mean`) and [trophic_control()] (`attack`, `handling`,
 #' `efficiency`, `mortality`, `interference`), with `dispersal_rule` for passive dispersal or
 #' habitat selection; `summary()` gives the frequencies of the propensities in the
 #' abundances of a run. The lineages cannot be combined with `evolution` (see Limits).
@@ -22,14 +22,28 @@
 #'   a'[l, m] = a[s(l), s(m)], r'[i, l] = r[i, s(l)], f'[i, l] = f[i, s(l)],}
 #' for the competition coefficients \eqn{\alpha}, the attack rates \eqn{a} (and likewise
 #' `handling` and `efficiency`), the growth rates \eqn{r} in site \eqn{i} and the mortality
-#' \eqn{f} (and likewise `interference`). The lineages of a species therefore compete with
+#' \eqn{f}. The coefficient of `interference` is expanded in the same way,
+#' \eqn{c'_l = c_{s(l)}}{c'[l] = c[s(l)]}, and the engine multiplies it by the abundance of
+#' the species, not of the lineage: the interference term of lineage \eqn{l} in site \eqn{i}
+#' is \eqn{c_{s(l)} \sum_{m: s(m) = s(l)} N_{im}}{c[s(l)] sum_m N[i, m]}, with \eqn{m} over
+#' the lineages of its species. The lineages of a species therefore compete with
 #' each other as individuals of one species do (\eqn{\alpha'_{lm} = \alpha_{ss}}{alpha'[l, m]
 #' = alpha[s, s]} when \eqn{s(l) = s(m) = s}), and the block of `attack` among them is its
 #' diagonal value, which [trophic_control()] requires to be 0. Since every term of the per
 #' capita growth rate depends on the lineage only through its species, the lineages of a
 #' species have the same per capita growth rate \eqn{w_{is}}{w[i, s]} in each site, whatever
 #' their frequencies. The abundances at the start are
-#' \eqn{N'_{il}(0) = N_{i\,s(l)}(0) / L_{s(l)}}{N'[i, l](0) = N[i, s(l)](0) / L[s(l)]}.
+#' \eqn{N'_{il}(0) = N_{i\,s(l)}(0) / L_{s(l)}}{N'[i, l](0) = N[i, s(l)](0) / L[s(l)]}, and
+#' the mean number of seeds of a lineage is that of its species divided in the same way.
+#'
+#' The inputs returned carry the species of each lineage (see Limits), and [mc_dynamics()]
+#' uses it wherever the species, not the lineage, is the unit: the interference above; the
+#' losses of `extirpation`, of `disturbance` with a `disturbance_sensitivity` below 1 and of
+#' the bank with `bank_disturbance` of [dormancy_control()], which take one random draw per
+#' species and site, so that the lineages of a species in a site are lost together; and
+#' the `threshold` of [trophic_control()], below which a population is set to 0, which is
+#' compared with the abundance of the species in the site (all its lineages there are
+#' removed, or none).
 #'
 #' The lineages differ only in the propensity \eqn{d_l}, the `dispersal` of the engine: at
 #' each step, lineage \eqn{l} sends \eqn{N_{il} d_l}{N[i, l] d[l]} emigrants out of site
@@ -63,19 +77,38 @@
 #' the frequencies also change by drift among lineages, and a start that is not a whole
 #' number per lineage is not valid there: give `initial` as a multiple of the number of
 #' lineages. (iv) There is no evolution of other traits: the engines
-#' ([simulate_metacommunity()], [mc_dynamics()], [simulate_individuals()] and
-#' [simulate_evolving_metacommunity()]) stop when `evolution` is given together with
-#' lineages. This is a design decision: with `evolution` each "species" of the engine, here
-#' each lineage, evolves its own genetic mean, so the lineages of a species would diverge
+#' ([simulate_metacommunity()], [mc_dynamics()] and [simulate_individuals()]) stop when
+#' `evolution` is given together with lineages. This is a design decision: with
+#' `evolution` each "species" of the engine, here each lineage, evolves its own genetic mean, so the lineages of a species would diverge
 #' in their trait, stop sharing their per capita growth rate and no longer be types of one
 #' species that differ only in dispersal. Habitat selection itself works with `evolution`
 #' (see [trophic_control()]): each population then compares the sites by its own prospects,
 #' so that lineages would be separate populations that no longer share the rate of their
 #' species once their traits differ. The engines recognise the lineages by the
-#' attribute `"dispersal_lineages"` of `dispersal`, `alpha` and `traits`. (v) A tree in
+#' attribute `"dispersal_lineages"` of `dispersal`, `alpha`, `traits` and `seed_mean`, which
+#' holds the species of each lineage: give these inputs to the engine as they are returned
+#' (an operation that drops the attributes, such as `as.numeric()`, hides the lineages from
+#' the engine, which then treats them as separate species). (v) A tree in
 #' `traits` (from [species_traits()]) is rebuilt with the lineages of each species as a
 #' polytomy with branches of length 0 at the tip of the species; the attribute `nodes`, if
-#' any, is dropped, since the nodes are renumbered.
+#' any, is dropped, since the nodes are renumbered. (vi) [simulate_evolving_metacommunity()]
+#' stops when it is given lineages, with or without `evolution`. This is a design decision:
+#' competition in that engine comes from the separation times of the species, not from
+#' `alpha`, so the lineages of a species would not compete as one species, and they would
+#' speciate as separate species. (vii) The combinations that the engine refuses without
+#' lineages are refused with them: habitat selection without `deterministic = TRUE`, and
+#' `dormancy` with `recruitment = "lottery"` (see [dormancy_control()]). (viii) An argument
+#' of the engine with one value or one column per species that is not among those of this
+#' function (`pool`, `pool_from`, `extirpation`, `disturbance_sensitivity`,
+#' `disperser_survival`, `kernel_group`) must be expanded to the lineages by hand, with the
+#' value of the species in each of its lineages (`x[, lin$lineages$species]` for a matrix
+#' with columns named by species); with different values of `extirpation` or
+#' `disturbance_sensitivity` among the lineages of a species, the draw is still shared and
+#' the lineage with the larger probability is lost whenever the other is. (ix) With habitat
+#' selection and a lottery, sites whose microsites are all taken offer a consumer the same
+#' food when they have the same number of microsites; its rates in them are then equal and
+#' the strict comparison is decided by rounding, as with equal starts (see Conventions), so
+#' that a run with lineages and one without them may then differ.
 #'
 #' @section Conventions:
 #' *Abundances at the start.* `initial` is the total of each species in each site, divided
@@ -83,6 +116,22 @@
 #' value of the species to each of its lineages instead; to reproduce it, leave `initial`
 #' out and give the engine a matrix of sites x lineages with that value in every column
 #' (or multiply `initial` by the number of lineages).
+#'
+#' *Seeds.* `seed_mean` here is the mean number of seeds of each species in each site
+#' (at the steps of `seed_steps` of the engine and, without `initial`, at the start). The
+#' value returned, for `seed_mean` of the engine, is that of the species divided by the
+#' number of its lineages, so that the species receives its seeds once, shared equally
+#' among its lineages. [mc_dynamics()] and [simulate_metacommunity()] stop when they are
+#' given lineages and seeds with a `seed_mean` that does not come from this function,
+#' since every lineage would then receive the seeds of its species; without seeds
+#' (`initial` given and `seed_steps = numeric(0)`) `seed_mean` is not needed.
+#'
+#' *Losses and threshold.* With lineages, `extirpation`, `disturbance_sensitivity`, the
+#' `bank_disturbance` of [dormancy_control()] and the `threshold` of [trophic_control()] act
+#' on the species in each site, as described in
+#' Details: a species with lineages is lost from a site with the probability of a species
+#' without them, and is set to 0 when its abundance in the site, summed over its lineages,
+#' is below the threshold.
 #'
 #' *Propensities.* The default, `seq(0, 1, 0.05)`, is the 21 types of their article.
 #'
@@ -124,6 +173,10 @@
 #' @param traits Optional data frame with one row per species, with all the species as row
 #'   names or without row names, in the order of `species`. A tree in the attribute `tree`
 #'   is rebuilt for the lineages (see Limits).
+#' @param seed_mean Optional mean number of seeds of each species in each site, 0 or more:
+#'   one value, or one per species (named by species or in their order). It is returned
+#'   divided by the number of lineages of the species, for `seed_mean` of the engine (see
+#'   Conventions).
 #' @return A list of class `dispersal_lineages` with `lineages` (a data frame with the
 #'   `lineage`, its `species` and its `propensity`), `species` (the names of the lineages,
 #'   the species of the engine), `dispersal` (their propensities) and each of the other
@@ -143,6 +196,8 @@
 #' r <- cbind(R = exp(c(2, 2, 1, 1)), N = 1)
 #' lin <- dispersal_lineages(sp, c(0, 0.1, 0.5), alpha = alpha, attack = a, r = r,
 #'                           initial = matrix(3, 4, 2, dimnames = list(NULL, sp)))
+#' # the lineages carry their species to the engine
+#' attr(lin$dispersal, "dispersal_lineages")
 #' troph <- trophic_control(lin$attack, efficiency = 0.1, mortality = 0.2, basal = "ricker",
 #'                          deterministic = TRUE, threshold = 0)
 #' out <- mc_dynamics(lin$r, lin$alpha, dispersal = lin$dispersal, n_steps = 500,
@@ -154,7 +209,7 @@
 dispersal_lineages <- function(species, propensity = seq(0, 1, 0.05), alpha = NULL,
                                attack = NULL, handling = NULL, efficiency = NULL,
                                mortality = NULL, interference = NULL, r = NULL,
-                               initial = NULL, traits = NULL) {
+                               initial = NULL, traits = NULL, seed_mean = NULL) {
   cite_method("dispersal_lineages")
   if (!is.character(species) || !length(species) || anyNA(species) ||
         anyDuplicated(species)) {
@@ -172,9 +227,11 @@ dispersal_lineages <- function(species, propensity = seq(0, 1, 0.05), alpha = NU
   if (!is.null(alpha) && (!is.numeric(alpha) || anyNA(alpha) || any(alpha < 0))) {
     stop("`alpha` must be numeric, 0 or more and without NA", call. = FALSE)
   }
+  # the species of each lineage, which the inputs below carry to the engines
+  map <- stats::setNames(species[idx], lin)
   out <- list(lineages = data.frame(lineage = lin, species = species[idx], propensity = p),
-              species = lin, dispersal = lineage_mark(stats::setNames(p, lin)))
-  out$alpha <- lineage_mark(lineage_square(alpha, "alpha", species, idx, lin))
+              species = lin, dispersal = lineage_mark(stats::setNames(p, lin), map))
+  out$alpha <- lineage_mark(lineage_square(alpha, "alpha", species, idx, lin), map)
   out$attack <- lineage_square(attack, "attack", species, idx, lin)
   out$handling <- lineage_square(handling, "handling", species, idx, lin)
   out$efficiency <- lineage_square(efficiency, "efficiency", species, idx, lin)
@@ -200,16 +257,107 @@ dispersal_lineages <- function(species, propensity = seq(0, 1, 0.05), alpha = NU
     rownames(out$traits) <- lin
     attr(out$traits, "tree") <- lineage_tree(attr(traits, "tree"), species, idx, lin)
     attr(out$traits, "nodes") <- NULL
-    out$traits <- lineage_mark(out$traits)
+    out$traits <- lineage_mark(out$traits, map)
+  }
+  if (!is.null(seed_mean)) {
+    if (!is.numeric(seed_mean) || !length(seed_mean) %in% c(1, length(species)) ||
+          !all(is.finite(seed_mean)) || any(seed_mean < 0)) {
+      stop("`seed_mean` must be one finite number, 0 or more, or one per species",
+           call. = FALSE)
+    }
+    if (length(seed_mean) == 1) seed_mean <- rep(seed_mean, length(species))
+    # the seeds of a species, divided equally among its lineages
+    out$seed_mean <- lineage_mark(lineage_columns(seed_mean, "seed_mean", species, idx, lin) /
+                                    lengths(prop)[idx], map)
   }
   structure(out, class = "dispersal_lineages")
 }
 
-#' marks an input of the engines as expanded to lineages, so that they can refuse `evolution`
+#' marks an input of the engines as expanded to lineages, with the species of each lineage
+#' (`map`, named by lineage), so that the engines can refuse `evolution` and treat the lineages
+#' of a species as one species in everything but dispersal
 #' @noRd
-lineage_mark <- function(x) {
-  if (!is.null(x)) attr(x, "dispersal_lineages") <- TRUE
+lineage_mark <- function(x, map) {
+  if (!is.null(x)) attr(x, "dispersal_lineages") <- map
   x
+}
+
+#' the mark of lineage_mark() in the first of the inputs `...` (or of the elements of a list
+#' among them) that has one; NULL without lineages
+#' @noRd
+lineage_map <- function(...) {
+  for (x in list(...)) {
+    map <- attr(x, "dispersal_lineages")
+    if (is.null(map) && is.list(x) && !is.data.frame(x)) map <- do.call(lineage_map, unname(x))
+    if (!is.null(map)) return(map)
+  }
+  NULL
+}
+
+#' the species of each of the `k` species of the engine as an integer (lineages of one species
+#' have the same value), from the mark `map` of lineage_map(); NULL without lineages. The
+#' lineages are found by the names in `species` or, without them, by their order
+#' @noRd
+lineage_groups <- function(map, species, k) {
+  if (is.null(map)) return(NULL)
+  if (!is.character(map)) {
+    stop("the lineages come from an older version of `dispersal_lineages()`: build them ",
+         "again", call. = FALSE)
+  }
+  if (!is.null(species) && all(species %in% names(map))) {
+    map <- map[species]
+  } else if (length(map) != k) {
+    stop("the lineages of `dispersal_lineages()` are not the species of the simulation: ",
+         "give `species`, `alpha` and `dispersal` as it returns them", call. = FALSE)
+  }
+  match(map, unique(map))
+}
+
+#' the abundances `n` (sites x species of the engine) summed over the lineages of each
+#' species, with the sum repeated in the column of each lineage; `n` itself without lineages
+#' (`group` NULL, from lineage_groups())
+#' @noRd
+lineage_total <- function(n, group) {
+  if (is.null(group)) return(n)
+  n %*% (outer(group, group, "==") + 0)
+}
+
+#' uniform draws for `rows` sites and the species of the engine, one draw per site and
+#' species shared by its lineages (`group`, from lineage_groups())
+#' @noRd
+lineage_draws <- function(rows, group) {
+  first <- unique(group)
+  matrix(stats::runif(rows * length(first)), rows)[, match(group, first), drop = FALSE]
+}
+
+#' stops mc_dynamics() when it is given lineages (`group` not NULL) and seeds (no `initial`,
+#' or steps of `seed_steps` in the run) with a `seed_mean` that is not that of
+#' dispersal_lineages(): every lineage would receive the seeds of its species
+#' @noRd
+check_lineages_seeds <- function(group, seed_mean, seed_steps, initial, n_steps) {
+  if (is.null(group) || !is.null(attr(seed_mean, "dispersal_lineages"))) {
+    return(invisible(TRUE))
+  }
+  if (is.null(initial) || any(seed_steps %in% seq_len(n_steps))) {
+    stop("with lineages from `dispersal_lineages()`, seeds (`seed_steps`, or a start without ",
+         "`initial`) need `seed_mean` from `dispersal_lineages(seed_mean = )`, which divides ",
+         "the seeds of each species among its lineages; otherwise every lineage would ",
+         "receive the seeds of its species", call. = FALSE)
+  }
+  invisible(TRUE)
+}
+
+#' stops simulate_evolving_metacommunity() when its inputs (`...`) come from
+#' dispersal_lineages(), with or without `evolution`
+#' @noRd
+check_lineages_evolving <- function(...) {
+  if (!is.null(lineage_map(...))) {
+    stop("simulate_evolving_metacommunity(): lineages from `dispersal_lineages()` cannot be ",
+         "used, with or without `evolution`: competition in this engine comes from the ",
+         "separation times of the species, so the lineages of a species would not compete ",
+         "as one species, and they would speciate", call. = FALSE)
+  }
+  invisible(TRUE)
 }
 
 #' stops an engine (`engine`, its name) that was given `evolution` and inputs (`...`: traits or
@@ -217,11 +365,7 @@ lineage_mark <- function(x) {
 #' @noRd
 check_lineages_evolution <- function(evolution, engine, ...) {
   if (is.null(evolution)) return(invisible(TRUE))
-  marked <- function(x) {
-    isTRUE(attr(x, "dispersal_lineages")) ||
-      (is.list(x) && !is.data.frame(x) && any(vapply(x, marked, logical(1))))
-  }
-  if (any(vapply(list(...), marked, logical(1)))) {
+  if (!is.null(lineage_map(...))) {
     stop(engine, "(): `evolution` cannot be used with lineages from `dispersal_lineages()`: ",
          "each lineage would evolve its own trait, and the lineages of a species must share ",
          "it and differ only in dispersal", call. = FALSE)
