@@ -1,5 +1,11 @@
 # comdynamite (development version)
 
+- The article "Experimental functions and how they become stable" records criterion E3 of
+  `trophic_control()` as met: every combination it refused as "does not yet work" now runs
+  (see the three entries below), and what it still refuses is refused by design, with the
+  reason on the help page and in the error. E1, E2, E4, E5 and E6 of `trophic_control()` have
+  not yet been assessed.
+
 - `dispersal_lineages()` (experimental): the lineages of a species now act as one species
   in everything but dispersal, in five cases that ran without an error and were wrong. Its
   inputs carry the species of each lineage to `mc_dynamics()` (the attribute
