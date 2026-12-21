@@ -1198,6 +1198,86 @@ DAMOCLES.
 5. O S2/S6 continua válido como estudo de poder sob o modelo correto, mas o caso de estudo
    precisa do nulo novo antes de qualquer teste.
 
+### S8b. Nulos que preservam a ocupação (feito em 21/12/2026, `data-raw/s8b_nulls.R` e `.rds`)
+
+**Desenho.** Pool do interior a 25 km (59 espécies), n = 7 comunidades. Dois nulos para a
+razão de verossimilhança, comparados ao χ²:
+- **perm:** permutação dos rótulos das espécies na árvore, que preserva a ocupação de cada
+  espécie e apaga qualquer ligação com a filogenia;
+- **boot:** bootstrap paramétrico de uma ocupação Beta(0,259; 0,418) com sinal filogenético
+  dado pelo λ de Pagel estimado nos dados (escore normal da ocupação, `nlme::gls` com
+  `corPagel`). O nulo mantém o sinal filogenético geral e apaga a ligação com DR ou regimes.
+
+Validação: 100 réplicas por gerador, B = 49 reamostragens por nulo, testes DR em γ e regimes
+do BAMM em γ. Geradores:
+- `beta` (sem sinal);
+- `beta_phylo` (browniano, λ = 1);
+- `dr_effect`: ocupação latente com λ = 0,5 mais 0,7 DP × log DR terminal padronizado;
+- `regime_effect`: o mesmo fundo mais 1 DP no regime focal do BAMM (regime 4; só 4 pontas,
+  porque nenhum regime não basal chega perto de 30% das pontas).
+
+Aplicação: os 7 testes do S8 nos dados do interior, com B = 999. Tempo: 196 min de
+validação e 85 min de aplicação, 0 erros.
+
+**Taxa de rejeição a 5%** (IC de Wilson 95% entre parênteses só onde importa):
+
+| gerador | teste | χ² | perm | boot |
+|---|---|---|---|---|
+| beta | DR em γ | 0,35 | 0,02 | 0,03 |
+| beta_phylo | DR em γ | 0,40 | 0,05 | 0,07 (0,03–0,14) |
+| dr_effect | DR em γ | 1,00 | **0,99** | **0,98** |
+| regime_effect | DR em γ | 0,34 | 0,02 | 0,03 |
+| beta | regimes em γ | 0,85 | 0,07 | 0,05 |
+| beta_phylo | regimes em γ | 0,97 | 0,44 (0,35–0,54) | 0,05 |
+| dr_effect | regimes em γ | 0,99 | 0,20 | 0,06 |
+| regime_effect | regimes em γ | 0,99 | 0,37 | 0,08 (0,04–0,15) |
+
+λ̂ médio nas réplicas: 0 (beta), 0,91 (beta_phylo), 0,24 (dr_effect), 0,46 (regime_effect).
+
+- **O bootstrap filogenético tem tamanho correto** nos quatro geradores para os dois testes
+  (0,03 a 0,08 sob ausência de efeito no termo testado).
+- **A permutação só é válida sem sinal filogenético.** Sob `beta_phylo` o teste de regimes
+  rejeita em 44% das réplicas, como previsto no S8: ela testa sinal filogenético, não efeito
+  da diversificação. O teste de DR escapa porque o DR terminal quase não tem sinal
+  filogenético nesta árvore.
+- **Poder:** um efeito de DR de 0,7 DP é detectado em ~98% das réplicas pelos dois nulos. Um
+  efeito de regime de 1 DP restrito a 4 pontas não é detectado (0,08 com boot, perto do
+  tamanho). O regime focal é pequeno demais; o poder para regimes maiores não foi medido.
+
+**Dados do interior (B = 999):**
+
+| teste | LR | gl | p χ² | p perm | p boot |
+|---|---|---|---|---|---|
+| DR em γ | 2,85 | 1 | 0,091 | 0,41 | 0,44 |
+| DR em μ | 2,96 | 1 | 0,085 | 0,43 | 0,44 |
+| DR nos dois | 2,96 | 2 | 0,23 | 0,62 | 0,64 |
+| λ do BAMM em γ | 1,75 | 1 | 0,19 | 0,56 | 0,58 |
+| λ do BAMM em μ | 2,91 | 1 | 0,088 | 0,45 | 0,47 |
+| regimes em γ | 29,99 | 4 | 4,9 × 10⁻⁶ | 0,20 | 0,23 |
+| regimes nos dois | 30,52 | 8 | 1,7 × 10⁻⁴ | 0,25 | 0,28 |
+
+O λ̂ da ocupação nos dados é 0, então os dois nulos coincidem na prática. Os quantis de 95%
+do LR sob os nulos ficam entre 17 e 47, uma ordem de grandeza acima dos do χ².
+
+**Consequências (interpretação minha):**
+1. **Nenhuma covariável de ramo nem regime do BAMM explica a ocupação no interior** quando o
+   nulo preserva a ocupação de cada espécie. O p < 10⁻⁵ dos regimes no S5 é inteiramente
+   sobredispersão.
+2. **A ocupação do interior não tem sinal filogenético detectável (λ̂ = 0).** Vai na mesma
+   direção do λ ≈ 0 que Rocho et al. (2026, preprint) acharam para a contribuição de cada
+   espécie ao turnover (C<sub>i</sub>, A<sub>i</sub>), embora a métrica seja outra. É um pool
+   de 59 espécies e 7 áreas; não testei o poder do λ̂ nesse tamanho.
+3. **O nulo padrão do caso de estudo passa a ser o bootstrap filogenético (b).** Ele tem
+   tamanho correto com ou sem sinal e não custa poder frente à permutação quando o efeito é
+   real. A permutação fica como checagem.
+4. **Limite do poder.** O desenho detecta um efeito forte de DR, mas não um regime pequeno.
+   Antes de afirmar ausência de efeito no artigo, falta medir o poder para efeitos menores de
+   DR (por exemplo 0,3 DP) e para o maior regime não basal. Isso é um S8c curto, se for
+   para o texto.
+5. Em termos do DAMOCLES, isso não testa o modelo, só os termos de covariável. O modelo
+   constante continua falhando no PPC de ocupação (S5); a extensão (c) do S8 (heterogeneidade
+   por espécie na verossimilhança) segue em aberto.
+
 ### 3.8 Extensões de código que o plano exige
 
 1. Verossimilhança integrada sobre configurações (S3c): feito em 22/11/2026, `damocles_samples(integrate = TRUE)`.
