@@ -183,8 +183,8 @@ this article.</p>
 <code><a href="../reference/trophic_control.html">trophic_control()</a></code>, including
 <code>trait_attack</code>
 </td>
-<td>not yet</td>
-<td></td>
+<td>E3 2026-12-20</td>
+<td>E1, E2, E4, E5 and E6 not yet assessed</td>
 </tr>
 <tr class="odd">
 <td><code><a href="../reference/adaptive_dynamics.html">adaptive_dynamics()</a></code></td>
@@ -260,11 +260,13 @@ deterministic transitions are not available with several traits and the
 mean drifts whenever the effective size is finite). What
 <code>dormancy</code> still refuses is refused by design: the lottery
 and the environmental cue in <code><a href="../reference/mc_dynamics.html">mc_dynamics()</a></code>, above. Two
-limits that are marked “not yet” belong to other options and hold with
-or without a bank: habitat selection does not work with
-<code>evolution</code>, and <code>trophic</code> does not work with
+limits that were marked “not yet” belonged to other options and held
+with or without a bank: habitat selection did not work with
+<code>evolution</code>, and <code>trophic</code> did not work with
 several traits, <code>loci</code>, <code>immigrant_selection</code> or
-<code>variance_selection</code> in <code>evolution</code>.</p>
+<code>variance_selection</code> in <code>evolution</code>. Both were
+lifted on 2026-12-20 with E3 of <code><a href="../reference/trophic_control.html">trophic_control()</a></code>
+(below).</p>
 <p><strong>E4, met on 2026-12-20.</strong> The replication of Wisnoski
 &amp; Shoemaker (2022), in
 <code>data-raw/replication_wisnoski2022.R</code>, is registered in the
@@ -312,6 +314,74 @@ criteria pass. The measurement is now in the package as
 defaults of the arguments of <code><a href="../reference/dormancy_control.html">dormancy_control()</a></code> and the
 structure of its output do not change until the next minor release after
 0.19.0; the label is then removed.</p>
+</div>
+<div class="section level3">
+<h3 id="trophic_control">
+<code>trophic_control()</code><a class="anchor" aria-label="anchor" href="#trophic_control"></a>
+</h3>
+<p>Only E3 has been assessed, on 2026-12-20, against the main branch
+after version 0.19.0. E1, E2, E4, E5 and E6 have not yet been
+assessed.</p>
+<p><strong>E3, met on 2026-12-20.</strong> Until then
+<code>trophic</code> stopped with “does not yet work” for the lottery
+(<code>recruitment = "lottery"</code>), for several traits,
+<code>loci</code>, <code>immigrant_selection</code> (<code>TRUE</code>
+and <code>"two_class"</code>) and <code>variance_selection</code> in
+<code>evolution</code>, and habitat selection
+(<code>dispersal_rule = "habitat_selection"</code>), which exists only
+with <code>trophic</code>, stopped in the same way with
+<code>evolution</code>, <code>pool_from</code> and a lottery. All these
+combinations now work. The model of each and the criteria it had to meet
+were fixed and committed before the implementation, in
+<code>data-raw/validation_trophic_e3.R</code>, and the work came in
+three parts. (i) With <code>evolution</code>, consumers are not selected
+by the environment; several traits respond to the trophic gradient
+through <span class="math inline">G \beta\, \Delta t</span> (Lande
+1979), and each entry of <code>trait_attack</code> may name the axis it
+reads; allele frequencies change by <span class="math inline">p (1 -
+p)\, a \beta\, \Delta t</span>; trophic selection is directional only,
+so the genetic variance does not respond to it; with
+<code>immigrant_selection = TRUE</code> the filter on arrival is the
+fitness of the niche alone. (ii) With a lottery, the microsites limit
+basal species only and consumers stay outside them, limited by their
+food, as without a lottery; with <code>deterministic = TRUE</code> the
+lottery takes expected values. (iii) With habitat selection and
+<code>evolution</code>, an emigrant compares its own prospects, given
+the genetic state of its source and the phenotype it would express at
+the destination, and gene flow follows the emigrants that settle; with
+<code>pool_from</code>, a closed site is not a destination; with a
+lottery, the rate compared projects the lottery of the step and of the
+next. The rule of consumers under a lottery and the rate of habitat
+selection under a lottery are choices of this package, without a
+published model behind them. Of the 42 parts of the criteria, 41 passed
+in the first run, each exact result within a tolerance of <span class="math inline">10^{-10}</span> over 200 steps or <span class="math inline">10^{-12}</span> in one step, and with the
+combinations switched off the results were identical to those without
+them. The criterion that failed, T10 (e), was an ecological expectation,
+not a test of the implementation: with the predator in one of two sites,
+the prey was expected to settle in the other, and it settled in the site
+of the predator instead, because the predator leaves fewer survivors and
+offspring there, so that a larger share of the offspring recruits into
+the microsites. The engine and a calculation by hand agree on the rates.
+Four departures from the design, all recorded in the script, were
+accepted before registration: a wrapper error in the first run of T2,
+corrected without changing the criterion; a post hoc version of T1 (b)
+with a consumer that persists; T1 (b) with a lottery formed only with
+evolution, since <code>trait_attack</code> requires it; and, in T6 (d)
+and T10 (f), runs set up differently from the design where the design
+could not be formed. The script also declares where the coverage is
+weak, as in T8 (f), where habitat selection settles emigrants only at
+the first step. What <code>trophic</code> still refuses is refused by
+design, with the reason on the help page and in the error: habitat
+selection without <code>deterministic = TRUE</code> (it works on
+expected flows), hence with a lottery with random draws;
+<code>basal = "ricker"</code> with a lottery, since both are forms of
+the competition among basal species; <code>dormancy</code> with a
+lottery (see <code><a href="../reference/dormancy_control.html">dormancy_control()</a></code> above); and
+<code>evolution</code> with the lineages of
+<code><a href="../reference/dispersal_lineages.html">dispersal_lineages()</a></code>. Two limits of
+<code><a href="../reference/evolution_control.html">evolution_control()</a></code> itself hold with or without
+<code>trophic</code>: <code>mutation_var</code> and <code>loci</code>
+are not available with several traits.</p>
 </div>
 <div class="section level3">
 <h3 id="adaptive_dynamics">
@@ -457,11 +527,14 @@ quantify the temporal storage effect using simulations instead of math.
 <p>Guariento, R. D., Meirelles-Pereira, F., da Rocha Gripp, A.,
 Santangelo, J. M., Carneiro, L. S., &amp; Caliman, A. (2026).
 Defense-competition trade-offs shape prey eco-evolutionary dynamics
-across environmental gradients. <em>Ecology</em>, 107, e70518. <a href="https://doi.org/10.1002/ecy.70518" class="external-link uri">https://doi.org/10.1002/ecy.70518</a> Guzman, L. M.,
-Germain, R. M., Forbes, C., Straus, S., O’Connor, M. I., Gravel, D.,
-Srivastava, D. S., &amp; Thompson, P. L. (2019). Towards a multi-trophic
-extension of metacommunity ecology. <em>Ecology Letters</em>, 22, 19–33.
-<a href="https://doi.org/10.1111/ele.13162" class="external-link uri">https://doi.org/10.1111/ele.13162</a></p>
+across environmental gradients. <em>Ecology</em>, 107, e70518. <a href="https://doi.org/10.1002/ecy.70518" class="external-link uri">https://doi.org/10.1002/ecy.70518</a></p>
+<p>Guzman, L. M., Germain, R. M., Forbes, C., Straus, S., O’Connor, M.
+I., Gravel, D., Srivastava, D. S., &amp; Thompson, P. L. (2019). Towards
+a multi-trophic extension of metacommunity ecology. <em>Ecology
+Letters</em>, 22, 19–33. <a href="https://doi.org/10.1111/ele.13162" class="external-link uri">https://doi.org/10.1111/ele.13162</a></p>
+<p>Lande, R. (1979). Quantitative genetic analysis of multivariate
+evolution, applied to brain:body size allometry. <em>Evolution</em>, 33,
+402–416. <a href="https://doi.org/10.1111/j.1558-5646.1979.tb04694.x" class="external-link uri">https://doi.org/10.1111/j.1558-5646.1979.tb04694.x</a></p>
 <p>Williams, R. J., &amp; Martinez, N. D. (2004). Limits to trophic
 levels and omnivory in complex food webs: theory and data. <em>The
 American Naturalist</em>, 163, 458–468. <a href="https://doi.org/10.1086/381964" class="external-link uri">https://doi.org/10.1086/381964</a></p>

@@ -75,7 +75,7 @@ mention it, and `NEWS.md` records the change and points to this article.
 | Function | Assessed | Criteria not yet met |
 |----|----|----|
 | [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md) | 2026-12-12, E5 2026-12-13, E3 2026-12-19, E4 2026-12-20 | E6 (see below) |
-| [`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md), including `trait_attack` | not yet |  |
+| [`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md), including `trait_attack` | E3 2026-12-20 | E1, E2, E4, E5 and E6 not yet assessed |
 | [`adaptive_dynamics()`](https://provetelab.org/comdynamite/reference/adaptive_dynamics.md) | 2026-12-20 | E6 (see below) |
 | [`trophic_levels()`](https://provetelab.org/comdynamite/reference/trophic_levels.md) and [`trophic_stats()`](https://provetelab.org/comdynamite/reference/trophic_stats.md) | 2026-12-20 | E6 (see below) |
 | [`dispersal_lineages()`](https://provetelab.org/comdynamite/reference/dispersal_lineages.md) | not yet |  |
@@ -136,10 +136,13 @@ mean drifts whenever the effective size is finite). What `dormancy`
 still refuses is refused by design: the lottery and the environmental
 cue in
 [`mc_dynamics()`](https://provetelab.org/comdynamite/reference/mc_dynamics.md),
-above. Two limits that are marked “not yet” belong to other options and
-hold with or without a bank: habitat selection does not work with
-`evolution`, and `trophic` does not work with several traits, `loci`,
-`immigrant_selection` or `variance_selection` in `evolution`.
+above. Two limits that were marked “not yet” belonged to other options
+and held with or without a bank: habitat selection did not work with
+`evolution`, and `trophic` did not work with several traits, `loci`,
+`immigrant_selection` or `variance_selection` in `evolution`. Both were
+lifted on 2026-12-20 with E3 of
+[`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md)
+(below).
 
 **E4, met on 2026-12-20.** The replication of Wisnoski & Shoemaker
 (2022), in `data-raw/replication_wisnoski2022.R`, is registered in the
@@ -189,6 +192,68 @@ arguments of
 [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md)
 and the structure of its output do not change until the next minor
 release after 0.19.0; the label is then removed.
+
+### `trophic_control()`
+
+Only E3 has been assessed, on 2026-12-20, against the main branch after
+version 0.19.0. E1, E2, E4, E5 and E6 have not yet been assessed.
+
+**E3, met on 2026-12-20.** Until then `trophic` stopped with “does not
+yet work” for the lottery (`recruitment = "lottery"`), for several
+traits, `loci`, `immigrant_selection` (`TRUE` and `"two_class"`) and
+`variance_selection` in `evolution`, and habitat selection
+(`dispersal_rule = "habitat_selection"`), which exists only with
+`trophic`, stopped in the same way with `evolution`, `pool_from` and a
+lottery. All these combinations now work. The model of each and the
+criteria it had to meet were fixed and committed before the
+implementation, in `data-raw/validation_trophic_e3.R`, and the work came
+in three parts. (i) With `evolution`, consumers are not selected by the
+environment; several traits respond to the trophic gradient through G
+\beta\\ \Delta t (Lande 1979), and each entry of `trait_attack` may name
+the axis it reads; allele frequencies change by p (1 - p)\\ a \beta\\
+\Delta t; trophic selection is directional only, so the genetic variance
+does not respond to it; with `immigrant_selection = TRUE` the filter on
+arrival is the fitness of the niche alone. (ii) With a lottery, the
+microsites limit basal species only and consumers stay outside them,
+limited by their food, as without a lottery; with `deterministic = TRUE`
+the lottery takes expected values. (iii) With habitat selection and
+`evolution`, an emigrant compares its own prospects, given the genetic
+state of its source and the phenotype it would express at the
+destination, and gene flow follows the emigrants that settle; with
+`pool_from`, a closed site is not a destination; with a lottery, the
+rate compared projects the lottery of the step and of the next. The rule
+of consumers under a lottery and the rate of habitat selection under a
+lottery are choices of this package, without a published model behind
+them. Of the 42 parts of the criteria, 41 passed in the first run, each
+exact result within a tolerance of 10^{-10} over 200 steps or 10^{-12}
+in one step, and with the combinations switched off the results were
+identical to those without them. The criterion that failed, T10 (e), was
+an ecological expectation, not a test of the implementation: with the
+predator in one of two sites, the prey was expected to settle in the
+other, and it settled in the site of the predator instead, because the
+predator leaves fewer survivors and offspring there, so that a larger
+share of the offspring recruits into the microsites. The engine and a
+calculation by hand agree on the rates. Four departures from the design,
+all recorded in the script, were accepted before registration: a wrapper
+error in the first run of T2, corrected without changing the criterion;
+a post hoc version of T1 (b) with a consumer that persists; T1 (b) with
+a lottery formed only with evolution, since `trait_attack` requires it;
+and, in T6 (d) and T10 (f), runs set up differently from the design
+where the design could not be formed. The script also declares where the
+coverage is weak, as in T8 (f), where habitat selection settles
+emigrants only at the first step. What `trophic` still refuses is
+refused by design, with the reason on the help page and in the error:
+habitat selection without `deterministic = TRUE` (it works on expected
+flows), hence with a lottery with random draws; `basal = "ricker"` with
+a lottery, since both are forms of the competition among basal species;
+`dormancy` with a lottery (see
+[`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md)
+above); and `evolution` with the lineages of
+[`dispersal_lineages()`](https://provetelab.org/comdynamite/reference/dispersal_lineages.md).
+Two limits of
+[`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md)
+itself hold with or without `trophic`: `mutation_var` and `loci` are not
+available with several traits.
 
 ### `adaptive_dynamics()`
 
@@ -357,10 +422,15 @@ Guariento, R. D., Meirelles-Pereira, F., da Rocha Gripp, A., Santangelo,
 J. M., Carneiro, L. S., & Caliman, A. (2026). Defense-competition
 trade-offs shape prey eco-evolutionary dynamics across environmental
 gradients. *Ecology*, 107, e70518. <https://doi.org/10.1002/ecy.70518>
+
 Guzman, L. M., Germain, R. M., Forbes, C., Straus, S., O’Connor, M. I.,
 Gravel, D., Srivastava, D. S., & Thompson, P. L. (2019). Towards a
 multi-trophic extension of metacommunity ecology. *Ecology Letters*, 22,
 19–33. <https://doi.org/10.1111/ele.13162>
+
+Lande, R. (1979). Quantitative genetic analysis of multivariate
+evolution, applied to brain:body size allometry. *Evolution*, 33,
+402–416. <https://doi.org/10.1111/j.1558-5646.1979.tb04694.x>
 
 Williams, R. J., & Martinez, N. D. (2004). Limits to trophic levels and
 omnivory in complex food webs: theory and data. *The American
