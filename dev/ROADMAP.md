@@ -1355,6 +1355,14 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    persiste. A recusa de `evolution` com `dispersal_lineages()` (2zzx) continua, embora o
    plano dissesse "documentar, não recusar". Implementação do subagente Fable. Falta o
    registro no apêndice e no artigo das funções experimentais (T11), que vem à parte.
+2zzzc. **Registro do E3 de `trophic_control()`, em 2026-12-20.** No artigo das funções
+   experimentais: seção nova de `trophic_control()` com o E3 cumprido (as três partes, 41 de 42
+   critérios, T10 (e) como expectativa ecológica que falhou, sem defeito de implementação; o
+   usuário contou o E3 como cumprido), desvios aceitos, recusas de desenho que ficam; linha
+   da tabela com E1, E2, E4, E5 e E6 não avaliados; o trecho de `dormancy_control()` sobre os
+   limites "not yet" de outras opções passa ao passado. Sem seção no apêndice técnico, que é
+   para replicações (E4), como no E3 de `dormancy_control()`. Fica o E3 de
+   `dispersal_lineages()`, que esperava este.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.
