@@ -78,7 +78,7 @@ mention it, and `NEWS.md` records the change and points to this article.
 | [`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md), including `trait_attack` | E3 2026-12-20 | E1, E2, E4, E5 and E6 not yet assessed |
 | [`adaptive_dynamics()`](https://provetelab.org/comdynamite/reference/adaptive_dynamics.md) | 2026-12-20 | E6 (see below) |
 | [`trophic_levels()`](https://provetelab.org/comdynamite/reference/trophic_levels.md) and [`trophic_stats()`](https://provetelab.org/comdynamite/reference/trophic_stats.md) | 2026-12-20 | E6 (see below) |
-| [`dispersal_lineages()`](https://provetelab.org/comdynamite/reference/dispersal_lineages.md) | not yet |  |
+| [`dispersal_lineages()`](https://provetelab.org/comdynamite/reference/dispersal_lineages.md) | 2026-12-20, E3 2026-12-21 | E6 (see below) |
 
 ### `dormancy_control()`
 
@@ -400,6 +400,106 @@ arguments of both functions and the structure of their output do not
 change until the next minor release after 0.19.0; the label is then
 removed.
 
+### `dispersal_lineages()`
+
+Assessed on 2026-12-20, against the main branch after version 0.19.0; E3
+on 2026-12-21.
+
+**E1, met.** The help page gives the expansion of every input in blocks,
+so that the lineages of a species share its growth rates, its
+competition coefficients, its attack rates and its mortality, and the
+term of interference computed with the abundance of the species; the
+admissible range of every argument; the assumptions (clonal
+reproduction, a propensity inherited without error and without mutation,
+lineages that differ only in dispersal); and the limits, among them that
+every output counts lineages and that the engines refuse `evolution`
+with lineages. The reference was checked against its digital object
+identifier. The assessment of E3 found that the sentence on interference
+described what the code did not yet do; the code was corrected to match
+it.
+
+**E2, met.** The tests of `tests/testthat/test-habitat-selection.R` and
+`tests/testthat/test-lineages-e3.R` cover every line of
+`R/dispersal_lineages.R`, check each input error and each refusal, and
+include exact results: the sum of the lineages of a species with equal
+propensities equals the run of the species without lineages, and one
+step with different propensities equals the run of the species at their
+mean.
+
+**E3, met on 2026-12-21.** An audit of every option of the four engines
+found that the lineages of a species already acted as the species in
+most of them, and that five cases ran without an error and were wrong:
+interference used the abundance of the lineage; extirpation and
+disturbance with a sensitivity below 1 removed the lineages of a species
+in a site one by one; each lineage received the seeds of its species;
+the `threshold` of
+[`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md)
+was applied to each lineage; and in
+[`simulate_evolving_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_evolving_metacommunity.md)
+the lineages of a species competed less than its individuals and could
+speciate. Criteria were fixed and committed before any change, in
+`data-raw/validation_lineages_e3.R`. The inputs now carry the species of
+each lineage to the engine, which sums the lineages of a species where
+the species acts as one (a sixth case, the loss of the bank of
+[`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md)
+under disturbance, was found and corrected in the same way);
+[`dispersal_lineages()`](https://provetelab.org/comdynamite/reference/dispersal_lineages.md)
+divides the seeds of a species among its lineages; and the evolving
+engine refuses lineages, since its competition comes from the separation
+times of the tree. All twelve criteria passed in the first run: with
+equal propensities the summed lineages equal the whole species within a
+relative difference of 1.6 \times 10^{-14} (tolerance 10^{-10}) across
+the options of the engines, habitat selection and the mean-field
+lottery, and in distribution with random draws (largest \|z\| 2.91,
+limit 3); the lineages of a species in a site are lost together in every
+event; and the frequencies of the lineages stay constant when nothing
+favours one of them. The design of the lottery in one criterion was
+chosen from probes before the criteria were fixed, because sites with
+the same number of microsites, all taken, make habitat selection decide
+a tie by rounding, with or without lineages; the script records this,
+the weak coverage and the checks added after the criteria. What the
+function still refuses is refused by design, with the reason on the help
+page and in the error: `evolution` in the four engines, since the
+lineages of a species would diverge in their trait and stop being types
+of one species that differ only in dispersal; the evolving engine;
+habitat selection without `deterministic = TRUE` in
+[`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md);
+and a start that is not a whole number per lineage in runs with random
+draws.
+
+**E4, met.** The replication of McPeek et al. (2024), with criteria
+fixed before running, is registered in the [technical
+appendix](https://provetelab.org/comdynamite/articles/replication-appendix.html#mcpeek2024).
+A transcription of the dynamics of the authors’ code in plain R loops
+agreed with the engine within a relative difference of 8.4 \times
+10^{-14} with noise (threshold 10^{-8}), unchanged after the corrections
+of E3. The full replication reproduced the evolved propensities of their
+Table 1 within 0.1 in 31 of 37 cells with passive dispersal (84%,
+against a criterion of 80%) and 39 of 39 with habitat selection; the
+category of the distortion of abundances relative to the module without
+noise (inflated, depressed or unchanged) in 35 of 36 and 36 of 36 cells
+of their Table 2; and the mean of \|\text{ratio} - 1\|, 0.102 with
+passive dispersal and 0.308 with habitat selection, against 0.104 and
+0.308 in the article. An earlier test whose scenarios were not the
+design of the article was replaced, as E4 requires, before a new run.
+
+**E5, met.** The help page documents each choice the source leaves open
+or where the package departs from the code of the authors: the start
+divided among the lineages (their code gives the start of the species to
+each lineage, and the help says how to reproduce it), the seeds shared
+among the lineages, losses and the threshold acting on the species, the
+default propensities (the 21 types of the article), the weighting of
+[`summary()`](https://rdrr.io/r/base/summary.html), the names of the
+lineages, the census after dispersal rather than after regulation, and
+the dependence of habitat selection on rounding when sites start equal.
+
+**E6, in its waiting period.** E1 to E5 were met on 2026-12-21, so the
+period started then. E6 is met if the names and defaults of the
+arguments of
+[`dispersal_lineages()`](https://provetelab.org/comdynamite/reference/dispersal_lineages.md)
+and the structure of its output do not change until the next minor
+release after 0.19.0; the label is then removed.
+
 ## References
 
 Chesson, P. (1994). Multispecies competition in variable environments.
@@ -431,6 +531,12 @@ multi-trophic extension of metacommunity ecology. *Ecology Letters*, 22,
 Lande, R. (1979). Quantitative genetic analysis of multivariate
 evolution, applied to brain:body size allometry. *Evolution*, 33,
 402–416. <https://doi.org/10.1111/j.1558-5646.1979.tb04694.x>
+
+McPeek, M. A., Resetarits, W. J., Jr, & Holt, R. D. (2024). The
+evolution of passive dispersal versus habitat selection have differing
+emergent consequences in metacommunities. *Philosophical Transactions of
+the Royal Society B*, 379, 20230126.
+<https://doi.org/10.1098/rstb.2023.0126>
 
 Williams, R. J., & Martinez, N. D. (2004). Limits to trophic levels and
 omnivory in complex food webs: theory and data. *The American
