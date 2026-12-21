@@ -1355,6 +1355,35 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    persiste. A recusa de `evolution` com `dispersal_lineages()` (2zzx) continua, embora o
    plano dissesse "documentar, não recusar". Implementação do subagente Fable. Falta o
    registro no apêndice e no artigo das funções experimentais (T11), que vem à parte.
+2zzzd. **E3 de `dispersal_lineages()`, em 2026-12-20** (pedido do usuário depois de uma
+   auditoria só de leitura na `main` 68bf0d52; subagente Fable). Com todas as linhagens na
+   mesma propensão, a soma das linhagens já igualava a espécie inteira em quase todas as
+   opções do motor; cinco casos rodavam em silêncio e errados, mais um sexto achado ao
+   escrever os testes. Um mapa linhagem → espécie vai agora no atributo
+   `"dispersal_lineages"` (antes `TRUE`) de `dispersal`, `alpha`, `traits` e `seed_mean`, e
+   `mc_dynamics()` o lê uma vez (`lineage_groups()`): (1) `interference` usa a abundância da
+   espécie; (2) `extirpation`, `disturbance` com `disturbance_sensitivity` < 1 e
+   `bank_disturbance` (o sexto caso) fazem um sorteio por espécie e sítio, e as linhagens de
+   uma espécie num sítio se perdem juntas; (3) o `threshold` de `trophic_control()` compara
+   a soma da espécie no sítio; (4) novo argumento `seed_mean` em `dispersal_lineages()`, que
+   devolve as sementes da espécie divididas pelas linhagens, e o motor para quando há
+   linhagens e sementes com outro `seed_mean`; (5) `simulate_evolving_metacommunity()` recusa
+   linhagens também sem `evolution`. Resultados sem linhagens inalterados (testes anteriores
+   passam; R0 de `replication_mcpeek2024.R` segue em 8,4e-14). Critérios fixados antes
+   (5c8789a2), `data-raw/validation_lineages_e3.R`: L1 a L12 passam na primeira rodada
+   (determinístico: maior diferença relativa 1,6e-14; sorteios: 51 testes, maior |z| 2,91,
+   razões de variância de 0,86 a 1,18 fora os 10 totais degenerados, testados só por |z|
+   pela regra fixada antes). Limite pré-existente achado ao desenhar o L4, agora no help:
+   com seleção de habitat e loteria, sítios saturados com o mesmo número de microsítios dão
+   ao consumidor taxas iguais, e a comparação estrita é decidida pelo arredondamento (com
+   50 microsítios em todos os sítios, inteira e dividida diferem em 0,67 e 1,00 aos 200
+   passos; o critério usa 40, 50, 60 e 70). Escolhas a conferir: `seed_mean` explícito com
+   guarda de erro (e não divisão automática no motor); o desenho da loteria (microsítios
+   desiguais, ataque de 0,05 em R-N); a escala de 30 nas rodadas com sorteios; a regra dos
+   totais degenerados. Cobertura fraca: A é excluída em A-B-N, e a linha de L9 com 200
+   passos em A-B-N já passava antes da correção. O item opcional (função para expandir
+   argumentos por espécie) não foi feito: o help diz como expandir à mão. Falta o registro
+   no artigo das funções experimentais, que vem à parte.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.

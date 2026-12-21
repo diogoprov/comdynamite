@@ -88,9 +88,10 @@
 #   Runs with random draws (L6, L7, L8 b): the common design at 30 times its abundances, so
 #   that the start is a whole number per lineage and the totals are not a few individuals:
 #   the start and the microsites times 30, and alpha, attack and interference divided by
-#   30, which leaves the expected dynamics as they were; 30 steps, 1000 replicates; replicate i of the whole run has seed
-#   s + i and that of the split run s + 100000 + i (the runs draw different numbers of
-#   random values, so a shared seed would not pair them). Statistic: the total of each
+#   30, which leaves the expected dynamics as they were; 30 steps, 1000 replicates;
+#   replicate i of the whole run has seed s + i and that of the split run s + 100000 + i
+#   (the runs draw different numbers of random values, so a shared seed would not pair
+#   them). Statistic: the total of each
 #   species over the sites at the end; z = (mean_split - mean_whole) /
 #   sqrt(var_split / n + var_whole / n) and the ratio var_split / var_whole. Degenerate
 #   totals (fixed now, after the probes): when the species is absent at the end in more than
@@ -512,6 +513,28 @@ res$l7b$pass_together <- res$l7b$mixed == 0 & res$l7b$lost > 0
 res$l7b$pass_same <- res$l7b$rel < tol_exact
 print(res$l7b, digits = 3)
 
+# added after the criteria (2026-12-20, see the note at the end): the bank of dormancy under
+# `bank_disturbance`, as (b) and (c); reported, not a criterion
+res$l7d <- do.call(rbind, lapply(names(modules), function(mn) {
+  per <- vapply(seq_len(n_rep_loss), function(i) {
+    a <- list(modules[[mn]], seed = seed_l7 + 600000 + i, n_steps = n_draws,
+              record_steps = seq_len(n_draws), disturbance = 0.1,
+              disturbance_sensitivity = 0.5,
+              dormancy = dormancy_control(0.6, 0.8, bank_disturbance = 0.5))
+    w <- do.call(run, c(a, list(split = FALSE)))
+    s <- do.call(run, c(a, list(split = TRUE)))
+    h <- s$bank_history > 0
+    present <- apply(h, 3, function(x) t(rowsum(t(x + 0), s$idx)))
+    size <- rep(rep(as.vector(table(s$idx)), each = m), dim(h)[3])
+    c(mixed = sum(present > 0 & present < size), lost = sum(present == 0),
+      rel = rel_diff(s$total, w$abundance),
+      rel_bank = rel_diff(total(s$bank, s$idx, modules[[mn]]$sp), w$bank))
+  }, numeric(4))
+  data.frame(module = mn, mixed = sum(per["mixed", ]), lost = sum(per["lost", ]),
+             rel = max(per["rel", ]), rel_bank = max(per["rel_bank", ]))
+}))
+print(res$l7d, digits = 3)
+
 # 8️⃣ L8: seeds ----
 # =================================================================================================
 stamp("L8")
@@ -696,3 +719,62 @@ tmp <- tempfile(tmpdir = "data-raw", fileext = ".rds")
 saveRDS(res, tmp)
 file.rename(tmp, "data-raw/validation_lineages_e3.rds")
 stamp("saved data-raw/validation_lineages_e3.rds")
+
+# 📝 Notes after the run ----
+# =================================================================================================
+# Results (2026-12-20 America/Campo_Grande; version 0.19.0.9000 with the fixes): all of L1
+# to L12 pass at the first run with the fixes. The criteria above are as they were fixed
+# (commit 5c8789a2, before any change to the package); the run code was not changed after
+# that commit except for the part L7 (d) below and the wrapping of one comment line.
+#
+# Added after the criteria (2026-12-20): a sixth case of the same kind, found while writing
+# the unit tests and not in the audit. `bank_disturbance` of dormancy_control() drew the
+# loss of the bank of each lineage separately in a disturbed site. It now takes one draw per
+# species and site, as the losses of L7. No criterion was fixed for it beforehand: part
+# L7 (d) repeats (b) and (c) for the bank and is reported, not counted.
+#
+# Choices that the approved criteria left open, filled in the header before the run: the
+# parameters of the two modules; that "equal propensities" means lineages named by 0.1, 0.2
+# and 0.4 that all receive dispersal 0.2; the definition of the relative difference (cells
+# below 1e-6 compared in absolute value); the microsites and the attack of the lottery, and
+# the two reasons for them; the scaling by 30 of the runs with random draws; the rule for
+# degenerate totals; the three options of immigration of L6 (the argument `immigration`
+# acts only with `disp_matrix`); L7 (b) and (c); L8 (b) with seed_mean = 30; the steps of
+# L12 and its restriction to passive dispersal; the guard on `seed_mean` as a ninth
+# refusal of L11.
+# What the runs cover, to weigh the results:
+#   L1 to L3: in A-B-N the consumer excludes A in most options (the smallest abundance of
+#     the whole run goes from 1e-140 to 16), so species A tests the equivalence mostly on
+#     its way out; B and N persist.
+#   L4: holds with 40, 50, 60 and 70 microsites. With 50 in every site (reported, not a
+#     criterion) whole and split differ at 200 steps by 0.67 (R-N) and 1.00 (A-B-N) in
+#     relative value, with frequencies still within 5e-16 of the start: a tie between
+#     saturated sites decided by rounding, not a difference between lineages and species.
+#     It is a limit of habitat selection with a lottery, now in the help page.
+#   L6, L7 (a), L8 (b), L10: 51 tests; the largest |z| are 2.91 (N of R-N, disturbance,
+#     L7 a) and 2.80 (N of R-N, `dm` with Poisson immigration, L6), both below 3. Reruns of
+#     these two settings under other seeds (seed + 1e6, 1000 replicates, not saved) gave
+#     |z| of 0.05 and 0.80. Ten of the 51 totals are degenerate by the rule fixed
+#     beforehand and were tested by |z| alone: A of A-B-N in 8 settings (excluded or nearly
+#     so), R of R-N under the lottery (all the microsites taken) and C of the individuals
+#     with fecundity selection (absent at the end in most replicates, ratio 0.78).
+#   L7 (c): the equality with the same seed holds because the engine takes one draw per
+#     species and site with lineages, the number of draws of the whole run.
+#   L9: after one step every lineage of N in sites 1 and 3 survives a threshold above its
+#     own abundance; at 200 steps in A-B-N the run passed before the fix too (no population
+#     is then near the threshold), so that row does not test the fix.
+#   L11: "in the help page" is a search for a phrase of each refusal in the text of
+#     man/dispersal_lineages.Rd.
+#
+# RUN LOG 2026-12-20 22:25 America/Campo_Grande (second run, after L7 (d) was added; every
+# result of the first run, at 22:18, is identical(); a snapshot, the saved results are the
+# record): L1 largest relative difference 1.7e-15 over 26 runs (interference 2.0e-16 and
+# 5.2e-16; before the fix 0.34 and 0.72); L2 frequencies within 8.9e-16; L3 1.7e-15 and
+# 1.3e-15 over 12 runs; L4 1.6e-14 and 7.8e-16 over 24 runs; L5 3.6e-16 over 4 runs; L6 30
+# tests, largest |z| 2.80, variance ratios of the 24 that are not degenerate from 0.86 to
+# 1.09; L7 (a) 10 tests, largest |z| 2.91, ratios 0.94 to 1.08; (b) 0 mixed cells and 2469,
+# 2468, 3761 and 3789 losses; (c) 7.3e-15; (d) 0 mixed cells in the bank, 3383 and 5213
+# losses, 2.3e-15 (abundances) and 2.1e-15 (bank); L8 (a) 2.6e-16 and 4.5e-15, (b) largest
+# |z| 2.31; L9 6.9e-16 (before the fix 1.0 at one step); L10 largest |z| 0.83, ratios 0.91
+# to 1.18 and 0.78 for the degenerate one, frequencies of summary() sum to 1 exactly in 8
+# cells; L11 9 of 9 stop and are in the help; L12 2.3e-15 at 500 steps.
