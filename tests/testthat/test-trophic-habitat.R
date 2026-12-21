@@ -135,6 +135,10 @@ th_options <- list(
                       ne_ratio = 1e30, founder = FALSE, env = env, traits = th_traits)
   },
   immigrant_selection = function(env) th_evo(4, env, immigrant_selection = TRUE),
+  immigrant_selection_variance = function(env) {
+    evolution_control(genetic_var = 4, mutation_var = 0.01, immigrant_selection = TRUE,
+                      ne_ratio = 1e30, founder = FALSE, env = env, traits = th_traits)
+  },
   two_traits_selected = function(env) {
     evolution_control(genetic_var = matrix(c(4, 1.5, 1.5, 3), 2), ne_ratio = Inf,
                       founder = FALSE, env = cbind(t1 = env, t2 = env),
