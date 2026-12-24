@@ -24,6 +24,7 @@ test_that("abc_table() and run_scenarios() check their scalar arguments", {
 })
 
 test_that("functions of ABC check their scalar arguments before fitting", {
+  skip_if_not_installed("abcrf")
   table <- data.frame(a = seq(0, 1, length.out = 30), s1 = seq(0, 1, length.out = 30))
   expect_error(abc_fit(as.list(table), "a"), "`table`")
   expect_error(abc_fit(table, "a", ntree = 0), "`ntree`")

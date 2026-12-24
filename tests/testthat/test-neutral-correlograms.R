@@ -165,7 +165,7 @@ test_that("the predictions of Diniz-Filho et al. (2012) appear in simulated surf
 })
 
 test_that("plot_neutral_correlograms() draws both sets of correlograms", {
-  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggplot2", "3.5.0")
   g <- nc_grid(side = 8, n_species = 4, n_env = 2)
   out <- neutral_correlograms(g$comm, g$coords, env = g$env, n_classes = 6, n_perm = 9)
   p <- plot_neutral_correlograms(out)
@@ -178,7 +178,7 @@ test_that("plot_neutral_correlograms() draws both sets of correlograms", {
 })
 
 test_that("plot_neutral_correlograms() labels each correlogram with its species", {
-  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggplot2", "3.5.0")
   g <- nc_grid(side = 8, n_species = 4, n_env = 2)
   colnames(g$comm) <- paste0("Genus_species", 1:4)
   out <- neutral_correlograms(g$comm, g$coords, env = g$env, n_classes = 6, n_perm = 9)
@@ -195,7 +195,7 @@ test_that("plot_neutral_correlograms() labels each correlogram with its species"
 })
 
 test_that("plot_neutral_correlograms() repels the labels with ggrepel", {
-  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggplot2", "3.5.0")
   skip_if_not_installed("ggrepel")
   g <- nc_grid(side = 8, n_species = 4)
   out <- neutral_correlograms(g$comm, g$coords, n_classes = 6, n_perm = 9)
@@ -206,7 +206,7 @@ test_that("plot_neutral_correlograms() repels the labels with ggrepel", {
 })
 
 test_that("plot_neutral_correlograms() can colour each species", {
-  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggplot2", "3.5.0")
   g <- nc_grid(side = 8, n_species = 4)
   out <- neutral_correlograms(g$comm, g$coords, n_classes = 6, n_perm = 9)
   expect_error(plot_neutral_correlograms(out, colour_species = "yes"), "colour_species")

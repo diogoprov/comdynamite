@@ -190,7 +190,7 @@ test_that("trait_gradient_phylo() fits the models and checks its input", {
 })
 
 test_that("plots of the trait-gradient analysis", {
-  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggplot2", "3.5.0")
   d <- tg_sim()
   tg <- trait_gradient(d$ind, abundance = "abundance")
   expect_ggplot(plot(tg))
@@ -324,7 +324,7 @@ test_that("coef() and nobs() read the trait-gradient results", {
 })
 
 test_that("plot() of trait_gradient_phylo() draws the Akaike weights", {
-  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggplot2", "3.5.0")
   d <- tg_sim(n_tips = 15, n_sites = 12)
   tg <- trait_gradient(d$ind, abundance = "abundance")
   set.seed(6)

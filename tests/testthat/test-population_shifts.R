@@ -177,7 +177,7 @@ test_that("the bootstrap gives NA for displacement without competitors", {
 })
 
 test_that("plot() draws the profile of a fit", {
-  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggplot2", "3.5.0")
   ind <- make_shifts(c = 3, w = 0.5, within_sd = 0.4, seed = 10)
   set.seed(1)
   fit <- suppressWarnings(population_shifts(ind, nboot = 9))

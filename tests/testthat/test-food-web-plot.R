@@ -9,7 +9,7 @@ fw <- function() {
 
 test_that("plot.food_web draws the panels and frames", {
   x <- fw()
-  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggplot2", "3.5.0")
   expect_ggplot(plot(x))
   frame <- expect_ggplot(plot(x, panels = "trait", time = 200, log_abundance = TRUE))
   expect_true(all(frame$data$time <= 200))

@@ -110,7 +110,7 @@ test_that("renamed functions and arguments still work, with a warning", {
 })
 
 test_that("plot() of trait_rarefaction() takes `colours` and warns on `colour`", {
-  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggplot2", "3.5.0")
   set.seed(2)
   ind <- data.frame(site = rep(c("a", "b"), each = 20), species = rep(c("x", "y"), 20),
                     trait = rnorm(40))

@@ -327,7 +327,7 @@ test_that("the functions handle untestable statistics, missing values and bad in
 
 test_that("plot() of nested_variance() stacks the shares from the broadest level", {
   skip_if_not_installed("nlme")
-  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggplot2", "3.5.0")
   d <- toy_individuals(n_sites = 8, n = 240)
   d$region <- ifelse(d$site %in% sprintf("s%02d", 1:4), "north", "south")
   d$population <- paste(d$site, d$species)
@@ -359,7 +359,7 @@ test_that("plot() of nested_variance() stacks the shares from the broadest level
 
 test_that("labels of plot.nested_variance() sit inside their own segment", {
   skip_if_not_installed("nlme")
-  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggplot2", "3.5.0")
   set.seed(1)
   d <- data.frame(region = rep(c("north", "south"), each = 60),
                   site = rep(paste0("s", 1:6), each = 20),
@@ -374,7 +374,7 @@ test_that("labels of plot.nested_variance() sit inside their own segment", {
 })
 
 test_that("plot() of trait_flex() shows explained and residual parts and negative covariation", {
-  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggplot2", "3.5.0")
   set.seed(5)
   # tall species dominate wet sites, while every species gets shorter with moisture
   env <- data.frame(site = sprintf("s%d", 1:8), moisture = 1:8)

@@ -209,7 +209,7 @@ test_that("pp_check overlays replicated data for either response", {
 })
 
 test_that("plot() draws the intervals of the signal and of the species", {
-  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggplot2", "3.5.0")
   sp <- c("x", "y", "z", "w")
   s <- tg_bayes_summary(fake_draws(4), sp, no_beta = "y")
   obj <- structure(s, class = "mc_trait_gradient_bayes")
@@ -226,7 +226,7 @@ test_that("plot() draws the intervals of the signal and of the species", {
 })
 
 test_that("plot(type = \"trace\") draws the chains, with warmup on request", {
-  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggplot2", "3.5.0")
   skip_if_not_installed("bayesplot")
   skip_if_not_installed("posterior")
   fit <- list(

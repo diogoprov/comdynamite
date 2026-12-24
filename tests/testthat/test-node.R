@@ -431,7 +431,7 @@ test_that("the heatmap handles repeated names and empty results", {
   env <- cbind(same = rnorm(20))
   events <- cbind(same = rep(c(1, -1), 10))
   out <- node_test(comm, node_contrasts(tree), env, events, n_perm = 3)
-  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggplot2", "3.5.0")
   expect_identical(ncol(attr(plot_node_heatmap(out, level = 1), "values")), 2L)
   out$semipartial[] <- NA
   out$biogeography$semipartial[] <- NA

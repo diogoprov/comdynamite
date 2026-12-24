@@ -117,7 +117,7 @@ test_that("trait_gradient() and its methods check their scalars", {
 })
 
 test_that("plots check their scalar arguments", {
-  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggplot2", "3.5.0")
   expect_error(plot_rates(tr4, rep(1, 6), log = NA), "`log`")
   expect_error(plot_rates(tr4, rep(1, 6), tip_labels = "yes"), "`tip_labels`")
   expect_error(plot_rates(tr4, rep(1, 6), palette = 1), "`palette`")
