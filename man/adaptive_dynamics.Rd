@@ -159,6 +159,7 @@ eco-evolutionary dynamics across environmental gradients. \emph{Ecology}, 107, e
 \seealso{
 Other simulate metacommunities:
 \code{\link[=as_metacommunity]{as_metacommunity()}},
+\code{\link[=coexistence_mechanisms]{coexistence_mechanisms()}},
 \code{\link[=colonisation_history]{colonisation_history()}},
 \code{\link[=dispersal_lineages]{dispersal_lineages()}},
 \code{\link[=dormancy_control]{dormancy_control()}},

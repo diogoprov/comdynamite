@@ -24,6 +24,7 @@ reference:
   - trophic_control
   - dormancy_control
   - storage_effect
+  - coexistence_mechanisms
   - dispersal_lineages
   - summary.dispersal_lineages
   - adaptive_dynamics

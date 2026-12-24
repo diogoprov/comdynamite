@@ -1,5 +1,27 @@
 # comdynamite (development version)
 
+- New `coexistence_mechanisms()`: partitions the growth rate of each species in a run of
+  `simulate_metacommunity()` into the rate with every factor at its average and the
+  contributions of variation in the environment, variation in competition, their
+  interaction and their covariance (the storage effect), by the functional decomposition of
+  Ellner et al. (2016, 2019), in time within sites (`scale = "temporal"`, relative
+  nonlinearity and the temporal storage effect) or in space within steps
+  (`scale = "spatial"`, which adds the fitness-density covariance). The independent pairing
+  of the factors is computed exactly, without random permutations, so the components add up
+  to the growth rate with no Monte Carlo error; the temporal storage term is the expectation
+  of the `component` of `storage_effect()`. Unlike `storage_effect()`, it works with
+  `evolution` (not yet together with `dormancy`), using the growth rates the run recorded
+  (#321).
+
+- With `evolution`, `simulate_metacommunity()`, `mc_dynamics()` and
+  `simulate_evolving_metacommunity()` now keep `growth_history` in `evolution`: the per capita
+  growth rate of the niche of each population at `record_steps`, which depends on the
+  phenotypes after dispersal and cannot be rebuilt from the other records. Results for a seed
+  are unchanged.
+
+- `storage_effect()` now points to `coexistence_mechanisms()` when given a run with
+  `evolution`.
+
 - New `phylo_probabilities()`: one probability per species drawn from a latent trait that
   evolves on the tree (Brownian motion with Pagel's lambda, or a trait given as `latent`,
   such as one from `trait_ou()`), on the logit scale, with the mean over species equal to

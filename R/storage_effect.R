@@ -100,59 +100,17 @@ storage_effect <- function(sim, env_time = NULL, steps = NULL, n_perm = 200) {
     stop("`sim` must be an `mc_sim` object from `simulate_metacommunity()`", call. = FALSE)
   }
   check_count(n_perm, "n_perm")
-  storage_effect_check(sim)
-  history <- sim$history
-  if (is.null(history)) {
-    stop("`sim` has no recorded steps: run it with `record_steps`", call. = FALSE)
-  }
-  recorded <- as.numeric(sub("^step", "", dimnames(history)[[3]]))
-  if (is.null(steps)) {
-    if (length(recorded) < 2 || any(diff(recorded) != 1)) {
-      stop("the recorded steps of `sim` are not consecutive: give `steps`", call. = FALSE)
-    }
-    steps <- recorded[-1]
-  }
-  if (!is.numeric(steps) || length(steps) < 2 || anyNA(steps) || any(steps != round(steps)) ||
-        any(steps < 2) || any(steps > sim$n_steps)) {
-    stop("`steps` must be at least 2 whole steps between 2 and ", sim$n_steps, call. = FALSE)
-  }
-  steps <- sort(unique(steps))
-  before <- match(steps - 1, recorded)
-  if (anyNA(before)) {
-    stop("`sim` does not record the steps before ", toString(utils::head(steps[is.na(before)])),
-         ": record every step from ", min(steps) - 1, call. = FALSE)
-  }
-  total <- history[, , before, drop = FALSE]
-  if (!is.null(sim$bank_history)) total <- total + sim$bank_history[, , before, drop = FALSE]
-  m <- dim(total)[1]
-  sp <- dimnames(total)[[2]]
-  k <- length(sp)
-  n_t <- length(steps)
-
-  # growth rates of the niche and germination of each step, as in the engine
-  inp <- mc_sim_inputs(sim$landscape, sim$traits, sim$alpha, sim$env, env_time, NULL,
-                       sim$n_steps)
-  r_fun <- if (is.function(inp$r)) inp$r else function(step) inp$r
-  dorm <- storage_effect_dormancy(sim, inp, k)
-  lam <- g <- array(0, c(m, k, n_t), dimnames = dimnames(total))
-  for (t in seq_len(n_t)) {
-    r_now <- matrix(r_fun(steps[t]), m, k)
-    lam[, , t] <- r_now
-    g[, , t] <- if (is.null(dorm)) 1 else {
-      dormancy_germination(dorm, matrix(0, m, k), NULL, seq_len(k), r_now)
-    }
-  }
-  s <- if (is.null(dorm)) rep(0, k) else dorm$s
-  s_arr <- array(rep(s, each = m), c(m, k, n_t))
-  alpha <- inp$alpha
-
-  # competition felt by each species: sum_k alpha_jk g_k T_k (sites x species x steps)
-  competition <- function(active) {
-    out <- array(0, dim(active), dimnames(active))
-    for (t in seq_len(n_t)) out[, , t] <- active[, , t] %*% t(alpha)
-    out
-  }
-  comp <- competition(g * total)
+  ser <- mechanism_series(sim, env_time, steps, "storage_effect")
+  total <- ser$total
+  m <- ser$m
+  k <- ser$k
+  sp <- ser$species
+  n_t <- length(ser$steps)
+  lam <- ser$lambda
+  g <- ser$germination
+  s_arr <- ser$survival
+  comp <- ser$competition
+  steps <- ser$steps
   log_rho <- function(comp) log(s_arr * (1 - g) + lam * g / (1 + comp))
   big_e <- log(lam * g)
   big_c <- log(1 + comp)
@@ -183,6 +141,81 @@ storage_effect <- function(sim, env_time = NULL, steps = NULL, n_perm = 200) {
   out
 }
 
+#' the series that storage_effect() and coexistence_mechanisms() decompose, from the run
+#' `sim`: for each site, species and step of `steps`, the state at the start of the step
+#' (`total`, active plus dormant), the growth rate of the niche (`lambda`), the germination
+#' (`germination`), the survival in the bank (`survival`) and the competition felt,
+#' sum_k alpha_jk g_k T_k (`competition`); with `evolution` (only when `allow_evolution`), the
+#' growth rates are those the run recorded (`growth_history` of `evolution`)
+#' @noRd
+mechanism_series <- function(sim, env_time, steps, caller, allow_evolution = FALSE) {
+  storage_effect_check(sim, caller, allow_evolution)
+  history <- sim$history
+  if (is.null(history)) {
+    stop("`sim` has no recorded steps: run it with `record_steps`", call. = FALSE)
+  }
+  recorded <- as.numeric(sub("^step", "", dimnames(history)[[3]]))
+  if (is.null(steps)) {
+    if (length(recorded) < 2 || any(diff(recorded) != 1)) {
+      stop("the recorded steps of `sim` are not consecutive: give `steps`", call. = FALSE)
+    }
+    steps <- recorded[-1]
+  }
+  if (!is.numeric(steps) || length(steps) < 2 || anyNA(steps) || any(steps != round(steps)) ||
+        any(steps < 2) || any(steps > sim$n_steps)) {
+    stop("`steps` must be at least 2 whole steps between 2 and ", sim$n_steps, call. = FALSE)
+  }
+  steps <- sort(unique(steps))
+  before <- match(steps - 1, recorded)
+  if (anyNA(before)) {
+    stop("`sim` does not record the steps before ", toString(utils::head(steps[is.na(before)])),
+         ": record every step from ", min(steps) - 1, call. = FALSE)
+  }
+  evolving <- !is.null(sim$evolution)
+  if (evolving) {
+    growth <- sim$evolution$growth_history
+    at <- match(steps, recorded)
+    if (is.null(growth)) {
+      stop("`sim` has no `growth_history` in `evolution`: run it again with this version of ",
+           "comdynamite", call. = FALSE)
+    }
+    if (anyNA(at)) {
+      stop("with `evolution`, `sim` must also record the steps ",
+           toString(utils::head(steps[is.na(at)])), call. = FALSE)
+    }
+  }
+  total <- history[, , before, drop = FALSE]
+  if (!is.null(sim$bank_history)) total <- total + sim$bank_history[, , before, drop = FALSE]
+  m <- dim(total)[1]
+  sp <- dimnames(total)[[2]]
+  k <- length(sp)
+  n_t <- length(steps)
+
+  # growth rates of the niche and germination of each step, as in the engine
+  inp <- mc_sim_inputs(sim$landscape, sim$traits, sim$alpha, sim$env, env_time, NULL,
+                       sim$n_steps)
+  r_fun <- if (is.function(inp$r)) inp$r else function(step) inp$r
+  dorm <- storage_effect_dormancy(sim, inp, k)
+  lam <- g <- array(0, c(m, k, n_t), dimnames = dimnames(total))
+  for (t in seq_len(n_t)) {
+    r_now <- if (evolving) growth[, , at[t]] else r_fun(steps[t])
+    r_now <- matrix(r_now, m, k)
+    lam[, , t] <- r_now
+    g[, , t] <- if (is.null(dorm)) 1 else {
+      dormancy_germination(dorm, matrix(0, m, k), NULL, seq_len(k), r_now)
+    }
+  }
+  s <- if (is.null(dorm)) rep(0, k) else dorm$s
+  s_arr <- array(rep(s, each = m), c(m, k, n_t))
+  alpha <- inp$alpha
+  # competition felt by each species: sum_k alpha_jk g_k T_k (sites x species x steps)
+  active <- g * total
+  comp <- array(0, dim(active), dimnames(active))
+  for (t in seq_len(n_t)) comp[, , t] <- active[, , t] %*% t(alpha)
+  list(total = total, lambda = lam, germination = g, survival = s_arr, competition = comp,
+       steps = steps, species = sp, m = m, k = k)
+}
+
 #' correlation, NA when either series is constant
 #' @noRd
 storage_effect_cor <- function(a, b) {
@@ -192,28 +225,32 @@ storage_effect_cor <- function(a, b) {
 
 #' stops unless the run of `sim` follows the annual plant model that storage_effect() uses
 #' @noRd
-storage_effect_check <- function(sim) {
+storage_effect_check <- function(sim, caller = "storage_effect", allow_evolution = FALSE) {
+  fun <- paste0("`", caller, "()`")
   if (!identical(sim$recruitment, "beverton_holt")) {
-    stop("`storage_effect()` needs Beverton-Holt recruitment, not \"", sim$recruitment, "\"",
+    stop(fun, " needs Beverton-Holt recruitment, not \"", sim$recruitment, "\"",
          call. = FALSE)
   }
-  if (!is.null(sim$evolution)) {
-    stop("`storage_effect()` does not work with `evolution`", call. = FALSE)
+  if (!is.null(sim$evolution) && !allow_evolution) {
+    stop(fun, " does not work with `evolution`: use `coexistence_mechanisms()`", call. = FALSE)
+  }
+  if (!is.null(sim$evolution) && !is.null(sim$dormancy)) {
+    stop(fun, " does not yet work with `evolution` and `dormancy` together", call. = FALSE)
   }
   if (any(sim$disturbance > 0)) {
-    stop("`storage_effect()` does not work with `disturbance`", call. = FALSE)
+    stop(fun, " does not work with `disturbance`", call. = FALSE)
   }
   troph <- sim$trophic
   if (!is.null(troph) && (any(troph$attack != 0) || identical(troph$basal, "ricker"))) {
-    stop("`storage_effect()` does not work with trophic interactions: `trophic` may only set ",
+    stop(fun, " does not work with trophic interactions: `trophic` may only set ",
          "deterministic transitions (all attack rates 0, Beverton-Holt)", call. = FALSE)
   }
   if (!is.null(sim$dormancy)) {
     if (any(sim$dormancy$bank_disturbance > 0)) {
-      stop("`storage_effect()` does not work with `bank_disturbance`", call. = FALSE)
+      stop(fun, " does not work with `bank_disturbance`", call. = FALSE)
     }
     if (!is.null(sim$dormancy$cue_half)) {
-      stop("`storage_effect()` does not work with germination cued by food (`cue_half`)",
+      stop(fun, " does not work with germination cued by food (`cue_half`)",
            call. = FALSE)
     }
   }
