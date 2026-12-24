@@ -249,6 +249,68 @@ relativa de processos de montagem com uma abordagem de modelagem.
 
 ---
 
+## Ranqueamento por prioridade (2026-12-24)
+
+Notas de 1 a 5, atribuídas por mim. Não vêm de dados de citação: são um julgamento para
+discutir, não uma medida.
+
+- **R (retorno):** impacto provável da publicação, pesando novidade em relação à literatura
+  levantada acima e o tamanho do público.
+- **E (esforço):** quanto falta construir. 1 quer dizer que as funções e um fluxo em
+  `data-raw/` já existem; 5 quer dizer função nova e muita computação.
+- **K (risco):** chance de o resultado ser nulo, não identificável ou pouco interessante.
+
+Escore = R × (6 − K) / E, que favorece retorno alto com risco e esforço baixos (ROI). Um
+resultado negativo bem feito ainda é publicável. O risco mede a chance de não haver artigo,
+não a de a hipótese falhar.
+
+| # | Pergunta (resumo) | R | E | K | Escore | Observação |
+|---|---|---|---|---|---|---|
+| 4 | Detecção com sinal filogenético gera agrupamento espúrio? | 4 | 2 | 2 | 8,0 | Depende da #322, que é pequena; público amplo (todo mundo usa SES) |
+| 18 | Competição com hierarquia de aptidão vs filtragem: algum teste distingue? | 4 | 2 | 2 | 8,0 | Mayfield & Levine (2010) muito citado; tudo já existe |
+| 1 | Estatísticas mínimas para identificar nicho, competição e dispersão | 4 | 2 | 2 | 8,0 | `abc_identifiability.R` já é o protótipo |
+| 17 | Erro tipo I e poder dos testes filogenéticos, desenho fatorial | 4 | 3 | 1 | 6,7 | Sempre gera resultado; custo é computação |
+| 3 | Custo de inferir com o modelo errado | 3 | 2 | 2 | 6,0 | Pode entrar no artigo da pergunta 1 |
+| 5 | Quantas visitas a ABC precisa | 3 | 2 | 2 | 6,0 | `abc_detection.R` e `record = "visits"` já existem |
+| 11 | Dispersão no espaço vs no tempo: substitutas ou complementares? | 3 | 2 | 2 | 6,0 | Wisnoski & Shoemaker (2022) já cobrem parte |
+| 13 | Dormência enfraquece a monopolização? | 4 | 2 | 3 | 6,0 | Não achei teste direto; ideia nova |
+| 14 | Modo de dispersão em rios e recuperação por ABC | 3 | 2 | 2 | 6,0 | Tema muito estudado; novidade é a ABC |
+| 16 | Cabeceiras isoladas monopolizam mais? | 4 | 2 | 3 | 6,0 | Junta duas literaturas grandes |
+| 19 | Traits e filogenia dão inferências congruentes? | 3 | 2 | 2 | 6,0 | Complementa a 17 |
+| 23 | DAMOCLES recupera taxas com especiação endógena? | 3 | 2 | 2 | 6,0 | Validação de método |
+| 28 | RF-ABC vs NPE: cobertura e número de simulações | 3 | 2 | 2 | 6,0 | Pilotos de NPE em `data-raw/` |
+| 2 | Estatísticas por sítio e espécie melhoram a inferência? | 3 | 2 | 3 | 4,5 | Pode não ter ganho |
+| 9 | Evolução × dispersão sob mudança direcional | 3 | 2 | 3 | 4,5 | Thompson & Fronhofer (2019) já fizeram o essencial |
+| 24 | Escala de dispersão por nível trófico e beta | 3 | 2 | 3 | 4,5 | |
+| 27 | Resgate evolutivo em cidade fragmentada | 3 | 2 | 3 | 4,5 | |
+| 7 | Monopolização deixa rastro nos dados? | 4 | 3 | 3 | 4,0 | |
+| 26 | Urbanização filtra espécies ou seleciona traits? | 4 | 3 | 3 | 4,0 | Pede simulação individual, que é mais cara |
+| 10 | Evolução rápida e mecanismos de coexistência | 5 | 4 | 3 | 3,8 | Depende da #321, que é grande |
+| 8 | Neutralidade regional evoluída vs verdadeira | 5 | 3 | 4 | 3,3 | Provavelmente pouco identificável, mas o resultado negativo também interessa |
+| 21 | Persistência prediz especiação? | 5 | 3 | 4 | 3,3 | A validação 3 deu ρ ≈ 0 (`dev/plano-especiacao.md`); existe `januario_power.R` |
+| 6 | Emigração temporária vs dormência | 2 | 2 | 3 | 3,0 | |
+| 29 | Transferência entre regiões | 2 | 2 | 3 | 3,0 | |
+| 22 | Montagem deixa rastro nas taxas de traits? | 4 | 3 | 4 | 2,7 | |
+| 12 | Armazenamento temporal vs espacial na beta | 3 | 3 | 4 | 2,0 | |
+| 15 | Cheias e estrutura filogenética | 2 | 2 | 4 | 2,0 | |
+| 20 | Passado profundo vs montagem atual | 4 | 4 | 4 | 2,0 | |
+| 25 | Coevolução reorganiza a rede trófica? | 3 | 3 | 4 | 2,0 | `trait_attack` ainda experimental |
+
+### Pacotes de artigo
+
+Algumas perguntas rendem mais juntas do que separadas:
+
+- **A. Confiabilidade dos testes filogenéticos** (4 + 17 + 18 + 19): um único desenho
+  fatorial com a verdade conhecida, cruzando modo de evolução do trait, competição
+  hierárquica, filtragem e detecção. É o de maior ROI e o mais perto de pronto
+  (`evaluating-methods.Rmd`).
+- **B. O que dá para inferir de dados de metacomunidade** (1 + 2 + 3 + 5 + 28): artigo de
+  métodos de ABC em cima dos estudos em `data-raw/`.
+- **C. Monopolização no espaço e no tempo** (7 + 13 + 16): o artigo eco-evolutivo com a
+  ideia mais nova (dormência e cabeceiras), de risco médio.
+- **D. Apostas de alto retorno** (8, 10, 21): fazer depois de A e B, ou como projeto de
+  aluno, porque o risco é alto.
+
 ## Lacunas da maquinaria (síntese)
 
 Conferidas no código em 2026-12-24.
