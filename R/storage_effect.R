@@ -149,9 +149,6 @@ storage_effect <- function(sim, env_time = NULL, steps = NULL, n_perm = 200) {
 #' growth rates are those the run recorded (`growth_history` of `evolution`)
 #' @noRd
 mechanism_series <- function(sim, env_time, steps, caller, allow_evolution = FALSE) {
-  if (!inherits(sim, "mc_sim")) {
-    stop("`sim` must be an `mc_sim` object from `simulate_metacommunity()`", call. = FALSE)
-  }
   storage_effect_check(sim, caller, allow_evolution)
   history <- sim$history
   if (is.null(history)) {

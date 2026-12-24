@@ -134,4 +134,8 @@ test_that("the inputs of coexistence_mechanisms() are checked", {
                                    trophic = x$det, evolution = evolution_control(1))
   expect_error(coexistence_mechanisms(sparse, env, steps = c(10, 20, 30)),
                "must also record the steps")
+  # a run from a version without the recorded growth rates
+  old_run <- plain
+  old_run$evolution$growth_history <- NULL
+  expect_error(coexistence_mechanisms(old_run, env), "no `growth_history`")
 })
