@@ -94,8 +94,9 @@ evidência vem de uma espécie focal ou de experimentos simples.
 10. A evolução rápida estabiliza ou desestabiliza a coexistência? Medir isso com a
     decomposição de Ellner et al. (2019) em vez de só contar espécies.
     - `simulate_evolving_metacommunity()` com e sem evolução.
-    - **Falta** uma decomposição da coexistência (mecanismos de Chesson) para a evolução.
-      Hoje só `storage_effect()` existe.
+    - **Falta** uma decomposição da coexistência (mecanismos de Chesson) que aceite
+      evolução: `storage_effect()` só mede o efeito de armazenamento e recusa runs com
+      `evolution`.
 
 ## 4. Dormência, banco de sementes e efeito de armazenamento
 
@@ -185,8 +186,10 @@ Valente & Hartig (2017) discutem os modelos mecanísticos em macroecologia.
 
 21. A persistência metapopulacional prediz a taxa de especiação quando a árvore emerge da
     própria dinâmica?
-    - `speciation_control()`, `persistence()`, `dr_rates()`, `tip_history_metrics()`.
-    - Plano em `dev/plano-especiacao.md`.
+    - `simulate_evolving_metacommunity()` com `speciation_control()`, `persistence()`,
+      `dr_rates()`, `tip_history_metrics()`.
+    - Já implementado (fases 1 a 3 de `dev/plano-especiacao.md`); faltam a comparação com
+      gen3sis e MESS e os experimentos.
 22. A montagem local deixa assinatura nas taxas de evolução de traits entre espécies?
     - `trait_rates()`, `history_rates()`, `rate_matrix()`.
 23. O DAMOCLES ajustado a dados gerados por uma metacomunidade com especiação recupera as
@@ -206,9 +209,9 @@ ecológicas.
     - `food_web_dynamics()`, `trophic_control()`, `trophic_stats()`, `dispersal_kernel()`.
 25. A evolução de traits de presas e predadores reorganiza a rede ao longo do gradiente
     espacial?
-    - `food_web_params()`, `partner_turnover()`.
-    - **Falta** verificar se a evolução de traits já está acoplada a `food_web_dynamics()`;
-      não conferi isso no código.
+    - `trophic_control(trait_attack = ...)` com `evolution_control()` em
+      `simulate_metacommunity()` (experimental), `trophic_stats()`, `partner_turnover()`.
+    - `food_web_dynamics()` faz a coevolução de três níveis num só sítio.
 
 ## 9. Eco-evolução urbana
 
@@ -248,13 +251,19 @@ relativa de processos de montagem com uma abordagem de modelagem.
 
 ## Lacunas da maquinaria (síntese)
 
-- Decomposição da coexistência no estilo Chesson e Ellner além do efeito de armazenamento
-  (pergunta 10).
-- Especiação endógena, com a árvore emergindo da dinâmica: já tem plano
-  (`dev/plano-especiacao.md`).
-- Não conferi se `food_web_dynamics()` tem evolução de traits acoplada (pergunta 25).
-- Detectabilidade com sinal filogenético: hoje é preciso montar `p` por espécie à mão
-  (pergunta 4). Um argumento de conveniência ajudaria.
+Conferidas no código em 2026-12-24.
+
+- Decomposição da coexistência no estilo Chesson e Ellner além do efeito de armazenamento (#321),
+  e que aceite runs com `evolution` (pergunta 10).
+- Detectabilidade com sinal filogenético: hoje é preciso montar o vetor nomeado de
+  `detection` por espécie à mão (pergunta 4; #322).
+
+Duas lacunas da primeira versão deste arquivo não existiam:
+
+- A especiação endógena, com a árvore emergindo da dinâmica, já está em
+  `simulate_evolving_metacommunity()` com `speciation_control()`.
+- A evolução de traits em redes tróficas já está em `trophic_control(trait_attack = ...)`
+  (experimental).
 
 ## Referências (conferidas pelo DOI no OpenAlex)
 
