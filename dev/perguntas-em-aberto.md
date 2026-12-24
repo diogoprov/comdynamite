@@ -658,6 +658,8 @@ externa:
   outros simuladores.
 - Harvey et al. (2018): perturbação ao longo da rede de rios. O pacote consegue simular, mas o
   resultado principal já foi mostrado por eles, com simulação e microcosmo.
+- Pergunta 22 (montagem e taxas de traits), descartada por julgamento depois da revisão. As
+  razões estão em "Intuição do revisor".
 
 ### Intuição do revisor (julgamento, não dado)
 
@@ -692,6 +694,20 @@ Estas notas não entram na tabela acima e não devem ser comparadas a ela como s
 - **22. Montagem e taxas de traits.** Drury et al. (2016) já estimam o efeito da competição na
   evolução de traits, o que tira boa parte da novidade. E a assinatura nas taxas deve ser fraca
   e confundida com o próprio modo de evolução. Por isso o K maior; é a que eu deixaria de lado.
+
+**Veredito.** Nenhuma das quatro volta à tabela de dados, porque a regra de exigir fonte
+continua valendo para ela. No plano de trabalho, porém, fica assim:
+
+- **15: mantida como pergunta própria.** É a única das quatro que justifica um artigo sozinha.
+  O risco é o resultado sair nulo, e por isso vale rodar primeiro um piloto barato: um pulso
+  de cheia em `river_floods()` e o `phylo_beta_test()` antes e depois. Se o efeito aparecer
+  acima do ruído entre réplicas, a pergunta segue.
+- **29: mantida, mas dentro do pacote B.** Entra como seção de validação do artigo de ABC, não
+  como pergunta própria.
+- **6: mantida, mas dentro da pergunta 5.** Entra como apêndice do artigo de detecção. Só vale
+  a pena se o artigo da pergunta 5 for feito.
+- **22: descartada.** Passa para as candidatas descartadas: Drury et al. (2016) já fazem o
+  essencial, e o sinal deve ser fraco e confundido com o modo de evolução.
 
 ### O que mudou em relação ao ranqueamento antigo
 
@@ -744,12 +760,15 @@ Götzenberger et al. (2016) já fizeram a versão com traits.
   monopolização é um dos caminhos pelos quais a evolução faz o resgate falhar.
 - **B. O que dá para inferir de dados de metacomunidade** (1 + 2 + 3 + 5, mais 31 se houver
   fôlego para a simulação individual). Artigo de métodos de ABC em cima dos estudos em
-  `data-raw/`. A pergunta 2 pede estatísticas por sítio em `summary_stats()`.
+  `data-raw/`. A pergunta 2 pede estatísticas por sítio em `summary_stats()`. A pergunta 29
+  entra como seção de validação, e a 6 como apêndice da 5 (ver "Intuição do revisor").
 - **C. Validação da inferência filogenética com especiação endógena** (20 + 21 + 23). Pigot &
   Etienne (2015) pedem exatamente isso, e o pacote tem o simulador e o DAMOCLES.
 - **D. Coexistência com evolução** (10, com 12 como apêndice de validação).
 - **E. Confiabilidade dos testes filogenéticos** (4 + 18 + 19). Perdeu a 17, que está furada, e
   passa a se apoiar na detecção com sinal filogenético e na hierarquia de aptidão.
+- **Avulsa: pergunta 15** (cheias e estrutura filogenética), a ser feita só se o piloto mostrar
+  sinal. Ela fica fora do ranqueamento de dados, e o motivo está em "Intuição do revisor".
 
 ## Lacunas da maquinaria (síntese)
 
