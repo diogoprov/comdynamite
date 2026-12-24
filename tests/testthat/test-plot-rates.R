@@ -11,7 +11,7 @@ test_that("tree_layout() matches the coordinates of ape::plot.phylo()", {
 })
 
 test_that("plot_rates() draws one L-shaped segment per branch and checks its input", {
-  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggplot2", "3.5.0")
   set.seed(1)
   tree <- ape::rtree(10)
   rates <- rexp(nrow(tree$edge))
@@ -30,7 +30,7 @@ test_that("plot_rates() draws one L-shaped segment per branch and checks its inp
 })
 
 test_that("pcps_test() keeps what plot() needs and plot() checks its arguments", {
-  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggplot2", "3.5.0")
   set.seed(2)
   tree <- ape::rtree(10)
   comm <- matrix(rpois(20 * 10, 2), 20, dimnames = list(NULL, tree$tip.label))
@@ -52,7 +52,7 @@ test_that("pcps_test() keeps what plot() needs and plot() checks its arguments",
 })
 
 test_that("plot_rates() takes a result of trait_rates() alone", {
-  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggplot2", "3.5.0")
   set.seed(4)
   x <- trait_rates(ape::rtree(8), "gbm", rate_sd = 0.5)
   expect_identical(plot_rates(x)$data$rate, rep(x$edge_rates, 2))
@@ -60,7 +60,7 @@ test_that("plot_rates() takes a result of trait_rates() alone", {
 })
 
 test_that("plot() of pcps_test() names an unnamed predictor", {
-  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggplot2", "3.5.0")
   set.seed(6)
   tree <- ape::rtree(10)
   comm <- matrix(rpois(200, 2), 20, dimnames = list(NULL, tree$tip.label))
@@ -69,7 +69,7 @@ test_that("plot() of pcps_test() names an unnamed predictor", {
 })
 
 test_that("plot() of pcps_test() groups species into clades", {
-  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggplot2", "3.5.0")
   set.seed(8)
   tree <- ape::rcoal(12)
   comm <- matrix(rpois(30 * 12, 2), 30, dimnames = list(NULL, tree$tip.label))

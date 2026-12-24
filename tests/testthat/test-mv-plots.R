@@ -1,4 +1,4 @@
-skip_if_not_installed("ggplot2")
+skip_if_not_installed("ggplot2", "3.5.0")
 
 tr4 <- ape::read.tree(text = "((a:1,b:1):1,(c:1,d:1):1);")
 

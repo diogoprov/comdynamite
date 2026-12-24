@@ -112,7 +112,7 @@ test_that("several traits are taken one at a time, without growth", {
 })
 
 test_that("plots are ggplot objects", {
-  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggplot2", "3.5.0")
   res <- trait_change(tc_sim())
   expect_s3_class(plot(res), "ggplot")
   expect_s3_class(plot(res, "growth"), "ggplot")

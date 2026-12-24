@@ -31,7 +31,7 @@ test_that("null_intervals() summarises the nulls of tstats() and community_index
 })
 
 test_that("plot() of null tests draws intervals, effect sizes and hatching", {
-  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggplot2", "3.5.0")
   ind <- toy_plots()
   res <- tstats(ind, traits = "size", n_perm = 99)
   p <- plot(res)
@@ -87,7 +87,7 @@ test_that("trait_densities() integrates to one and sums populations into communi
 })
 
 test_that("plot_population_traits() draws populations, communities and rugs", {
-  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggplot2", "3.5.0")
   ind <- toy_plots()
   p <- plot_population_traits(ind, "size", alpha = 0.2)
   expect_s3_class(p, "ggplot")
@@ -121,7 +121,7 @@ test_that("the default bandwidth is not shrunk by small populations", {
 })
 
 test_that("plots of all-NA statistics or untestable sites give no warnings", {
-  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggplot2", "3.5.0")
   set.seed(4)
   ind <- data.frame(site = rep(paste0("s", 1:4), each = 10), species = rep(paste0("p", 1:4), each = 10),
                     trait = rnorm(40))
@@ -131,7 +131,7 @@ test_that("plots of all-NA statistics or untestable sites give no warnings", {
 })
 
 test_that("plot options and input checks of trait plots", {
-  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggplot2", "3.5.0")
   set.seed(5)
   ind <- data.frame(site = rep(paste0("s", 1:3), each = 12), species = rep(c("a", "b"), 18),
                     trait = rnorm(36), ab = 1)
@@ -167,7 +167,7 @@ test_that("trait_densities warns when the spread rises with the mean", {
 })
 
 test_that("plot_population_traits highlights species", {
-  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggplot2", "3.5.0")
   set.seed(8)
   ind <- data.frame(site = rep(c("s1", "s2"), each = 40), species = rep(letters[1:8], 10),
                     trait = rnorm(80, rep(1:8, 10)))

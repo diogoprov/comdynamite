@@ -5,7 +5,7 @@ NULL
 # argument checks of the simulators, null models and food webs
 
 test_that("food web plots check their scalar arguments", {
-  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggplot2", "3.5.0")
   x <- food_web_dynamics(seq(0, 100, by = 10), dt = 1)
   expect_error(plot(x, time = NA), "`time`")
   expect_error(plot(x, time = "a"), "`time`")

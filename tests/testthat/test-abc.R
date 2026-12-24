@@ -206,7 +206,7 @@ test_that("abc_diagnose flags observations outside the table", {
 
 test_that("plot() of abc_fit() sets the posterior against the prior", {
   skip_if_not_installed("abcrf")
-  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggplot2", "3.5.0")
   table <- toy_table(200)
   fit <- abc_fit(table, c("a", "b"), ntree = 30)
   p <- plot(fit, c(s1 = 0.7, s2 = 0), bins = 10)
@@ -223,7 +223,7 @@ test_that("plot() of abc_fit() sets the posterior against the prior", {
 
 test_that("plot() of abc_choose() draws the confusion matrix or the votes", {
   skip_if_not_installed("abcrf")
-  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggplot2", "3.5.0")
   set.seed(5)
   a <- data.frame(s1 = rnorm(60, 0), s2 = rnorm(60))
   b <- data.frame(s1 = rnorm(60, 3), s2 = rnorm(60))

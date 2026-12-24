@@ -48,7 +48,7 @@ test_that("as_herodotools gives the inputs of Herodotools with the true ancestra
   expect_s3_class(input$tree, "phylo", exact = TRUE)
   expect_null(input$tree$maps)
   expect_identical(unname(input$W[2, ]), c(1, 0, 0))
-  without <- as_herodotools(comm[1:2, ], c("A", "B"), tree = ape::as.phylo(h))
+  without <- as_herodotools(comm[1:2, ], c("A", "B"), tree = input$tree)
   expect_null(without$ancestral.area)
   expect_error(as_herodotools(comm, c("A", "B", "A")), "no tree")
   expect_error(as_herodotools(comm[, 1:2], c("A", "B", "A"), history = h), "same species")

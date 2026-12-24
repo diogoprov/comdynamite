@@ -78,7 +78,7 @@ test_that("drift_test() takes W as a named data frame in any order", {
 })
 
 test_that("plot() of null-model tests stops on values that are not in the table", {
-  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggplot2", "3.5.0")
   set.seed(8)
   ind <- data.frame(site = rep(paste0("s", 1:4), each = 30),
                     species = sample(c("a", "b", "c"), 120, replace = TRUE))

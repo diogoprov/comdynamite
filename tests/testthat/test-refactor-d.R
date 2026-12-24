@@ -127,7 +127,7 @@ test_that("the parts of trait_partition() agree with its result", {
 })
 
 test_that("plot_node_test() draws a tree without branch lengths", {
-  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggplot2", "3.5.0")
   set.seed(1)
   out <- node_test(daphniids$comm, node_contrasts(daphniids$tree_leibold), daphniids$env,
                    n_perm = 9)

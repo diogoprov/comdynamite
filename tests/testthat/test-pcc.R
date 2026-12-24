@@ -97,7 +97,7 @@ test_that("invalid data are rejected", {
 })
 
 test_that("plot() draws the adjusted R2 of each eigenvector", {
-  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggplot2", "3.5.0")
   set.seed(10)
   d <- simulated(1, n_sites = 30, n_species = 12)
   out <- pcc_test(d$comm, d$tree, d$env, n_perm = 5)

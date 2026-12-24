@@ -374,7 +374,7 @@ test_that("phylo_vector() and phylo_eigenvectors() have oriented eigenvectors", 
 })
 
 test_that("plot() draws the correlations of the eigenvectors, retained or not", {
-  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggplot2", "3.5.0")
   d <- simulated(k = 12)
   set.seed(3)
   out <- phylo_vector(d$comm, d$tree, d$env, n_perm = 19, n_sim = 5)

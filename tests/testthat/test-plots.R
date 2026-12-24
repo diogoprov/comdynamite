@@ -1,4 +1,4 @@
-skip_if_not_installed("ggplot2")
+skip_if_not_installed("ggplot2", "3.5.0")
 
 daphniid_result <- function(biogeography = daphniids$biogeography) {
   set.seed(1)

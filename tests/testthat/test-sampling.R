@@ -83,7 +83,7 @@ test_that("trait_rarefaction() summarises subsamples and plots them", {
   expect_identical(by_cover$reps, c(1L, 1L))
   expect_identical(by_cover$mean[2], 3)
   expect_lt(by_cover$mean[1], 3)
-  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggplot2", "3.5.0")
   p <- plot(rare)
   expect_s3_class(p, "ggplot")
   expect_identical(nrow(ggplot2::layer_data(p, 2)), 6L)
@@ -108,7 +108,7 @@ test_that("sampling helpers handle edge inputs", {
   expect_error(trait_rarefaction(ind, cover = 1.5))
   r <- trait_rarefaction(ind, n = 2:3, reps = 2)
   attr(r, "by") <- NULL
-  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggplot2", "3.5.0")
   expect_s3_class(plot(r), "ggplot")
 })
 

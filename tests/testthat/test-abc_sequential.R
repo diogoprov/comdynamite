@@ -33,7 +33,7 @@ test_that("abc_sequential() narrows a wide prior around the posterior", {
   expect_true(last$low[1] < 2 && last$high[1] > 2)
   expect_output(print(fit), "3 rounds")
   expect_output(print(fit), "Effective simulations per round")
-  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggplot2", "3.5.0")
   expect_s3_class(plot(fit), "ggplot")
 })
 
