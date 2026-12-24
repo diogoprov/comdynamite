@@ -42,6 +42,9 @@ The process-based model, from landscape and traits to abundances.
   [`print(`*`<storage_effect>`*`)`](https://provetelab.org/comdynamite/reference/storage_effect.md)
   : Environment-competition covariance and the temporal storage effect
   of a simulation
+- [`coexistence_mechanisms()`](https://provetelab.org/comdynamite/reference/coexistence_mechanisms.md)
+  [`print(`*`<coexistence_mechanisms>`*`)`](https://provetelab.org/comdynamite/reference/coexistence_mechanisms.md)
+  : Coexistence mechanisms of a simulation
 - [`dispersal_lineages()`](https://provetelab.org/comdynamite/reference/dispersal_lineages.md)
   : Clonal lineages that differ in dispersal propensity
 - [`summary(`*`<dispersal_lineages>`*`)`](https://provetelab.org/comdynamite/reference/summary.dispersal_lineages.md)

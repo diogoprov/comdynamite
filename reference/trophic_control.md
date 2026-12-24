@@ -454,6 +454,7 @@ Wright, S. (1937). The distribution of gene frequencies in populations.
 Other simulate metacommunities:
 [`adaptive_dynamics()`](https://provetelab.org/comdynamite/reference/adaptive_dynamics.md),
 [`as_metacommunity()`](https://provetelab.org/comdynamite/reference/as_metacommunity.md),
+[`coexistence_mechanisms()`](https://provetelab.org/comdynamite/reference/coexistence_mechanisms.md),
 [`colonisation_history()`](https://provetelab.org/comdynamite/reference/colonisation_history.md),
 [`dispersal_lineages()`](https://provetelab.org/comdynamite/reference/dispersal_lineages.md),
 [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md),

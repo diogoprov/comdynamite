@@ -715,3 +715,17 @@ Letters, 19, 1333-1342. https://doi.org/10.1111/ele.12672
       pages = {1333--1342},
       doi = {10.1111/ele.12672},
     }
+
+Ellner, S. P., Snyder, R. E., Adler, P. B., & Hooker, G. (2019). An
+expanded modern coexistence theory for empirical applications. Ecology
+Letters, 22, 3-18. https://doi.org/10.1111/ele.13159
+
+    @Article{,
+      author = {S. P. Ellner and R. E. Snyder and P. B. Adler and G. Hooker},
+      year = {2019},
+      title = {An expanded modern coexistence theory for empirical applications},
+      journal = {Ecology Letters},
+      volume = {22},
+      pages = {3--18},
+      doi = {10.1111/ele.13159},
+    }

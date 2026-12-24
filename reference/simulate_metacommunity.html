@@ -390,7 +390,10 @@ which mixes residents and immigrants), the genetic means and the environment at
 <code>record_steps</code> (<code>history</code>, <code>environment_history</code>), the steps since the environment of each
 site last changed on any axis (<code>since_change</code>, a list with <code>end</code>, one value per site at
 the last step, and <code>history</code>, sites x recorded steps; 0 in the step of a change and the
-step itself where the environment never changed), the reference environment and the
+step itself where the environment never changed), the per capita growth rate of the
+niche that each population had in each step of <code>record_steps</code> (<code>growth_history</code>, sites x
+species x recorded steps, the rate of an immigrant at the mean of the pool where the
+species was absent, <code>NA</code> for species out of the run), the reference environment and the
 settings, and, with <code>mutation_var</code>, the genetic variance of each population at the last
 step (<code>genetic_variance</code>); <code>NA</code> where a population is absent. With <code>loci</code>,
 <code>allele_frequency</code> is an array of sites x species x loci with the frequency of allele 1 at
@@ -518,6 +521,7 @@ metacommunities. <em>Philosophical Transactions of the Royal Society B</em>, 379
     <div class="dont-index"><p>Other simulate metacommunities:
 <code><a href="adaptive_dynamics.html">adaptive_dynamics()</a></code>,
 <code><a href="as_metacommunity.html">as_metacommunity()</a></code>,
+<code><a href="coexistence_mechanisms.html">coexistence_mechanisms()</a></code>,
 <code><a href="colonisation_history.html">colonisation_history()</a></code>,
 <code><a href="dispersal_lineages.html">dispersal_lineages()</a></code>,
 <code><a href="dormancy_control.html">dormancy_control()</a></code>,

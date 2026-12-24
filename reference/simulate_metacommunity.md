@@ -380,24 +380,27 @@ genetic means and the environment at `record_steps` (`history`,
 last changed on any axis (`since_change`, a list with `end`, one value
 per site at the last step, and `history`, sites x recorded steps; 0 in
 the step of a change and the step itself where the environment never
-changed), the reference environment and the settings, and, with
-`mutation_var`, the genetic variance of each population at the last step
-(`genetic_variance`); `NA` where a population is absent. With `loci`,
-`allele_frequency` is an array of sites x species x loci with the
-frequency of allele 1 at each locus in each population at the last step,
-`NA` where a population is absent, and `genetic_variance` is the
-variance that follows from them. With `dormancy`, also the genetic mean
-of the bank of each population at the last step (`bank_genetic`, `NA`
-where the bank is empty) and at `record_steps` (`bank_history`), with
-the traits as a third dimension when there are several, and, with the
-options that have them, the genetic variance (`bank_genetic_variance`),
-the linkage disequilibrium (`bank_linkage_disequilibrium`) and the
-allele frequencies (`bank_allele_frequency`) of the banks at the last
-step. With several evolving traits, `genetic`, `plastic` and `phenotype`
-are arrays of sites x species x traits, `history` has the recorded steps
-as a fourth dimension, and `genetic_var`, `env_var` (one matrix per
-species) and `plasticity` (species x traits) are kept. With a niche of
-several axes,
+changed), the per capita growth rate of the niche that each population
+had in each step of `record_steps` (`growth_history`, sites x species x
+recorded steps, the rate of an immigrant at the mean of the pool where
+the species was absent, `NA` for species out of the run), the reference
+environment and the settings, and, with `mutation_var`, the genetic
+variance of each population at the last step (`genetic_variance`); `NA`
+where a population is absent. With `loci`, `allele_frequency` is an
+array of sites x species x loci with the frequency of allele 1 at each
+locus in each population at the last step, `NA` where a population is
+absent, and `genetic_variance` is the variance that follows from them.
+With `dormancy`, also the genetic mean of the bank of each population at
+the last step (`bank_genetic`, `NA` where the bank is empty) and at
+`record_steps` (`bank_history`), with the traits as a third dimension
+when there are several, and, with the options that have them, the
+genetic variance (`bank_genetic_variance`), the linkage disequilibrium
+(`bank_linkage_disequilibrium`) and the allele frequencies
+(`bank_allele_frequency`) of the banks at the last step. With several
+evolving traits, `genetic`, `plastic` and `phenotype` are arrays of
+sites x species x traits, `history` has the recorded steps as a fourth
+dimension, and `genetic_var`, `env_var` (one matrix per species) and
+`plasticity` (species x traits) are kept. With a niche of several axes,
 [`as_mc_data()`](https://provetelab.org/comdynamite/reference/mc_data.md)
 keeps every axis (`env` and one `optimum_` column of traits per axis),
 while
@@ -548,6 +551,7 @@ the Royal Society B*, 379, 20230126.
 Other simulate metacommunities:
 [`adaptive_dynamics()`](https://provetelab.org/comdynamite/reference/adaptive_dynamics.md),
 [`as_metacommunity()`](https://provetelab.org/comdynamite/reference/as_metacommunity.md),
+[`coexistence_mechanisms()`](https://provetelab.org/comdynamite/reference/coexistence_mechanisms.md),
 [`colonisation_history()`](https://provetelab.org/comdynamite/reference/colonisation_history.md),
 [`dispersal_lineages()`](https://provetelab.org/comdynamite/reference/dispersal_lineages.md),
 [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md),
