@@ -21,6 +21,8 @@ exatamente o que o pacote faz em cadeia:
 ### Levantamento
 
 Fiz uma busca por tema (os 10 temas da primeira versão), em dois conectores, em 2026-12-24.
+Numa segunda rodada, no mesmo dia, acrescentei o tema 11 (resgate evolutivo e resgate da
+comunidade), para reformular a pergunta 27.
 
 - **Undermind**, `launch_deep_search`, no workspace "DAMOCLES paper (comdynamite)". Cada
   busca recebeu um objetivo em inglês que descreve o tema e pede, de preferência, trabalhos que
@@ -48,6 +50,7 @@ Fiz uma busca por tema (os 10 temas da primeira versão), em dois conectores, em
 | 8 | T8 multitrophic metacommunities and trophic dispersal scales | 185 | 126 |
 | 9 | T9 urban eco-evolution and community trait filtering | 175 | 172 |
 | 10 | T10 simulation-based inference for community and metacommunity models | 65 | 330 |
+| 11 | T11 evolutionary and community rescue in metacommunities | 160 | 83 |
 
 "Relevantes" conta os trabalhos acima do limiar de relevância do próprio Undermind.
 
@@ -107,6 +110,7 @@ retorno alto e penaliza risco e esforço. O que mudou foi a origem de cada nota.
 | 8 | +1,8 | 1,00 | 12,5 | 1,26 | 17,7 | 3,62 | 2 | Ecology, Ecol. Lett., Ecol. Model. | +1 | 3 |
 | 9 | +15,9 | 2,31 | 7 | 0,75 | 18,3 | 4,00 | 2 | Sustainability, J. Ecol., Glob. Change Biol. | −1 | 1 |
 | 10 | −2,8 | 0,83 | 13 | 0,99 | 15,7 | 2,50 | 1 | Mol. Ecol., J. Biogeogr., Mol. Phylogenet. Evol. | 0 | 1 |
+| 11 | +6,8 | 1,57 | 13 | 0,96 | 19,0 | 5,88 | 3 | Proc. R. Soc. B, PNAS, Oikos | 0 | 3 |
 
 Cuidados na leitura:
 
@@ -115,6 +119,9 @@ Cuidados na leitura:
 - O tema 10 é dominado por ABC de genética de populações e filogeografia. A ABC aplicada a
   modelos de comunidade é uma fração pequena, então o R do tema subestima o público de métodos.
 - As citações medianas não corrigem pelo ano; o FWCI corrige.
+- O tema 11 entrou depois, numa segunda rodada do mesmo dia. Para não mexer nos postos dos dez
+  primeiros temas, calculei o posto dele contra os dez, como se fosse um 11.º colocado em cada
+  métrica, e usei a mesma conversão para R_dado.
 
 ---
 
@@ -508,15 +515,9 @@ al. (2017) as aplicam em gradientes urbanos.
     - A contribuição possível do pacote é validar as partições com a verdade conhecida. Nenhum
       texto lido enuncia essa validação como lacuna. Sobreposição com o trabalho do próprio grupo
       do mantenedor (dados de anuros urbanos no Zenodo, 2026).
-27. Fragmentação urbana (menos dispersão) mais seleção forte: em que regime a evolução
-    local resgata espécies que a filtragem eliminaria?
-    - `landscape_points()`, `evolution_control()`, `persistence()`.
-    - **Respaldo moderado.** Low-Décarie et al. (2015, Introdução): "The processes that govern
-      community rescue and mediate the frequency with which it occurs are poorly understood
-      beyond simple models". Alberti et al. (2020, Tabela 1): a urbanização "might shift the
-      balance between the probability of evolutionary rescue versus extinction". Nenhum dos
-      dois fala de cidade fragmentada.
-    - Diretos fora da cidade: Thompson & Fronhofer (2019) e Pantel & Hermann (2026).
+27. A pergunta sobre resgate evolutivo em cidade fragmentada foi reformulada sem o recorte
+    urbano e passou para o tema 11. O recorte urbano não tinha respaldo próprio e herdava o R
+    baixo deste tema.
 
 ## 10. Métodos de inferência por simulação
 
@@ -542,6 +543,66 @@ verossimilhança num modelo de biogeografia de ilhas.
       só sugerem comparar comunidades no mundo todo. A carta de Radchuk, Kramer-Schadt & Grimm
       (2019) sobre transferência de modelos mecanísticos não tem resumo nem texto aberto, e não
       a li.
+
+## 11. Resgate evolutivo e resgate da comunidade em metacomunidades
+
+Tema acrescentado depois da primeira rodada, com o mesmo método. A busca no Undermind ("T11
+evolutionary and community rescue in metacommunities") achou 160 trabalhos relevantes. O OQL
+do OpenAlex achou 83 artigos e revisões de 2015 a 2025.
+
+**Contexto.** Urban et al. (2011) põem a resposta à mudança climática no quadro da
+metacomunidade evolutiva. Low-Décarie et al. (2015) mostraram resgate da comunidade em
+metacomunidades experimentais. Por simulação com várias espécies:
+
+- Thompson & Fronhofer (2019) acharam que adaptação e dispersão juntas podem manter menos
+  espécies que cada uma sozinha, por monopolização.
+- Fielding & Pantel (2020), O'Connor, Fugère & Gonzalez (2020), Åkesson et al. (2021), Cosmo
+  et al. (2023) e Kamal et al. (2025) variam interações, história de seleção e evolução da
+  dispersão.
+- van Eldijk, Bisschop & Etienne (2020) estudam o resgate de toda a comunidade num único sítio
+  fechado.
+- Xu & Osmond (2026, preprint) calculam a probabilidade de resgate com várias espécies
+  competindo, sem espaço.
+
+**Perguntas.**
+
+27. **(Reformulada.)** Numa paisagem fragmentada sob mudança direcional, quanto da persistência
+    das espécies é resgate evolutivo, quanto é resgate demográfico por imigração e quanto é
+    troca de espécies? Como essa partição muda com a conectividade e a topologia da rede?
+    - O contrafactual que a literatura pede sai do próprio simulador. Rodo a mesma
+      metacomunidade com e sem variância genética, em todas as espécies ou numa de cada vez:
+      `evolution_control(genetic_var = , mutation_var = )` aceitam um valor por espécie
+      (conferido em `R/evolution.R`). Também uso `simulate_evolving_metacommunity()`,
+      `env_over_time()`, `landscape_points()` / `landscape_grid()` com conectividades
+      diferentes, `persistence()`, `maladaptation()` e `population_stats()`.
+    - **Respaldo forte.**
+      - van Eldijk, Bisschop & Etienne (2020, Discussão): "It will be interesting to see
+        whether demographic rescue, by immigration, will counteract or aid evolutionary rescue
+        by mutation." Nos Resultados: "there is no information in an endpoint RAC alone that
+        would allow one to determine whether that RAC had been created by a neutral process or
+        a CWR process."
+      - Urban et al. (2011, *Future theoretical directions*, p. 162): "we know little about
+        how dispersal's simultaneous effect on both species sorting and gene flow affects
+        community and metacommunity responses to climate change", e "we need to develop models
+        that … include multiple species and variation in the key factors that control the
+        relative influence of local adaptive evolution versus species sorting: dispersal rate,
+        levels of standing additive genetic variance, genetic architecture, and tolerance of
+        disparate environments".
+      - Xu & Osmond (2026, Discussão) pedem estudar "how community rescue outcomes depend on
+        characteristics of species interaction networks (e.g., connectivity and modularity)".
+      - Low-Décarie et al. (2015, Introdução): "The processes that govern community rescue
+        and mediate the frequency with which it occurs are poorly understood beyond simple
+        models".
+    - **Concorrência.** A pergunta geral (adaptação e dispersão mantêm as espécies sob
+      mudança?) já tem quatro ou mais simulações, as citadas no contexto. Na forma reformulada,
+      com a partição em três componentes por contrafactual e a variação da topologia, contei
+      dois trabalhos diretos e parciais. Thompson & Fronhofer (2019) comparam cenários com e
+      sem potencial adaptativo, mas não separam o resgate demográfico. O'Connor, Fugère &
+      Gonzalez (2020) variam a dispersão e a história de seleção. O texto de Thompson &
+      Fronhofer não pede essa separação.
+    - Ponte com a pergunta 7: Pantel & Hermann (2026) mostram que a importância estatística da
+      evolução cai quando a dispersão e a herdabilidade sobem. Um resgate real pode, então,
+      ficar invisível nos dados de levantamento.
 
 ---
 
@@ -571,15 +632,15 @@ na primeira versão.
 | 16 | 12 | Armazenamento temporal vs espacial nos dados | Moderado | 2 | 1 (0) | 2 | 5,0 | 2,0 (26.ª) |
 | 17 | 19 | Traits e filogenia dão inferências congruentes? | Moderado | 3 | 3 (2) | 2 | 4,5 | 6,0 (11.ª) |
 | 17 | 24 | Escala de dispersão por nível trófico e beta | Forte | 3 | 3 (2) | 2 | 4,5 | 4,5 (16.ª) |
-| 19 | 9 | Evolução × dispersão sob mudança direcional | Moderado | 4 | 4 (≥4) | 2 | 4,0 | 4,5 (15.ª) |
-| 20 | 11 | Dispersão no espaço vs no tempo | Forte | 2 | 3 (3) | 2 | 3,0 | 6,0 (7.ª) |
-| 20 | 20 | Passado profundo vs montagem atual | Forte | 3 | 3 (2) | 3 | 3,0 | 2,0 (28.ª) |
-| 20 | 31 | Variância intraespecífica separa filtragem de competição? (nova) | Forte | 3 | 3 (2) | 3 | 3,0 | — |
-| 23 | 28 | RF-ABC vs NPE: cobertura e número de simulações | Moderado | 1 | 1 (0) | 2 | 2,5 | 6,0 (13.ª) |
-| 24 | 17 | Erro tipo I e poder dos testes filogenéticos | Moderado | 3 | 4 (≥4) | 3 | 2,0 | 6,7 (4.ª) |
-| 24 | 25 | Coevolução reorganiza a rede trófica? | Forte | 3 | 4 (2, +1) | 3 | 2,0 | 2,0 (29.ª) |
-| 26 | 26 | Urbanização filtra espécies ou seleciona traits? | Forte | 1 | 1 (0) | 3 | 1,7 | 4,0 (19.ª) |
-| 27 | 27 | Resgate evolutivo em cidade fragmentada | Moderado | 1 | 3 (2) | 2 | 1,5 | 4,5 (17.ª) |
+| 17 | 27 | Resgate evolutivo vs demográfico vs troca de espécies (reformulada) | Forte | 3 | 3 (2) | 2 | 4,5 | 4,5 (17.ª) |
+| 20 | 9 | Evolução × dispersão sob mudança direcional | Moderado | 4 | 4 (≥4) | 2 | 4,0 | 4,5 (15.ª) |
+| 21 | 11 | Dispersão no espaço vs no tempo | Forte | 2 | 3 (3) | 2 | 3,0 | 6,0 (7.ª) |
+| 21 | 20 | Passado profundo vs montagem atual | Forte | 3 | 3 (2) | 3 | 3,0 | 2,0 (28.ª) |
+| 21 | 31 | Variância intraespecífica separa filtragem de competição? (nova) | Forte | 3 | 3 (2) | 3 | 3,0 | — |
+| 24 | 28 | RF-ABC vs NPE: cobertura e número de simulações | Moderado | 1 | 1 (0) | 2 | 2,5 | 6,0 (13.ª) |
+| 25 | 17 | Erro tipo I e poder dos testes filogenéticos | Moderado | 3 | 4 (≥4) | 3 | 2,0 | 6,7 (4.ª) |
+| 25 | 25 | Coevolução reorganiza a rede trófica? | Forte | 3 | 4 (2, +1) | 3 | 2,0 | 2,0 (29.ª) |
+| 27 | 26 | Urbanização filtra espécies ou seleciona traits? | Forte | 1 | 1 (0) | 3 | 1,7 | 4,0 (19.ª) |
 
 **Fora do ranqueamento (sem respaldo encontrado):** 6 (emigração temporária vs dormência), 15
 (cheias e estrutura filogenética), 22 (montagem e taxas de traits) e 29 (transferência entre
@@ -597,6 +658,56 @@ externa:
   outros simuladores.
 - Harvey et al. (2018): perturbação ao longo da rede de rios. O pacote consegue simular, mas o
   resultado principal já foi mostrado por eles, com simulação e microcosmo.
+- Pergunta 22 (montagem e taxas de traits), descartada por julgamento depois da revisão. As
+  razões estão em "Intuição do revisor".
+
+### Intuição do revisor (julgamento, não dado)
+
+As quatro perguntas sem respaldo saíram do ranqueamento por regra, não por mérito. A ausência
+de quem enuncie uma lacuna pode significar só que ninguém pensou nela. Abaixo dou a minha
+leitura de cada uma, com notas provisórias na mesma fórmula.
+
+Aqui **R é julgamento meu**: não uso o R do tema, porque sem fonte não há como saber se o
+público do tema se interessaria pela pergunta. K e E seguem as regras da seção de métodos.
+Estas notas não entram na tabela acima e não devem ser comparadas a ela como se fossem medidas.
+
+| # | Pergunta (resumo) | R (julgamento) | K | E | Escore provisório | Encaixe sugerido |
+|---|---|---|---|---|---|---|
+| 15 | Cheias e estrutura filogenética | 3 | 2 | 2 | 6,0 | Pergunta própria, perto da 14 e da 16 |
+| 29 | Transferência de parâmetros entre regiões | 2 | 1 | 2 | 5,0 | Seção do pacote B |
+| 6 | Emigração temporária vs dormência | 2 | 1 | 2 | 5,0 | Apêndice do artigo da pergunta 5 |
+| 22 | Montagem e taxas de evolução de traits | 2 | 3 | 2 | 3,0 | Deixar de lado |
+
+- **15. Cheias e estrutura filogenética.** O sinal que me faz apostar nela é a assimetria: 86
+  estudos empíricos e nenhuma simulação no OpenAlex. Quem mede compara cheia e seca sem uma
+  expectativa de referência do que a cheia deveria produzir, e gerar essa expectativa é o que o
+  pacote faz (`river_floods()`, `env_pulse()`, `phylo_beta_test()`). O contexto do Pantanal já
+  está em `data-raw/`. Pus K = 2 em vez de 1 porque o rastro filogenético de um pulso pode ser
+  fraco e o resultado sair nulo.
+- **29. Transferência entre regiões.** Não rende artigo sozinha, mas o revisor de um artigo de
+  ABC quase certamente vai perguntar por ela. `data-raw/abc_cv.R` já valida por blocos
+  espaciais dentro de uma paisagem. Falta ajustar numa paisagem e prever outra, o que pede um
+  script novo, não função nova.
+- **6. Emigração temporária vs dormência.** Interessa sobretudo a quem trabalha com modelos de
+  ocupação. É barata, porque `observe_detection(step_availability = )` e `dormancy_control()`
+  já existem, e cabe como apêndice do artigo de detecção.
+- **22. Montagem e taxas de traits.** Drury et al. (2016) já estimam o efeito da competição na
+  evolução de traits, o que tira boa parte da novidade. E a assinatura nas taxas deve ser fraca
+  e confundida com o próprio modo de evolução. Por isso o K maior; é a que eu deixaria de lado.
+
+**Veredito.** Nenhuma das quatro volta à tabela de dados, porque a regra de exigir fonte
+continua valendo para ela. No plano de trabalho, porém, fica assim:
+
+- **15: mantida como pergunta própria.** É a única das quatro que justifica um artigo sozinha.
+  O risco é o resultado sair nulo, e por isso vale rodar primeiro um piloto barato: um pulso
+  de cheia em `river_floods()` e o `phylo_beta_test()` antes e depois. Se o efeito aparecer
+  acima do ruído entre réplicas, a pergunta segue.
+- **29: mantida, mas dentro do pacote B.** Entra como seção de validação do artigo de ABC, não
+  como pergunta própria.
+- **6: mantida, mas dentro da pergunta 5.** Entra como apêndice do artigo de detecção. Só vale
+  a pena se o artigo da pergunta 5 for feito.
+- **22: descartada.** Passa para as candidatas descartadas: Drury et al. (2016) já fazem o
+  essencial, e o sinal deve ser fraco e confundido com o modo de evolução.
 
 ### O que mudou em relação ao ranqueamento antigo
 
@@ -615,9 +726,9 @@ O que importa é a ordem. As mudanças vêm de quatro fontes.
    nulo. A definição nova de K mede a concorrência, não esse risco, e por isso elas sobem; o
    aviso continua nas observações.
 3. **Concorrência que eu não tinha visto.**
-   - A pergunta 17 caiu da 4.ª para a 24.ª: são quatro ou mais simulações diretas, incluindo o
+   - A pergunta 17 caiu da 4.ª para a 25.ª: são quatro ou mais simulações diretas, incluindo o
      preprint do próprio mantenedor.
-   - A 11 caiu da 7.ª para a 20.ª: Wisnoski & Shoemaker (2022) e o preprint de Wisnoski (2026),
+   - A 11 caiu da 7.ª para a 21.ª: Wisnoski & Shoemaker (2022) e o preprint de Wisnoski (2026),
      postado em 2 de dezembro, cobrem o essencial.
    - A 13 se manteve, mas mudou de forma. Lin et al. (2024) testaram e acharam o contrário da
      hipótese, então a pergunta passa a ser o caso direcional da Tabela 2 de Wisnoski et al.
@@ -626,10 +737,16 @@ O que importa é a ordem. As mudanças vêm de quatro fontes.
    - O tema 5 (rios) tem as melhores métricas de citação, o que ajuda as perguntas 14 e 16.
    - O tema 4 (dormência) tem FWCI baixo, o que puxa a 11 e a 12 para baixo.
    - O tema 9 (urbano) cresce mais que todos, mas tem o menor FWCI, e o OQL pega ruído. Por
-     isso as perguntas 26 e 27 caíram.
+     isso a pergunta 26 caiu.
    - O tema 10 é dominado por ABC de genética de populações, por isso a pergunta 28 caiu. Neste
      caso o dado provavelmente subestima o retorno de um artigo de métodos para ecólogos de
      comunidade; é o ponto em que eu mais desconfio da métrica.
+
+5. **Reformulação da pergunta 27 (rodada posterior).** Na primeira rodada ela ficou em último
+   (1,5), presa ao tema urbano. Reformulada como partição do resgate numa paisagem fragmentada,
+   ganhou um tema próprio (11), respaldo forte em texto completo e R = 3, e subiu para a 17.ª
+   (4,5). O K continua 3, porque Thompson & Fronhofer (2019) e O'Connor, Fugère & Gonzalez
+   (2020) atacam partes dela.
 
 A pergunta 18 caiu da 2.ª para a 11.ª. O respaldo é forte, mas o tema 6 tem R médio, e
 Götzenberger et al. (2016) já fizeram a versão com traits.
@@ -638,15 +755,20 @@ Götzenberger et al. (2016) já fizeram a versão com traits.
 
 - **A. Monopolização no espaço e no tempo** (7 + 13 + 16 + 30). Virou o pacote mais forte: as
   quatro perguntas estão entre as nove primeiras, têm respaldo em texto completo e reúsam o mesmo
-  simulador. O ponto novo é o caso direcional da dormência.
+  simulador. O ponto novo é o caso direcional da dormência. A pergunta 27 reformulada usa o
+  mesmo simulador e o mesmo contrafactual, e pode virar um segundo artigo do mesmo pacote: a
+  monopolização é um dos caminhos pelos quais a evolução faz o resgate falhar.
 - **B. O que dá para inferir de dados de metacomunidade** (1 + 2 + 3 + 5, mais 31 se houver
   fôlego para a simulação individual). Artigo de métodos de ABC em cima dos estudos em
-  `data-raw/`. A pergunta 2 pede estatísticas por sítio em `summary_stats()`.
+  `data-raw/`. A pergunta 2 pede estatísticas por sítio em `summary_stats()`. A pergunta 29
+  entra como seção de validação, e a 6 como apêndice da 5 (ver "Intuição do revisor").
 - **C. Validação da inferência filogenética com especiação endógena** (20 + 21 + 23). Pigot &
   Etienne (2015) pedem exatamente isso, e o pacote tem o simulador e o DAMOCLES.
 - **D. Coexistência com evolução** (10, com 12 como apêndice de validação).
 - **E. Confiabilidade dos testes filogenéticos** (4 + 18 + 19). Perdeu a 17, que está furada, e
   passa a se apoiar na detecção com sinal filogenético e na hierarquia de aptidão.
+- **Avulsa: pergunta 15** (cheias e estrutura filogenética), a ser feita só se o piloto mostrar
+  sinal. Ela fica fora do ranqueamento de dados, e o motivo está em "Intuição do revisor".
 
 ## Lacunas da maquinaria (síntese)
 
@@ -676,9 +798,9 @@ Conferidas no código em 2026-12-24.
 ## Referências
 
 Todos os DOIs abaixo foram conferidos com `resolve_references` do OpenAlex em 2026-12-24, e
-todos tiveram correspondência exata (106 de 106, contando os DOIs de preprints). Quando o
-ano do OpenAlex difere do ano citado no texto, em geral por causa da data da versão online,
-ele aparece entre parênteses.
+todos tiveram correspondência exata (114 de 114, contando os DOIs de preprints; os oito do
+tema 11 entraram numa rodada posterior). Quando o ano do OpenAlex difere do ano citado no
+texto, em geral por causa da data da versão online, ele aparece entre parênteses.
 Os trechos de texto completo foram lidos pelo Undermind (`ask_references`). Em Leibold et al.
 (2022, Oikos), Govaert, Pantel & De Meester (2022), Li & Ives (2017) e Miller, Farine & Trisos
 (2016), o texto lido pode ser o do preprint; o DOI citado é o da versão publicada.
@@ -724,6 +846,9 @@ Os trechos de texto completo foram lidos pelo Undermind (`ask_references`). Em L
   doi:10.1006/tpbi.1994.1013
 - Chesson, P. 2000. Mechanisms of maintenance of species diversity. Annu. Rev. Ecol. Syst.
   doi:10.1146/annurev.ecolsys.31.1.343
+- Cosmo, L. G., Sales, L. P., Guimarães, P. R. & Pires, M. M. 2023. Mutualistic coevolution
+  and community diversity favour persistence in metacommunities under environmental changes.
+  Proc. R. Soc. B. doi:10.1098/rspb.2022.1909
 - Csilléry, K., Blum, M. G. B., Gaggiotti, O. E. & François, O. 2010. Approximate Bayesian
   Computation (ABC) in practice. Trends Ecol. Evol. doi:10.1016/j.tree.2010.04.001
 - Dahirel, M., Dierick, J., De Cock, M. & Bonte, D. 2017. Intraspecific variation shapes
@@ -801,6 +926,9 @@ Os trechos de texto completo foram lidos pelo Undermind (`ask_references`). Em L
   environments. Theor. Ecol. doi:10.1007/s12080-022-00549-7
 - Kallimanis, A. S. et al. 2021. Ability of current phylogenetic clustering to detect
   speciation history. Front. Ecol. Evol. doi:10.3389/fevo.2021.617356
+- Kamal, P., Thompson, P. L., Lewis, N. & Fronhofer, E. A. 2025. Dispersal evolution can only
+  rescue a limited set of species from climate change. Proc. R. Soc. B.
+  doi:10.1098/rspb.2025.0116 (preprint de 2024: doi:10.1101/2024.12.05.626982)
 - Kasprzyk, T., Dauby, G., Vanderpoorten, A. & Hardy, O. J. 2025. Mechanisms of community
   assembly through the lens of phylogenetic diversity: a critical reappraisal. Syst. Biol.
   doi:10.1093/sysbio/syaf062
@@ -852,6 +980,9 @@ Os trechos de texto completo foram lidos pelo Undermind (`ask_references`). Em L
   patterns in Mississippi–Missouri basin. Nature. doi:10.1038/nature06813
 - Münkemüller, T. et al. 2011. From diversity indices to community assembly processes: a test
   with simulated data. Ecography. doi:10.1111/j.1600-0587.2011.07259.x
+- O'Connor, L. M. J., Fugère, V. & Gonzalez, A. 2020. Evolutionary rescue is mediated by the
+  history of selection and dispersal in diversifying metacommunities. Front. Ecol. Evol.
+  doi:10.3389/fevo.2020.517434
 - Ovaskainen, O., Rybicki, J. & Abrego, N. 2019. What can observational data reveal about
   metacommunity processes? Ecography. doi:10.1111/ecog.04444
 - Overcast, I. et al. 2021. A unified model of species abundance, genetic diversity, and
@@ -904,12 +1035,18 @@ Os trechos de texto completo foram lidos pelo Undermind (`ask_references`). Em L
   doi:10.1016/j.tree.2008.02.007
 - Urban, M. C. & De Meester, L. 2009. Community monopolization: local adaptation enhances
   priority effects in an evolving metacommunity. Proc. R. Soc. B. doi:10.1098/rspb.2009.1382
+- Urban, M. C., De Meester, L., Vellend, M., Stoks, R. & Vanoverbeke, J. 2011. A crucial step
+  toward realism: responses to climate change from an evolving metacommunity perspective.
+  Evol. Appl. doi:10.1111/j.1752-4571.2011.00208.x
 - Valente, J. J., Hutchinson, R. A. & Betts, M. G. 2017. Distinguishing distribution dynamics
   from temporary emigration using dynamic occupancy models. Methods Ecol. Evol.
   doi:10.1111/2041-210x.12840
 - Valente-Neto, F., Durães, L., Siqueira, T. & Roque, F. O. 2017. Metacommunity detectives:
   confronting models based on niche and stochastic assembly scenarios with empirical data from
   a tropical stream network. Freshw. Biol. doi:10.1111/fwb.13050
+- van Eldijk, T. J. B., Bisschop, K. & Etienne, R. S. 2020. Uniting community ecology and
+  evolutionary rescue theory: community-wide rescue leads to a rapid loss of rare species.
+  Front. Ecol. Evol. doi:10.3389/fevo.2020.552268
 - van der Plas, F. et al. 2015. A new modeling approach estimates the relative importance
   of different community assembly processes. Ecology. doi:10.1890/14-0454.1
 - Vanoverbeke, J., Urban, M. C. & De Meester, L. 2015. Community assembly is a race between
@@ -930,7 +1067,13 @@ Os trechos de texto completo foram lidos pelo Undermind (`ask_references`). Em L
   doi:10.1101/2023.10.13.562305
 - Xu, L. & Etienne, R. S. 2018. Detecting local diversity-dependence in diversification.
   Evolution. doi:10.1111/evo.13482
+- Xu, K. & Osmond, M. M. 2026. The probability of evolutionary rescue with competition:
+  scaling-up from a single species to a community. bioRxiv (preprint).
+  doi:10.64898/2026.09.11.751028
 - Yamamichi, M., Gibbs, T. L. & Levine, J. M. 2022. Integrating eco-evolutionary dynamics and
   modern coexistence theory. Ecol. Lett. doi:10.1111/ele.14078
 - Ye, X. & Wang, S. 2023. Maintenance of biodiversity in multitrophic metacommunities:
   dispersal mode matters. J. Anim. Ecol. doi:10.1111/1365-2656.13933
+- Åkesson, A., Curtsdotter, A., Eklöf, A., Ebenman, B., Norberg, J. & Barabás, G. 2021. The
+  importance of species interactions in eco-evolutionary community dynamics under climate
+  change. Nat. Commun. doi:10.1038/s41467-021-24977-x
