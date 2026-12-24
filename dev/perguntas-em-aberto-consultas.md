@@ -89,6 +89,14 @@ Relevantes: 65.
 I want to find studies applying or evaluating simulation-based (likelihood-free) inference for community ecology, metacommunity or biodiversity models: approximate Bayesian computation (rejection, regression, sequential Monte Carlo, ABC random forests for model choice and parameter estimation) and neural methods (neural posterior estimation, neural likelihood/ratio estimation), including comparisons of calibration and coverage of credible intervals, the number of simulations needed, choice of summary statistics, identifiability, and transferability of inferred parameters across regions or spatial cross-validation. Most central are papers comparing methods or stating open problems in applying them to community-assembly models; population-genetic ABC is relevant only for methodological comparisons.
 ```
 
+### T11 evolutionary and community rescue in metacommunities
+
+Rodada posterior, lançada no mesmo dia, depois do merge da primeira versão. Relevantes: 160.
+
+```
+I want to find theoretical, simulation and experimental studies of evolutionary rescue and community rescue in spatially structured, multispecies settings (metacommunities, fragmented landscapes, networks of patches). Central questions: how dispersal and connectivity, the number of competing species, and the rate and pattern of environmental change determine whether adaptation prevents extinctions; how to distinguish evolutionary rescue (adaptation prevents a loss that would otherwise happen) from community rescue (the community persists through species replacement) and from demographic rescue by immigration; whether rescue leaves a detectable signature in community survey data; and how counterfactual or controlled simulations (with versus without genetic variation) can attribute persistence to evolution. Papers that explicitly state open problems or untested predictions about rescue in multispecies metacommunities are most central; single-population rescue theory is relevant mainly when it states what is missing for communities.
+```
+
 ## OpenAlex (`calculate_works`, `group_works`)
 
 Um OQL por tema, restrito a artigos e revisões de 2015 a 2025. Os termos de cada tema saíram
@@ -175,6 +183,19 @@ get works where title-abstract-keywords has ("approximate Bayesian computation" 
 
 Trabalhos por ano, 2015 a 2025: 34, 25, 34, 34, 35, 34, 31, 31, 25, 19, 28 (total 330).
 
+### T11
+
+```
+get works where title-abstract-keywords has ("evolutionary rescue" or "community rescue" or "adaptive rescue") and title-abstract-keywords has (metacommunity or metacommunities or community or communities or "multispecies" or "multi-species" or competition or competitor*) and year >= (2015) and year <= (2025) and type is (article or review)
+```
+
+Trabalhos por ano, 2015 a 2025: 6, 4, 6, 3, 9, 11, 8, 4, 13, 6, 13 (total 83). De 2020 a 2024:
+42 trabalhos, mediana de 13 citações, FWCI mediano 0,96, 19,0 % no décimo mais citado.
+Revistas com mais trabalhos: Proc. R. Soc. B (7), PNAS (4), Oikos (4), Am. Nat. (3), Evol.
+Appl. (3), Glob. Change Biol. (3). Uma primeira versão com "genetic rescue" achou 114
+trabalhos e foi descartada, porque o termo nomeia outro conceito, da genética da conservação
+(fluxo gênico em populações endogâmicas).
+
 ## Risco de ser furado (`search_works`, `preview = TRUE`)
 
 Uma consulta por pergunta, sem filtro de ano nem de tipo. "Diretos" são os trabalhos que
@@ -211,6 +232,7 @@ conferidos e não são citados no arquivo principal.
 - Q25 coevolution AND food web AND spatial AND model AND network structure: n=13; direct: Bolchoun et al. 2017 Sci Rep (10.1038/s41598-017-01921-y) -> 1
 - Q26 urban AND intraspecific variation AND interspecific/community-weighted: n=43; empirical decompositions exist: Dahirel 2017 Ecology, Brans 2017 Phil Trans B, Cochard 2019; NOTE user's group: "Global South cities filter frog species but only weakly shift their populations" (Zenodo data 2026) -> empirical many, simulation 0
 - Q27 urban AND evolutionary rescue|local adaptation AND fragmentation|gene flow AND model: n=18; simulation direct: 0 urban-specific
+- Q27 (reformulated, theme 11) OQL: ("evolutionary rescue" | "community rescue") AND (metacommunity | metacommunities | multispecies | "multi-species" | competitor* | "species interactions" | community) AND (simulation | simulated | model | theory | "individual-based") AND (dispersal | connectivity | fragment* | spatial | patch*): n=25 (reranked sample); direct and partial: Thompson & Fronhofer 2019 (10.1073/pnas.1911796116; with vs without adaptive potential, no demographic-rescue partition), O'Connor, Fugère & Gonzalez 2020 (10.3389/fevo.2020.517434; dispersal and selection history) -> 2 partial on the three-way partition; general question (adaptation x dispersal under change) >=4, see Q9
 - Q28 ABC AND neural/SBI AND ecology: n=46; mostly pop-genomics; community-model comparisons: 0 found in sample (T10 pending)
 - Q29 spatial CV|transferab* AND ABC|process-based AND community/SDM: n=47; transferability of mechanistic models discussed (Radchuk 2019 TREE letter); ABC transfer between regions: 0
 - Q30 (nova) OQL: ("patch extinction" | disturbance | "local extinction" | "extinction-recolonization") AND ("evolving metacommunit*" | monopolization | "eco-evolutionary" | "local adaptation") AND (metacommunity | metacommunities | "community assembly"): n=28; direct: Abernethy 2021 (10.1016/j.cnsns.2021.105746) -> 1
