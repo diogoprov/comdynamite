@@ -139,6 +139,7 @@ reference:
   contents:
   - abc_table
   - observe_detection
+  - phylo_probabilities
   - abc_fit
   - plot.mc_abc_fit
   - abc_recovery
