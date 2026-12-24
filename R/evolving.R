@@ -1548,6 +1548,7 @@ evolving_grow_state <- function(st, mothers, names_new, q) {
   st$pool_mean <- grow_species_array(st$pool_mean, NA_real_, q)
   st$history <- grow_species_history(st$history, 0L, names_new)
   st$z_history <- grow_species_history(st$z_history, NA_real_, names_new)
+  st$growth_history <- grow_species_history(st$growth_history, NA_real_, names_new)
   invisible(st)
 }
 

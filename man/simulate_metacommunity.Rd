@@ -247,7 +247,10 @@ which mixes residents and immigrants), the genetic means and the environment at
 \code{record_steps} (\code{history}, \code{environment_history}), the steps since the environment of each
 site last changed on any axis (\code{since_change}, a list with \code{end}, one value per site at
 the last step, and \code{history}, sites x recorded steps; 0 in the step of a change and the
-step itself where the environment never changed), the reference environment and the
+step itself where the environment never changed), the per capita growth rate of the
+niche that each population had in each step of \code{record_steps} (\code{growth_history}, sites x
+species x recorded steps, the rate of an immigrant at the mean of the pool where the
+species was absent, \code{NA} for species out of the run), the reference environment and the
 settings, and, with \code{mutation_var}, the genetic variance of each population at the last
 step (\code{genetic_variance}); \code{NA} where a population is absent. With \code{loci},
 \code{allele_frequency} is an array of sites x species x loci with the frequency of allele 1 at
@@ -406,6 +409,7 @@ metacommunities. \emph{Philosophical Transactions of the Royal Society B}, 379, 
 Other simulate metacommunities:
 \code{\link[=adaptive_dynamics]{adaptive_dynamics()}},
 \code{\link[=as_metacommunity]{as_metacommunity()}},
+\code{\link[=coexistence_mechanisms]{coexistence_mechanisms()}},
 \code{\link[=colonisation_history]{colonisation_history()}},
 \code{\link[=dispersal_lineages]{dispersal_lineages()}},
 \code{\link[=dormancy_control]{dormancy_control()}},

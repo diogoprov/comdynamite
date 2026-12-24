@@ -123,6 +123,7 @@ effect using simulations instead of math. \emph{Ecology Letters}, 19, 1333--1342
 Other simulate metacommunities:
 \code{\link[=adaptive_dynamics]{adaptive_dynamics()}},
 \code{\link[=as_metacommunity]{as_metacommunity()}},
+\code{\link[=coexistence_mechanisms]{coexistence_mechanisms()}},
 \code{\link[=colonisation_history]{colonisation_history()}},
 \code{\link[=dispersal_lineages]{dispersal_lineages()}},
 \code{\link[=dormancy_control]{dormancy_control()}},

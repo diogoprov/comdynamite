@@ -267,7 +267,10 @@
 #'   `record_steps` (`history`, `environment_history`), the steps since the environment of each
 #'   site last changed on any axis (`since_change`, a list with `end`, one value per site at
 #'   the last step, and `history`, sites x recorded steps; 0 in the step of a change and the
-#'   step itself where the environment never changed), the reference environment and the
+#'   step itself where the environment never changed), the per capita growth rate of the
+#'   niche that each population had in each step of `record_steps` (`growth_history`, sites x
+#'   species x recorded steps, the rate of an immigrant at the mean of the pool where the
+#'   species was absent, `NA` for species out of the run), the reference environment and the
 #'   settings, and, with `mutation_var`, the genetic variance of each population at the last
 #'   step (`genetic_variance`); `NA` where a population is absent. With `loci`,
 #'   `allele_frequency` is an array of sites x species x loci with the frequency of allele 1 at
@@ -1128,6 +1131,12 @@ mc_setup_evolution <- function(st) {
       mc_setup_traits_mv(environment())
     } else if (!is.null(ev)) {
       mc_setup_traits(environment())
+    }
+    # per capita growth rate of the niche used in each recorded step (`r_now`), which with
+    # evolution depends on the phenotypes after dispersal and cannot be rebuilt afterwards
+    growth_history <- if (!is.null(ev) && length(record_steps)) {
+      array(NA_real_, c(m, k_all, length(record_steps)),
+            dimnames = list(sites, species, step_label(record_steps)))
     }
     if (isTRUE(ev$two_class)) {
       # immigrant_selection = "two_class": the share of immigrants in every population and
@@ -2147,6 +2156,7 @@ mc_step_record <- function(st) {
       } else if (!is.null(ev)) {
         z_history[, alive, match(step, record_steps)] <- z[, alive]
       }
+      if (!is.null(growth_history)) growth_history[, alive, match(step, record_steps)] <- r_now
     }
   }), st)
   invisible(st)
@@ -2205,6 +2215,7 @@ mc_finish_evolution_mv <- function(st) {
                           environment = matrix(e_end, m, dimnames = list(sites, ev$axes)),
                           environment_history = env_history,
                           since_change = since_change(ev$env, n_steps, record_steps, sites),
+                          growth_history = growth_history,
                           reference = stats::setNames(ev$ref, ev$axes),
                           genetic_var = stats::setNames(ev$G, species),
                           env_var = stats::setNames(ev$E, species),
@@ -2240,6 +2251,7 @@ mc_finish_evolution <- function(st) {
     out$evolution <- list(genetic = z, plastic = plastic, phenotype = ph, history = z_history,
                           environment = ev$env(n_steps), environment_history = env_history,
                           since_change = since_change(ev$env, n_steps, record_steps, sites),
+                          growth_history = growth_history,
                           reference = ev$ref, genetic_variance = vg,
                           linkage_disequilibrium = vd,
                           settings = structure(evolution[setdiff(names(evolution),

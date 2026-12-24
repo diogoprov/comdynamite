@@ -237,6 +237,11 @@ method_papers <- list(
     title = "Multispecies competition in variable environments",
     journal = "Theoretical Population Biology", volume = "45", pages = "227--276",
     doi = "10.1006/tpbi.1994.1013"),
+  ellner2019 = list(
+    authors = c("Ellner, S. P.", "Snyder, R. E.", "Adler, P. B.", "Hooker, G."), year = 2019,
+    title = "An expanded modern coexistence theory for empirical applications",
+    journal = "Ecology Letters", volume = "22", pages = "3--18",
+    doi = "10.1111/ele.13159"),
   ellner2016 = list(
     authors = c("Ellner, S. P.", "Snyder, R. E.", "Adler, P. B."), year = 2016,
     title = "How to quantify the temporal storage effect using simulations instead of math",
@@ -275,6 +280,7 @@ method_functions <- list(
   dormancy_control = c("wisnoski2022", "wisnoski2019", "chesson1994", "chesson2000",
                        "templeton1979", "hairston1988"),
   storage_effect = c("chesson1994", "chesson2000", "ellner2016"),
+  coexistence_mechanisms = c("chesson1994", "chesson2000", "ellner2016", "ellner2019"),
   adaptive_dynamics = c("geritz1998", "guariento2026"),
   wright = "richardson2014",
   nested_variance = "messier2010",
