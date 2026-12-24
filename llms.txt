@@ -571,6 +571,8 @@ parameters.
   : Reference table for approximate Bayesian computation
 - [`observe_detection()`](https://provetelab.org/comdynamite/reference/observe_detection.md)
   : Imperfect detection of a community
+- [`phylo_probabilities()`](https://provetelab.org/comdynamite/reference/phylo_probabilities.md)
+  : Probabilities per species with phylogenetic signal
 - [`abc_fit()`](https://provetelab.org/comdynamite/reference/abc_fit.md)
   [`predict(`*`<mc_abc_fit>`*`)`](https://provetelab.org/comdynamite/reference/abc_fit.md)
   [`abc_importance()`](https://provetelab.org/comdynamite/reference/abc_fit.md)

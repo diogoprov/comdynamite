@@ -2,6 +2,22 @@
 
 ## comdynamite (development version)
 
+- New
+  [`phylo_probabilities()`](https://provetelab.org/comdynamite/reference/phylo_probabilities.md):
+  one probability per species drawn from a latent trait that evolves on
+  the tree (Brownian motion with Pagel’s lambda, or a trait given as
+  `latent`, such as one from
+  [`trait_ou()`](https://provetelab.org/comdynamite/reference/trait_ou.md)),
+  on the logit scale, with the mean over species equal to `mean` exactly
+  and `sd` the spread on the logit scale. The result goes straight into
+  `detection`, `availability` or `step_availability` of
+  [`observe_detection()`](https://provetelab.org/comdynamite/reference/observe_detection.md),
+  to simulate detectability with phylogenetic signal, the case in which
+  imperfect detection can look like phylogenetic clustering (Si et
+  al. 2018). `lambda = 0` gives a control without signal for the same
+  mean and spread
+  ([\#322](https://github.com/diogoprov/comdynamite/issues/322)).
+
 - The article “Experimental functions and how they become stable”
   records criteria E1 to E5 of
   [`dispersal_lineages()`](https://provetelab.org/comdynamite/reference/dispersal_lineages.md)

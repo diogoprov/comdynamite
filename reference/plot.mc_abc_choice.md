@@ -63,6 +63,7 @@ Other inference:
 [`fold_summarise()`](https://provetelab.org/comdynamite/reference/fold_summarise.md),
 [`nobs.mc_node_test()`](https://provetelab.org/comdynamite/reference/nobs.mc_node_test.md),
 [`observe_detection()`](https://provetelab.org/comdynamite/reference/observe_detection.md),
+[`phylo_probabilities()`](https://provetelab.org/comdynamite/reference/phylo_probabilities.md),
 [`plot.mc_abc_fit()`](https://provetelab.org/comdynamite/reference/plot.mc_abc_fit.md),
 [`spatial_folds()`](https://provetelab.org/comdynamite/reference/spatial_folds.md)
 
