@@ -249,6 +249,10 @@
 #'   niche ([niche_correlation()]) enters growth and selection. It stops with species that are
 #'   lineages from [dispersal_lineages()]: each lineage would evolve its own optimum, and the
 #'   lineages of a species must share it.
+#' @param counterfactual Optional settings from [counterfactual_control()], which switch off
+#'   local adaptation, immigration, gene flow or colonisation from one step on, for
+#'   [rescue_partition()]. `NULL` (the default) changes nothing. The output then holds them as
+#'   `counterfactual`, with the cells occupied at that step.
 #' @return An `mc_sim` object: a list with `abundance` (sites x species matrix
 #'   at the last step), `history` (sites x species x recorded steps array, or
 #'   `NULL`), and the `landscape`, `traits`, `alpha`, `dispersal`, `extirpation` and `pool`
@@ -338,7 +342,7 @@ simulate_metacommunity <- function(landscape, traits, alpha, dispersal = 0.01,
                                    dispersal_site = NULL, disturbance_sensitivity = 1,
                                    trophic = NULL, dormancy = NULL,
                                    dispersal_rule = c("passive", "habitat_selection"),
-                                   disperser_survival = 1) {
+                                   disperser_survival = 1, counterfactual = NULL) {
   cite_method("simulate_metacommunity")
   if (!inherits(landscape, "mc_landscape")) {
     stop("`landscape` must be an `mc_landscape` object, such as one from ",
@@ -374,7 +378,8 @@ simulate_metacommunity <- function(landscape, traits, alpha, dispersal = 0.01,
                      disturbance_sensitivity = disturbance_sensitivity,
                      trophic = trophic, dormancy = dormancy_in,
                      dispersal_rule = dispersal_rule,
-                     disperser_survival = disperser_survival)
+                     disperser_survival = disperser_survival,
+                     counterfactual = counterfactual)
   structure(c(out, list(landscape = landscape, env = inp$env, traits = inp$niche,
                         alpha = inp$alpha, dispersal = dispersal,
                         dispersal_time = dispersal_time, kernels = kernels,
@@ -578,7 +583,7 @@ mc_dynamics <- function(r, alpha, dispersal, n_steps = 1000,
                         kernel_step = NULL, kernel_group = NULL, dispersal_site = NULL,
                         disturbance_sensitivity = 1, trophic = NULL, dormancy = NULL,
                         dispersal_rule = c("passive", "habitat_selection"),
-                        disperser_survival = 1) {
+                        disperser_survival = 1, counterfactual = NULL) {
   # the state lives in this frame; the preparation, each step and the end are evaluated in it, so
   # that simulate_evolving_metacommunity() can run the same steps and change species in between
   check_lineages_evolution(evolution, "mc_dynamics", alpha, dispersal)
@@ -591,6 +596,8 @@ mc_dynamics <- function(r, alpha, dispersal, n_steps = 1000,
 #' below is evaluated in that frame, in this order, so that they share its variables
 #' @noRd
 mc_setup <- function(st) {
+  # adaptation = FALSE of `counterfactual` sets it from its step on
+  assign("frozen", FALSE, envir = st)
   mc_setup_arguments(st)
   mc_setup_dispersal(st)
   mc_setup_trophic(st)
@@ -600,6 +607,7 @@ mc_setup <- function(st) {
   mc_setup_abundance(st)
   mc_setup_evolution(st)
   mc_setup_bank_traits(st)
+  mc_setup_counterfactual(st)
   eval(quote({
     # colonisation history of every population (sites x all species): step of the last arrival,
     # number of founders, and immigrants and migrant load since then; no random draws, so seeds
@@ -1205,7 +1213,8 @@ mc_setup_traits <- function(st) {
         g_cells[cells]
       v <- g + (between + 0 * from)[cells]
       out <- from[cells]
-      if (ev$founder && any(g > 0)) {
+      # with adaptation = FALSE of `counterfactual`, no sampling of founders
+      if (ev$founder && !frozen && any(g > 0)) {
         draw <- g > 0
         out[draw] <- out[draw] + stats::rnorm(sum(draw), 0, sqrt(v[draw] / k[cells][draw]))
       }
@@ -1259,6 +1268,7 @@ probabilities_per_species <- function(x, name, k) {
 #' @noRd
 mc_step <- function(st, step) {
   assign("step", step, envir = st)
+  if (!is.null(st$cf) && step == st$cf$step) mc_counterfactual_start(st)
   mc_step_seeds(st)
   mc_step_prune(st)
   if (st$k > 0) {
@@ -1269,6 +1279,7 @@ mc_step <- function(st, step) {
     mc_step_emigrate(st)
     if (any(st$tot > 0)) {
       mc_step_immigrate(st)
+      if (!is.null(st$cf_block)) mc_block_arrivals(st)
       mc_step_gene_flow(st)
       st$n <- st$n - st$em + st$imm
     }
@@ -1293,6 +1304,8 @@ mc_step_seeds <- function(st) {
         matrix(seed_rates(seed_mean, alive, m), m, k)
       } else stats::rpois(m * k, seed_rates(seed_mean, alive, m))
       added <- if (is.null(inside)) seeds else seeds * inside
+      # seeds do not reach the populations that `counterfactual` closes
+      if (!is.null(cf_block)) added <- added * !cf_block[, alive, drop = FALSE]
       if (isTRUE(ev$mv)) {
         mc_seed_traits_mv(environment())
       } else if (!is.null(ev)) {
@@ -1545,7 +1558,7 @@ mc_step_reproduce <- function(st) {
         # that drift per generation approaches that of a Moran model at low mortality
         g0 <- if (isTRUE(ev$dyn)) ga else matrix(ev$g[alive], m, k, byrow = TRUE)
         x <- ifelse(surv > 0 & surv < n, 1 / pmax(surv, 1) - 1 / pmax(n, 1), 0)
-        sd_s <- surv > 0 & x > 0 & g0 > 0
+        sd_s <- surv > 0 & x > 0 & g0 > 0 & !frozen
         if (isTRUE(ev$loci_on)) {
           loci_step_survive(environment())
         } else if (is.finite(ev$nu) && any(sd_s)) {
@@ -1556,7 +1569,7 @@ mc_step_reproduce <- function(st) {
         }
         # being eaten selects the adults too: the trophic response of the survivors (with
         # `loci`, in loci_step_survive())
-        if (!is.null(troph_fed) && !isTRUE(ev$loci_on)) {
+        if (!is.null(troph_fed) && !isTRUE(ev$loci_on) && !frozen) {
           z_surv <- trophic_selection(z_surv, g0, troph_fed$gradient, troph)
         }
       }
@@ -1606,18 +1619,22 @@ mc_step_select <- function(st) {
       g <- if (isTRUE(ev$dyn)) ga else matrix(ev$g[alive], m, k, byrow = TRUE)
       width <- selection_width(ev, alive, g)
       live <- n > 0
-      shift <- (g / width) * (e_now - pa) / ev$per
-      if (!is.null(troph_fed)) shift <- trophic_selection(shift, g, troph_fed$gradient, troph)
+      # with adaptation = FALSE of `counterfactual`: no selection, drift nor change of the
+      # genetic variance
+      shift <- if (frozen) matrix(0, m, k) else (g / width) * (e_now - pa) / ev$per
+      if (!is.null(troph_fed) && !frozen) {
+        shift <- trophic_selection(shift, g, troph_fed$gradient, troph)
+      }
       za[live] <- za[live] + shift[live]
       if (isTRUE(ev$two_class)) mc_classes_select(environment())
-      drift <- live & g > 0
+      drift <- live & g > 0 & !frozen
       # with a lottery, drift and the dynamics of the variance act on the recruits
       if (!lottery && is.finite(ev$nu) && any(drift)) {
         za[drift] <- za[drift] +
           stats::rnorm(sum(drift), 0, sqrt(g[drift] / (ev$per * ev$nu * n[drift])))
       }
       za[!live] <- NA_real_
-      if (isTRUE(ev$dyn) && !lottery) {
+      if (isTRUE(ev$dyn) && !lottery && !frozen) {
         # mutation-drift dynamics of the genetic variance (Lynch & Hill 1986): a loss of
         # 1 / (2 Ne) and a gain of Vm per generation, equilibrium 2 Ne Vm; with
         # `variance_selection`, also the loss to stabilising selection
@@ -1771,6 +1788,7 @@ mc_step_gene_flow <- function(st) {
     }), st)
   } else if (!is.null(st$ev)) {
     mc_flow_sources(st)
+    if (!is.null(st$cf_neutral)) mc_flow_neutral(st)
     if (isTRUE(st$ev$loci_on)) loci_step_flow(st) else mc_flow_merge(st)
   }
   invisible(st)
@@ -1846,8 +1864,10 @@ mc_flow_merge <- function(st) {
       if (isTRUE(ev$dyn)) {
         # founders carry the variance of their sources, less 1 / (2k) for k founders
         za[founded] <- found(zi, imm_m, founded, alive, g_cells = vi + between)
-        ga[founded] <- (vi * pmax(1 - 1 / (2 * imm_m), 0))[founded]
-        if (isTRUE(ev$sexual)) da[founded] <- (vi_d * pmax(1 - 1 / (2 * imm_m), 0))[founded]
+        # with adaptation = FALSE of `counterfactual`, founders keep the variance of their sources
+        keep <- if (frozen) 1 else pmax(1 - 1 / (2 * imm_m), 0)
+        ga[founded] <- (vi * keep)[founded]
+        if (isTRUE(ev$sexual)) da[founded] <- (vi_d * keep)[founded]
       } else {
         za[founded] <- found(zi, imm_m, founded, alive, between)
       }
@@ -1923,7 +1943,7 @@ mc_recruit_traits <- function(st) {
     g <- if (isTRUE(ev$dyn)) ga else matrix(ev$g[alive], m, k, byrow = TRUE)
     g[is.na(g)] <- 0
     v_rec <- g + extra_v
-    drift <- rec > 0 & v_rec > 0 & !no_drift
+    drift <- rec > 0 & v_rec > 0 & !no_drift & !frozen
     if (is.finite(ev$nu) && any(drift)) {
       # recruits are a sample of the offspring (and founders of their sources)
       za[drift] <- za[drift] +
@@ -1943,7 +1963,7 @@ mc_recruit_traits <- function(st) {
       }
       # mutation, drift and selection on the variance, in proportion to the recruits
       width <- selection_width(ev, alive, ga)
-      mc_variance_step(environment(), has, n_new, width, rec / pmax(n_new, 1))
+      if (!frozen) mc_variance_step(environment(), has, n_new, width, rec / pmax(n_new, 1))
     }
     za[!has] <- NA_real_
     pa <- za + sweep(matrix(e_now - ev$ref, m, k), 2, ev$b[alive], "*")
@@ -2178,6 +2198,11 @@ mc_finish <- function(st) {
     out <- list(abundance = abundance, history = history, pool = pool, arrival = arrival,
                 propagule = propagule, immigrants = immigrants, migrant_load = load,
                 n_steps = n_steps)
+    if (!is.null(cf)) {
+      dimnames(cf_occupied) <- labels
+      out$counterfactual <- structure(c(unclass(cf), list(occupied = cf_occupied)),
+                                      class = "mc_counterfactual")
+    }
     if (!is.null(bank)) {
       out$bank <- matrix(0, m, k_all, dimnames = labels)
       out$bank[, alive] <- bank

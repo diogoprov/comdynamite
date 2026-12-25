@@ -34,7 +34,8 @@ mc_dynamics(
   trophic = NULL,
   dormancy = NULL,
   dispersal_rule = c("passive", "habitat_selection"),
-  disperser_survival = 1
+  disperser_survival = 1,
+  counterfactual = NULL
 )
 }
 \arguments{
@@ -217,6 +218,11 @@ one value or one per species. With habitat selection, the emigrants that return 
 site pay it too, as the cost of testing another site. In runs with random draws, the
 immigrants that survive are a binomial draw; with 1 (the default) nothing is drawn and
 results are as before.}
+
+\item{counterfactual}{Optional settings from \code{\link[=counterfactual_control]{counterfactual_control()}}, which switch off
+local adaptation, immigration, gene flow or colonisation from one step on, for
+\code{\link[=rescue_partition]{rescue_partition()}}. \code{NULL} (the default) changes nothing. The output then holds them as
+\code{counterfactual}, with the cells occupied at that step.}
 }
 \value{
 List with \code{abundance}, \code{history}, the colonisation history (\code{arrival},
@@ -239,6 +245,8 @@ Other simulate metacommunities:
 \code{\link[=as_metacommunity]{as_metacommunity()}},
 \code{\link[=coexistence_mechanisms]{coexistence_mechanisms()}},
 \code{\link[=colonisation_history]{colonisation_history()}},
+\code{\link[=counterfactual_control]{counterfactual_control()}},
+\code{\link[=critical_rate]{critical_rate()}},
 \code{\link[=dispersal_lineages]{dispersal_lineages()}},
 \code{\link[=dormancy_control]{dormancy_control()}},
 \code{\link[=evolution_control]{evolution_control()}},

@@ -39,6 +39,7 @@ suppressWarnings(equilibrium_check(sim))
 \seealso{
 Other simulation studies:
 \code{\link[=as.data.frame.mc_sim]{as.data.frame.mc_sim()}},
+\code{\link[=rescue_partition]{rescue_partition()}},
 \code{\link[=run_scenarios]{run_scenarios()}},
 \code{\link[=summary_stats]{summary_stats()}}
 }

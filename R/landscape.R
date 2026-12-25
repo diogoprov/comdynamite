@@ -390,10 +390,19 @@ torus_images <- function(maps, sides) {
 #' its stationary distribution. This is a simple generator of temporal
 #' autocorrelation, not the one used by Thompson et al. (2020).
 #'
+#' With `trend`, the environment also changes steadily from step `start` on: at step
+#' \eqn{t \ge}{t >=} `start` it is shifted by `trend` \eqn{\times (t - start + 1)}{x (t - start
+#' + 1)}, so that `start` is the first step that differs. The deviations are drawn as without a
+#' trend, so the same seed gives the same deviations. [critical_rate()] gives the fastest
+#' trend that each species can follow by evolution.
+#'
 #' @param env Environment of each site, e.g. the `env` of an `mc_landscape`.
 #' @param n_steps Number of time steps: one whole number, 1 or more.
 #' @param rho Lag-one autocorrelation of the deviations: one number in \[0, 1).
 #' @param sd Stationary standard deviation of the deviations: one number, 0 or more.
+#' @param trend Change of the environment per step from `start` on: one finite number, or one
+#'   per site.
+#' @param start First step of the trend: one whole number, 1 or more.
 #' @return Matrix with one row per site and one column per time step, for the
 #'   `env_time` argument of [simulate_metacommunity()].
 #' @family landscapes
@@ -401,18 +410,29 @@ torus_images <- function(maps, sides) {
 #' set.seed(1)
 #' e <- env_over_time(c(20, 50, 80), n_steps = 100, rho = 0.95, sd = 5)
 #' matplot(t(e), type = "l", lty = 1, xlab = "step", ylab = "environment")
+#' # warming of 0.2 per step from step 50 on
+#' e2 <- env_over_time(c(20, 50, 80), n_steps = 100, sd = 2, trend = 0.2, start = 50)
+#' matplot(t(e2), type = "l", lty = 1, xlab = "step", ylab = "environment")
 #' @export
-env_over_time <- function(env, n_steps, rho = 0.9, sd = 5) {
+env_over_time <- function(env, n_steps, rho = 0.9, sd = 5, trend = 0, start = 1) {
   check_env_vector(env)
   check_count(n_steps, "n_steps")
   check_number(rho, "rho", 0, 1, open = c(FALSE, TRUE))
   check_number(sd, "sd", lower = 0)
   m <- length(env)
+  if (!is.numeric(trend) || !length(trend) %in% c(1, m) || !all(is.finite(trend))) {
+    stop("`trend` must be one finite number or one per site (", m, ")", call. = FALSE)
+  }
+  check_count(start, "start")
   dev <- matrix(0, m, n_steps)
   dev[, 1] <- stats::rnorm(m, 0, sd)
   innov <- sd * sqrt(1 - rho^2)
   for (t in seq_len(n_steps)[-1]) dev[, t] <- rho * dev[, t - 1] + stats::rnorm(m, 0, innov)
-  env + dev
+  out <- env + dev
+  if (any(trend != 0)) {
+    out <- out + outer(rep_len(trend, m), pmax(seq_len(n_steps) - start + 1, 0))
+  }
+  out
 }
 
 #' Environment autocorrelated in space and time
