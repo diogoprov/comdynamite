@@ -87,7 +87,7 @@ ocupação em t₀ para separar os fluxos de imigração sem ambiguidade.
 | **A**, adaptação local | Mudança genética dentro das populações: seleção, deriva e mutação | Médias genéticas congeladas a partir de t₀, **mantendo G na variância fenotípica** (ver 3.1) |
 | **D**, resgate demográfico | Chegada de coespecíficos a sítios onde a espécie estava em t₀, inclusive recolonização depois de extinção local (o efeito resgate de Brown & Kodric-Brown 1977) | Esses imigrantes não chegam |
 | **F**, resgate genético | O conteúdo genético dos imigrantes de D | Os imigrantes chegam com a média genética da população que os recebe, ou com a média dela em t₀ se ela tiver sumido: imigração "geneticamente neutra" |
-| **T**, troca de espécies | Chegada de espécies a sítios onde não estavam em t₀ | Essas chegadas não acontecem |
+| **T**, colonização de sítios novos | Chegada de uma espécie a sítios onde ela não estava em t₀. Para a própria espécie é o deslocamento da distribuição (a borda de avanço); para a comunidade do sítio é a troca de espécies | Essas chegadas não acontecem |
 
 F só existe se D estiver ligado. É a mesma lógica do fatorial de Hufbauer et al. (2015),
 agora dentro do simulador e para todas as espécies ao mesmo tempo.
@@ -134,10 +134,22 @@ O mesmo cálculo serve para três desfechos, medidos h passos depois de t₀:
 3. **Comunidade local**: riqueza média por sítio relativa a t₀. Pode ser trocada por um número
    de Hill ou pela abundância total.
 
-A troca de espécies não salva uma espécie, só uma propriedade da comunidade. Por isso φ_T deve
-ser negativo nos níveis 1 e 2, porque recém-chegados competem com residentes, e positivo no
-nível 3. A distância entre os níveis é uma medida de **compensação**: quanto da riqueza
-mantida vem de espécies diferentes das originais.
+O mesmo jogador T tem leituras diferentes em cada nível:
+
+- **Nível 1 (população)**: colonizar sítios novos não conta, porque o desfecho só olha as
+  populações que já existiam em t₀. O que sobra é a competição dos recém-chegados com os
+  residentes, e por isso φ_T deve ser negativo.
+- **Nível 2 (espécie)**: T inclui a própria espécie acompanhando o clima, o deslocamento da
+  distribuição pela borda de avanço. φ_T pode ser positivo. Ele mede o resgate por
+  acompanhamento do clima, separado do resgate por adaptação no lugar.
+- **Nível 3 (comunidade)**: T é a troca de espécies, e φ_T deve ser positivo.
+
+A distância entre os níveis 1 e 3 é uma medida de **compensação**: quanto da riqueza mantida
+vem de espécies diferentes das originais.
+
+*Correção de 2026-12-25:* a primeira versão deste plano dizia que φ_T seria negativo também no
+nível 2 e que uma espécie só daria φ_T = 0. As duas coisas estavam erradas, porque T inclui o
+deslocamento da distribuição da própria espécie.
 
 ### 2.4 Leituras esperadas dos sinais
 
@@ -189,9 +201,71 @@ idênticas até t₀. Depois de t₀ elas se separam, porque cada mecanismo gast
 de um jeito diferente. O primeiro teste é que, com todos os interruptores ligados, a corrida
 seja idêntica à corrida sem `counterfactual_control()`.
 
+## 4. Dados empíricos e parametrização
+
+Sugestão do mantenedor: os grupos de José Alexandre F. Diniz-Filho (UFG) e Fernanda P. Werneck
+(INPA) têm trabalhos sobre resgate evolutivo que podem dar dados e parâmetros. Li o que deu
+para ler em 2026-12-25. Os trechos vêm do texto completo, exceto onde indicado.
+
+### 4.1 O que cada grupo mede, nos termos da partição
+
+Os dois grupos medem coisas diferentes com o mesmo nome, "resgate evolutivo". A partição deixa
+isso explícito.
+
+- **Diniz-Filho e colaboradores: medem só A.**
+  - Diniz-Filho et al. (2019) e Souza et al. (2023) comparam, população a população, a taxa
+    de mudança do clima (em haldanes) com a taxa evolutiva máxima sustentável (MSER, de Bürger
+    & Lynch), incluindo plasticidade.
+  - Em Souza et al. (2023), as populações "will track local environmental changes
+    independently", sem fluxo gênico nem imigração. A dispersão entra só na borda de avanço,
+    como colonização de células vizinhas adequadas.
+  - Nos termos deste plano: o resgate deles é A, e a borda de avanço é T no nível 2. Nem D nem
+    F entram.
+  - Diniz-Filho & Bini (2019) dizem que a dispersão a partir de populações vizinhas, num
+    sistema de metapopulações, pode repor a variância genética, e que a fragmentação reduz o
+    potencial de resgate porque "reduce[s] dispersal rates and create[s] strong population
+    structure".
+  - Na conclusão, eles dizem que a interação com outras ameaças "complicates achieving a final
+    idea on the impacts at higher hierarchical or aggregated levels (e.g., biodiversity and
+    ecosystem functions)". É o nível 3 da partição.
+- **Azevedo, Faurby, Colli, Antonelli & Werneck (2024): medem D + F.**
+  - Em *Kentropyx calcarata*, o "potencial de resgate evolutivo" é a área em que a
+    distribuição prevista de um genótipo adaptado ao clima, em 2100, se sobrepõe à área que o
+    outro genótipo perdeu.
+  - O resgate acontece porque genótipos pré-adaptados chegam por dispersão através da floresta
+    (simulada com o MigClim; o desmatamento é barreira). Isso é resgate por imigração e fluxo
+    gênico, não adaptação no lugar.
+  - Os próprios autores notam que "the latter case is often also called genetic rescue".
+  - Resultado: com desmatamento moderado, a área com potencial de resgate é 76% a 191,6% maior
+    que com desmatamento extremo, em 2070 e 2100.
+
+**Consequência para a pergunta 27.** Pela partição, o desmatamento deveria reduzir φ_D + φ_F e
+deixar A como único resgate possível nas manchas isoladas. Essa previsão sai diretamente da
+comparação entre os dois grupos, e o simulador pode testá-la. É também um argumento para o
+artigo: as duas linhas de trabalho chamam de "resgate evolutivo" componentes diferentes da
+persistência.
+
+### 4.2 O que dá para usar
+
+| Fonte | O que oferece | Uso no plano | Situação |
+|---|---|---|---|
+| Souza et al. (2023), 7.193 espécies de anfíbios, grade de 1° | Faixas de parâmetros: h² de 0,2 a 0,4; λ de 1,1 a 1,25; ω² = 50σ²; σ² da variação de Bio8 na distribuição, corrigida por 1 − F_ST; tempo de geração do AmphiBio | Priors de `genetic_var`, crescimento máximo e largura de nicho para anfíbios; distribuições reais para montar um conjunto regional de espécies | Texto lido. O artigo indica o repositório github.com/Kelly-Souza/Evolutionary-rescue, que não conferi. A fórmula da MSERp não saiu na extração do texto, e a Tabela 1 dá T de 1,5 a 6 anos, em conflito com 0,25 a 12 no texto |
+| Diniz-Filho & Bini (2019) | Exemplos com w de 100 a 120, h² de 0,3 a 0,4 e variância fenotípica de 2 a 2,5 | Casos de verdade conhecida da fase 0, de uma espécie e sem espaço | Lido em trechos (Consensus) |
+| Azevedo et al. (2024), *K. calcarata*, 112 indivíduos | Tabela de SNPs e coordenadas no Dryad (doi:10.5061/dryad.wm37pvmtx, conferido); leituras brutas no SRA (PRJNA1111372); scripts em github.com/josue-azevedo/adaptation_genomics (não conferido); cobertura florestal a 1 km² para 2010, 2050 e 2100, cenários AB1 e A2 (Li et al. 2017, não conferido) | Estudo de caso com paisagem real: sítios com `landscape_points()`, conectividade cortada pelo desmatamento, dois genótipos como médias genéticas iniciais. Rodar a partição e comparar φ_D + φ_F com o mapa de "potencial de resgate" deles | Lido em trechos (Consensus) |
+| Yves et al. (2025), lagarto amazônico; Pirani et al. (2026), *Dendropsophus elegans*, 29 indivíduos de 25 localidades e 3.447 SNPs | Sinais genômicos de adaptação local e *genomic offset* | Variação de partida entre populações, se os dados estiverem depositados | Só resumos lidos; o Consensus não tinha cópia aberta. Disponibilidade dos dados não conferida |
+| Ribeiro, Freitas, Diniz-Filho & Campos (2026) | Deterioração em degraus vs gradual no resgate | Pode informar o fator "ritmo da mudança" da fase 2 | **Não lido**: o texto não estava acessível |
+
+### 4.3 O que continua faltando
+
+Nenhuma dessas fontes tem séries temporais de **comunidades** com dados genéticos ou de traits
+ao longo do tempo. É disso que a fase 3 precisaria para testar os estimadores observáveis em
+dados reais. Por enquanto, a fase 3 fica só com dados simulados. Os dados destes grupos servem
+para parametrizar o simulador e para o estudo de caso de uma espécie, não para validar a
+partição de comunidades.
+
 ---
 
-## 4. Etapas
+## 5. Etapas
 
 Os critérios de decisão são fixados antes de rodar, como nos estudos de `data-raw/abc_cv.R`.
 
@@ -201,7 +275,9 @@ Escrever a definição formal (seção 2) como vinheta curta e verificar à mão
 
 - com dispersão nula, φ_D = φ_F = φ_T = 0;
 - com G = 0 em todas as espécies, φ_A = 0;
-- com uma espécie só, φ_T = 0;
+- com todos os sítios ocupados por todas as espécies em t₀ (ou com um sítio só), φ_T = 0;
+- com uma espécie só, φ_T no nível 2 é o resgate por deslocamento da distribuição, e no nível 1
+  é zero, porque não há competidores chegando;
 - se o ambiente pré-mudança e a mudança forem iguais em todos os sítios, os imigrantes não
   carregam genes diferentes e φ_F ≈ 0;
 - num caso fonte-sumidouro com dois sítios e uma espécie, sem adaptação, a persistência no
@@ -264,7 +340,7 @@ As revistas mais frequentes no tema 11 foram Proc. R. Soc. B, PNAS e Oikos.
 
 ---
 
-## 5. Hipóteses
+## 6. Hipóteses
 
 São expectativas tiradas da literatura citada, a serem testadas, não resultados.
 
@@ -276,12 +352,17 @@ São expectativas tiradas da literatura citada, a serem testadas, não resultado
 - **H3.** No nível da comunidade, φ_T cresce com a riqueza e a conectividade, e φ_A pode ser
   negativo por monopolização (Thompson & Fronhofer 2019). No nível da população, φ_T é
   negativo.
+- **H4.** A perda de habitat que corta a conectividade reduz φ_D + φ_F mais do que φ_A, e o
+  resgate que sobra nas manchas isoladas é adaptação no lugar. Vem da comparação entre
+  Azevedo et al. (2024), que medem resgate por dispersão de genótipos e acham que o
+  desmatamento o limita, e Diniz-Filho & Bini (2019), que esperam menos resgate com
+  fragmentação por perda de variância.
 - **Pergunta aberta, sem hipótese.** Não achei base na literatura lida para prever se a rede
   de rio difere da grade com a mesma conectividade média.
 
 ---
 
-## 6. Riscos
+## 7. Riscos
 
 - **A partição depende das definições.** Ela muda com a linha de base, v(∅), e com o que
   "desligar" quer dizer: congelar ou zerar G; imigrante bloqueado que morre ou que fica em
@@ -298,9 +379,12 @@ São expectativas tiradas da literatura citada, a serem testadas, não resultado
 
 ## Referências
 
-DOIs conferidos com `resolve_references` do OpenAlex em 2026-12-24, todos com correspondência
+DOIs conferidos com `resolve_references` do OpenAlex em 2026-12-24 e, os da seção 4, em 2026-12-25, todos com correspondência
 exata.
 
+- Azevedo, J. A. R., Faurby, S., Colli, G. R., Antonelli, A. & Werneck, F. P. 2024.
+  Deforestation limits evolutionary rescue under climate change in Amazonian lizards. Divers.
+  Distrib. doi:10.1111/ddi.13860 (dados: doi:10.5061/dryad.wm37pvmtx; texto lido em trechos)
 - Brown, J. H. & Kodric-Brown, A. 1977. Turnover rates in insular biogeography: effect of
   immigration on extinction. Ecology. doi:10.2307/1935620
 - Chevan, A. & Sutherland, M. 1991. Hierarchical partitioning. Am. Stat.
@@ -310,6 +394,11 @@ exata.
   doi:10.1016/j.tree.2026.08.010 (só o resumo foi lido)
 - Collins, S. & Gardner, A. 2009. Integrating physiological, ecological and evolutionary
   change: a Price equation approach. Ecol. Lett. doi:10.1111/j.1461-0248.2009.01340.x
+- Diniz-Filho, J. A. F. et al. 2019. A macroecological approach to evolutionary rescue and
+  adaptation to climate change. Ecography. doi:10.1111/ecog.04264 (só o resumo foi lido)
+- Diniz-Filho, J. A. F. & Bini, L. M. 2019. Will life find a way out? Evolutionary rescue and
+  Darwinian adaptation to climate change. Perspect. Ecol. Conserv.
+  doi:10.1016/j.pecon.2019.06.001 (texto lido em trechos)
 - Durkee, L. F., Olazcuaga, L., Melbourne, B. A. & Hufbauer, R. A. 2024. Immigration delays
   but does not prevent adaptation following environmental change: experimental evidence.
   J. Evol. Biol. doi:10.1093/jeb/voae031 (texto lido no preprint, doi:10.1101/2023.08.31.555763)
@@ -329,8 +418,16 @@ exata.
   environment. PNAS. doi:10.1073/pnas.1504732112
 - Pantel, J. H. & Hermann, R. J. 2026. Detection of eco-evolutionary dynamics in communities
   using joint species distribution models. Ecol. Lett. doi:10.1111/ele.70270
+- Pirani, R. M. et al. 2026. Integrating genomic tools to predict climate adaptation and
+  vulnerability across a latitudinal gradient in a Brazilian Atlantic Forest treefrog.
+  Heredity. doi:10.1038/s41437-026-00912-y (só o resumo foi lido)
+- Ribeiro, R. A. S., Freitas, O., Diniz-Filho, J. A. F. & Campos, P. R. A. 2026. Stepwise versus
+  gradual deterioration: consequences for evolutionary rescue. Ecol. Model.
+  doi:10.1016/j.ecolmodel.2026.111681 (não lido)
 - Shapley, L. S. 1953. A value for n-person games. Em: Contributions to the Theory of Games II.
   Princeton University Press. doi:10.1515/9781400881970-018 (DOI da reedição digital)
+- Souza, K. S. et al. 2023. Evolutionary rescue and geographic range shifts under climate change
+  for global amphibians. Front. Ecol. Evol. doi:10.3389/fevo.2023.1038018
 - Thompson, P. L. & Fronhofer, E. A. 2019. The conflict between adaptation and dispersal for
   maintaining biodiversity in changing environments. PNAS. doi:10.1073/pnas.1911796116
 - Uecker, H. et al. 2026. Modeling evolutionary rescue. EcoEvoRxiv (preprint).
@@ -341,3 +438,6 @@ exata.
 - van Eldijk, T. J. B., Bisschop, K. & Etienne, R. S. 2020. Uniting community ecology and
   evolutionary rescue theory: community-wide rescue leads to a rapid loss of rare species.
   Front. Ecol. Evol. doi:10.3389/fevo.2020.552268
+- Yves, A., Azevedo, J. A. R., Pirani, R. M. & Werneck, F. P. 2025. Local adaptation has a role
+  in reducing vulnerability to climate change in a widespread Amazonian forest lizard.
+  Heredity. doi:10.1038/s41437-025-00765-x (só o resumo foi lido)
