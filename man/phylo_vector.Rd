@@ -75,8 +75,8 @@ of the two are dropped with a warning. Species without individuals have no weigh
 are left out.
 }
 \note{
-Translated from the MATLAB functions \code{TraitEnvCor}, \code{ModelSelectionStochastic} and
-\code{PCoAWeigthed} in the supplement of Peres-Neto et al. (2012), with credit to its authors.
+Written from Appendices A and B of Peres-Neto et al. (2012). Up to version 0.19.0 this
+was a translation of the MATLAB functions of their supplement.
 }
 \section{Article and original code}{
 

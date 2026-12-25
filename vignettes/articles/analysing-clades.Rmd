@@ -251,8 +251,8 @@ The test of each trait against each predictor is a different question, for which
 ## Validation
 
 The three functions of this article, `phylo_vector()`, `trait_partition()`, and
-`node_test()`, are translations of the MATLAB code of Leibold et al. (2010) and Peres-Neto et
-al. (2012), and were checked against it. Run in Octave,
+`node_test()`, implement the methods of Leibold et al. (2010) and Peres-Neto et al. (2012), and
+were checked against the MATLAB code of those articles. Run in Octave,
 the original code and the package agreed to within 1e-13. In simulations that follow those of
 Peres-Neto et al. (2012), the global test of `phylo_vector()` rejected a true null hypothesis
 at rates of 0.040 to 0.051 with the larger p-value, and its power was 0.877 to 0.941, against

@@ -156,9 +156,9 @@ Sites are matched by name when \code{comm}, \code{env} and \code{biogeography} a
 otherwise by position.
 }
 \note{
-Translated from the MATLAB function \code{MetacommunityPhylogenetics} in the supplement of
-Leibold et al. (2010), with credit to its authors and with the differences listed in
-Details.
+The method is that of Leibold et al. (2010). The code was written from the description
+on this page. Up to version 0.19.0 it was a translation of the MATLAB function
+\code{MetacommunityPhylogenetics} of those authors, which Details compares with this one.
 }
 \examples{
 # daphniids of Leibold et al. (2010)

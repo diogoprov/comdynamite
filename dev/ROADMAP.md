@@ -2886,8 +2886,8 @@ as fases, em `dev/plano-especiacao.md`.
       neutralidade regional contra taxas por ramo) e artigo.
 - [x] Interface: função nova (decidido em 2026-11-08), com `as_metacommunity()` para os
       métodos atuais; nome provisório `simulate_diversification()`.
-- [ ] Decidir o nome final. Modos e número de versão já saíram (0.8.0, quatro modos).
-      Recomendado em 2026-11-17: manter `simulate_evolving_metacommunity()`.
+- [x] Nome final: fica `simulate_evolving_metacommunity()` (decidido em 2026-12-25). Modos e
+      número de versão já saíram (0.8.0, quatro modos).
 - [x] Avaliar as oito sugestões do ECY25-0086 para a Fase 1 (deriva explícita, G
       multivariada, plasticidade separada da genética, fundador mecanístico, ótimo variável no
       tempo, passos por geração, amostragem alocrônica e testes analíticos). Conferido em
@@ -3005,6 +3005,7 @@ Submissão e tag `v1.0.0`. Estimativa: (b) a (e) e (g) são cerca de uma semana 
 depende de quantas funções saem do rótulo (cada uma é uma rodada de critérios, como a da
 `dormancy_control()`); (f) é um artigo longo.
 Em 2026-12-20, (c), (d) e (e) feitos, salvo `rhub` e `win-builder` (2zzu).
+Em 2026-12-25, o nome de (b) ficou decidido: `simulate_evolving_metacommunity()` não muda.
 
 ## Pendências e decisões
 
@@ -3031,6 +3032,14 @@ Em 2026-12-20, (c), (d) e (e) feitos, salvo `rhub` e `win-builder` (2zzu).
   2026-11-21; aguardando resposta. Se recusarem ou não
   responderem, reescrever `node_test()`, `node_contrasts()`, `phylo_vector()` e
   `trait_partition()` a partir dos artigos e apêndices, com o Octave só para conferir.
+  **Feito em 2026-12-25:** as quatro funções foram reescritas sem consultar o corpo das
+  traduções: uma leitura separada produziu a especificação (entradas, saídas, fórmulas, ordem dos
+  sorteios) e o código novo saiu dela, da ajuda e dos Apêndices A e B de 2012. O código antigo só
+  serviu para comparar resultados: 261 comparações, 259 iguais (tolerância 1e-10) e 2 em que um
+  valor de p muda em um sorteio por empate. Falta conferir `node_contrasts()` e `node_test()`
+  contra o PDF de Leibold et al. (2010), que não estava disponível. O arquivo do suplemento de 2012
+  aparece no figshare como CC0 (10.6084/m9.figshare.3554034.v1), mas a página do suplemento diz
+  "Copyright Authors"; para o de 2010 não se achou licença.
   `food_web_dynamics()` foi escrito a partir das equações; o MATLAB de McPeek só foi rodado.
 - **Protocolo estático.** O texto de Peres-Neto et al. (2012) dá `h` entre 0,5 e 1 e usa
   **L** como abundância, sem Poisson nos trechos lidos (a etapa 1 não veio). O pcps-sim
