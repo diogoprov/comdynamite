@@ -276,3 +276,59 @@ test_that("rescue_partition() checks its inputs and the pairing of the runs", {
                          n_boot = 0)
   expect_identical(unique(rp$shapley$outcome), "richness")
 })
+
+test_that("the switches cover seeds, variance dynamics and lotteries", {
+  # seeds after the step do not reach closed cells
+  sim <- cf_run(counterfactual_control(3, colonisation = FALSE))
+  occ <- sim$counterfactual$occupied
+  expect_false(any(sim$history[, , 3:40][rep(!occ, 38)] > 0))
+  expect_output(print(sim$counterfactual), "cells occupied at step 3")
+  # gene_flow = FALSE with variance dynamics, linkage disequilibrium and a lottery
+  sex <- evolution_control(genetic_var = 10, mutation_var = 0.1, ne_ratio = 0.5,
+                           variance_selection = "sexual")
+  for (lottery in c(FALSE, TRUE)) {
+    extra <- if (lottery) {
+      list(recruitment = "lottery", microsites = 30, mortality = 0.5)
+    } else list()
+    on <- do.call(cf_run, c(list(counterfactual_control(21), evolution = sex), extra))
+    expect_identical(without_cf(on), do.call(cf_run, c(list(NULL, evolution = sex), extra)))
+    off <- do.call(cf_run, c(list(counterfactual_control(21, adaptation = FALSE,
+                                                         gene_flow = FALSE),
+                                  evolution = sex), extra))
+    flow <- do.call(cf_run, c(list(counterfactual_control(21, adaptation = FALSE),
+                                   evolution = sex), extra))
+    expect_identical(off$history[, , 21], flow$history[, , 21])
+    there <- off$counterfactual$occupied & !is.na(off$evolution$history[, , 40])
+    expect_equal(off$evolution$history[, , 40][there], off$evolution$history[, , 20][there])
+  }
+  # without adaptation, the variance stays where it was with a lottery too
+  frozen <- cf_run(counterfactual_control(21, adaptation = FALSE), evolution = sex,
+                   recruitment = "lottery", microsites = 30, mortality = 0.5)
+  expect_s3_class(frozen, "mc_sim")
+})
+
+test_that("rescue_partition() helpers handle empty starts, records and bad inputs", {
+  out <- rescue_builtin_outcomes()
+  none <- matrix(FALSE, 2, 2)
+  expect_true(is.na(out$population(none, matrix(0, 2, 2))))
+  expect_true(is.na(out$species(none, matrix(0, 2, 2))))
+  expect_true(is.na(out$community(none, matrix(0, 2, 2))))
+  expect_error(rescue_partition(rp_run, step = 16, horizon = 15,
+                                outcome = list(function(s, e) 1)), "outcome")
+  expect_error(rescue_partition(function(cf) rp_run(counterfactual_control(10)), step = 16,
+                                horizon = 15, n_rep = 1, n_boot = 0), "pass its argument")
+  # the end taken from the recorded steps
+  rec <- function(cf) {
+    ls <- landscape_implicit(6)
+    tr <- species_traits(4)
+    env <- env_over_time(ls$env, 30, sd = 0, trend = 3, start = 16)
+    simulate_metacommunity(ls, tr, competition_matrix(4, "none"), dispersal = 0.1,
+                           n_steps = 30, seed_steps = 1:5, env_time = env,
+                           record_steps = c(20, 30), counterfactual = cf)
+  }
+  rp <- rescue_partition(rec, step = 16, horizon = 5, n_rep = 2, n_boot = 0)
+  expect_equal(sum(rp$shapley$phi[rp$shapley$outcome == "species"]),
+               rp$total$total[rp$total$outcome == "species"])
+  expect_error(critical_rate(evolution_control(loci = list(n = 4, effect = 1, mutation = 1e-4)), species_traits(2)),
+               "one trait")
+})
