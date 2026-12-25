@@ -87,6 +87,9 @@ test_that("missing inputs and degenerate data give NA, with the same names", {
   empty <- summary_stats(same * 0, internal = TRUE, n_null = 2)
   expect_length(empty[startsWith(names(empty), "int_")], 12)
   expect_error(summary_stats(comm, internal = NA), "`internal` must be TRUE or FALSE")
+  # a single site has no isolation
+  expect_identical(site_isolation(cbind(x = 1, y = 2)), NA_real_)
+  expect_equal(unname(site_isolation(cbind(x = c(0, 3, 0), y = c(0, 0, 4)))), c(3.5, 4, 4.5))
 })
 
 test_that("simulations and mc_data take env and coords from their parts", {
