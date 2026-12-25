@@ -7,6 +7,11 @@ que a enunciam como lacuna, sempre que possível com trecho do texto completo. O
 métricas de publicação do OpenAlex. As consultas, na íntegra, estão em
 [`perguntas-em-aberto-consultas.md`](perguntas-em-aberto-consultas.md).
 
+Atualizada em 2026-12-25 com o que foi implementado para a pergunta 27 (#331, #332, #334, #335 e
+#337). A seção [Checklist do ecólogo virtual](#checklist-do-ecólogo-virtual), no fim, junta o
+estado de cada frente numa lista de trabalho: o que já existe no pacote, o que falta nele e o que
+falta fazer com ele.
+
 O fio comum vem de Ovaskainen, Rybicki & Abrego (2019): processos diferentes podem gerar o
 mesmo padrão, então dados observacionais sozinhos não dão inferência causal indiscutível.
 Simular com a verdade conhecida, observar como um ecólogo observaria e inferir de volta é
@@ -603,6 +608,22 @@ metacomunidades experimentais. Por simulação com várias espécies:
     - Ponte com a pergunta 7: Pantel & Hermann (2026) mostram que a importância estatística da
       evolução cai quando a dispersão e a herdabilidade sobem. Um resgate real pode, então,
       ficar invisível nos dados de levantamento.
+    - **Estado em 2026-12-25.** A maquinaria do plano
+      ([`plano-pergunta-27.md`](plano-pergunta-27.md)) está no pacote:
+      - `counterfactual_control()`, para o argumento `counterfactual`, desliga a partir de um
+        passo a adaptação local, a imigração nas células ocupadas, os genes dos imigrantes e a
+        colonização de células vazias (#331);
+      - `rescue_partition()` faz a partição contrafactual em φ e `critical_rate()` dá a taxa
+        crítica de mudança, com `size` (#331);
+      - `function_change()` (Fox & Kerr 2012) e as tabelas `reaction_norm` e `prn` de
+        `trait_change()` (Govaert et al. 2016) são os estimadores observáveis da fase 3
+        (#332, #334);
+      - `initial_mean` de `evolution_control()` permite partir de um mapa de genótipos, para o
+        estudo de caso empírico (#335);
+      - `habitat_time` faz a perda e a restauração de habitat durante a corrida, para a H4
+        (#337).
+      O que falta é rodar: o piloto de custo, o fatorial da fase 2 e a recuperação da fase 3.
+      O escore da tabela abaixo não foi recalculado: ele é de antes dessas implementações.
 
 ---
 
@@ -784,9 +805,78 @@ Conferidas no código em 2026-12-24.
   `R/storage_effect.R:237`). Isso só importa se o pacote A quiser decompor os mecanismos na
   pergunta 13.
 - `trophic_control(trait_attack = ...)` continua experimental (pergunta 25).
+- Resolvidas em 2026-12-25, para a pergunta 27: a partição contrafactual do resgate
+  (`counterfactual_control()`, `rescue_partition()`, `critical_rate()`, #331), os estimadores
+  observáveis (`function_change()` e `trait_change()` com `reaction_norm` e `prn`, #332 e #334),
+  as médias genéticas iniciais por sítio (`initial_mean`, #335) e a perda de habitat durante a
+  corrida (`habitat_time`, #337).
 - `data-raw/abc_detection.R` fixa três visitas; a pergunta 5 pede um script que varie o número.
 - O pacote não ajusta modelos de diversificação dependente da diversidade a árvores, o que
   descartou a candidata de Aguilée et al. (2018).
+
+## Checklist do ecólogo virtual
+
+Estado em 2026-12-25. As frentes seguem a ordem do ranqueamento e dos pacotes de artigo. "Pronto"
+quer dizer que a ferramenta está no pacote e tem testes, não que a pergunta foi respondida.
+
+### Ferramentas do pacote
+
+- [x] `coexistence_mechanisms()` com suporte a `evolution` (issue #321, PR #324): pergunta 10.
+- [x] `phylo_probabilities()`, detectabilidade com sinal filogenético (issue #322, PR #323):
+  pergunta 4.
+- [x] Interruptores contrafactuais, `rescue_partition()` e `critical_rate()` (#331): pergunta 27.
+- [x] `function_change()` e `trait_change()` com `reaction_norm` (#332) e `prn` com linhagens
+  (issue #333, PR #334): fase 3 da pergunta 27.
+- [x] `initial_mean` em `evolution_control()` (#335): estudo de caso empírico da pergunta 27.
+- [x] `habitat_time` em `simulate_metacommunity()`, `mc_dynamics()` e
+  `simulate_evolving_metacommunity()` (#337): H4 da pergunta 27.
+- [ ] Estatísticas por sítio e por espécie em `summary_stats()`: pergunta 2 (pacote B).
+- [ ] Script de ABC que varie o número de visitas (hoje `data-raw/abc_detection.R` fixa três):
+  pergunta 5 (pacote B).
+- [ ] `coexistence_mechanisms()` e `storage_effect()` com `evolution` e `dormancy` juntos: só se
+  o pacote A for decompor os mecanismos na pergunta 13.
+- [ ] `trophic_control(trait_attack = ...)` deixar de ser experimental: pergunta 25.
+
+### Pergunta 27: partição do resgate
+
+As fases são as de [`plano-pergunta-27.md`](plano-pergunta-27.md).
+
+- [ ] Fase 0: vinheta curta com a definição formal e os casos-limite verificados.
+- [x] Fase 1: implementação (#331, #332, #334, #335, #337).
+- [ ] Fase 1: piloto para medir o tempo de uma corrida e dimensionar o fatorial.
+- [ ] Fase 2: o fatorial (topologia, dispersão, variância genética, ritmo da mudança, riqueza,
+  competição), com H1 a H3.
+- [ ] H4: perda de habitat durante a corrida com `habitat_time`, depois de testada com
+  fragmentação fixa, como pede a ordem da issue #329.
+- [ ] Fase 3: recuperação dos φ verdadeiros a partir de dados observados, com os estimadores de
+  Govaert et al. (2016) e Fox & Kerr (2012) e uma regressão ABC.
+- [ ] Estudo de caso empírico com `initial_mean`, se houver dados (as fontes estão na seção 4
+  do plano).
+- [ ] Fase 4: decidir entre artigo de métodos e artigo de teoria, e escrever.
+
+### Pacotes de artigo
+
+- **A. Monopolização no espaço e no tempo** (7, 13, 16, 30)
+  - [x] Simulador e contrafactual disponíveis.
+  - [ ] Desenho dos experimentos das quatro perguntas.
+  - [ ] Rodadas e manuscrito.
+- **B. O que dá para inferir de dados de metacomunidade** (1, 2, 3, 5; 31 se houver fôlego)
+  - [ ] Estatísticas por sítio e por espécie (pergunta 2).
+  - [ ] Script que varie o número de visitas (pergunta 5), com a pergunta 6 como apêndice.
+  - [ ] Validação entre paisagens: ajustar numa e prever outra (pergunta 29, script novo).
+  - [ ] Rodadas e manuscrito.
+- **C. Validação da inferência filogenética com especiação endógena** (20, 21, 23)
+  - [x] Simulador com especiação e DAMOCLES disponíveis.
+  - [ ] Rodadas e manuscrito.
+- **D. Coexistência com evolução** (10, com 12 como apêndice)
+  - [x] `coexistence_mechanisms()` com `evolution`.
+  - [ ] Rodadas e manuscrito.
+- **E. Confiabilidade dos testes filogenéticos** (4, 18, 19)
+  - [x] `phylo_probabilities()` para a pergunta 4.
+  - [ ] Rodadas e manuscrito.
+- **Avulsa: pergunta 15** (cheias e estrutura filogenética)
+  - [ ] Piloto barato: um pulso de cheia em `river_floods()` e `phylo_beta_test()` antes e
+    depois. Só segue se o efeito aparecer acima do ruído entre réplicas.
 
 ## Sobreposição com trabalhos do próprio grupo
 
