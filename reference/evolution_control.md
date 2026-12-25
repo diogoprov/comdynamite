@@ -25,7 +25,8 @@ evolution_control(
   immigrant_selection = FALSE,
   mutation_var = NULL,
   variance_selection = FALSE,
-  loci = NULL
+  loci = NULL,
+  initial_mean = NULL
 )
 ```
 
@@ -231,6 +232,23 @@ evolution_control(
   [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md)
   with several traits, `effect` may be a matrix of loci x traits (see
   its section Several traits).
+
+- initial_mean:
+
+  `NULL` (the default), so that every population present at the start
+  has the optimum of its species in `traits` as its genetic mean, or the
+  genetic means at the start in each site: a matrix of sites x species,
+  or with several traits an array of sites x species x traits. Rows and
+  columns are matched to the sites and species by their names when the
+  matrix has them, and by position otherwise; species left out and `NA`
+  entries keep the optimum. Founders are sampled around these means as
+  around the optimum (`founder`). Only the start changes: seeds and the
+  populations that arrive later still come from the regional pool at the
+  optimum. Use it to start from local adaptation, for example from the
+  genetic means at the end of an earlier run, or from maladaptation.
+  Species without genetic variance keep the optimum, so their entries
+  must be `NA` or equal to it. Not available with `loci` or in
+  [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md).
 
 ## Value
 

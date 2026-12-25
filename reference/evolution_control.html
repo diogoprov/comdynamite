@@ -90,7 +90,8 @@ with immigrants and starts from a sample of its founders.</p>
 <span>  immigrant_selection <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  mutation_var <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  variance_selection <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  loci <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  loci <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  initial_mean <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -258,6 +259,20 @@ variance that follows from them as <code>genetic_variance</code>. Not available 
 <code>mutation_var</code>, <code>variance_selection</code>, <code>immigrant_selection</code>, several traits or
 <code><a href="simulate_evolving_metacommunity.html">simulate_evolving_metacommunity()</a></code>. For <code><a href="simulate_individuals.html">simulate_individuals()</a></code> with several traits,
 <code>effect</code> may be a matrix of loci x traits (see its section Several traits).</p></dd>
+
+
+<dt id="arg-initial-mean">initial_mean<a class="anchor" aria-label="anchor" href="#arg-initial-mean"></a></dt>
+<dd><p><code>NULL</code> (the default), so that every population present at the start
+has the optimum of its species in <code>traits</code> as its genetic mean, or the genetic means at
+the start in each site: a matrix of sites x species, or with several traits an array of
+sites x species x traits. Rows and columns are matched to the sites and species by
+their names when the matrix has them, and by position otherwise; species left out and
+<code>NA</code> entries keep the optimum. Founders are sampled around these means as around the
+optimum (<code>founder</code>). Only the start changes: seeds and the populations that arrive later
+still come from the regional pool at the optimum. Use it to start from local adaptation,
+for example from the genetic means at the end of an earlier run, or from maladaptation.
+Species without genetic variance keep the optimum, so their entries must be <code>NA</code> or
+equal to it. Not available with <code>loci</code> or in <code><a href="simulate_individuals.html">simulate_individuals()</a></code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

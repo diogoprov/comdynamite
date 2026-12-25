@@ -2,6 +2,21 @@
 
 ## comdynamite (development version)
 
+- [`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md)
+  has a new argument `initial_mean`: the genetic means of the
+  populations at the start in each site, as a matrix of sites x species
+  (an array of sites x species x traits with several traits), instead of
+  the optimum of each species. It lets a run start from local
+  adaptation, for example from the end of an earlier run, or from
+  maladaptation. Seeds and later arrivals still come from the regional
+  pool at the optimum. It works in
+  [`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md),
+  [`mc_dynamics()`](https://provetelab.org/comdynamite/reference/mc_dynamics.md)
+  and
+  [`simulate_evolving_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_evolving_metacommunity.md),
+  but not with `loci` or in
+  [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md).
+
 - [`trait_change()`](https://provetelab.org/comdynamite/reference/trait_change.md)
   adds `prn`, the Price-Reaction-Norm partition of Govaert et al. (2016,
   eqns 6, A.17 and E.6), for data frames with the new argument `lineage`
