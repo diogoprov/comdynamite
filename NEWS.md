@@ -13,6 +13,17 @@ renamed later will keep working for some time with a deprecation warning.
   only were ignored before. Its help page has new sections on assumptions and limits and on
   conventions. The type II response and interference were validated against differential
   equations, including the loss of stability by enrichment (Rosenzweig 1971).
+- `summary_stats()` has a new argument `internal`: with `TRUE`, it adds 12 statistics of the
+  internal structure of the metacommunity (Leibold et al. 2022), with the prefix `int_`. Among
+  sites: the spread of richness and of the local contributions to beta diversity (LCBD,
+  Legendre & De Cáceres 2013), and how both go with the environmental distinctiveness and the
+  isolation of the site. Among species: the spread of the species contributions (SCBD), and
+  how they, abundance where present, niche breadth and niche marginality go with occupancy.
+  Their names do not depend on the sites or species, so tables of simulations can still be
+  bound by rows. Two new scripts in `data-raw/` use them and the visits of
+  `observe_detection()` for ABC: `abc_internal.R` (do they recover the parameters better than
+  the global means?) and `abc_visits.R` (how many visits ABC needs without modelling
+  detection).
 - `simulate_metacommunity()`, `mc_dynamics()` and `simulate_evolving_metacommunity()` have a
   new argument `habitat_time`, for the loss (and restoration) of habitat during a run: a
   logical matrix of sites x steps, or a function of the step that returns one value per site.

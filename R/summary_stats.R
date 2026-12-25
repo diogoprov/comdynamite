@@ -95,6 +95,28 @@
 #' species in two or more steps has undefined dissimilarities and is left out of the three
 #' means; `traj_undefined` is the share of such sites.
 #'
+#' With `internal = TRUE`, statistics of the internal structure of the metacommunity, which the
+#' means above hide (Leibold et al. 2022), are added at the end, with the prefix `int`. They come
+#' from the last step and summarise the differences among sites and among species, so their
+#' names do not depend on the sites or species. The contribution of each site (LCBD) and of each
+#' species (SCBD) to beta diversity follows Legendre & De Cáceres (2013): the variance of the
+#' Hellinger-transformed abundances of the sites with individuals, split by site and by species.
+#' Among sites: `int_alpha_sd`, the standard deviation of richness; `int_lcbd_cv`, the
+#' coefficient of variation of LCBD; `int_lcbd_alpha`, the correlation between LCBD and
+#' richness; and the correlations of richness and of LCBD with the environmental
+#' distinctiveness of the site, the absolute difference between its environment and the mean
+#' (`int_alpha_env`, `int_lcbd_env`, which need `env`), and with its isolation, the mean
+#' distance to the other sites (`int_alpha_isolation`, `int_lcbd_isolation`, which need
+#' `coords`). Among the species present: `int_scbd_cv`, the coefficient of variation of SCBD,
+#' and the correlations with occupancy, the share of sites occupied, of SCBD
+#' (`int_scbd_occupancy`), of the logarithm of the mean abundance where present
+#' (`int_abundance_occupancy`, the abundance-occupancy relationship of Gaston et al. 2000,
+#' undefined with 0/1 data), and, with `env`, of the breadth of the realised niche, the
+#' standard deviation of the environment of the sites weighted by abundance
+#' (`int_breadth_occupancy`), and of its marginality, the absolute difference between the
+#' realised niche position and the mean environment (`int_marginality_occupancy`). All are
+#' Pearson correlations, `NA` with fewer than three values or without variance.
+#'
 #' With these options the names depend only on the arguments and on the steps of `x`, never on
 #' the values, so results with the same design can still be bound by rows.
 #'
@@ -126,8 +148,10 @@
 #'   an [mc_data()] object or an `mc_sim`. `NULL` (the default) for none.
 #' @param trajectory Add the trajectory statistics of each site (`TRUE` or `FALSE`, the
 #'   default)?
+#' @param internal Add the statistics of the internal structure, among sites and among species
+#'   (`TRUE` or `FALSE`, the default)?
 #' @return Named numeric vector. Without `temporal_pairs`, `baseline` and `trajectory`, it has
-#'   the same names whatever the inputs.
+#'   the same names whatever the inputs; `internal` adds the same names whatever the inputs.
 #' @references Blomberg, S. P., Garland, T., & Ives, A. R. (2003). Testing for phylogenetic
 #'   signal in comparative data: behavioral traits are more labile. *Evolution*, 57, 717--745.
 #'   \doi{10.1111/j.0014-3820.2003.tb00285.x}
@@ -140,11 +164,23 @@
 #'   phylogenetic comparative analyses. *Evolution*, 64, 2173--2178.
 #'   \doi{10.1111/j.1558-5646.2010.00973.x}
 #'
+#'   Gaston, K. J., Blackburn, T. M., Greenwood, J. J. D., Gregory, R. D., Quinn, R. M., &
+#'   Lawton, J. H. (2000). Abundance-occupancy relationships. *Journal of Applied Ecology*, 37(S1),
+#'   39--59. \doi{10.1046/j.1365-2664.2000.00485.x}
+#'
 #'   Guzman, L. M., Thompson, P. L., Viana, D. S., Vanschoenwinkel, B., Horváth, Z.,
 #'   Ptacnik, R., Jeliazkov, A., Gascón, S., Lemmens, P., Anton-Pardo, M., Langenheder, S., De
 #'   Meester, L., & Chase, J. M. (2022). Accounting for temporal change in multiple
 #'   biodiversity patterns improves the inference of metacommunity processes. *Ecology*, 103,
 #'   e3683. \doi{10.1002/ecy.3683}
+#'
+#'   Legendre, P., & De Cáceres, M. (2013). Beta diversity as the variance of community data:
+#'   dissimilarity coefficients and partitioning. *Ecology Letters*, 16, 951--963.
+#'   \doi{10.1111/ele.12141}
+#'
+#'   Leibold, M. A., Rudolph, F. J., Blanchet, F. G., De Meester, L., Gravel, D., Hartig, F.,
+#'   Peres-Neto, P., Shoemaker, L., & Chase, J. M. (2022). The internal structure of
+#'   metacommunities. *Oikos*, 2022(1). \doi{10.1111/oik.08618}
 #' @family simulation studies
 #' @examplesIf requireNamespace("treeshapesim", quietly = TRUE)
 #' set.seed(1)
@@ -159,15 +195,17 @@
 #' out <- summary_stats(first, temporal_pairs = rbind(c(1, 3), c(3, 5)), baseline = second,
 #'                      trajectory = TRUE)
 #' round(out[!names(out) %in% names(summary_stats(first))], 3)
+#' # the internal structure, among sites and among species
+#' inner <- summary_stats(sim, internal = TRUE, n_null = 19)
+#' round(inner[startsWith(names(inner), "int_")], 3)
 #' @export
 summary_stats <- function(x, tree = NULL, trait = NULL, env = NULL, coords = NULL, n_null = 99,
                           temporal_pairs = NULL, temporal_index = c("sorensen", "jaccard"),
-                          baseline = NULL, trajectory = FALSE) {
+                          baseline = NULL, trajectory = FALSE, internal = FALSE) {
   check_count(n_null, "n_null", min = 2)
   temporal_index <- match.arg(temporal_index)
-  if (!isTRUE(trajectory) && !isFALSE(trajectory)) {
-    stop("`trajectory` must be TRUE or FALSE", call. = FALSE)
-  }
+  check_flag(trajectory, "trajectory")
+  check_flag(internal, "internal")
   series <- NULL
   if (inherits(x, "mc_data")) {
     tree <- tree %||% x$tree
@@ -203,7 +241,8 @@ summary_stats <- function(x, tree = NULL, trait = NULL, env = NULL, coords = NUL
     trait_stats(comm, trait, env), trait_k = blomberg_k(trait, tree),
     niche_stats(comm, env, tree), temporal_stats(series),
     incidence_stats(series %||% array(comm, c(dim(comm), 1)), temporal_pairs, temporal_index,
-                    baseline, trajectory))
+                    baseline, trajectory),
+    if (internal) internal_stats(comm, env, coords))
 }
 
 community_stats <- function(comm) {
