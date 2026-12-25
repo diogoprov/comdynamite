@@ -94,6 +94,13 @@ test_that("dormant banks of lost sites are lost", {
   sim <- hl_run(h, n_steps = 20, dormancy = dormancy_control(0.5, 0.9))
   expect_true(all(sim$bank[1:2, ] == 0))
   expect_true(any(sim$bank[-(1:2), ] > 0))
+  # with evolution, the genetic means of the lost banks are gone too
+  set.seed(4)
+  ev <- hl_run(h, n_steps = 20, dormancy = dormancy_control(0.5, 0.9),
+               evolution = evolution_control(1))
+  expect_true(all(ev$bank[1:2, ] == 0))
+  expect_true(all(is.na(ev$evolution$bank_genetic[1:2, ])))
+  expect_false(all(is.na(ev$evolution$bank_genetic[-(1:2), ])))
 })
 
 test_that("simulate_evolving_metacommunity() loses habitat too", {
