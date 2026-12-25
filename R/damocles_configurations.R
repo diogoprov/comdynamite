@@ -85,7 +85,7 @@
 #' @seealso [damocles_fit()], [damocles_lrt()], [damocles_partition_test()].
 #' @examplesIf requireNamespace("treeshapesim", quietly = TRUE)
 #' set.seed(7)
-#' tr <- treeshapesim::sim_tree_shape(30)
+#' tr <- treeshapesim::sim_tree_shape(20)
 #' crown <- ape::Ntip(tr) + 2
 #' comm <- simulate_damocles(tr, ifelse(clade_regimes(tr, list(A = crown)) == "A", 3, 0.5),
 #'                           mu = 1, n = 2)

@@ -218,7 +218,7 @@ sim <- simulate_metacommunity(landscape_implicit(15), species_traits(tree),
                               competition_matrix(tree, "none"), n_steps = 100,
                               seed_steps = 1:5)
 ind <- sample_individuals(sim, n = 20, local_adaptation = 0.5, displacement = 2)
-fit <- population_shifts(ind, nboot = 49)
+fit <- population_shifts(ind, nboot = 19)
 fit
 if (requireNamespace("ggplot2", quietly = TRUE)) plot(fit)
 \dontshow{\}) # examplesIf}
