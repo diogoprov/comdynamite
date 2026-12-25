@@ -19,7 +19,12 @@
 #      a rate is informative if, at the population level, v(none) <= 0.8 and v(ADFT) >= 0.2;
 #   3. replicates: from the replicates of part 2, the standard deviation of each phi per
 #      replicate (the partition is linear in v, so phi is the mean of the phi of the replicates)
-#      and the replicates needed for a 95% half-width of `HALF_WIDTH`.
+#      and the replicates needed for a 95% half-width of `HALF_WIDTH`;
+#   4. a fixed rate: the critical rate grows with the genetic variance, so a multiple of it
+#      changes the rate together with the variance. The same middle scenario with the rates
+#      `RATE` (units of the environment per step) for both variances, `N_REP` replicates;
+#   5. realised richness: species present and mean local richness at `T0` for each pool,
+#      5 runs each.
 # The cost of phase 2 is then projected from the time per run and the replicates needed.
 #
 # Run from the root of the package. CORES, N_TIME, N_REP, HALF_WIDTH and OUTPUT change it.
@@ -41,6 +46,7 @@ GENETIC_VAR <- c(low = 2, high = 10)
 RICHNESS <- c(5, 15, 30)
 INTER <- c(weaker = 0.5, equal = 1) # interspecific relative to intraspecific
 K <- c(0.5, 1, 2, 4) # multiples of the median critical rate tried in part 2
+RATE <- c(0.3, 0.45, 0.6) # fixed rates tried in part 4
 
 # --- scenario ---------------------------------------------------------------------------------
 
@@ -164,6 +170,47 @@ rownames(calibration) <- NULL
 cat("\n2. Calibration (middle of the design)\n")
 print(calibration, digits = 3)
 
+# --- 4. a fixed rate --------------------------------------------------------------------------
+
+fixed_rate <- function(genetic_var, rate) {
+  function(cf) {
+    ls <- make_landscape("grid")
+    tr <- make_traits(15)
+    simulate_metacommunity(ls, tr, competition_matrix(type = "trait", traits = tr,
+                                                      inter_max = INTER[["weaker"]]),
+                           dispersal = 0.02, n_steps = N_STEPS, seed_steps = 1:10,
+                           env_time = env_change(ls$env, rate, "gradual"),
+                           evolution = evolution_control(genetic_var), counterfactual = cf)
+  }
+}
+future::plan(future::multicore, workers = cores)
+fixed <- do.call(rbind, lapply(RATE, function(rate) {
+  do.call(rbind, lapply(names(GENETIC_VAR), function(g) {
+    rp <- rescue_partition(fixed_rate(GENETIC_VAR[[g]], rate), step = T0, horizon = HORIZON,
+                           n_rep = n_rep, seed = 7, n_boot = 0, outcome = "population")
+    phi <- stats::setNames(rp$shapley$phi, paste0("phi_", rp$shapley$mechanism))
+    data.frame(rate = rate, genetic_var = g, none = rp$total$none, all = rp$total$all,
+               as.list(phi))
+  }))
+}))
+future::plan(future::sequential)
+fixed$informative <- fixed$none <= 0.8 & fixed$all >= 0.2
+cat("\n4. A fixed rate for both variances (population level)\n")
+print(fixed, digits = 3)
+
+# --- 5. realised richness ---------------------------------------------------------------------
+
+richness <- do.call(rbind, lapply(RICHNESS, function(s) {
+  do.call(rbind, lapply(1:5, function(r) {
+    set.seed(r)
+    occ <- scenario(s)(counterfactual_control(T0))$counterfactual$occupied
+    data.frame(pool = s, run = r, species = sum(colSums(occ) > 0),
+               local = mean(rowSums(occ)))
+  }))
+}))
+cat("\n5. Richness at T0 (grid, middle dispersal)\n")
+print(stats::aggregate(cbind(species, local) ~ pool, richness, mean))
+
 # phi of each replicate, from the values of the 12 combinations in that replicate
 replicate_phi <- function(rp) {
   out <- list()
@@ -203,13 +250,14 @@ cat("\nProjection: ", cells, " cells x 12 combinations x ", n_design, " replicat
     format(cpu_hours, digits = 3), " CPU hours (",
     format(cpu_hours / cores, digits = 3), " hours on ", cores, " cores)\n", sep = "")
 
-saveRDS(list(timing = timing, calibration = calibration, spread = spread, cells = cells,
+saveRDS(list(timing = timing, calibration = calibration, spread = spread, fixed = fixed,
+             richness = richness, cells = cells,
              n_design = n_design, cpu_hours = cpu_hours, minutes_partition = minutes_partition,
              settings = list(cores = cores, n_time = n_time, n_rep = n_rep,
                              half_width = half_width, n_sites = N_SITES,
                              connectivity = CONNECTIVITY, t0 = T0, horizon = HORIZON,
                              dispersal = DISPERSAL, genetic_var = GENETIC_VAR,
-                             richness = RICHNESS, inter = INTER, k = K),
+                             richness = RICHNESS, inter = INTER, k = K, rate = RATE),
              session = utils::sessionInfo()),
         output)
 cat("Saved to", output, "\n")
