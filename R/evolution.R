@@ -245,6 +245,17 @@
 #'   `mutation_var`, `variance_selection`, `immigrant_selection`, several traits or
 #'   [simulate_evolving_metacommunity()]. For [simulate_individuals()] with several traits,
 #'   `effect` may be a matrix of loci x traits (see its section Several traits).
+#' @param initial_mean `NULL` (the default), so that every population present at the start
+#'   has the optimum of its species in `traits` as its genetic mean, or the genetic means at
+#'   the start in each site: a matrix of sites x species, or with several traits an array of
+#'   sites x species x traits. Rows and columns are matched to the sites and species by
+#'   their names when the matrix has them, and by position otherwise; species left out and
+#'   `NA` entries keep the optimum. Founders are sampled around these means as around the
+#'   optimum (`founder`). Only the start changes: seeds and the populations that arrive later
+#'   still come from the regional pool at the optimum. Use it to start from local adaptation,
+#'   for example from the genetic means at the end of an earlier run, or from maladaptation.
+#'   Species without genetic variance keep the optimum, so their entries must be `NA` or
+#'   equal to it. Not available with `loci` or in [simulate_individuals()].
 #' @param env,traits The environment of each site (a vector, or a function of the step that
 #'   returns one) and the traits of the species (from [species_traits()]). Filled in by
 #'   [simulate_metacommunity()]; needed only with [mc_dynamics()].
@@ -291,7 +302,7 @@
 evolution_control <- function(genetic_var, ne_ratio = 1, plasticity = 0, env_var = 0,
                               steps_per_generation = 1, founder = TRUE, env = NULL,
                               traits = NULL, immigrant_selection = FALSE, mutation_var = NULL,
-                              variance_selection = FALSE, loci = NULL) {
+                              variance_selection = FALSE, loci = NULL, initial_mean = NULL) {
   if (!is.null(loci)) {
     loci <- check_loci(loci)
     check_loci_settings(!missing(genetic_var), env_var, mutation_var, variance_selection,
@@ -319,6 +330,7 @@ evolution_control <- function(genetic_var, ne_ratio = 1, plasticity = 0, env_var
     }
   }
   check_variance_selection(variance_selection, mutation_var)
+  check_initial_mean(initial_mean, loci)
   out <- list(genetic_var = genetic_var, ne_ratio = ne_ratio, plasticity = plasticity,
               env_var = env_var, steps_per_generation = steps_per_generation,
               founder = founder, env = env, traits = traits,
@@ -326,7 +338,81 @@ evolution_control <- function(genetic_var, ne_ratio = 1, plasticity = 0, env_var
               variance_selection = variance_selection)
   # kept out of the settings without loci, so that they are as they were
   if (!is.null(loci)) out$loci <- loci
+  if (!is.null(initial_mean)) out$initial_mean <- initial_mean
   structure(out, class = "mc_evolution")
+}
+
+#' `initial_mean` of evolution_control(): NULL, or a numeric matrix (or 3-d array) without
+#' infinite values
+#' @noRd
+check_initial_mean <- function(initial_mean, loci) {
+  if (is.null(initial_mean)) return(invisible(NULL))
+  if (!is.numeric(initial_mean) || !length(dim(initial_mean)) %in% 2:3 ||
+        any(is.infinite(initial_mean))) {
+    stop("`initial_mean` must be a numeric matrix of sites x species (or an array of sites x ",
+         "species x traits) of finite values or NA", call. = FALSE)
+  }
+  if (!is.null(loci)) {
+    stop("`initial_mean` is not available with `loci`: the genetic means come from the ",
+         "allele frequencies", call. = FALSE)
+  }
+  invisible(NULL)
+}
+
+#' the genetic means at the start of every population (sites x species, or sites x species x
+#' traits), from `initial_mean` of the settings `evolution` where given and from the pool
+#' `pool_mean` elsewhere
+#' @noRd
+initial_means <- function(evolution, pool_mean, sites, species, fixed) {
+  given <- evolution$initial_mean
+  if (is.null(given)) return(pool_mean)
+  d <- dim(pool_mean)
+  if (length(dim(given)) != length(d)) {
+    stop("`initial_mean` must have ", length(d), " dimensions here: sites x species",
+         if (length(d) == 3) " x traits", call. = FALSE)
+  }
+  rows <- initial_mean_index(rownames(given), nrow(given), sites, "sites")
+  cols <- initial_mean_index(colnames(given), ncol(given), species, "species")
+  if (length(d) == 3 && dim(given)[3] != d[3]) {
+    stop("`initial_mean` needs one layer per trait (", d[3], ")", call. = FALSE)
+  }
+  out <- pool_mean
+  if (length(d) == 2) {
+    out[rows, cols] <- given
+    out[is.na(out)] <- pool_mean[is.na(out)]
+    differ <- abs(out - pool_mean) > 0
+  } else {
+    out[rows, cols, ] <- given
+    out[is.na(out)] <- pool_mean[is.na(out)]
+    differ <- apply(abs(out - pool_mean) > 0, 1:2, any)
+  }
+  moved <- colSums(differ) > 0 & fixed
+  if (any(moved)) {
+    stop("species without genetic variance keep their optimum: leave them out of ",
+         "`initial_mean` or set them to NA (", paste(species[moved], collapse = ", "), ")",
+         call. = FALSE)
+  }
+  out
+}
+
+#' the positions of the rows or columns of `initial_mean` among `labels`: by name when it has
+#' names, all of them in order otherwise
+#' @noRd
+initial_mean_index <- function(names, n, labels, what) {
+  if (is.null(names)) {
+    if (n != length(labels)) {
+      stop("`initial_mean` without names needs one ", if (what == "sites") "site" else what,
+           " per ",
+           if (what == "sites") "row" else "column", " (", length(labels), ")", call. = FALSE)
+    }
+    return(seq_along(labels))
+  }
+  idx <- match(names, labels)
+  if (anyNA(idx)) {
+    stop("`initial_mean` names ", what, " that are not in the simulation: ",
+         paste(names[is.na(idx)], collapse = ", "), call. = FALSE)
+  }
+  idx
 }
 
 #' stops unless `immigrant_selection` is `FALSE`, `TRUE` or "two_class"

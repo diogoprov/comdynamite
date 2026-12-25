@@ -7,6 +7,13 @@
   permutation ties with the observed statistic.
 - `abc_diagnose()` needs posterior 1.6.0 or later: it stopped with an error with 1.5.0.
 
+- `evolution_control()` has a new argument `initial_mean`: the genetic means of the
+  populations at the start in each site, as a matrix of sites x species (an array of sites x
+  species x traits with several traits), instead of the optimum of each species. It lets a
+  run start from local adaptation, for example from the end of an earlier run, or from
+  maladaptation. Seeds and later arrivals still come from the regional pool at the optimum.
+  It works in `simulate_metacommunity()`, `mc_dynamics()` and
+  `simulate_evolving_metacommunity()`, but not with `loci` or in `simulate_individuals()`.
 - `trait_change()` adds `prn`, the Price-Reaction-Norm partition of Govaert et al. (2016, eqns
   6, A.17 and E.6), for data frames with the new argument `lineage` (clones or genotypes within
   species) and `genetic` or `cross`. It separates species sorting, lineage sorting, genetic

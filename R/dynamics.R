@@ -1190,7 +1190,8 @@ mc_setup_traits_mv <- function(st) {
     fixed_z <- ev$fixed
     pool_mean <- array(rep(ev$optimum, each = m), c(m, k_all, ev$q))
     start_pop <- n > 0
-    if (any(start_pop)) z <- mv_found(ev, z, pool_mean, n, start_pop, seq_len(k_all))
+    start_mean <- initial_means(evolution, pool_mean, sites, species, fixed_z)
+    if (any(start_pop)) z <- mv_found(ev, z, start_mean, n, start_pop, seq_len(k_all))
   }), st)
   invisible(st)
 }
@@ -1224,7 +1225,8 @@ mc_setup_traits <- function(st) {
     fixed_z <- ev$g == 0
     pool_mean <- matrix(ev$optimum, m, k_all, byrow = TRUE)
     start_pop <- n > 0
-    if (any(start_pop)) z[start_pop] <- found(pool_mean, n, start_pop, seq_len(k_all))
+    start_mean <- initial_means(evolution, pool_mean, sites, species, fixed_z)
+    if (any(start_pop)) z[start_pop] <- found(start_mean, n, start_pop, seq_len(k_all))
     # genetic variance of every population, with `mutation_var` (NA where absent)
     pool_g <- matrix(ev$g, m, k_all, byrow = TRUE)
     vg <- NULL

@@ -721,6 +721,10 @@ simulate_individuals <- function(landscape, traits, initial, dispersal = 0.01, n
                                  stage_kernels = NULL) {
   cite_method("simulate_individuals")
   check_lineages_evolution(evolution, "simulate_individuals", traits, dispersal)
+  if (!is.null(evolution$initial_mean)) {
+    stop("`initial_mean` of `evolution_control()` is not available in ",
+         "`simulate_individuals()`", call. = FALSE)
+  }
   st <- individuals_inputs(landscape, traits, initial, dispersal, n_steps, record_steps,
                            disturbance, evolution, control, pool_from, env, env_time,
                            omega_scale, env_var_scale, canalization, stage_kernels)
