@@ -108,13 +108,22 @@ e v(∅) é a metacomunidade isolada e sem evolução depois de t₀. Para um de
 a probabilidade excedente de persistência de Uecker et al. (2026), agora com todos os
 mecanismos.
 
-A contribuição de cada mecanismo é o valor de Shapley (Shapley 1953) restrito às ordens
-admissíveis, as 12 permutações em que D vem antes de F:
+A contribuição de cada mecanismo é a média dos seus efeitos marginais (Shapley 1953) sobre as
+ordens admissíveis. Os imigrantes e os seus genes formam uma união no sentido de Owen (1977),
+em que D vem primeiro. As ordens são as 6 em que F vem logo depois de D:
 
-  φⱼ = (1/12) Σ_{π admissível} [ v(Pⱼ^π ∪ {j}) − v(Pⱼ^π) ],
+  φⱼ = (1/6) Σ_{π admissível} [ v(Pⱼ^π ∪ {j}) − v(Pⱼ^π) ],
 
 em que Pⱼ^π são os jogadores que vêm antes de j na ordem π. Por construção,
 φ_A + φ_D + φ_F + φ_T = R.
+
+*Correção da fase 0 (2026-12-25):* a primeira versão usava as 12 ordens em que D só vem antes
+de F. Com elas, D chega cedo mais vezes que A e T e leva só ⅓ das suas interações com eles: num
+jogo em que v = 1 só com D e T ligados, φ_D = ⅓ e φ_T = ⅔. Com a união, a interação fica meio a
+meio, e um efeito que depende dos genes dos imigrantes (v = 1 só com D e F) vai todo para F. O
+Shapley das 24 ordens, com v(S ∪ {F}) = v(S) quando D está desligado, também divide D × T meio a
+meio, mas dá metade desse último efeito a D. A comparação está na vinheta "Partitioning
+rescue".
 
 Com dois jogadores dá para ver a lógica: φ_A = ½[(v(A) − v(∅)) + (v(AD) − v(D))]. É a média do
 efeito da adaptação com e sem imigração, de modo que a interação é dividida meio a meio.
@@ -271,15 +280,24 @@ Os critérios de decisão são fixados antes de rodar, como nos estudos de `data
 
 ### Fase 0: especificação e casos de verdade conhecida
 
+*Feita em 2026-12-25:* vinheta `vignettes/articles/rescue-partition.Rmd` e testes em
+`tests/testthat/test-counterfactual.R`. Os seis casos abaixo deram o esperado; três ajustes
+(ordens de Owen, condições de φ_F = 0, φ_T com uma espécie) estão marcados nesta seção e na 2.2.
+
 Escrever a definição formal (seção 2) como vinheta curta e verificar à mão os casos-limite:
 
 - com dispersão nula, φ_D = φ_F = φ_T = 0;
 - com G = 0 em todas as espécies, φ_A = 0;
 - com todos os sítios ocupados por todas as espécies em t₀ (ou com um sítio só), φ_T = 0;
 - com uma espécie só, φ_T no nível 2 é o resgate por deslocamento da distribuição, e no nível 1
-  é zero, porque não há competidores chegando;
+  é zero, porque não há competidores chegando. *Na fase 0:* no nível 1, T sozinho não muda
+  nada (v(T) = v(∅)), mas as populações novas mandam imigrantes de volta às células ocupadas
+  em t₀, e φ_T leva metade da interação D × T;
 - se o ambiente pré-mudança e a mudança forem iguais em todos os sítios, os imigrantes não
-  carregam genes diferentes e φ_F ≈ 0;
+  carregam genes diferentes e φ_F ≈ 0. *Na fase 0:* φ_F = 0 exato só sem deriva, sem efeito
+  fundador e sem perda e recolonização de populações. Com recolonização, os recolonizadores
+  sem F levam a média que a população perdida tinha em t₀, enquanto as fontes continuaram se
+  adaptando;
 - num caso fonte-sumidouro com dois sítios e uma espécie, sem adaptação, a persistência no
   sumidouro vem toda de D. Isso bate com o Box 6 de Uecker et al., em que o resgate é a
   adaptação suficiente para persistir "were immigration cut off".
@@ -416,6 +434,9 @@ exata.
   doi:10.1111/j.1461-0248.2005.00812.x
 - Hufbauer, R. A. et al. 2015. Three types of rescue can avert extinction in a changing
   environment. PNAS. doi:10.1073/pnas.1504732112
+- Owen, G. 1977. Values of games with a priori unions. Em: Mathematical Economics and Game
+  Theory: Essays in Honor of Oskar Morgenstern, pp. 76–88. Springer.
+  doi:10.1007/978-3-642-45494-3_7
 - Pantel, J. H. & Hermann, R. J. 2026. Detection of eco-evolutionary dynamics in communities
   using joint species distribution models. Ecol. Lett. doi:10.1111/ele.70270
 - Pirani, R. M. et al. 2026. Integrating genomic tools to predict climate adaptation and

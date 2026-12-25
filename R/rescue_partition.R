@@ -10,12 +10,18 @@
 #'
 #' **The game.** Let \eqn{v(S)}{v(S)} be the mean outcome over replicates when only the
 #' mechanisms in \eqn{S}{S} act from `step` on. Gene flow needs immigrants, so the admissible
-#' sets are those in which F comes with D: 12 of the 16 subsets. The contribution of each
-#' mechanism is its Shapley value restricted to the 12 orders in which D comes before F,
-#' \deqn{\phi_j = \frac{1}{12} \sum_{\pi} [v(P_j^\pi \cup \{j\}) - v(P_j^\pi)],}{phi_j = (1/12)
+#' sets are those in which F comes with D: 12 of the 16 subsets. Immigrants and their genes
+#' form one union in the sense of Owen (1977), in which D comes first: the contribution of
+#' each mechanism is the average of its marginal effects over the 6 orders in which F comes
+#' right after D,
+#' \deqn{\phi_j = \frac{1}{6} \sum_{\pi} [v(P_j^\pi \cup \{j\}) - v(P_j^\pi)],}{phi_j = (1/6)
 #' sum over orders pi of [v(P_j(pi) + j) - v(P_j(pi))],}
 #' where \eqn{P_j^\pi}{P_j(pi)} are the mechanisms before \eqn{j}{j} in the order
-#' \eqn{\pi}{pi}. The four values add up to the whole effect of the mechanisms,
+#' \eqn{\pi}{pi}. An interaction between A or T and immigration is thus split in halves, as
+#' between A and T, and an effect that needs the genes of the immigrants goes all to F. (The
+#' Shapley value over the 12 orders in which D merely comes before F would give D one third of
+#' its interactions with A and with T.) The four values add up to the whole effect of the
+#' mechanisms,
 #' \eqn{v(\{A, D, F, T\}) - v(\emptyset)}{v(ADFT) - v(none)}: with a binary outcome, the excess
 #' probability of persistence that they give. `share` is \eqn{\phi_j / \sum |\phi|}{phi_j /
 #' sum |phi|}. The interaction of two mechanisms is the factorial contrast
@@ -62,9 +68,11 @@
 #' @return A `rescue_partition` object, a list with:
 #'   * `shapley`: one row per outcome and mechanism, with `phi`, `share` and the interval
 #'     (`lower`, `upper`);
-#'   * `total`: one row per outcome, with `all` (\eqn{v(\{A, D, F, T\})}{v(ADFT)}), `none`
-#'     (\eqn{v(\emptyset)}{v(none)}), `total`, their difference, which the values of `shapley`
-#'     add up to, and its interval;
+#'   * `total`: one row per outcome, with `n_rep`, the replicates used, `all`
+#'     (\eqn{v(\{A, D, F, T\})}{v(ADFT)}), `none` (\eqn{v(\emptyset)}{v(none)}), `total`, their
+#'     difference, which the values of `shapley` add up to, and its interval. A replicate whose
+#'     outcome is `NA`, as the built-in ones are when no cell is occupied at `step`, has
+#'     nothing to rescue: it is left out of that outcome, with a warning;
 #'   * `interactions`: one row per outcome and pair of mechanisms;
 #'   * `values`: \eqn{v(S)}{v(S)} for each outcome and combination, with the switches and the
 #'     standard deviation over replicates, to redo the calculation;
@@ -74,6 +82,10 @@
 #' @references Shapley, L. S. (1953). A value for n-person games. In *Contributions to the
 #'   Theory of Games II* (pp. 307--318). Princeton University Press.
 #'   \doi{10.1515/9781400881970-018}
+#'
+#'   Owen, G. (1977). Values of games with a priori unions. In *Mathematical Economics and Game
+#'   Theory: Essays in Honor of Oskar Morgenstern* (pp. 76--88). Lecture Notes in Economics and
+#'   Mathematical Systems. Springer. \doi{10.1007/978-3-642-45494-3_7}
 #'
 #'   Hufbauer, R. A., Szűcs, M., Kasyon, E., Youngberg, C., Koontz, M. J., Richards, C. M., Tuff,
 #'   T., & Melbourne, B. A. (2015). Three types of rescue can avert extinction in a changing
@@ -126,6 +138,12 @@ rescue_partition <- function(simulate, step, horizon, n_rep = 10,
   vals <- array(NA_real_, c(n_rep, nrow(sets), length(outcomes)),
                 dimnames = list(NULL, sets$label, names(outcomes)))
   for (i in seq_len(nrow(cells))) vals[cells$replicate[i], cells$set[i], ] <- runs[[i]]$values
+  empty <- apply(is.na(vals), 1, any)
+  if (any(empty)) {
+    warning(sum(empty), " of ", n_rep, " replicates had an outcome that is NA (for the ",
+            "built-in outcomes, no occupied cell at `step`) and were left out of it; `n_rep` ",
+            "of `total` gives the replicates used", call. = FALSE)
+  }
   rescue_result(vals, sets, n_boot, level,
                 list(step = step, horizon = horizon, n_rep = n_rep, seed = seed,
                      n_boot = n_boot, level = level))
@@ -245,7 +263,8 @@ rescue_shapley <- function(v) {
   phi / length(orders)
 }
 
-#' the 12 orders of A, D, F and T in which D comes before F
+#' the 6 orders of A, D, F and T in which F comes right after D (D and F as one union, Owen
+#' 1977)
 #' @noRd
 rescue_orders <- function() {
   perm <- function(x) {
@@ -255,7 +274,7 @@ rescue_orders <- function() {
     out
   }
   all <- perm(c("A", "D", "F", "T"))
-  Filter(function(o) match("D", o) < match("F", o), all)
+  Filter(function(o) match("F", o) == match("D", o) + 1L, all)
 }
 
 #' interactions of pairs of mechanisms: the factorial contrast averaged over the admissible
@@ -299,14 +318,25 @@ rescue_result <- function(vals, sets, n_boot, level, settings) {
     x <- vals[, , o, drop = FALSE]
     dim(x) <- dim(x)[1:2]
     colnames(x) <- sets$label
+    x_all <- x
+    # replicates with nothing to rescue at the step (an NA outcome) are left out
+    used <- rowSums(is.na(x)) == 0
+    if (!all(used)) {
+      x <- x[used, , drop = FALSE]
+      idx_o <- if (n_boot > 0 && nrow(x) > 0) {
+        lapply(seq_len(n_boot), function(b) sample.int(nrow(x), nrow(x), replace = TRUE))
+      }
+    } else {
+      idx_o <- boot_idx
+    }
     v <- colMeans(x)
     phi <- rescue_shapley(v)
     ints <- rescue_interactions(v)
     tot <- v[["ADFT"]] - v[["none"]]
     lo <- function(m) apply(m, 2, stats::quantile, alpha, na.rm = TRUE, names = FALSE)
     hi <- function(m) apply(m, 2, stats::quantile, 1 - alpha, na.rm = TRUE, names = FALSE)
-    if (n_boot > 0) {
-      boot <- t(vapply(boot_idx, function(idx) {
+    if (n_boot > 0 && nrow(x) > 0) {
+      boot <- t(vapply(idx_o, function(idx) {
         vb <- colMeans(x[idx, , drop = FALSE])
         c(rescue_shapley(vb), rescue_interactions(vb), total = vb[["ADFT"]] - vb[["none"]])
       }, numeric(4 + length(ints) + 1)))
@@ -319,18 +349,19 @@ rescue_result <- function(vals, sets, n_boot, level, settings) {
     n_int <- length(ints)
     denom <- sum(abs(phi))
     shapley[[o]] <- data.frame(outcome = o, mechanism = names(phi), phi = unname(phi),
-                               share = if (denom > 0) unname(phi) / denom else NA_real_,
+                               share = if (isTRUE(denom > 0)) unname(phi) / denom else NA_real_,
                                lower = ci_lo[seq_len(n_phi)], upper = ci_hi[seq_len(n_phi)])
     inter[[o]] <- data.frame(outcome = o, pair = names(ints), value = unname(ints),
                              lower = ci_lo[n_phi + seq_len(n_int)],
                              upper = ci_hi[n_phi + seq_len(n_int)])
-    total[[o]] <- data.frame(outcome = o, all = v[["ADFT"]], none = v[["none"]], total = tot,
+    total[[o]] <- data.frame(outcome = o, n_rep = nrow(x), all = v[["ADFT"]],
+                             none = v[["none"]], total = tot,
                              lower = ci_lo[n_phi + n_int + 1], upper = ci_hi[n_phi + n_int + 1])
     values[[o]] <- data.frame(outcome = o, combination = sets$label, sets[, 1:4],
                               value = unname(v),
                               sd = unname(apply(x, 2, stats::sd)))
     reps[[o]] <- data.frame(outcome = o, replicate = rep(seq_len(n_rep), ncol(x)),
-                            combination = rep(sets$label, each = n_rep), value = c(x))
+                            combination = rep(sets$label, each = n_rep), value = c(x_all))
   }
   bind <- function(l) {
     out <- do.call(rbind, l)
@@ -352,7 +383,7 @@ print.rescue_partition <- function(x, digits = 3, ...) {
     tt <- x$total[x$total$outcome == o, ]
     cat(o, ": v(ADFT) = ", format(tt$all, digits = digits), ", v(none) = ",
         format(tt$none, digits = digits), ", total = ", format(tt$total, digits = digits),
-        "\n", sep = "")
+        if (tt$n_rep < s$n_rep) paste0(" (", tt$n_rep, " replicates)"), "\n", sep = "")
     sh <- x$shapley[x$shapley$outcome == o, c("mechanism", "phi", "share", "lower", "upper")]
     print(format(sh, digits = digits), row.names = FALSE)
     cat("\n")
