@@ -466,14 +466,14 @@ plot.mc_phylo_vector <- function(x, colour = "#0072B2", ...) {
 #' trait <- setNames(runif(15, 0, 100), paste0("sp", 1:15))
 #' comm <- outer(env, trait, function(e, t) exp(-(e - t)^2 / 800))
 #' colnames(comm) <- names(trait)
-#' out <- trait_partition(comm, trait, env, space, n_perm = 49)
+#' out <- trait_partition(comm, trait, env, space, n_perm = 19)
 #' out
 #' plot_trait_partition(out)
 #' # the shared fraction, with an environment that follows the transect
 #' env <- 50 + 30 * sin(1:40 / 6) + rnorm(40, 0, 5)
 #' comm <- outer(env, trait, function(e, t) exp(-(e - t)^2 / 800))
 #' colnames(comm) <- names(trait)
-#' trait_partition(comm, trait, env, space, n_perm = 49, shared_null = "msr", coords = coords)
+#' trait_partition(comm, trait, env, space, n_perm = 19, shared_null = "msr", coords = coords)
 #' @export
 trait_partition <- function(comm, traits, env, space, component = c("mean", "variance"),
                             n_perm = 999, site_permutations = NULL,

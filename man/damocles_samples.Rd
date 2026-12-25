@@ -125,7 +125,7 @@ comparing several sources of regimes, including partitions defined a priori with
 \examples{
 \dontshow{if (requireNamespace("treeshapesim", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 set.seed(7)
-tr <- treeshapesim::sim_tree_shape(20)
+tr <- treeshapesim::sim_tree_shape(15)
 crown <- ape::Ntip(tr) + 2
 comm <- simulate_damocles(tr, ifelse(clade_regimes(tr, list(A = crown)) == "A", 3, 0.5),
                           mu = 1, n = 2)

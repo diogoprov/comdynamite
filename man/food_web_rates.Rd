@@ -51,7 +51,7 @@ by \code{k}, not an equivalence between the two.
 set.seed(1)
 web <- food_web_dynamics(seq(0, 4000, by = 20), init = c(R = 50, N = 0.1, P = 0.1),
                          traits = c(R = 10, N = 4, P = 6), introductions = c(P = 2000),
-                         dt = 0.5)
+                         dt = 1)
 tr <- treeshapesim::sim_tree_shape(9)
 levels <- rep(c("R", "N", "P"), each = 3)
 # speeds are small (trait units per time step), so k is large
