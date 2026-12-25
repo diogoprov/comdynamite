@@ -359,6 +359,33 @@ As respostas são φ e as frações nos três níveis, mais as interações A ×
 usa modelos mistos ou GAMs das frações em função dos fatores, com a réplica de paisagem como
 efeito aleatório.
 
+*Montada em 2026-12-25, com os critérios fixados antes de rodar:*
+
+- **Scripts:** `data-raw/rescue_scenario.R` tem o cenário do piloto com a taxa fixa de 0,45;
+  `data-raw/rescue_factorial.R` roda as 360 células com 40 réplicas e guarda cada célula ao
+  terminar, para poder retomar; `data-raw/rescue_factorial_analysis.R` faz a análise.
+- **Desenho:** todas as células usam a mesma semente. Assim, a réplica r de uma topologia tem a
+  mesma paisagem em todas as células, e a paisagem entra como efeito aleatório cruzado com os
+  outros fatores.
+- **Resposta:** o φ de cada réplica. A partição é linear em v, então o φ da célula é a média
+  dos φ das réplicas.
+- **Modelo:** lme4, `phi ~ topologia + log10(dispersão) + G + mudança + log(pool) + competição +
+  (1 | paisagem)`, com intervalos de Wald de 95%.
+- **Médias por nível:** intervalos por 2000 reamostragens das paisagens.
+- **H1** é sustentada se, no nível da população, a inclinação de log10(dispersão) for negativa
+  para φ_A e positiva para φ_D, com os dois intervalos excluindo 0.
+- **H2** é sustentada se, no nível da população, a média de φ_F for positiva com dispersão
+  0,001 e negativa com 0,3, com os dois intervalos excluindo 0. O desenho não controla quanto
+  as fontes estão adaptadas, então a dispersão faz esse papel: poucos imigrantes contra muitos.
+- **H3** é sustentada se, no nível da comunidade, as inclinações de log10(dispersão) e de
+  log(pool) forem positivas para φ_T, e se, no nível da população, a média de φ_T for negativa,
+  com todos os intervalos excluindo 0. A fração de células com φ_A negativo na comunidade
+  (monopolização) é só descrita.
+- **Pergunta aberta:** o contraste rio − grade para φ_A e φ_D na população é reportado, sem
+  hipótese.
+- **Sensibilidade:** H3 refeita com log(espécies presentes em t₀) no lugar do pool.
+- H4 fica fora deste fatorial.
+
 ### Fase 3: dá para ver isso nos dados?
 
 Em cada cenário, observar como um ecólogo observaria:
