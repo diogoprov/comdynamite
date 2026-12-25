@@ -208,32 +208,46 @@ mc_flow_neutral <- function(st) {
 #' `trend` of [env_over_time()] relative to what the species can track, for example
 #' `trend = 0.5 * min(critical_rate(evolution, traits))`.
 #'
-#' The rate is derived here from the equations of [evolution_control()], without drift and at
-#' low density. When the environment rises by \eqn{k}{k} per step, the phenotype
-#' \eqn{p = \bar z + b (E - E_0)}{p = zbar + b (E - E0)} settles at a constant lag
-#' \eqn{L = E - p}{L = E - p} behind it, at which selection moves the genetic mean by
+#' This is the critical rate of Bürger & Lynch (1995, eq. 10), written for the model of
+#' [evolution_control()], at low density. When the environment rises by \eqn{k}{k} per step,
+#' the phenotype \eqn{p = \bar z + b (E - E_0)}{p = zbar + b (E - E0)} settles at a constant
+#' lag \eqn{L = E - p}{L = E - p} behind it, at which selection moves the genetic mean by
 #' \eqn{(1 - b) k}{(1 - b) k} per step:
-#' \deqn{L = \frac{|1 - b| \, k \, g \, (\sigma^2 + P)}{G},}{L = |1 - b| k g (sigma^2 + P) / G,}
-#' with \eqn{g}{g} steps per generation. At that lag the growth rate is
-#' \eqn{r_{max} \sqrt{\sigma^2 / (\sigma^2 + P)} \exp(-L^2 / (2(\sigma^2 + P)))}{r_max
-#' sqrt(sigma^2 / (sigma^2 + P)) exp(-L^2 / (2 (sigma^2 + P)))}, and the population grows
+#' \deqn{L = \frac{|1 - b| \, k}{a}, \quad a = \frac{G}{g (\sigma^2 + P)},}{L = |1 - b| k / a,
+#'   a = G / (g (sigma^2 + P)),}
+#' with \eqn{g}{g} steps per generation. With drift, the mean of a population varies around
+#' its expected value with variance \eqn{V}{V}, which follows \eqn{V' = (1 - a)^2 V +
+#' G / (g N_e)}{V' = (1 - a)^2 V + G / (g Ne)} (their eq. 6b) and settles at
+#' \eqn{V = G / (g N_e (1 - (1 - a)^2))}{V = G / (g Ne (1 - (1 - a)^2))}, with
+#' \eqn{N_e}{Ne} = `ne_ratio` \eqn{\times}{x} `size`; \eqn{V = 0}{V = 0} with `size = Inf`. The
+#' expected growth rate at the lag is \eqn{r_{max} \sqrt{\sigma^2 / V_\lambda}
+#' \exp(-L^2 / (2 V_\lambda))}{r_max sqrt(sigma^2 / V_lambda) exp(-L^2 / (2 V_lambda))}, with
+#' \eqn{V_\lambda = \sigma^2 + P + V}{V_lambda = sigma^2 + P + V}, and the population grows
 #' while it is above 1. The critical rate is the \eqn{k}{k} at which it equals 1:
-#' \deqn{k_c = \frac{G}{|1 - b| \, g \, (\sigma^2 + P)}
-#'   \sqrt{2 (\sigma^2 + P) \ln\left(r_{max} \sqrt{\sigma^2 / (\sigma^2 + P)}\right)}.}{k_c =
-#'   G / (|1 - b| g (sigma^2 + P)) sqrt(2 (sigma^2 + P) ln(r_max sqrt(sigma^2 /
-#'   (sigma^2 + P)))).}
-#' It is 0 when the population cannot grow even at the optimum, and `Inf` when plasticity
-#' follows the environment exactly (\eqn{b = 1}{b = 1}) or the niche is infinitely wide.
+#' \deqn{k_c = \frac{a}{|1 - b|}
+#'   \sqrt{2 V_\lambda \ln\left(r_{max} \sqrt{\sigma^2 / V_\lambda}\right)}.}{k_c =
+#'   a / |1 - b| sqrt(2 V_lambda ln(r_max sqrt(sigma^2 / V_lambda))).}
+#' With one step per generation and no plasticity it is their eq. 10, with \eqn{\sigma^2}{sigma^2}
+#' as their \eqn{\omega^2}{omega^2}, \eqn{r_{max}}{r_max} as their \eqn{B}{B} and no
+#' fluctuation of the optimum. Plasticity is not in their model: here it reduces the change that
+#' evolution must follow to \eqn{(1 - b) k}{(1 - b) k}. The rate is 0 when the population cannot
+#' grow even at the optimum, and `Inf` when plasticity follows the environment exactly
+#' (\eqn{b = 1}{b = 1}) or the niche is infinitely wide. The variance \eqn{V}{V} lowers the peak
+#' of the expected growth rate and widens it, so \eqn{k_c}{k_c} rises with \eqn{V}{V} when
+#' \eqn{r_{max} \sqrt{\sigma^2 / V_\lambda} > e^{1/2}}{r_max sqrt(sigma^2 / V_lambda) > e^(1/2)}
+#' and falls otherwise. As Bürger & Lynch (1995) show, a
+#' finite population can still go extinct below this rate, by demographic stochasticity and
+#' the loss of genetic variance, which this model keeps constant unless `mutation_var` is set.
 #'
-#' Diniz-Filho & Bini (2019) present this kind of threshold, the maximum sustainable
-#' evolutionary rate of Bürger & Lynch (1995), as the quantity to compare with the rate of
-#' climate change. The formula above comes from the model of this package, not from their
-#' papers. Drift and demographic stochasticity lower the rate at which populations persist in
-#' practice.
+#' Diniz-Filho & Bini (2019) use this maximum sustainable evolutionary rate as the quantity to
+#' compare with the rate of climate change.
 #'
 #' @param evolution Settings from [evolution_control()] with one trait.
 #' @param traits Traits of the species, from [species_traits()]: their `sigma` (niche breadth)
 #'   and `r_max`.
+#' @param size Census size of the population, for the drift of its mean: one number greater than
+#'   0, or `Inf` (the default) for no drift. Without drift (`ne_ratio = Inf`), `size` does not
+#'   matter.
 #' @return Named numeric vector, the critical rate of each species in units of the environment
 #'   per step.
 #' @references Diniz-Filho, J. A. F., & Bini, L. M. (2019). Will life find a way out?
@@ -246,9 +260,12 @@ mc_flow_neutral <- function(st) {
 #' @family simulate metacommunities
 #' @examples
 #' tr <- species_traits(3)
-#' critical_rate(evolution_control(genetic_var = 4, env_var = 1), tr)
+#' ev <- evolution_control(genetic_var = 4, env_var = 1, ne_ratio = 0.5)
+#' critical_rate(ev, tr)
+#' # with the drift of the mean in populations of 50
+#' critical_rate(ev, tr, size = 50)
 #' @export
-critical_rate <- function(evolution, traits) {
+critical_rate <- function(evolution, traits, size = Inf) {
   if (!inherits(evolution, "mc_evolution")) {
     stop("`evolution` is not an object from `evolution_control()`", call. = FALSE)
   }
@@ -263,11 +280,17 @@ critical_rate <- function(evolution, traits) {
   g_var <- each(evolution$genetic_var)
   p_var <- g_var + each(evolution$env_var)
   b <- each(evolution$plasticity)
+  check_number(size, "size", lower = 0, open = c(TRUE, FALSE), finite = FALSE)
   sigma2 <- traits$sigma^2
   width <- sigma2 + p_var
-  peak <- traits$r_max * ifelse(is.finite(sigma2), sqrt(sigma2 / width), 1)
-  out <- g_var / (abs(1 - b) * evolution$steps_per_generation * width) *
-    sqrt(2 * width * log(pmax(peak, 1)))
+  per <- evolution$steps_per_generation
+  a <- g_var / (per * width)
+  # variance of the mean among populations at the balance of drift and selection
+  ne <- evolution$ne_ratio * size
+  v_mean <- if (is.finite(ne)) ifelse(a > 0, g_var / (per * ne * (1 - (1 - a)^2)), 0) else 0
+  v_lambda <- width + v_mean
+  peak <- traits$r_max * ifelse(is.finite(sigma2), sqrt(sigma2 / v_lambda), 1)
+  out <- a / abs(1 - b) * sqrt(2 * v_lambda * log(pmax(peak, 1)))
   out[!is.finite(sigma2) | b == 1] <- Inf
   out[peak <= 1] <- 0
   out[is.nan(out)] <- 0

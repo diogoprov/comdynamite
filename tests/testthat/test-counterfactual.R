@@ -183,6 +183,34 @@ test_that("critical_rate() is the trend at which growth at the lag is 1", {
   expect_identical(critical_rate(evolution_control(genetic_var = 4, plasticity = 1),
                                  tr[1, ])[["a"]], Inf)
   expect_error(critical_rate(list(), tr), "evolution_control")
+  expect_error(critical_rate(ev, tr, size = 0), "size")
+})
+
+test_that("critical_rate() is eq. 10 of Burger & Lynch (1995), with drift", {
+  # one step per generation, no plasticity: their eq. 10 with omega^2 = sigma^2, B = r_max,
+  # V_s = omega^2 + VE and V_lambda = V_s + G + V[g], V[g] from their eq. 6b
+  g <- 0.5
+  ve <- 1
+  omega2 <- 9
+  b_max <- 2
+  tr <- data.frame(optimum = 0, sigma = 3, r_max = b_max, row.names = "sp1")
+  ev <- evolution_control(genetic_var = g, env_var = ve, ne_ratio = 0.5)
+  vs <- omega2 + ve
+  s <- g / (g + vs)
+  for (n in c(Inf, 40)) {
+    ne <- 0.5 * n
+    v_mean <- if (is.finite(ne)) (g / ne) / (1 - (1 - s)^2) else 0
+    v_lambda <- vs + g + v_mean
+    b0 <- b_max * sqrt(omega2) / sqrt(v_lambda)
+    expect_equal(critical_rate(ev, tr, size = n)[["sp1"]],
+                 g / (g + vs) * sqrt(2 * v_lambda * log(b0)))
+  }
+  # the variance of the mean raises k_c when the peak of growth is above e^(1/2) and lowers it
+  # below
+  high <- critical_rate(ev, tr, size = 40)[["sp1"]] > critical_rate(ev, tr)[["sp1"]]
+  expect_true(high)
+  tr_low <- transform(tr, r_max = 1.3)
+  expect_lt(critical_rate(ev, tr_low, size = 40)[["sp1"]], critical_rate(ev, tr_low)[["sp1"]])
 })
 
 test_that("populations follow a trend below the critical rate and not one above it", {

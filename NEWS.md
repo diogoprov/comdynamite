@@ -19,7 +19,9 @@
   replicates and the value of every combination (#329).
 
 - New `critical_rate()`: the fastest steady change of the environment that each species can
-  follow by evolution and still grow, derived from the model of `evolution_control()`.
+  follow by evolution and still grow, the critical rate of Bürger & Lynch (1995, eq. 10)
+  written for the model of `evolution_control()` (steps per generation and plasticity
+  included), with the drift of the mean in populations of a given `size`.
 
 - `env_over_time()` gains `trend` and `start`, a steady change of the environment from a given
   step on. The deviations are drawn as before, so results for a seed are unchanged without a
