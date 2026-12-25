@@ -6,6 +6,10 @@ library(pkgcheck)
 
 out_dir <- fs::dir_create(".pkgcheck")
 Sys.setenv(PKGCACHE_HTTP_VERSION = "2")
+# treeshapesim and cmdstanr are not on CRAN: they come from r-universe, as in
+# Additional_repositories of DESCRIPTION, which pak does not read
+options(repos = c(getOption("repos"), diogoprov = "https://diogoprov.r-universe.dev",
+                  stan = "https://stan-dev.r-universe.dev"))
 pak::lockfile_create("local::.", lockfile = ".pkgcheck/pkg.lock", dependencies = "all")
 pak::lockfile_install(".pkgcheck/pkg.lock")
 usethis::use_build_ignore(".pkgcheck")

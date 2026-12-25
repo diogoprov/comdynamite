@@ -4,9 +4,10 @@ This is a new submission.
 
 ## Test environments
 
-* local macOS (aarch64), R 4.6.2: `R CMD check --as-cran`, once with every suggested package
-  installed and once without the two that are not on CRAN (`_R_CHECK_FORCE_SUGGESTS_=false`).
-* GitHub Actions: macOS, Windows and Ubuntu (R release, devel and oldrel-1).
+* local Ubuntu 24.04, R 4.3.3: `R CMD check --as-cran`, without the manual and with every
+  suggested package installed except `cmdstanr`; and a second check in which the examples and
+  tests see only the strong dependencies and the test packages (`_R_CHECK_DEPENDS_ONLY_=true`).
+* GitHub Actions: macOS, Windows and Ubuntu (R release), and Ubuntu (R devel and oldrel-1).
 
 ## R CMD check results
 
@@ -18,8 +19,13 @@ This is a new submission.
   conditional on `requireNamespace()` or `skip_if_not_installed()`, so the package checks
   cleanly without them.
 
+The local checks gave other notes. Those of `--as-cran` come from the machine: `cmdstanr` was
+not installed there, the current time could not be verified, and its network blocks GitHub and
+ORCID, so their URLs could not be checked. The second check, without `--as-cran`, also noted one
+marked UTF-8 string in the data.
+
 ## Check time
 
-Slow tests are skipped on CRAN. On Linux with R 4.3.3 and without the suggested packages, the
-check of tests and examples took 4.7 minutes, without the vignettes and the manual. With the
-suggested packages, the examples took 2.3 minutes and those in `\donttest` 3.3 minutes.
+Slow tests are skipped on CRAN. The local check with `--as-cran` took 9.3 minutes: 1.7 for the
+examples, 2.1 for the examples with `\donttest`, 2.9 for the tests and 10 seconds for the
+vignettes. The second check, without vignettes, took 4 minutes.
