@@ -32,6 +32,8 @@ Landscapes, traits, evolution and sampling in simulated metacommunities.
   time](https://provetelab.org/comdynamite/articles/evolution-ecological-time.md):
 - [Sampling individuals: selection and the
   wright](https://provetelab.org/comdynamite/articles/sampling-individuals.md):
+- [Partitioning rescue: definition and known
+  cases](https://provetelab.org/comdynamite/articles/rescue-partition.md):
 - [Evaluating a method with simulated
   metacommunities](https://provetelab.org/comdynamite/articles/evaluating-methods.md):
 

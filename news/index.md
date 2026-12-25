@@ -169,13 +169,23 @@ a deprecation warning.
   [`rescue_partition()`](https://provetelab.org/comdynamite/reference/rescue_partition.md):
   runs the 12 admissible combinations of those switches with paired
   seeds and divides persistence after the onset of a change among
-  adaptation, immigration, gene flow and colonisation, by the Shapley
-  value restricted to the orders in which immigration comes before gene
-  flow. The contributions add up to the whole effect of the mechanisms.
-  It reports them for populations, species and local richness (or
-  outcomes of your own), with the interactions of pairs of mechanisms,
-  bootstrap intervals over replicates and the value of every combination
-  ([\#329](https://github.com/diogoprov/comdynamite/issues/329)).
+  adaptation, immigration, gene flow and colonisation. Immigrants and
+  their genes form one union (Owen
+
+  1977. in which immigration comes first, so the contributions are
+        averaged over the 6 orders in which gene flow comes right after
+        immigration: an interaction of immigration with adaptation or
+        colonisation is split in halves, and an effect that needs the
+        genes of the immigrants goes to gene flow. The contributions add
+        up to the whole effect of the mechanisms. It reports them for
+        populations, species and local richness (or outcomes of your
+        own), with the interactions of pairs of mechanisms, bootstrap
+        intervals over replicates and the value of every combination.
+        Replicates with nothing to rescue (no occupied cell at the
+        onset) are left out with a warning, and `total` gives how many
+        were used. The new article “Partitioning rescue” states the
+        definition and checks it on cases with known answers
+        ([\#329](https://github.com/diogoprov/comdynamite/issues/329)).
 
 - New
   [`critical_rate()`](https://provetelab.org/comdynamite/reference/critical_rate.md):

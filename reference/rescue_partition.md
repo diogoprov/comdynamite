@@ -77,9 +77,12 @@ A `rescue_partition` object, a list with:
 - `shapley`: one row per outcome and mechanism, with `phi`, `share` and
   the interval (`lower`, `upper`);
 
-- `total`: one row per outcome, with `all` (\\v(\\A, D, F, T\\)\\),
-  `none` (\\v(\emptyset)\\), `total`, their difference, which the values
-  of `shapley` add up to, and its interval;
+- `total`: one row per outcome, with `n_rep`, the replicates used, `all`
+  (\\v(\\A, D, F, T\\)\\), `none` (\\v(\emptyset)\\), `total`, their
+  difference, which the values of `shapley` add up to, and its interval.
+  A replicate whose outcome is `NA`, as the built-in ones are when no
+  cell is occupied at `step`, has nothing to rescue: it is left out of
+  that outcome, with a warning;
 
 - `interactions`: one row per outcome and pair of mechanisms;
 
@@ -96,16 +99,22 @@ A `rescue_partition` object, a list with:
 **The game.** Let \\v(S)\\ be the mean outcome over replicates when only
 the mechanisms in \\S\\ act from `step` on. Gene flow needs immigrants,
 so the admissible sets are those in which F comes with D: 12 of the 16
-subsets. The contribution of each mechanism is its Shapley value
-restricted to the 12 orders in which D comes before F, \$\$\phi_j =
-\frac{1}{12} \sum\_{\pi} \[v(P_j^\pi \cup \\j\\) - v(P_j^\pi)\],\$\$
-where \\P_j^\pi\\ are the mechanisms before \\j\\ in the order \\\pi\\.
-The four values add up to the whole effect of the mechanisms, \\v(\\A,
-D, F, T\\) - v(\emptyset)\\: with a binary outcome, the excess
-probability of persistence that they give. `share` is \\\phi_j / \sum
-\|\phi\|\\. The interaction of two mechanisms is the factorial contrast
-\\v(B + i + j) - v(B + i) - v(B + j) + v(B)\\, averaged over the
-admissible sets \\B\\ of the other mechanisms; D and F have none.
+subsets. Immigrants and their genes form one union in the sense of Owen
+(1977), in which D comes first: the contribution of each mechanism is
+the average of its marginal effects over the 6 orders in which F comes
+right after D, \$\$\phi_j = \frac{1}{6} \sum\_{\pi} \[v(P_j^\pi \cup
+\\j\\) - v(P_j^\pi)\],\$\$ where \\P_j^\pi\\ are the mechanisms before
+\\j\\ in the order \\\pi\\. An interaction between A or T and
+immigration is thus split in halves, as between A and T, and an effect
+that needs the genes of the immigrants goes all to F. (The Shapley value
+over the 12 orders in which D merely comes before F would give D one
+third of its interactions with A and with T.) The four values add up to
+the whole effect of the mechanisms, \\v(\\A, D, F, T\\) -
+v(\emptyset)\\: with a binary outcome, the excess probability of
+persistence that they give. `share` is \\\phi_j / \sum \|\phi\|\\. The
+interaction of two mechanisms is the factorial contrast \\v(B + i + j) -
+v(B + i) - v(B + j) + v(B)\\, averaged over the admissible sets \\B\\ of
+the other mechanisms; D and F have none.
 
 **Outcomes**, at the end of step `step + horizon - 1`, relative to the
 cells occupied at the start of `step`:
@@ -142,6 +151,11 @@ Shapley, L. S. (1953). A value for n-person games. In *Contributions to
 the Theory of Games II* (pp. 307–318). Princeton University Press.
 [doi:10.1515/9781400881970-018](https://doi.org/10.1515/9781400881970-018)
 
+Owen, G. (1977). Values of games with a priori unions. In *Mathematical
+Economics and Game Theory: Essays in Honor of Oskar Morgenstern* (pp.
+76–88). Lecture Notes in Economics and Mathematical Systems. Springer.
+[doi:10.1007/978-3-642-45494-3_7](https://doi.org/10.1007/978-3-642-45494-3_7)
+
 Hufbauer, R. A., Szűcs, M., Kasyon, E., Youngberg, C., Koontz, M. J.,
 Richards, C. M., Tuff, T., & Melbourne, B. A. (2015). Three types of
 rescue can avert extinction in a changing environment. *Proceedings of
@@ -174,24 +188,24 @@ rp
 #> A adaptation, D immigration, F gene flow, T colonisation
 #> 
 #> population: v(ADFT) = 0.429, v(none) = 0.0337, total = 0.396
-#>  mechanism      phi    share lower upper
-#>          A  0.03620  0.09046    NA    NA
-#>          D  0.34905  0.87237    NA    NA
-#>          F -0.00224 -0.00561    NA    NA
-#>          T  0.01263  0.03156    NA    NA
+#>  mechanism     phi   share lower upper
+#>          A  0.0522  0.1197    NA    NA
+#>          D  0.3485  0.7992    NA    NA
+#>          F -0.0202 -0.0463    NA    NA
+#>          T  0.0152  0.0347    NA    NA
 #> 
 #> species: v(ADFT) = 0.611, v(none) = 0.194, total = 0.417
-#>  mechanism      phi   share lower upper
-#>          A -0.04398 -0.0848    NA    NA
-#>          D  0.39352  0.7589    NA    NA
-#>          F  0.07407  0.1429    NA    NA
-#>          T -0.00694 -0.0134    NA    NA
+#>  mechanism       phi     share lower upper
+#>          A  0.00e+00  0.00e+00    NA    NA
+#>          D  3.61e-01  8.67e-01    NA    NA
+#>          F  5.56e-02  1.33e-01    NA    NA
+#>          T -9.25e-18 -2.22e-17    NA    NA
 #> 
 #> community: v(ADFT) = 0.429, v(none) = 0.0337, total = 0.396
-#>  mechanism      phi    share lower upper
-#>          A  0.03620  0.09046    NA    NA
-#>          D  0.34905  0.87237    NA    NA
-#>          F -0.00224 -0.00561    NA    NA
-#>          T  0.01263  0.03156    NA    NA
+#>  mechanism     phi   share lower upper
+#>          A  0.0522  0.1197    NA    NA
+#>          D  0.3485  0.7992    NA    NA
+#>          F -0.0202 -0.0463    NA    NA
+#>          T  0.0152  0.0347    NA    NA
 #> 
 ```
