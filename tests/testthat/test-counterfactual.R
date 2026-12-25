@@ -334,3 +334,17 @@ test_that("rescue_partition() helpers handle empty starts, records and bad input
   expect_error(critical_rate(loci, species_traits(2)),
                "one trait")
 })
+
+test_that("print shows no switch off or on, and the generator is left as it was", {
+  expect_output(print(counterfactual_control(4)), "off: none")
+  expect_output(print(counterfactual_control(4, FALSE, FALSE, FALSE, FALSE)), "on: none")
+  set.seed(1)
+  kept <- get(".Random.seed", envir = globalenv())
+  on.exit(assign(".Random.seed", kept, envir = globalenv()), add = TRUE)
+  rm(".Random.seed", envir = globalenv())
+  rescue_partition(rp_run, step = 16, horizon = 15, n_rep = 1, n_boot = 0)
+  expect_false(exists(".Random.seed", envir = globalenv(), inherits = FALSE))
+  assign(".Random.seed", kept, envir = globalenv())
+  rescue_partition(rp_run, step = 16, horizon = 15, n_rep = 1, n_boot = 0)
+  expect_identical(get(".Random.seed", envir = globalenv()), kept)
+})
