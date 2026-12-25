@@ -26,6 +26,7 @@ marked UTF-8 string in the data.
 
 ## Check time
 
-Slow tests are skipped on CRAN. The local check with `--as-cran` took 9.3 minutes: 1.7 for the
-examples, 2.1 for the examples with `\donttest`, 2.9 for the tests and 10 seconds for the
-vignettes. The second check, without vignettes, took 4 minutes.
+Slow tests are skipped on CRAN. Two local checks with `--as-cran` took 9.3 and 11.5 minutes on
+the same machine: 1.7 and 2.1 for the examples, 2.1 and 2.7 for the examples with `\donttest`,
+2.9 and 3.8 for the tests, and under 15 seconds for the vignettes. The check with only the strong
+dependencies, without vignettes, took 4 minutes.
