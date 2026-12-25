@@ -26,7 +26,7 @@ A data frame with one row per level, in increasing order: \code{level}, \code{sp
 \code{persisting} and the statistics above.
 }
 \description{
-\strong{Experimental.} The community and temporal statistics of \code{\link[=summary_stats]{summary_stats()}}, computed
+The community and temporal statistics of \code{\link[=summary_stats]{summary_stats()}}, computed
 separately for the species of each trophic level, so that diversity and its variation in
 space and time can be compared among levels of a food web, as in the multitrophic
 metacommunity framework of Guzman et al. (2019). For each level, \code{species} is the number of

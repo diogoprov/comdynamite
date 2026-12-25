@@ -211,12 +211,12 @@ fw_check_signs <- function(p) {
 #' # a consumer invades a resource at its demographic and evolutionary equilibrium
 #' # (figure 3.2 of McPeek 2017)
 #' x <- food_web_dynamics(seq(0, 3000, by = 50), init = c(R = 50, N = 0.1, P = 0),
-#'                        traits = c(R = 10, N = 4, P = 1), dt = 0.5)
+#'                        traits = c(R = 10, N = 4, P = 1), dt = 1)
 #' x[c(1, 5, 11, 61), c("time", "R", "N", "z_R", "z_N", "rate_R", "rate_N")]
 #' # the predator arrives later
 #' y <- food_web_dynamics(seq(0, 4000, by = 50), init = c(R = 50, N = 0.1, P = 0.1),
 #'                        traits = c(R = 10, N = 4, P = 6), introductions = c(P = 2000),
-#'                        dt = 0.5)
+#'                        dt = 1)
 #' tail(y, 1)[, c("R", "N", "P", "z_R", "z_N", "z_P")]
 #' @export
 food_web_dynamics <- function(times, init = c(R = 50, N = 0.1, P = 0),

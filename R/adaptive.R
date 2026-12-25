@@ -1,7 +1,7 @@
 #' Adaptive dynamics of a single trait
 #'
 #' @description
-#' **Experimental.** Analyses the evolution of a continuous trait by small mutations with the
+#' Analyses the evolution of a continuous trait by small mutations with the
 #' tools of adaptive dynamics (Geritz et al. 1998), from an invasion fitness given by the user:
 #' the per-capita growth rate of a rare mutant with trait \eqn{y} in a population of residents
 #' with trait \eqn{x} at their ecological equilibrium, \eqn{W(y, x)}, with \eqn{W(x, x) = 0}.
@@ -230,7 +230,7 @@ adaptive_dynamics <- function(fitness, range = c(0, 1), n = 101, h = 1e-4, tol =
 
 #' @export
 print.adaptive_dynamics <- function(x, digits = 3, ...) {
-  cat("Adaptive dynamics (experimental) on", paste(format(x$range, digits = digits),
+  cat("Adaptive dynamics on", paste(format(x$range, digits = digits),
                                                   collapse = " to "), "\n")
   if (nrow(x$singular)) {
     for (i in seq_len(nrow(x$singular))) {

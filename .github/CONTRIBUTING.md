@@ -5,11 +5,10 @@ change and submit code.
 
 ## Development stage
 
-comdynamite is in active development and has not reached version 1.0.0. The analysis and
-simulation functions are covered by automated tests, but their interfaces can still change
-between minor versions. When a function or argument is renamed, the change is
-listed in `NEWS.md`. From version 1.0.0 on, the old name will keep working for some time with a
-deprecation warning (through `.Deprecated()`). Each release is archived on Zenodo with its own DOI.
+comdynamite is in active development, and its interface is stable since version 1.0.0. The
+analysis and simulation functions are covered by automated tests. When a function or argument is
+renamed, the old name keeps working for at least one minor version with a deprecation warning
+(through `.Deprecated()`), and the change is listed in `NEWS.md`. Each release is archived on Zenodo with its own DOI.
 
 ## Reporting a problem
 

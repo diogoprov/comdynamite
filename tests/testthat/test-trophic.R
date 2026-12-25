@@ -138,6 +138,16 @@ test_that("inputs are checked", {
   expect_error(trophic_control(a, handling = 1:2), "one value or a matrix")
   expect_error(trophic_control(a, handling = matrix(1, 3, 3)), "one value or a matrix")
   expect_error(trophic_control(a, efficiency = -1), "0 or more")
+  # names of the matrices: those of `attack` in any order, or none
+  h <- matrix(1:4, 2, dimnames = list(c("b", "a"), c("b", "a")))
+  expect_equal(trophic_control(a, handling = h)$handling, h[sp, sp])
+  expect_equal(unname(trophic_control(a, handling = unname(h))$handling), unname(h))
+  for (nm in list(list(c("a", "z"), c("a", "z")), list(sp, NULL), list(NULL, sp))) {
+    dimnames(h) <- nm
+    expect_error(trophic_control(a, handling = h), "rows and columns of `handling`")
+    expect_error(trophic_control(a, efficiency = h), "rows and columns of `efficiency`")
+  }
+  expect_error(trophic_control(tr_zero(c("a", "a"))), "appear once")
   expect_error(trophic_control(a, mortality = c(1, 2, 3)), "one rate")
   expect_error(trophic_control(a, mortality = c(x = 1, y = 2)), "names of `mortality`")
   expect_identical(unname(trophic_control(a, mortality = c(b = 2, a = 1))$mortality), c(1, 2))
@@ -165,6 +175,43 @@ test_that("inputs are checked", {
                            pool = matrix(c(TRUE, FALSE), 2, 2, dimnames = list(NULL, sp)),
                            initial = matrix(0.5, 2, 2, dimnames = list(NULL, sp)),
                            trophic = trophic_control(a, deterministic = TRUE)), "outside")
+})
+
+test_that("interference among the other consumers only is a change of the coefficients", {
+  # as the help says: 1 + a h R + c (N - 1), with a / (1 - c) and c / (1 - c)
+  sp <- c("R", "C")
+  a <- matrix(c(0, 2, 0, 0), 2, dimnames = list(sp, sp))
+  k <- 0.3
+  troph <- trophic_control(a / (1 - k), handling = 0.5, efficiency = 0.4, mortality = 0.3,
+                           step_length = 0.1, deterministic = TRUE, interference = k / (1 - k))
+  out <- mc_dynamics(matrix(c(2, 1), 1), matrix(c(0.1, 0, 0, 0), 2), dispersal = 0, n_steps = 1,
+                     seed_steps = numeric(0), species = sp, trophic = troph,
+                     initial = matrix(c(5, 4), 1, dimnames = list(NULL, sp)))$abundance
+  f <- 2 * 5 / (1 + 2 * 0.5 * 5 + k * (4 - 1))
+  expect_equal(out[1, "C"], 4 * exp((0.4 * f - 0.3) * 0.1))
+  expect_equal(out[1, "R"], 2 * 5 / (1 + 0.1 * 5) * exp(-f * 4 / 5 * 0.1))
+})
+
+test_that("enrichment destabilises a type II response at the threshold of the equations", {
+  # Rosenzweig (1971): R* = m / (a (e - m h)), unstable above (e + m h) / (a h (e - m h));
+  # data-raw/validation_trophic_type2.R checks the threshold itself
+  sp <- c("R", "C")
+  a <- matrix(c(0, 2, 0, 0), 2, dimnames = list(sp, sp))
+  dt <- 0.02
+  top <- (0.5 + 0.4 * 0.4) / (2 * 0.4 * (0.5 - 0.4 * 0.4))
+  low <- 0.4 / (2 * (0.5 - 0.4 * 0.4))
+  resource <- function(cap) {
+    r <- exp(cap * dt)
+    troph <- trophic_control(a, handling = 0.4, efficiency = 0.5, mortality = 0.4,
+                             step_length = dt, deterministic = TRUE, threshold = 0)
+    out <- mc_dynamics(matrix(c(r, 1), 1), diag(c((r - 1) / cap, 0)), dispersal = 0,
+                       n_steps = 15000, seed_steps = numeric(0), species = sp, trophic = troph,
+                       initial = matrix(c(1.2 * low, 0.5), 1, dimnames = list(NULL, sp)),
+                       record_steps = seq(12000, 15000, 25))
+    out$history[1, "R", ]
+  }
+  expect_equal(range(resource(0.8 * top)), c(low, low), tolerance = 1e-3)
+  expect_gt(diff(range(resource(1.3 * top))), low)
 })
 
 test_that("interference among consumers enters the functional response", {

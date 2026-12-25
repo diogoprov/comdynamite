@@ -1,7 +1,7 @@
 #' Settings for a dormant bank in a metacommunity
 #'
 #' @description
-#' **Experimental.** Gives each population of [simulate_metacommunity()] or [mc_dynamics()] a
+#' Gives each population of [simulate_metacommunity()] or [mc_dynamics()] a
 #' local bank of dormant individuals (seeds, eggs, cysts), as in the metacommunity model with
 #' seed banks of Wisnoski & Shoemaker (2022), which extends that of Thompson et al. (2020). At
 #' the start of each step, the individuals of a population, active and dormant, become active
@@ -225,7 +225,7 @@ print.dormancy_control <- function(x, ...) {
     v <- v[!is.na(v)]
     if (length(unique(v)) == 1) format(v[1]) else paste(format(range(v)), collapse = " to ")
   }
-  cat("Dormant bank (experimental): germination", rng(x$germination), "| survival",
+  cat("Dormant bank: germination", rng(x$germination), "| survival",
       rng(x$survival), "| loss to disturbance", rng(x$bank_disturbance), "\n")
   if (!is.null(x$cue_half)) cat("Germination of consumers depends on food, half-saturation",
                                 rng(x$cue_half), "\n")

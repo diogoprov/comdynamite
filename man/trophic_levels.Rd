@@ -17,7 +17,7 @@ species names in the same order, each name once.}
 An integer vector of levels (1 or more, or \code{NA}), named by species.
 }
 \description{
-\strong{Experimental.} Assigns each species of a food web to a trophic level from the links in
+Assigns each species of a food web to a trophic level from the links in
 \code{attack} of \code{\link[=trophic_control]{trophic_control()}}: basal species, which eat no other species, are level 1, and
 a consumer is one level above the lowest of its prey, so that its level is the length of
 the shortest food chain from it to a basal species, counted in species. With an array of

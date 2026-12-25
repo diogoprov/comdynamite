@@ -55,7 +55,7 @@ env <- runif(40, 0, 100)
 space <- cbind(runif(40), runif(40))
 comm <- outer(env, trait, function(e, t) exp(-(e - t)^2 / 800))
 colnames(comm) <- names(trait)
-out <- trait_partition(comm, trait, env, space, n_perm = 49)
+out <- trait_partition(comm, trait, env, space, n_perm = 19)
 plot_trait_partition(out)
 \dontshow{\}) # examplesIf}
 }
