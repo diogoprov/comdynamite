@@ -135,3 +135,96 @@ test_that("habitat_time is checked", {
   late <- function(step) if (step < 3) rep(TRUE, 9) else rep("x", 9)
   expect_error(hl_run(late), "at step 3")
 })
+
+# a resource, a competitor and a consumer of both on four sites, deterministic
+hl_web <- function(habitat_time = NULL, n_steps = 1, ...) {
+  sp <- c("R1", "R2", "C")
+  a <- matrix(0, 3, 3, dimnames = list(sp, sp))
+  a["C", 1:2] <- c(0.05, 0.02)
+  troph <- trophic_control(a, handling = 0.1, efficiency = 0.5, mortality = 0.2,
+                           interference = 0.05, deterministic = TRUE, threshold = 0)
+  mc_dynamics(matrix(c(2, 1.8, 1), 4, 3, byrow = TRUE), diag(c(0.02, 0.02, 0)),
+              dispersal = c(0.2, 0.1, 0.3), n_steps = n_steps, seed_steps = numeric(0),
+              disp_matrix = (1 - diag(4)) / 3, species = sp, trophic = troph,
+              record_steps = seq_len(n_steps), habitat_time = habitat_time,
+              initial = matrix(c(10, 20, 15, 5, 12, 8, 10, 20, 4, 2, 6, 3), 4, 3,
+                               dimnames = list(NULL, sp)), ...)
+}
+
+test_that("the loss of habitat works with consumers and a lottery", {
+  h <- matrix(TRUE, 4, 12)
+  h[1:2, 4:8] <- FALSE
+  settings <- list(consumers = list(),
+                   lottery = list(recruitment = "lottery", microsites = 50, mortality = 0.3))
+  for (s in settings) {
+    # at the first step without habitat, the other sites are as in the run without loss
+    base <- do.call(hl_web, c(list(n_steps = 12), s))$history
+    lost <- do.call(hl_web, c(list(h, n_steps = 12), s))$history
+    expect_identical(lost[, , 1:3], base[, , 1:3])
+    expect_equal(lost[3:4, , 4], base[3:4, , 4])
+    expect_true(all(lost[1:2, , 4:8] == 0))
+    # with no arrivals from the lost sites, the others then have fewer individuals
+    expect_lt(sum(lost[3:4, , 5]), sum(base[3:4, , 5]))
+    # basal species and consumers come back from the first step of the restoration
+    expect_true(all(lost[1:2, , 9] > 0))
+  }
+  expect_true(all(rowSums(lost[, 1:2, 12]) <= 50 + 1e-8))
+})
+
+test_that("the loss of habitat works with a lottery with random draws and extirpation", {
+  h <- matrix(TRUE, 9, 30)
+  h[1:4, 11:20] <- FALSE
+  set.seed(6)
+  sim <- hl_run(h, recruitment = "lottery", microsites = 100, mortality = 0.2)
+  total <- apply(sim$history, c(1, 3), sum)
+  expect_true(all(total[1:4, 11:20] == 0))
+  expect_true(all(total[5:9, ] > 0) && all(total <= 100))
+  expect_true(all(total[1:4, 30] > 0))
+  set.seed(6)
+  sim <- hl_run(h, extirpation = 0.05, disturbance = 0.05)
+  total <- apply(sim$history, c(1, 3), sum)
+  expect_true(all(total[1:4, 11:20] == 0))
+  # recolonised, although disturbance can empty any site at any step
+  expect_true(all(rowSums(total[1:4, 21:30] > 0) >= 5))
+})
+
+test_that("the loss of habitat works with the options of evolution", {
+  h <- matrix(TRUE, 9, 20)
+  h[1:2, 8:14] <- FALSE
+  options <- list(evolution_control(1, immigrant_selection = "two_class"),
+                  evolution_control(1, immigrant_selection = TRUE),
+                  evolution_control(1, mutation_var = 0.01))
+  for (evo in options) {
+    set.seed(7)
+    sim <- hl_run(h, n_steps = 20, evolution = evo)
+    expect_true(all(sim$history[1:2, , 8:14] == 0))
+    # no genetic mean without a population, and one again after the recolonisation
+    expect_true(all(is.na(sim$evolution$history[1:2, , 8:14])))
+    expect_false(anyNA(sim$evolution$history[3:9, , ]))
+    expect_false(anyNA(sim$evolution$genetic))
+  }
+})
+
+test_that("the lineages of a species lose habitat as the species does", {
+  sp <- c("a", "b")
+  alpha <- matrix(0.02, 2, 2, dimnames = list(sp, sp))
+  start <- matrix(c(10, 20, 15, 5, 12, 8, 10, 20), 4, 2, dimnames = list(NULL, sp))
+  h <- matrix(TRUE, 4, 10)
+  h[1, 4:6] <- FALSE
+  none <- function(names) {
+    trophic_control(matrix(0, length(names), length(names), dimnames = list(names, names)),
+                    deterministic = TRUE, threshold = 0)
+  }
+  run <- function(r, alpha, initial, dispersal, species, trophic, ...) {
+    mc_dynamics(r, alpha, dispersal = dispersal, n_steps = 10, seed_steps = numeric(0),
+                disp_matrix = (1 - diag(4)) / 3, initial = initial, species = species,
+                habitat_time = h, trophic = trophic, ...)$abundance
+  }
+  whole <- run(matrix(2, 4, 2), alpha, start, 0.2, sp, none(sp))
+  expect_true(all(whole > 0))
+  # lineages with the same dispersal, so that their sum is the species
+  lin <- dispersal_lineages(sp, c(0.1, 0.2), r = matrix(2, 4, 2), alpha = alpha,
+                            initial = start)
+  split <- run(lin$r, lin$alpha, lin$initial, 0.2, lin$species, none(lin$species))
+  expect_equal(unname(split[, c(1, 3)] + split[, c(2, 4)]), unname(whole))
+})
