@@ -1,6 +1,6 @@
 # comdynamite: estado e próximos passos
 
-Atualizado em 2026-12-20. Versão atual: 0.19.0 (tag `v0.19.0`, release, DOI
+Atualizado em 2026-12-25. Última versão publicada: 0.19.0 (tag `v0.19.0`, release, DOI
 `10.5281/zenodo.25438534`), após a 0.18.0 (tag `v0.18.0`,
 release, DOI `10.5281/zenodo.25108602`), a 0.17.0 (tag
 `v0.17.0`, release, DOI `10.5281/zenodo.24958608`), a 0.16.0 (tag
@@ -10,12 +10,49 @@ release, DOI `10.5281/zenodo.24691747`), a 0.13.0 (tag `v0.13.0`, release, DOI
 `10.5281/zenodo.24668892`), a 0.12.0 (tag `v0.12.0`, release, DOI `10.5281/zenodo.24588970`),
 a 0.11.0 (tag `v0.11.0`, release, DOI `10.5281/zenodo.24446713`), a 0.10.0 (tag `v0.10.0`,
 release, DOI `10.5281/zenodo.24423302`) e a 0.9.0 (DOI `10.5281/zenodo.24341231`; DOI de
-conceito `10.5281/zenodo.23993533`). Em desenvolvimento: 0.19.0.9000.
+conceito `10.5281/zenodo.23993533`). Em preparação para o CRAN: 1.0.0 (`DESCRIPTION` com
+`Version: 1.0.0` desde o PR #340; ainda sem tag `v1.0.0`).
 Tags: `v0.1.0`, `v0.2.0`, `v0.5.0`, `v0.5.1`, `v0.5.2`, `v0.6.0` a `v0.6.3`, `v0.7.0`, `v0.8.0`,
 `v0.9.0`, `v0.10.0`, `v0.11.0`, `v0.12.0`, `v0.13.0`, `v0.14.0`, `v0.15.0`, `v0.16.0`, `v0.17.0`, `v0.18.0` e `v0.19.0`.
 O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
 
-## Próximos passos (2026-12-07)
+## Próximos passos (2026-12-25)
+
+000. **Depois da 0.19.0 (2026-12-20 a 2026-12-25), rumo à 1.0.0.**
+   (i) *CRAN:* bloqueadores técnicos (2zzu, PR #300: sem `Remotes`, `treeshapesim` e `cmdstanr`
+   em `Suggests` com `Additional_repositories`); check mais curto, reescrita das traduções do
+   MATLAB em `node_contrasts()`, `node_test()`, `phylo_vector()` e `trait_partition()`, e nomes
+   antigos removidos (PR #336); o rótulo de experimental sai de `dormancy_control()`,
+   `trophic_control()`, `trophic_levels()`, `trophic_stats()`, `adaptive_dynamics()` e
+   `dispersal_lineages()`, e a versão passa a 1.0.0 (PR #340). Testes independentes de
+   ape >= 5.8, abcrf e ggplot2 < 3.5.0 (PR #325). Faltam `rhub`, `win-builder`, a submissão e
+   a tag (seção v1.0.0).
+   (ii) *Perguntas em aberto* (`dev/perguntas-em-aberto.md`): revisão de literatura com
+   perguntas numeradas até a 32, refeita com os conectores (OpenAlex, Undermind) e ranqueada por risco e retorno
+   (PRs #320, #326, #327); tema 11, resgate evolutivo; checklist do ecólogo virtual (PR #338);
+   pergunta 32, assimetrias emergentes da especiação prolongada (PR #342, a partir de Scherrer,
+   Janzen & Etienne 2026, preprint).
+   (iii) *Ferramentas novas das perguntas:* `phylo_probabilities()` (pergunta 4, PRs #322 e
+   #323); `coexistence_mechanisms()` com `evolution` (pergunta 10, PR #324); para a pergunta 27
+   (plano em `dev/plano-pergunta-27.md`, PRs #328 e #330; issue #329, fechada):
+   `counterfactual_control()`, `rescue_partition()` e `critical_rate()` (PR #331),
+   `function_change()` e a partição pela norma de reação em `trait_change()` (PR #332), a
+   partição Price–norma de reação com linhagens (`prn`, issue #333, PR #334), `initial_mean` em
+   `evolution_control()` (PR #335) e `habitat_time` em `simulate_metacommunity()`,
+   `mc_dynamics()` e `simulate_evolving_metacommunity()` (PR #337); para o pacote B (perguntas 2
+   e 5): `summary_stats(internal = TRUE)`, com 12 estatísticas da estrutura interna (LCBD,
+   SCBD, abundância × ocupação, nicho × ocupação), e os scripts `data-raw/abc_internal.R` e
+   `data-raw/abc_visits.R` (PR #339).
+   (iv) *DAMOCLES e funções experimentais* (2026-12-20 e 21): E1 a E5 de `trophic_control()`
+   (com o E3 em três PRs, #308, #311 e #314), `trophic_levels()`/`trophic_stats()`,
+   `adaptive_dynamics()` e `dispersal_lineages()` (2zzv a 2zzz; PRs #302, #304, #305, #316 a
+   #318); E2 e checagens S6, S8 e S8b do DAMOCLES (PRs #306, #307, #309, #310, #312, #313,
+   #315 e #319).
+   **Abertos, em ordem sugerida:** rodar `abc_internal.R` e `abc_visits.R` em tamanho cheio
+   no Mac (pacote B); `rhub`, `win-builder`, submissão ao CRAN e tag `v1.0.0`; issue #341
+   (`treestats`: forma da árvore e taxas de linhagens incipientes e boas, pergunta 32, como no
+   `pcps-sim`); pergunta 27: fase 0 (vinheta curta), piloto de tempo e o fatorial; o E6 das
+   funções que perderam o rótulo conta a partir da 1.0.0.
 
 00. **Motores individual e de populações depois da 0.16.0 (levantamento de 2026-12-07).**
    Itens abertos reunidos de 2zl a 2zv, em ordem sugerida. Os três primeiros formam um marco
@@ -2973,10 +3010,13 @@ Objetivo: API estável e pacote no CRAN.
 - [x] Nomes antigos removidos em 2026-12-25, antes da 1.0.0 e do CRAN, porque ninguém usava o
       pacote: `traits_ou()`, `fit_damocles()` e os argumentos renomeados (lista no `NEWS.md`).
 - [ ] Congelar a API.
-- [ ] Tirar `Remotes` do `DESCRIPTION`: o CRAN não aceita. `treeshapesim` precisa estar
-      no CRAN, ou ficar só em `Additional_repositories` com o CI ajustado.
-- [ ] `cran-comments.md`; rodar `R CMD check --as-cran`, `rhub` e `win-builder`.
-- [ ] Conferir o tempo dos exemplos e das vignettes.
+- [x] Tirar `Remotes` do `DESCRIPTION` (2zzu, PR #300): `treeshapesim` e `cmdstanr` ficam
+      em `Suggests` com `Additional_repositories`.
+- [x] `cran-comments.md` e `R CMD check --as-cran` local, com e sem os dois `Suggests` fora do
+      CRAN.
+- [ ] `rhub` e `win-builder`.
+- [x] Conferir o tempo dos exemplos e das vignettes (check mais curto no PR #336; exemplos
+      lentos encurtados no PR #340).
 - [ ] Submeter ao CRAN e criar a tag `v1.0.0`.
 - [ ] Artigo de software. Periódico e momento a definir; depende do manuscrito do
       pcps-sim (ver abaixo).
@@ -3010,6 +3050,8 @@ depende de quantas funções saem do rótulo (cada uma é uma rodada de critéri
 `dormancy_control()`); (f) é um artigo longo.
 Em 2026-12-20, (c), (d) e (e) feitos, salvo `rhub` e `win-builder` (2zzu).
 Em 2026-12-25, o nome de (b) ficou decidido: `simulate_evolving_metacommunity()` não muda.
+Em 2026-12-25, (a) ficou resolvido (o rótulo saiu de todas, PR #340) e a versão passou a
+1.0.0. Restam `rhub`, `win-builder`, (f) e (g).
 
 ## Pendências e decisões
 
