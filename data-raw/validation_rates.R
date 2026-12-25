@@ -34,8 +34,8 @@ rrphylo <- do.call(rbind, lapply(c("iid", "gbm", "shift"), function(model) {
     change <- values[as.character(tree$edge[, 2])] - values[as.character(tree$edge[, 1])]
     spearman <- function(a, b) stats::cor(a, b, method = "spearman")
     data.frame(model = model, with_change = spearman(estimate, change / tree$edge.length),
-               with_rate = spearman(abs(estimate), x$edge_rate),
-               ceiling = spearman(abs(change) / sqrt(tree$edge.length), x$edge_rate))
+               with_rate = spearman(abs(estimate), x$edge_rates),
+               ceiling = spearman(abs(change) / sqrt(tree$edge.length), x$edge_rates))
   })
 }))
 cat("1. RRphylo, mean Spearman rho per branch:\n")

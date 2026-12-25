@@ -76,6 +76,7 @@ test_that("inputs are checked", {
 })
 
 test_that("kernel_sigma recovers the sigma of continuous kernels", {
+  skip_on_cran() # slow
   grid <- expand.grid(x = seq(-12, 12, by = 0.4), y = seq(-12, 12, by = 0.4))
   d <- as.matrix(stats::dist(grid))
   centre <- which(abs(grid$x) < 1e-9 & abs(grid$y) < 1e-9)

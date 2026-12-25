@@ -144,7 +144,7 @@ fitness <- function(invader, resident) {
 }
 ad <- adaptive_dynamics(fitness, range = c(0.05, 1))
 ad
-plot(ad)
+if (requireNamespace("ggplot2", quietly = TRUE)) plot(ad)
 }
 \references{
 Geritz, S. A. H., Kisdi, E., Meszena, G., & Metz, J. A. J. (1998).

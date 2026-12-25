@@ -33,8 +33,9 @@ to 1. The supplement proposes this coding for trees in which all species are equ
 distant from the root.
 }
 \note{
-Translated from the MATLAB function \code{CreateNodeContrasts} in the supplement of
-Leibold et al. (2010), with credit to its authors.
+The method is that of Leibold et al. (2010). The code was written from the coding
+described on this page and checked against the article and its Figure S2. Up to version 0.19.0 it was a translation of the MATLAB function
+\code{CreateNodeContrasts} of those authors, and the values are the same.
 }
 \examples{
 node_contrasts(ape::read.tree(text = "((a,b),(c,(d,e)));"))

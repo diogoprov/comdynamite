@@ -39,8 +39,8 @@ models <- do.call(rbind, lapply(c("iid", "gbm", "shift"), function(model) {
     values <- stats::setNames(c(x$tips[tree$tip.label], x$nodes), c(seq_len(n), names(x$nodes)))
     change <- values[as.character(tree$edge[, 2])] - values[as.character(tree$edge[, 1])]
     data.frame(model = model, with_change = spearman(estimate, change / tree$edge.length),
-               estimated = spearman(abs(estimate), x$edge_rate),
-               ceiling = spearman(abs(change) / sqrt(tree$edge.length), x$edge_rate))
+               estimated = spearman(abs(estimate), x$edge_rates),
+               ceiling = spearman(abs(change) / sqrt(tree$edge.length), x$edge_rates))
   })
 }))
 cat("1. RRphylo, mean Spearman rho with the true rate per branch:\n")

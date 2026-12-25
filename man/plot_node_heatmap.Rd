@@ -9,11 +9,7 @@ plot_node_heatmap(
   test = c("max", "site", "joint"),
   level = 0.05,
   colours = c("#0072B2", "#D55E00"),
-  text_size = 3.2,
-  ...,
-  alpha = NULL,
-  col = NULL,
-  cex = NULL
+  text_size = 3.2
 )
 }
 \arguments{
@@ -29,11 +25,6 @@ See \code{\link[=node_test]{node_test()}} for what each one tests.}
 
 \item{text_size}{Size of the text, in mm (as in \code{\link[ggplot2:geom_text]{ggplot2::geom_text()}}). One number greater
 than 0.}
-
-\item{alpha}{Deprecated, use \code{level}.}
-
-\item{col, cex, ...}{Deprecated: \code{col} is now \code{colours} and \code{cex} is \code{text_size}; arguments of
-\code{\link[graphics:image]{graphics::image()}} are no longer used.}
 }
 \value{
 A ggplot object, with the matrix of semipartial correlations (predictors followed
@@ -53,8 +44,7 @@ Rows are the node numbers of the tree, as in \code{tree$edge}; \code{ape::nodela
 \dontshow{if (requireNamespace("ggplot2", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 nodes <- node_contrasts(daphniids$tree_leibold)
 set.seed(1)
-out <- node_test(daphniids$comm, nodes, daphniids$env, daphniids$biogeography,
-                 n_perm = 49)
+out <- node_test(daphniids$comm, nodes, daphniids$env, n_perm = 19)
 plot_node_heatmap(out, test = "site")
 \dontshow{\}) # examplesIf}
 }

@@ -67,6 +67,7 @@ test_that("rate_matrix checks its inputs", {
 })
 
 test_that("a rate matrix gives correlated traits with covariance R times the path length", {
+  skip_on_cran() # slow
   set.seed(1)
   r <- rate_matrix(c(1, 0.5), correlation = 0.8)
   v <- tip_cov(20000, function() trait_ou(tr4, sigma2 = r))
@@ -86,6 +87,7 @@ test_that("a diagonal rate matrix with equal rates reproduces scalar sigma2", {
 })
 
 test_that("a rate matrix under OU has the stationary-type covariance of Hansen (1997)", {
+  skip_on_cran() # slow
   set.seed(2)
   r <- rate_matrix(c(1, 2), correlation = -0.5)
   a <- 1.5
@@ -95,6 +97,7 @@ test_that("a rate matrix under OU has the stationary-type covariance of Hansen (
 })
 
 test_that("one rate matrix per regime, with regimes by branch", {
+  skip_on_cran() # slow
   set.seed(3)
   reg <- paint_regimes(tr4, nodes = 7)  # clade (c, d), from node 7 down
   r <- rate_matrix(c(1, 1), correlation = list(`0` = 0.9, `1` = -0.9), constraint = "variance")

@@ -152,8 +152,8 @@ pcc_r2 <- function(comm, vectors, env) {
 #' weighted mean 0 and variance 1, with the sum of the weights as denominator
 #' @noRd
 weighted_standardise <- function(x, w) {
-  centred <- sweep(x, 2, colSums(w * x) / sum(w))
-  sweep(centred, 2, sqrt(colSums(w * centred^2) / sum(w)), "/")
+  x <- weighted_centre(x, w)
+  x / rep(sqrt(colSums(w * x^2) / sum(w)), each = nrow(x))
 }
 
 #' a regression on the predictors needs more occupied sites than predictors plus one

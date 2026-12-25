@@ -217,6 +217,7 @@ shared_data <- function(structured = TRUE, side = 6, k = 12) {
 }
 
 test_that("the shared fraction is tested with Moran spectral randomisation", {
+  skip_on_cran() # slow
   skip_if_not_installed("adespatial")
   d <- shared_data()
   set.seed(1)
@@ -243,6 +244,7 @@ test_that("the shared fraction is tested with Moran spectral randomisation", {
 })
 
 test_that("the shared fraction stays untested when env is unrelated to space", {
+  skip_on_cran() # slow
   skip_if_not_installed("adespatial")
   d <- shared_data(structured = FALSE)
   set.seed(2)

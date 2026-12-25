@@ -14,8 +14,7 @@ community_index(
   n_perm = 99,
   alternative = c("two.sided", "less", "greater"),
   multivariate = FALSE,
-  na_action = c("omit", "fail"),
-  nperm = NULL
+  na_action = c("omit", "fail")
 )
 }
 \arguments{
@@ -46,8 +45,6 @@ observed values only.}
 \item{na_action}{What to do with missing values: individuals with a missing trait value are
 left out, with a message giving their number (\code{"omit"}, the default), or the function stops
 (\code{"fail"}).}
-
-\item{nperm}{Deprecated; use \code{n_perm}.}
 }
 \value{
 A data frame of class \code{community_index} with one row per site, trait (or

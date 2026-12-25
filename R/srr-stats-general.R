@@ -11,16 +11,15 @@
 #'   under the roxygen tag references, `method_references()` (R/cite.R) gives the papers by
 #'   function, and inst/CITATION holds them next to the entry of the package.
 #' @srrstats {G1.1} The Description field and the help pages of `node_test()`,
-#'   `node_contrasts()`, `phylo_vector()` and `trait_partition()` state that these are
-#'   translations to R of the MATLAB code in the supplements of Leibold et al. (2010) and
-#'   Peres-Neto et al. (2012), and that the simulation models were written from the published
-#'   equations. The section "Related packages" of README.md says that mcomsimr is the original R
+#'   `node_contrasts()`, `phylo_vector()` and `trait_partition()` state that the methods are
+#'   those of Leibold et al. (2010) and Peres-Neto et al. (2012) and that the code replaces
+#'   translations of the MATLAB code of those authors. The simulation models were written from
+#'   the published equations. The section "Related packages" of README.md says that mcomsimr is the original R
 #'   implementation of the model of Thompson et al. (2020), how the conventions of the two
 #'   differ and what comdynamite adds, and places the package next to gen3sis.
 #' @srrstats {G1.2} The section "Development stage" of .github/CONTRIBUTING.md is the life cycle
 #'   statement: active development before version 1.0.0, interfaces that can still change
-#'   between minor versions, and renamed functions and arguments kept with a deprecation warning
-#'   until 1.0.0 (R/deprecated.R, `renamed_arg()`). README.md carries the repostatus badge
+#'   between minor versions, with each renaming listed in NEWS.md. README.md carries the repostatus badge
 #'   "Active" and NEWS.md lists each change.
 #' @srrstats {G1.3} Statistical terms are defined where they are used: the Details and the
 #'   argument descriptions of each help page give the statistic, its null model and the meaning

@@ -4,17 +4,7 @@
 \alias{plot_phylo_beta}
 \title{Community matrix ordered by phylogenetic beta diversity}
 \usage{
-plot_phylo_beta(
-  x,
-  comm,
-  tree,
-  axis = 1,
-  colours = "#0072B2",
-  text_size = 3.2,
-  ...,
-  col = NULL,
-  cex = NULL
-)
+plot_phylo_beta(x, comm, tree, axis = 1, colours = "#0072B2", text_size = 3.2)
 }
 \arguments{
 \item{x}{Result of \code{\link[=phylo_beta_test]{phylo_beta_test()}}.}
@@ -28,9 +18,6 @@ plot_phylo_beta(
 \item{colours}{Colour of the largest value, with white for absences.}
 
 \item{text_size}{Size of the names of species, in mm. One number greater than 0.}
-
-\item{col, cex, ...}{Deprecated: \code{col} is now \code{colours} and \code{cex} is \code{text_size}; arguments of
-\code{\link[graphics:image]{graphics::image()}} are no longer used.}
 }
 \value{
 A ggplot object, with the ordered matrix in the attribute \code{ordered}.

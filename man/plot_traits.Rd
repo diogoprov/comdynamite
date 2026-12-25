@@ -14,9 +14,7 @@ plot_traits(
   legend = TRUE,
   point_size = 1.8,
   text_size = 3.5,
-  linewidth = 0.7,
-  ...,
-  labels = NULL
+  linewidth = 0.7
 )
 }
 \arguments{
@@ -44,9 +42,6 @@ regimes; one colour when there are no regimes.}
 greater than 0.}
 
 \item{linewidth}{Width of the branches. One number greater than 0.}
-
-\item{labels, ...}{Deprecated: \code{labels} is now \code{tip_labels}; graphical arguments of base
-graphics are no longer used (modify the ggplot object instead).}
 }
 \value{
 A ggplot object.

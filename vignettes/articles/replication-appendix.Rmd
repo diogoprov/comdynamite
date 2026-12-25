@@ -808,8 +808,9 @@ and, with the argument `round2`, the second).
 
 ## Methods of Leibold et al. (2010) and Peres-Neto et al. (2012) {#clade-methods}
 
-The functions `phylo_vector()`, `trait_partition()`, and `node_test()` are translations of
-MATLAB code from the supplements of Leibold et al. (2010) and Peres-Neto et al. (2012). No
+The functions `phylo_vector()`, `trait_partition()`, and `node_test()` implement the methods of
+Leibold et al. (2010) and Peres-Neto et al. (2012). Up to version 0.19.0 they were translations of
+the MATLAB code in the supplements; the present ones were rewritten and give the same results. No
 criteria were registered for them. We checked them in three ways: (i) against the original
 code; (ii) against the type I error and power reported in the articles; and (iii) against the
 daphniid data of the first article. Each help page lists the differences between the text of

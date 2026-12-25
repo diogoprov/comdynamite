@@ -92,7 +92,7 @@ means <- matrix(rnorm(30 * 4), 30) \%*\% chol(G * 0.5)
 ind <- means[rep(1:30, each = 20), ] + matrix(rnorm(600 * 4), 600) \%*\% chol(G)
 test <- drift_test(ind, group = rep(1:30, each = 20))
 test
-plot(test)
+if (requireNamespace("ggplot2", quietly = TRUE)) plot(test)
 }
 \references{
 Ackermann, R. R. & Cheverud, J. M. (2004). Detecting genetic drift versus selection in human
