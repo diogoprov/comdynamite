@@ -14,7 +14,8 @@ summary_stats(
   temporal_pairs = NULL,
   temporal_index = c("sorensen", "jaccard"),
   baseline = NULL,
-  trajectory = FALSE
+  trajectory = FALSE,
+  internal = FALSE
 )
 }
 \arguments{
@@ -55,10 +56,13 @@ an \code{\link[=mc_data]{mc_data()}} object or an \code{mc_sim}. \code{NULL} (th
 
 \item{trajectory}{Add the trajectory statistics of each site (\code{TRUE} or \code{FALSE}, the
 default)?}
+
+\item{internal}{Add the statistics of the internal structure, among sites and among species
+(\code{TRUE} or \code{FALSE}, the default)?}
 }
 \value{
 Named numeric vector. Without \code{temporal_pairs}, \code{baseline} and \code{trajectory}, it has
-the same names whatever the inputs.
+the same names whatever the inputs; \code{internal} adds the same names whatever the inputs.
 }
 \description{
 The same statistics for simulated and observed data, so that they can be compared or used
@@ -157,6 +161,28 @@ never changes, has no directionality and is left out of that mean only. A site w
 species in two or more steps has undefined dissimilarities and is left out of the three
 means; \code{traj_undefined} is the share of such sites.
 
+With \code{internal = TRUE}, statistics of the internal structure of the metacommunity, which the
+means above hide (Leibold et al. 2022), are added at the end, with the prefix \code{int}. They come
+from the last step and summarise the differences among sites and among species, so their
+names do not depend on the sites or species. The contribution of each site (LCBD) and of each
+species (SCBD) to beta diversity follows Legendre & De Cáceres (2013): the variance of the
+Hellinger-transformed abundances of the sites with individuals, split by site and by species.
+Among sites: \code{int_alpha_sd}, the standard deviation of richness; \code{int_lcbd_cv}, the
+coefficient of variation of LCBD; \code{int_lcbd_alpha}, the correlation between LCBD and
+richness; and the correlations of richness and of LCBD with the environmental
+distinctiveness of the site, the absolute difference between its environment and the mean
+(\code{int_alpha_env}, \code{int_lcbd_env}, which need \code{env}), and with its isolation, the mean
+distance to the other sites (\code{int_alpha_isolation}, \code{int_lcbd_isolation}, which need
+\code{coords}). Among the species present: \code{int_scbd_cv}, the coefficient of variation of SCBD,
+and the correlations with occupancy, the share of sites occupied, of SCBD
+(\code{int_scbd_occupancy}), of the logarithm of the mean abundance where present
+(\code{int_abundance_occupancy}, the abundance-occupancy relationship of Gaston et al. 2000,
+undefined with 0/1 data), and, with \code{env}, of the breadth of the realised niche, the
+standard deviation of the environment of the sites weighted by abundance
+(\code{int_breadth_occupancy}), and of its marginality, the absolute difference between the
+realised niche position and the mean environment (\code{int_marginality_occupancy}). All are
+Pearson correlations, \code{NA} with fewer than three values or without variance.
+
 With these options the names depend only on the arguments and on the steps of \code{x}, never on
 the values, so results with the same design can still be bound by rows.
 }
@@ -174,6 +200,9 @@ second <- observe_detection(sim, detection = 0.3)
 out <- summary_stats(first, temporal_pairs = rbind(c(1, 3), c(3, 5)), baseline = second,
                      trajectory = TRUE)
 round(out[!names(out) \%in\% names(summary_stats(first))], 3)
+# the internal structure, among sites and among species
+inner <- summary_stats(sim, internal = TRUE, n_null = 19)
+round(inner[startsWith(names(inner), "int_")], 3)
 \dontshow{\}) # examplesIf}
 }
 \references{
@@ -189,11 +218,23 @@ Harmon, L. J., & Glor, R. E. (2010). Poor statistical performance of the Mantel 
 phylogenetic comparative analyses. \emph{Evolution}, 64, 2173--2178.
 \doi{10.1111/j.1558-5646.2010.00973.x}
 
+Gaston, K. J., Blackburn, T. M., Greenwood, J. J. D., Gregory, R. D., Quinn, R. M., &
+Lawton, J. H. (2000). Abundance-occupancy relationships. \emph{Journal of Applied Ecology}, 37(S1),
+39--59. \doi{10.1046/j.1365-2664.2000.00485.x}
+
 Guzman, L. M., Thompson, P. L., Viana, D. S., Vanschoenwinkel, B., Horváth, Z.,
 Ptacnik, R., Jeliazkov, A., Gascón, S., Lemmens, P., Anton-Pardo, M., Langenheder, S., De
 Meester, L., & Chase, J. M. (2022). Accounting for temporal change in multiple
 biodiversity patterns improves the inference of metacommunity processes. \emph{Ecology}, 103,
 e3683. \doi{10.1002/ecy.3683}
+
+Legendre, P., & De Cáceres, M. (2013). Beta diversity as the variance of community data:
+dissimilarity coefficients and partitioning. \emph{Ecology Letters}, 16, 951--963.
+\doi{10.1111/ele.12141}
+
+Leibold, M. A., Rudolph, F. J., Blanchet, F. G., De Meester, L., Gravel, D., Hartig, F.,
+Peres-Neto, P., Shoemaker, L., & Chase, J. M. (2022). The internal structure of
+metacommunities. \emph{Oikos}, 2022(1). \doi{10.1111/oik.08618}
 }
 \seealso{
 Other simulation studies:
