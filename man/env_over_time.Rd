@@ -4,7 +4,7 @@
 \alias{env_over_time}
 \title{Environment that changes over time}
 \usage{
-env_over_time(env, n_steps, rho = 0.9, sd = 5)
+env_over_time(env, n_steps, rho = 0.9, sd = 5, trend = 0, start = 1)
 }
 \arguments{
 \item{env}{Environment of each site, e.g. the \code{env} of an \code{mc_landscape}.}
@@ -14,6 +14,11 @@ env_over_time(env, n_steps, rho = 0.9, sd = 5)
 \item{rho}{Lag-one autocorrelation of the deviations: one number in [0, 1).}
 
 \item{sd}{Stationary standard deviation of the deviations: one number, 0 or more.}
+
+\item{trend}{Change of the environment per step from \code{start} on: one finite number, or one
+per site.}
+
+\item{start}{First step of the trend: one whole number, 1 or more.}
 }
 \value{
 Matrix with one row per site and one column per time step, for the
@@ -26,10 +31,20 @@ autocorrelation \code{rho} and stationary standard deviation \code{sd}, starting
 its stationary distribution. This is a simple generator of temporal
 autocorrelation, not the one used by Thompson et al. (2020).
 }
+\details{
+With \code{trend}, the environment also changes steadily from step \code{start} on: at step
+\eqn{t \ge}{t >=} \code{start} it is shifted by \code{trend} \eqn{\times (t - start + 1)}{x (t - start
++ 1)}, so that \code{start} is the first step that differs. The deviations are drawn as without a
+trend, so the same seed gives the same deviations. \code{\link[=critical_rate]{critical_rate()}} gives the fastest
+trend that each species can follow by evolution.
+}
 \examples{
 set.seed(1)
 e <- env_over_time(c(20, 50, 80), n_steps = 100, rho = 0.95, sd = 5)
 matplot(t(e), type = "l", lty = 1, xlab = "step", ylab = "environment")
+# warming of 0.2 per step from step 50 on
+e2 <- env_over_time(c(20, 50, 80), n_steps = 100, sd = 2, trend = 0.2, start = 50)
+matplot(t(e2), type = "l", lty = 1, xlab = "step", ylab = "environment")
 }
 \seealso{
 Other landscapes:

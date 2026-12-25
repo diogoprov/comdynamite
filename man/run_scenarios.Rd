@@ -59,6 +59,7 @@ aggregate(alpha ~ dispersal + lambda, out, mean)
 Other simulation studies:
 \code{\link[=as.data.frame.mc_sim]{as.data.frame.mc_sim()}},
 \code{\link[=equilibrium_check]{equilibrium_check()}},
+\code{\link[=rescue_partition]{rescue_partition()}},
 \code{\link[=summary_stats]{summary_stats()}}
 }
 \concept{simulation studies}

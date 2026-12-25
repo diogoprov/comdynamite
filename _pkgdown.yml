@@ -20,6 +20,8 @@ reference:
   - logistic_gradients
   - mc_dynamics
   - evolution_control
+  - counterfactual_control
+  - critical_rate
   - loci_effects_for_G
   - trophic_control
   - dormancy_control
@@ -132,6 +134,7 @@ reference:
   desc: Grids of scenarios, summaries and checks.
   contents:
   - run_scenarios
+  - rescue_partition
   - summary_stats
   - equilibrium_check
   - as.data.frame.mc_sim

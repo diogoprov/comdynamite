@@ -1,5 +1,32 @@
 # comdynamite (development version)
 
+- New `counterfactual_control()`, for the new `counterfactual` argument of
+  `simulate_metacommunity()` and `mc_dynamics()`: from a given step on, it switches off local
+  adaptation (genetic means frozen, with the genetic variance kept in the phenotypic variance,
+  so the load does not change), the arrival of individuals in the cells their species
+  occupied at that step (demographic rescue, recolonisation included), the genes those
+  immigrants carry (they arrive with the mean of the population that receives them), or the
+  arrival of species in cells where they were absent (range shifts and turnover). Blocked
+  individuals emigrate and die, so the sources are the same in every scenario. With every
+  switch on, results for a seed are unchanged (#329).
+
+- New `rescue_partition()`: runs the 12 admissible combinations of those switches with
+  paired seeds and divides persistence after the onset of a change among adaptation,
+  immigration, gene flow and colonisation, by the Shapley value restricted to the orders in
+  which immigration comes before gene flow. The contributions add up to the whole effect of
+  the mechanisms. It reports them for populations, species and local richness (or outcomes
+  of your own), with the interactions of pairs of mechanisms, bootstrap intervals over
+  replicates and the value of every combination (#329).
+
+- New `critical_rate()`: the fastest steady change of the environment that each species can
+  follow by evolution and still grow, the critical rate of Bürger & Lynch (1995, eq. 10)
+  written for the model of `evolution_control()` (steps per generation and plasticity
+  included), with the drift of the mean in populations of a given `size`.
+
+- `env_over_time()` gains `trend` and `start`, a steady change of the environment from a given
+  step on. The deviations are drawn as before, so results for a seed are unchanged without a
+  trend.
+
 - New `coexistence_mechanisms()`: partitions the growth rate of each species in a run of
   `simulate_metacommunity()` into the rate with every factor at its average and the
   contributions of variation in the environment, variation in competition, their

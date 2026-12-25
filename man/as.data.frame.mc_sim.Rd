@@ -33,6 +33,7 @@ head(as.data.frame(sim))
 \seealso{
 Other simulation studies:
 \code{\link[=equilibrium_check]{equilibrium_check()}},
+\code{\link[=rescue_partition]{rescue_partition()}},
 \code{\link[=run_scenarios]{run_scenarios()}},
 \code{\link[=summary_stats]{summary_stats()}}
 }

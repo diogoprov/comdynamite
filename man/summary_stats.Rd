@@ -199,6 +199,7 @@ e3683. \doi{10.1002/ecy.3683}
 Other simulation studies:
 \code{\link[=as.data.frame.mc_sim]{as.data.frame.mc_sim()}},
 \code{\link[=equilibrium_check]{equilibrium_check()}},
+\code{\link[=rescue_partition]{rescue_partition()}},
 \code{\link[=run_scenarios]{run_scenarios()}}
 }
 \concept{simulation studies}
