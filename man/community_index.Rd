@@ -119,6 +119,7 @@ Other trait variation among individuals:
 \code{\link[=coef.mc_trait_gradient]{coef.mc_trait_gradient()}},
 \code{\link[=coef.population_shifts]{coef.population_shifts()}},
 \code{\link[=drift_test]{drift_test()}},
+\code{\link[=function_change]{function_change()}},
 \code{\link[=kernel_sigma]{kernel_sigma()}},
 \code{\link{neighbour_metrics}},
 \code{\link[=nested_variance]{nested_variance()}},

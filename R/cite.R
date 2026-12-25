@@ -125,6 +125,18 @@ method_papers <- list(
     title = paste("Defense-competition trade-offs shape prey eco-evolutionary dynamics across",
                   "environmental gradients"),
     journal = "Ecology", volume = "107", pages = "e70518", doi = "10.1002/ecy.70518"),
+  govaert2016 = list(
+    authors = c("Govaert, L.", "Pantel, J. H.", "De Meester, L."), year = 2016,
+    title = paste("Eco-evolutionary partitioning metrics: assessing the importance of",
+                  "ecological and evolutionary contributions to population and community change"),
+    journal = "Ecology Letters", volume = "19", pages = "839--853",
+    doi = "10.1111/ele.12632"),
+  fox2012 = list(
+    authors = c("Fox, J. W.", "Kerr, B."), year = 2012,
+    title = paste("Analyzing the effects of species gain and loss on ecosystem function using",
+                  "the extended Price equation partition"),
+    journal = "Oikos", volume = "121", pages = "290--298",
+    doi = "10.1111/j.1600-0706.2011.19656.x"),
   price1970 = list(
     authors = "Price, G. R.", year = 1970, title = "Selection and covariance",
     journal = "Nature", volume = "227", pages = "520--521", doi = "10.1038/227520a0"),
@@ -275,7 +287,8 @@ method_functions <- list(
   tstats = c("violle2012", "taudiere2016"),
   community_index = "taudiere2016",
   trait_flex = "leps2011",
-  trait_change = c("ellner2011", "hairston2005", "price1970", "leps2011"),
+  trait_change = c("ellner2011", "hairston2005", "price1970", "leps2011", "govaert2016"),
+  function_change = c("fox2012", "price1970"),
   trophic_control = c("haegeman2014", "beddington1975", "deangelis1975"),
   dormancy_control = c("wisnoski2022", "wisnoski2019", "chesson1994", "chesson2000",
                        "templeton1979", "hairston1988"),

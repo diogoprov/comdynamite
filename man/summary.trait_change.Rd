@@ -15,7 +15,8 @@
 A list with \code{community}, a data frame with one row per pair of steps, the number
 of sites with both steps occupied (\code{sites}) and the mean of each component over those
 sites, and \code{growth}, the same over populations (with \code{populations} and the mean absolute
-value of each component, \code{abs_genetic}, \code{abs_plastic} and \code{abs_environment}) or \code{NULL}.
+value of each component, \code{abs_genetic}, \code{abs_plastic} and \code{abs_environment}) or \code{NULL},
+and \code{reaction_norm}, the mean over sites of the reaction-norm partition, or \code{NULL}.
 }
 \description{
 Averages the partition of \code{\link[=trait_change]{trait_change()}} over sites (community level) and over
