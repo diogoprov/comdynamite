@@ -18,11 +18,7 @@ plot_node_test(
   level = 0.05,
   colours = c("#0072B2", "#D55E00"),
   text_size = 3.5,
-  legend = TRUE,
-  ...,
-  alpha = NULL,
-  col = NULL,
-  cex = NULL
+  legend = TRUE
 )
 ```
 
@@ -70,17 +66,6 @@ plot_node_test(
 
   `TRUE` or `FALSE`. Draw the legend?
 
-- alpha:
-
-  Deprecated, use `level`.
-
-- col, cex, ...:
-
-  Deprecated: `col` is now `colours` and `cex` is `text_size` (in mm,
-  about 3.5 times the old value); arguments of
-  [`ape::plot.phylo()`](https://rdrr.io/pkg/ape/man/plot.phylo.html) are
-  no longer used.
-
 ## Value
 
 A ggplot object, with the table of symbols in the attribute `marks`: one
@@ -124,15 +109,7 @@ Other clades and biogeography:
 ``` r
 nodes <- node_contrasts(daphniids$tree_leibold)
 set.seed(1)
-out <- node_test(daphniids$comm, nodes, daphniids$env, daphniids$biogeography,
-                 n_perm = 49)
+# few permutations, to keep the example quick; solid symbols need 999 or more
+out <- node_test(daphniids$comm, nodes, daphniids$env, n_perm = 19)
 plot_node_test(out, daphniids$tree_leibold, test = "site")
-
-# \donttest{
-# solid symbols need more permutations
-out <- node_test(daphniids$comm, nodes, daphniids$env, daphniids$biogeography,
-                 n_perm = 999)
-plot_node_test(out, daphniids$tree_leibold, test = "site")
-
-# }
 ```

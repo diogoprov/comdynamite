@@ -2,6 +2,47 @@
 
 ## comdynamite (development version)
 
+- The names replaced in earlier versions were removed. Functions:
+  `traits_ou()` (use
+  [`trait_ou()`](https://provetelab.org/comdynamite/reference/trait_ou.md))
+  and `fit_damocles()`
+  ([`damocles_fit()`](https://provetelab.org/comdynamite/reference/damocles_loglik.md)).
+  Arguments: `nperm` (`n_perm`), `root_value` (`root`) of
+  [`trait_rates()`](https://provetelab.org/comdynamite/reference/trait_rates.md),
+  `root` (`root_state`) of
+  [`trait_mk()`](https://provetelab.org/comdynamite/reference/trait_mk.md),
+  `alpha` (`level`) and `predictor` (`env`) of
+  [`phylo_vector()`](https://provetelab.org/comdynamite/reference/phylo_vector.md),
+  `alpha`, `col`, `cex`, `lwd`, `colour` and `labels` of the plots
+  (`level`, `colours`, `text_size`, `linewidth`, `colours`, and
+  `tip_labels` or `species_labels`), and `test = "taxa"` (`"species"`)
+  of
+  [`plot_trait_partition()`](https://provetelab.org/comdynamite/reference/plot_trait_partition.md).
+  Results: `r2_weighted` of
+  [`node_test()`](https://provetelab.org/comdynamite/reference/node_test.md),
+  equal to `r2`, and `edge_rate` of
+  [`trait_rates()`](https://provetelab.org/comdynamite/reference/trait_rates.md)
+  (`edge_rates`). `legend` takes only `TRUE` or `FALSE`.
+
+- [`tstats()`](https://provetelab.org/comdynamite/reference/tstats.md)
+  stops when it gets an unknown argument with `method = "base"`, which
+  it ignored.
+
+- [`node_contrasts()`](https://provetelab.org/comdynamite/reference/node_contrasts.md),
+  [`node_test()`](https://provetelab.org/comdynamite/reference/node_test.md),
+  [`phylo_vector()`](https://provetelab.org/comdynamite/reference/phylo_vector.md)
+  and
+  [`trait_partition()`](https://provetelab.org/comdynamite/reference/trait_partition.md)
+  were rewritten from Appendices A and B of Peres-Neto et al. (2012) and
+  from the descriptions of the methods in the help pages. They replace
+  translations of the MATLAB code of Leibold et al. (2010) and
+  Peres-Neto et al. (2012), whose licence was not clear. Results are the
+  same for a given seed, but a p-value can change by one draw when a
+  permutation ties with the observed statistic.
+
+- [`abc_diagnose()`](https://provetelab.org/comdynamite/reference/abc_diagnose.md)
+  needs posterior 1.6.0 or later: it stopped with an error with 1.5.0.
+
 - [`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md)
   has a new argument `initial_mean`: the genetic means of the
   populations at the start in each site, as a matrix of sites x species
@@ -2893,17 +2934,14 @@
   are no longer used.
 
 - Renamed for consistency; the old names still work, with a warning,
-  until 1.0.0:
-  [`traits_ou()`](https://provetelab.org/comdynamite/reference/comdynamite-deprecated.md)
-  is now
+  until 1.0.0: `traits_ou()` is now
   [`trait_ou()`](https://provetelab.org/comdynamite/reference/trait_ou.md)
   (like
   [`trait_bm()`](https://provetelab.org/comdynamite/reference/trait_bm.md),
   [`trait_mk()`](https://provetelab.org/comdynamite/reference/trait_mk.md)
   and
   [`trait_rates()`](https://provetelab.org/comdynamite/reference/trait_rates.md));
-  [`fit_damocles()`](https://provetelab.org/comdynamite/reference/comdynamite-deprecated.md)
-  is now
+  `fit_damocles()` is now
   [`damocles_fit()`](https://provetelab.org/comdynamite/reference/damocles_loglik.md);
   the `nperm` argument of
   [`tstats()`](https://provetelab.org/comdynamite/reference/tstats.md)
@@ -2967,11 +3005,9 @@
 
 - Plots for several traits, in base graphics:
   [`plot_traits()`](https://provetelab.org/comdynamite/reference/plot_traits.md)
-  draws traits from
-  [`traits_ou()`](https://provetelab.org/comdynamite/reference/comdynamite-deprecated.md)
-  with their tree, as a phylomorphospace (two traits) or a traitgram
-  (one trait), with branches coloured by regime and the colour changing
-  where a mapped history changes;
+  draws traits from `traits_ou()` with their tree, as a phylomorphospace
+  (two traits) or a traitgram (one trait), with branches coloured by
+  regime and the colour changing where a mapped history changes;
   [`plot()`](https://rdrr.io/r/graphics/plot.default.html) for
   [`rate_matrix()`](https://provetelab.org/comdynamite/reference/rate_matrix.md)
   draws each regime’s rate matrix as an ellipse;
@@ -2982,13 +3018,13 @@
   limiting similarity in the metric of the assembly. New article,
   “Correlated traits and assembly in trait space”.
 
-- [`traits_ou()`](https://provetelab.org/comdynamite/reference/comdynamite-deprecated.md):
-  `theta` can be a matrix with one column per trait, so that a regime
-  shifts each trait’s optimum by its own amount; `root` can have one
-  value per trait and is checked; a mapped history is matched to the
-  tree by its edges, so it may come in another order of edges. A named
-  `theta` or `sigma2` of length one is no longer recycled to every
-  regime: it must name every regime, as before rate matrices were added.
+- `traits_ou()`: `theta` can be a matrix with one column per trait, so
+  that a regime shifts each trait’s optimum by its own amount; `root`
+  can have one value per trait and is checked; a mapped history is
+  matched to the tree by its edges, so it may come in another order of
+  edges. A named `theta` or `sigma2` of length one is no longer recycled
+  to every regime: it must name every regime, as before rate matrices
+  were added.
 
 - [`rate_matrix()`](https://provetelab.org/comdynamite/reference/rate_matrix.md)
   returns an object of class `rate_matrix`, with
@@ -3210,9 +3246,7 @@
   [`simulate_damocles()`](https://provetelab.org/comdynamite/reference/simulate_damocles.md)
   and
   [`damocles_loglik()`](https://provetelab.org/comdynamite/reference/damocles_loglik.md)
-  take one rate per edge;
-  [`fit_damocles()`](https://provetelab.org/comdynamite/reference/comdynamite-deprecated.md)
-  and
+  take one rate per edge; `fit_damocles()` and
   [`damocles_test()`](https://provetelab.org/comdynamite/reference/damocles_test.md)
   estimate rates that differ among `regimes` of the edges or change with
   an `edge_covariate`, for colonisation, extinction or both (`vary`).
@@ -3229,8 +3263,7 @@
 
 - [`simulate_damocles()`](https://provetelab.org/comdynamite/reference/simulate_damocles.md),
   [`damocles_loglik()`](https://provetelab.org/comdynamite/reference/damocles_loglik.md),
-  [`fit_damocles()`](https://provetelab.org/comdynamite/reference/comdynamite-deprecated.md)
-  and
+  `fit_damocles()` and
   [`damocles_test()`](https://provetelab.org/comdynamite/reference/damocles_test.md)
   take `sympatry`, the probability that a locally present ancestor
   leaves both daughters present at speciation (in situ speciation, or
@@ -3273,12 +3306,11 @@
   each axis, as in
   [`simulate_static()`](https://provetelab.org/comdynamite/reference/simulate_static.md).
 
-- [`traits_ou()`](https://provetelab.org/comdynamite/reference/comdynamite-deprecated.md)
-  simulates several correlated traits: `sigma2` can be an evolutionary
-  rate matrix, or a named list with one matrix (or one rate) per
-  selective regime, as in the multi-rate models of mvMORPH (Clavel et
-  al. 2015). `regimes` can also be a mapped history (class `simmap`,
-  such as from
+- `traits_ou()` simulates several correlated traits: `sigma2` can be an
+  evolutionary rate matrix, or a named list with one matrix (or one
+  rate) per selective regime, as in the multi-rate models of mvMORPH
+  (Clavel et al. 2015). `regimes` can also be a mapped history (class
+  `simmap`, such as from
   [`trait_mk()`](https://provetelab.org/comdynamite/reference/trait_mk.md)),
   so that regimes, optima and rates change within branches. With one
   number as `sigma2` the values are the same as before for the same
@@ -3320,8 +3352,7 @@
 
 - [`simulate_damocles()`](https://provetelab.org/comdynamite/reference/simulate_damocles.md),
   [`damocles_loglik()`](https://provetelab.org/comdynamite/reference/damocles_loglik.md),
-  [`fit_damocles()`](https://provetelab.org/comdynamite/reference/comdynamite-deprecated.md)
-  and
+  `fit_damocles()` and
   [`damocles_test()`](https://provetelab.org/comdynamite/reference/damocles_test.md)
   implement the dynamic null model of community assembly of Pigot &
   Etienne (2015, DAMOCLES): each lineage colonises the local community
@@ -3504,9 +3535,8 @@
 - Trait histories along the tree, to validate reconstructions:
   `trait_bm(nodes = TRUE)` and `species_traits(nodes = TRUE)` give the
   values at the internal nodes, drawn after everything else so that the
-  other values stay the same with the same seed;
-  [`traits_ou()`](https://provetelab.org/comdynamite/reference/comdynamite-deprecated.md)
-  keeps them as the attribute `nodes`.
+  other values stay the same with the same seed; `traits_ou()` keeps
+  them as the attribute `nodes`.
   [`trait_mk()`](https://provetelab.org/comdynamite/reference/trait_mk.md)
   simulates a discrete trait under the Mk model and keeps every change,
   in the `simmap` format of phytools.
@@ -3950,9 +3980,8 @@ Checks of data:
   limiting similarity (GAUSE algorithm of Colwell & Winkler 1984),
   habitat filtering and neutral assembly, as in Kraft et al. (2007).
 
-- [`traits_ou()`](https://provetelab.org/comdynamite/reference/comdynamite-deprecated.md):
-  traits under an Ornstein-Uhlenbeck process with one or several optima
-  (multi-peak OU; Brownian motion when `alpha = 0`), with
+- `traits_ou()`: traits under an Ornstein-Uhlenbeck process with one or
+  several optima (multi-peak OU; Brownian motion when `alpha = 0`), with
   [`paint_regimes()`](https://provetelab.org/comdynamite/reference/paint_regimes.md)
   to assign regimes to clades.
 

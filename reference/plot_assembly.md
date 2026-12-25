@@ -14,9 +14,7 @@ plot_assembly(
   colours = c("#0072B2", "grey60", "#D55E00"),
   species_labels = FALSE,
   point_size = 2,
-  text_size = 3.5,
-  ...,
-  labels = NULL
+  text_size = 3.5
 )
 ```
 
@@ -48,12 +46,6 @@ plot_assembly(
   Size of the species labels, in mm (as in
   [`ggplot2::geom_text()`](https://ggplot2.tidyverse.org/reference/geom_text.html)).
   One number greater than 0.
-
-- labels, ...:
-
-  Deprecated: `labels` is now `species_labels`; graphical arguments of
-  base graphics are no longer used. The aspect ratio is always 1, so
-  that the contours of Euclidean distances are circles.
 
 ## Value
 

@@ -396,11 +396,11 @@ set.seed(1)
 ls <- landscape_grid(6, disp_scale = 0.5)
 ancestor <- data.frame(optimum = 50, sigma = 20, r_max = 5, row.names = "sp1")
 sim <- simulate_evolving_metacommunity(
-  ls, ancestor, dispersal = 0.002, n_steps = 400,
+  ls, ancestor, dispersal = 0.002, n_steps = 200,
   speciation = speciation_control("geographic", threshold = 100),
   evolution = evolution_control(genetic_var = 20, ne_ratio = 0.5))
 sim
-#> <mc_evolving> 36 sites, 400 generations
-#>   lineages ever: 247 | extant: 233 | extinct: 14 | buddings: 237 
+#> <mc_evolving> 36 sites, 200 generations
+#>   lineages ever: 36 | extant: 36 | extinct: 0 | buddings: 29 
 #>   speciation: geographic 
 ```

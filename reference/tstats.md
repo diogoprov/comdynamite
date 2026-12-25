@@ -18,8 +18,7 @@ tstats(
   null_ip = c("site", "species"),
   null_pc = c("populations", "individuals"),
   na_action = c("omit", "fail"),
-  ...,
-  nperm = NULL
+  ...
 )
 ```
 
@@ -84,10 +83,6 @@ tstats(
   Further arguments to
   [`cati::Tstats()`](https://adrientaudiere.github.io/cati/reference/Tstats.html),
   such as `reg.pool` or `independantTraits`.
-
-- nperm:
-
-  Deprecated; use `n_perm`.
 
 ## Value
 

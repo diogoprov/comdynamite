@@ -20,8 +20,7 @@ plot(
   colours = "#0072B2",
   alpha = 0.25,
   scales = "free_y",
-  ...,
-  colour = NULL
+  ...
 )
 ```
 
@@ -56,10 +55,6 @@ plot(
 - ...:
 
   Not used.
-
-- colour:
-
-  Deprecated; use `colours`, as in the other plots.
 
 ## Value
 

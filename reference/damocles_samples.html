@@ -235,43 +235,43 @@ Biology</em>, 66, 477–498. <a href="https://doi.org/10.1093/sysbio/syx037" cla
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">7</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">tr</span> <span class="op">&lt;-</span> <span class="fu">treeshapesim</span><span class="fu">::</span><span class="fu"><a href="https://provetelab.org/treeshapesim/reference/sim_tree_shape.html" class="external-link">sim_tree_shape</a></span><span class="op">(</span><span class="fl">30</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">tr</span> <span class="op">&lt;-</span> <span class="fu">treeshapesim</span><span class="fu">::</span><span class="fu"><a href="https://provetelab.org/treeshapesim/reference/sim_tree_shape.html" class="external-link">sim_tree_shape</a></span><span class="op">(</span><span class="fl">20</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">crown</span> <span class="op">&lt;-</span> <span class="fu">ape</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ape/man/summary.phylo.html" class="external-link">Ntip</a></span><span class="op">(</span><span class="va">tr</span><span class="op">)</span> <span class="op">+</span> <span class="fl">2</span></span></span>
 <span class="r-in"><span><span class="va">comm</span> <span class="op">&lt;-</span> <span class="fu"><a href="simulate_damocles.html">simulate_damocles</a></span><span class="op">(</span><span class="va">tr</span>, <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="fu"><a href="clade_regimes.html">clade_regimes</a></span><span class="op">(</span><span class="va">tr</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>A <span class="op">=</span> <span class="va">crown</span><span class="op">)</span><span class="op">)</span> <span class="op">==</span> <span class="st">"A"</span>, <span class="fl">3</span>, <span class="fl">0.5</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                          mu <span class="op">=</span> <span class="fl">1</span>, n <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="co"># three configurations, as if sampled from a posterior</span></span></span>
-<span class="r-in"><span><span class="va">configurations</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">crown</span>, <span class="va">crown</span> <span class="op">+</span> <span class="fl">1</span>, <span class="va">crown</span> <span class="op">+</span> <span class="fl">2</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">node</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>                          mu <span class="op">=</span> <span class="fl">1</span>, n <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># two configurations, as if sampled from a posterior</span></span></span>
+<span class="r-in"><span><span class="va">configurations</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">crown</span>, <span class="va">crown</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">node</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="clade_regimes.html">clade_regimes</a></span><span class="op">(</span><span class="va">tr</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>A <span class="op">=</span> <span class="va">node</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu">damocles_samples</span><span class="op">(</span><span class="va">comm</span>, <span class="va">tr</span>, regimes <span class="op">=</span> <span class="va">configurations</span>, vary <span class="op">=</span> <span class="st">"gamma"</span>,</span></span>
 <span class="r-in"><span>                        integrate <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">res</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> DAMOCLES fits over 3 configurations, parameters shared by 5 communities</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Better than constant rates: p &lt; 0.05 in 1 and AIC lower by more than 2 in 1 of 3 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Integrated over configurations: likelihood-ratio statistic 4.01 on 1 df, p = 0.0452 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> DAMOCLES fits over 2 configurations, parameters shared by 2 communities</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Better than constant rates: p &lt; 0.05 in 2 and AIC lower by more than 2 in 2 of 2 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Integrated over configurations: likelihood-ratio statistic 11.7 on 1 df, p = 0.000639 </span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> DAMOCLES fits over 3 configurations</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> DAMOCLES fits over 2 configurations</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Proportion of configurations better than constant rates:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         measure proportion</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  p_value &lt; 0.05      0.333</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  delta_aic &lt; -2      0.333</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  p_value &lt; 0.05          1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  delta_aic &lt; -2          1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Likelihood-ratio statistic:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   5%  50%  95% </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1.68 3.35 5.72 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11.4 11.9 12.5 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Difference in AIC (varying - constant):</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     5%    50%    95% </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -3.718 -1.352  0.323 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -10.52  -9.94  -9.36 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Parameters shared by every fit:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          5%     50%  95%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mu 1.88e-09 4.6e-09 3.05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        5%   50%  95%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mu 0.0693 0.693 1.32</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Integrated over configurations (log-likelihood -56.3785):</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Integrated over configurations (log-likelihood -11.8004):</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> gamma_background          gamma_A               mu </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            0.723            3.849            2.923 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Against constant rates: statistic 4.01 on 1 df, p = 0.0452 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         1.10e-10         1.61e+00         2.40e-01 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Against constant rates: statistic 11.7 on 1 df, p = 0.000639 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Rates of each edge: see `$edges`</span>
 </code></pre></div>

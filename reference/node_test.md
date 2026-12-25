@@ -112,8 +112,7 @@ node_test(
 List of class `mc_node_test` with `nodes`, a data frame with one row per
 node with `node`, `n_species`, `n_sites`, `r2`, `r2_adjusted`,
 `r2_original`, `r2_adjusted_original` (the R2 of the original code, see
-Details), `r2_weighted` (equal to `r2`, kept for compatibility until
-version 1.0.0), `statistic`, `p_site`, `p_species`, `p_max`, `p_joint`,
+Details), `statistic`, `p_site`, `p_species`, `p_max`, `p_joint`,
 `n_draws`, the valid draws of sites, since a draw without variance does
 not count, and `p_adjusted`; `semipartial`, a matrix of nodes by
 predictors; `p_partial_max`, with the larger of the two p-values for
@@ -200,14 +199,15 @@ parts of that function differ from this one:
   statistics. `statistic` is still the one of the original, and p-values
   of sites alone are the same, but those that use species differ.
 
-- The R2 of the original sums squares without site weights, although the
-  fit uses them, so it is not the R2 of a weighted regression and can
-  exceed 1. Here `r2` and the semipartial correlations sum squares with
-  the site weights and stay between 0 and 1; the R2 of the original is
-  kept as `r2_original`. Both adjusted R2 use the degrees of freedom of
-  an unweighted model. `statistic` and the F statistics on which draws
-  are ranked keep the sums of squares of the original, so p-values do
-  not depend on this choice.
+- The R2 of the original, like the equation of the semipartial
+  correlation in the article, sums squares without site weights,
+  although the fit uses them, so it is not the R2 of a weighted
+  regression and can exceed 1. Here `r2` and the semipartial
+  correlations sum squares with the site weights and stay between 0 and
+  1; the R2 of the original is kept as `r2_original`. Both adjusted R2
+  use the degrees of freedom of an unweighted model. `statistic` and the
+  F statistics on which draws are ranked keep the sums of squares of the
+  original, so p-values do not depend on this choice.
 
 Nodes for which a predictor has no variance among the remaining sites,
 with too few sites, or with a clade without individuals get `NA`. The
@@ -218,9 +218,11 @@ row names, and otherwise by position.
 
 ## Note
 
-Translated from the MATLAB function `MetacommunityPhylogenetics` in the
-supplement of Leibold et al. (2010), with credit to its authors and with
-the differences listed in Details.
+The method is that of Leibold et al. (2010). The code was written from
+the description on this page and checked against the equations of the
+article and its supplement. Up to version 0.19.0 it was a translation of
+the MATLAB function `MetacommunityPhylogenetics` of those authors, which
+Details compares with this one.
 
 ## References
 
@@ -285,5 +287,7 @@ round(out$semipartial, 2)
 #> 23  0.33 -0.02  0.28 -0.02  0.15  0.04  -0.13  0.07 -0.02
 #> 24 -0.14 -0.11 -0.04 -0.39  0.31 -0.50   0.04  0.01  0.25
 #> 25    NA    NA    NA    NA    NA    NA     NA    NA    NA
-plot_node_test(out, daphniids$tree_leibold, test = "site")
+if (requireNamespace("ggplot2", quietly = TRUE)) {
+  plot_node_test(out, daphniids$tree_leibold, test = "site")
+}
 ```

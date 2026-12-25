@@ -17,8 +17,7 @@ community_index(
   n_perm = 99,
   alternative = c("two.sided", "less", "greater"),
   multivariate = FALSE,
-  na_action = c("omit", "fail"),
-  nperm = NULL
+  na_action = c("omit", "fail")
 )
 ```
 
@@ -72,10 +71,6 @@ community_index(
   What to do with missing values: individuals with a missing trait value
   are left out, with a message giving their number (`"omit"`, the
   default), or the function stops (`"fail"`).
-
-- nperm:
-
-  Deprecated; use `n_perm`.
 
 ## Value
 

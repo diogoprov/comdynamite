@@ -83,10 +83,12 @@ without trait evolution.
 
 ## Validated analysis methods
 
-Three functions of the package are translations of MATLAB code from the
-supplements of Leibold et al. (2010) and Peres-Neto et al. (2012). They
-were checked against the original code, against the simulations of the
-articles, and against the data of the first one
+Three functions of the package implement the methods of Leibold et
+al. (2010) and Peres-Neto et al. (2012), which have MATLAB code in their
+supplements. Up to version 0.19.0 the functions were translations of
+that code, and the present ones give the same results. They were checked
+against the original code, against the simulations of the articles, and
+against the data of the first one
 ([appendix](https://provetelab.org/comdynamite/articles/replication-appendix.html#clade-methods)).
 
 | Method | Function | Check | Outcome |

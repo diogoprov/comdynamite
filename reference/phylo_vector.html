@@ -88,9 +88,7 @@ sum with the largest correlation is kept (<code>pev_brown</code>).</p>
 <span>  n_perm <span class="op">=</span> <span class="fl">999</span>,</span>
 <span>  level <span class="op">=</span> <span class="fl">0.05</span>,</span>
 <span>  n_sim <span class="op">=</span> <span class="fl">1000</span>,</span>
-<span>  site_permutations <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  alpha <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  predictor <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  site_permutations <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -134,14 +132,6 @@ row, for example from <code><a href="torus_permutations.html">torus_permutations
 Empty sites are then allowed: they leave the analysis but their values can reach
 occupied sites.</p></dd>
 
-
-<dt id="arg-alpha">alpha<a class="anchor" aria-label="anchor" href="#arg-alpha"></a></dt>
-<dd><p>Deprecated, use <code>level</code>.</p></dd>
-
-
-<dt id="arg-predictor">predictor<a class="anchor" aria-label="anchor" href="#arg-predictor"></a></dt>
-<dd><p>Deprecated, use <code>env</code>.</p></dd>
-
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -168,8 +158,8 @@ are left out.</p>
     </div>
     <div class="section level2">
     <h2 id="note">Note<a class="anchor" aria-label="anchor" href="#note"></a></h2>
-    <p>Translated from the MATLAB functions <code>TraitEnvCor</code>, <code>ModelSelectionStochastic</code> and
-<code>PCoAWeigthed</code> in the supplement of Peres-Neto et al. (2012), with credit to its authors.</p>
+    <p>Written from Appendices A and B of Peres-Neto et al. (2012). Up to version 0.19.0 this
+was a translation of the MATLAB functions of their supplement.</p>
     </div>
     <div class="section level2">
     <h2 id="article-and-original-code">Article and original code<a class="anchor" aria-label="anchor" href="#article-and-original-code"></a></h2>

@@ -384,10 +384,11 @@ The three functions of this article,
 [`trait_partition()`](https://provetelab.org/comdynamite/reference/trait_partition.md),
 and
 [`node_test()`](https://provetelab.org/comdynamite/reference/node_test.md),
-are translations of the MATLAB code of Leibold et al. (2010) and
-Peres-Neto et al. (2012), and were checked against it. Run in Octave,
-the original code and the package agreed to within 1e-13. In simulations
-that follow those of Peres-Neto et al. (2012), the global test of
+implement the methods of Leibold et al. (2010) and Peres-Neto et
+al. (2012), and were checked against the MATLAB code of those articles.
+Run in Octave, the original code and the package agreed to within 1e-13.
+In simulations that follow those of Peres-Neto et al. (2012), the global
+test of
 [`phylo_vector()`](https://provetelab.org/comdynamite/reference/phylo_vector.md)
 rejected a true null hypothesis at rates of 0.040 to 0.051 with the
 larger p-value, and its power was 0.877 to 0.941, against 0.880 to 0.948

@@ -18,9 +18,7 @@ phylo_vector(
   n_perm = 999,
   level = 0.05,
   n_sim = 1000,
-  site_permutations = NULL,
-  alpha = NULL,
-  predictor = NULL
+  site_permutations = NULL
 )
 ```
 
@@ -67,14 +65,6 @@ phylo_vector(
   to use instead of free permutations. Empty sites are then allowed:
   they leave the analysis but their values can reach occupied sites.
 
-- alpha:
-
-  Deprecated, use `level`.
-
-- predictor:
-
-  Deprecated, use `env`.
-
 ## Value
 
 List of class `mc_phylo_vector` with `correlation`, the correlations of
@@ -106,9 +96,9 @@ individuals have no weight and are left out.
 
 ## Note
 
-Translated from the MATLAB functions `TraitEnvCor`,
-`ModelSelectionStochastic` and `PCoAWeigthed` in the supplement of
-Peres-Neto et al. (2012), with credit to its authors.
+Written from Appendices A and B of Peres-Neto et al. (2012). Up to
+version 0.19.0 this was a translation of the MATLAB functions of their
+supplement.
 
 ## Article and original code
 

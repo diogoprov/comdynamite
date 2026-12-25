@@ -303,7 +303,7 @@ plot_rates(iid, title = "iid")
 
 ![](traits-tree_files/figure-html/models-3.png)
 
-Each result keeps the rates (`edge_rate`), the trait values at the tips
+Each result keeps the rates (`edge_rates`), the trait values at the tips
 (`tips`) and nodes (`nodes`), and the shifts, so the truth is available
 for any comparison.
 

@@ -16,11 +16,7 @@ plot_node_heatmap(
   test = c("max", "site", "joint"),
   level = 0.05,
   colours = c("#0072B2", "#D55E00"),
-  text_size = 3.2,
-  ...,
-  alpha = NULL,
-  col = NULL,
-  cex = NULL
+  text_size = 3.2
 )
 ```
 
@@ -52,16 +48,6 @@ plot_node_heatmap(
   Size of the text, in mm (as in
   [`ggplot2::geom_text()`](https://ggplot2.tidyverse.org/reference/geom_text.html)).
   One number greater than 0.
-
-- alpha:
-
-  Deprecated, use `level`.
-
-- col, cex, ...:
-
-  Deprecated: `col` is now `colours` and `cex` is `text_size`; arguments
-  of [`graphics::image()`](https://rdrr.io/r/graphics/image.html) are no
-  longer used.
 
 ## Value
 
@@ -96,7 +82,6 @@ Other clades and biogeography:
 ``` r
 nodes <- node_contrasts(daphniids$tree_leibold)
 set.seed(1)
-out <- node_test(daphniids$comm, nodes, daphniids$env, daphniids$biogeography,
-                 n_perm = 49)
+out <- node_test(daphniids$comm, nodes, daphniids$env, n_perm = 19)
 plot_node_heatmap(out, test = "site")
 ```

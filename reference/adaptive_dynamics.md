@@ -236,5 +236,5 @@ ad <- adaptive_dynamics(fitness, range = c(0.05, 1))
 ad
 #> Adaptive dynamics (experimental) on 0.05 to 1.00 
 #> singular strategy x* = 0.37: CSS (ES TRUE, CS TRUE)
-plot(ad)
+if (requireNamespace("ggplot2", quietly = TRUE)) plot(ad)
 ```

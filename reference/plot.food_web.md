@@ -19,9 +19,7 @@ plot(
   log_abundance = FALSE,
   legend = TRUE,
   linewidth = 0.8,
-  ...,
-  col = NULL,
-  lwd = NULL
+  ...
 )
 ```
 
@@ -59,10 +57,9 @@ plot(
 
   Width of the lines, one number greater than 0.
 
-- col, lwd, ...:
+- ...:
 
-  Deprecated: `col` is now `colours` and `lwd` is `linewidth`; graphical
-  arguments of base graphics are no longer used.
+  Not used.
 
 ## Value
 

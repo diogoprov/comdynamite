@@ -19,11 +19,7 @@ plot_trait_partition(
   level = 0.05,
   colours = "#0072B2",
   labels = c("Environment", "Space"),
-  text_size = 3.5,
-  ...,
-  alpha = NULL,
-  col = NULL,
-  cex = NULL
+  text_size = 3.5
 )
 ```
 
@@ -59,17 +55,6 @@ plot_trait_partition(
 - text_size:
 
   Size of the text, in mm. One number greater than 0.
-
-- alpha:
-
-  Deprecated, use `level`.
-
-- col, cex, ...:
-
-  Deprecated: `col` is now `colours` and `cex` is `text_size`; arguments
-  of
-  [`graphics::plot.window()`](https://rdrr.io/r/graphics/plot.window.html)
-  are no longer used.
 
 ## Value
 

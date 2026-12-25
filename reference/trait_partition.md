@@ -158,9 +158,9 @@ significant at `level`, `b` is left untested and `shared$tested` is
 
 ## Note
 
-Translated from the MATLAB function
-`PartitionRDATwoDataMatricesPhylogeny` in the supplement of Peres-Neto
-et al. (2012), with credit to its authors.
+Written from Appendix A of Peres-Neto et al. (2012). Up to version
+0.19.0 this was a translation of the MATLAB function of their
+supplement.
 
 ## Simulations
 

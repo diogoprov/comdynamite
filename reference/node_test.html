@@ -165,8 +165,7 @@ it has them.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>List of class <code>mc_node_test</code> with <code>nodes</code>, a data frame with one row per
 node with <code>node</code>, <code>n_species</code>, <code>n_sites</code>, <code>r2</code>, <code>r2_adjusted</code>, <code>r2_original</code>,
-<code>r2_adjusted_original</code> (the R2 of the original code, see Details), <code>r2_weighted</code> (equal
-to <code>r2</code>, kept for compatibility until version 1.0.0), <code>statistic</code>,
+<code>r2_adjusted_original</code> (the R2 of the original code, see Details), <code>statistic</code>,
 <code>p_site</code>, <code>p_species</code>, <code>p_max</code>, <code>p_joint</code>, <code>n_draws</code>, the valid draws of sites, since a
 draw without variance does not count, and <code>p_adjusted</code>; <code>semipartial</code>, a matrix of
 nodes by predictors; <code>p_partial_max</code>, with the larger of the two p-values for each of
@@ -226,8 +225,8 @@ response, and with one predictor it does not rank draws as the global one does. 
 takes into account that draws of species occupy different numbers of sites. Here
 draws are ranked on F statistics. <code>statistic</code> is still the one of the original, and
 p-values of sites alone are the same, but those that use species differ.</p></li>
-<li><p>The R2 of the original sums squares without site weights, although the fit uses
-them, so it is not the R2 of a weighted regression and can exceed 1. Here <code>r2</code> and the
+<li><p>The R2 of the original, like the equation of the semipartial correlation in the
+article, sums squares without site weights, although the fit uses them, so it is not the R2 of a weighted regression and can exceed 1. Here <code>r2</code> and the
 semipartial correlations sum squares with the site weights and stay between 0 and 1;
 the R2 of the original is kept as <code>r2_original</code>. Both adjusted R2 use the degrees of
 freedom of an unweighted model. <code>statistic</code> and the F statistics on which draws are
@@ -241,9 +240,9 @@ otherwise by position.</p>
     </div>
     <div class="section level2">
     <h2 id="note">Note<a class="anchor" aria-label="anchor" href="#note"></a></h2>
-    <p>Translated from the MATLAB function <code>MetacommunityPhylogenetics</code> in the supplement of
-Leibold et al. (2010), with credit to its authors and with the differences listed in
-Details.</p>
+    <p>The method is that of Leibold et al. (2010). The code was written from the description
+on this page and checked against the equations of the article and its supplement. Up to version 0.19.0 it was a translation of the MATLAB function
+<code>MetacommunityPhylogenetics</code> of those authors, which Details compares with this one.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -296,7 +295,9 @@ a landscape with edges. <code><a href="plot_node_test.html">plot_node_test()</a>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 23  0.33 -0.02  0.28 -0.02  0.15  0.04  -0.13  0.07 -0.02</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 24 -0.14 -0.11 -0.04 -0.39  0.31 -0.50   0.04  0.01  0.25</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 25    NA    NA    NA    NA    NA    NA     NA    NA    NA</span>
-<span class="r-in"><span><span class="fu"><a href="plot_node_test.html">plot_node_test</a></span><span class="op">(</span><span class="va">out</span>, <span class="va">daphniids</span><span class="op">$</span><span class="va">tree_leibold</span>, test <span class="op">=</span> <span class="st">"site"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"ggplot2"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="plot_node_test.html">plot_node_test</a></span><span class="op">(</span><span class="va">out</span>, <span class="va">daphniids</span><span class="op">$</span><span class="va">tree_leibold</span>, test <span class="op">=</span> <span class="st">"site"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-plt img"><img src="node_test-1.png" alt="" width="700" height="433"></span>
 </code></pre></div>
     </div>

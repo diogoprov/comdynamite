@@ -20,8 +20,7 @@ trait_rates(
   relative = TRUE,
   rate_sd = 0.5,
   root = 0,
-  edge_rates = NULL,
-  root_value = NULL
+  edge_rates = NULL
 )
 ```
 
@@ -90,10 +89,6 @@ trait_rates(
   [`history_rates()`](https://provetelab.org/comdynamite/reference/history_rates.md).
   When given, `model` and its arguments are ignored.
 
-- root_value:
-
-  Deprecated; use `root`.
-
 ## Value
 
 A list with
@@ -105,8 +100,7 @@ A list with
 
 - `edge_rates`: the rate of each branch, in the order of the rows of
   `tree$edge`, as in
-  [`trait_mk()`](https://provetelab.org/comdynamite/reference/trait_mk.md)
-  (also as `edge_rate`, its name before 0.7.0, until 1.0.0);
+  [`trait_mk()`](https://provetelab.org/comdynamite/reference/trait_mk.md);
 
 - `node_rate`: for `"gbm"`, the rate at every node, tips first, named by
   node number; `NULL` otherwise;

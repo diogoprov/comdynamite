@@ -349,14 +349,14 @@ an environmental gradient. <em>Evolution</em>, 60, 1344–1357. <a href="https:/
 <span class="r-in"><span>                              <span class="fu"><a href="competition_matrix.html">competition_matrix</a></span><span class="op">(</span><span class="va">tree</span>, <span class="st">"none"</span><span class="op">)</span>, n_steps <span class="op">=</span> <span class="fl">100</span>,</span></span>
 <span class="r-in"><span>                              seed_steps <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">ind</span> <span class="op">&lt;-</span> <span class="fu"><a href="sample_individuals.html">sample_individuals</a></span><span class="op">(</span><span class="va">sim</span>, n <span class="op">=</span> <span class="fl">20</span>, local_adaptation <span class="op">=</span> <span class="fl">0.5</span>, displacement <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">population_shifts</span><span class="op">(</span><span class="va">ind</span>, nboot <span class="op">=</span> <span class="fl">49</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">population_shifts</span><span class="op">(</span><span class="va">ind</span>, nboot <span class="op">=</span> <span class="fl">19</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fit</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   local_adaptation displacement    width r_squared n_populations n_species</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1        0.4914459     1.990583 12.13176 0.9960785            91        14</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   displacement_corrected displacement_low displacement_high p_displacement</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1               2.019634         1.851009          2.113893           0.02</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1               1.983801         1.835398          2.116275           0.05</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   local_adaptation_low local_adaptation_high</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1            0.4829497              0.503197</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1            0.4812678             0.4980778</span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"ggplot2"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="population_shifts-1.png" alt="" width="700" height="433"></span>
 </code></pre></div>

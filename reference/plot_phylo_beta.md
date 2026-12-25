@@ -9,17 +9,7 @@ phylogeny appears as clades that replace each other along the sites.
 ## Usage
 
 ``` r
-plot_phylo_beta(
-  x,
-  comm,
-  tree,
-  axis = 1,
-  colours = "#0072B2",
-  text_size = 3.2,
-  ...,
-  col = NULL,
-  cex = NULL
-)
+plot_phylo_beta(x, comm, tree, axis = 1, colours = "#0072B2", text_size = 3.2)
 ```
 
 ## Arguments
@@ -50,12 +40,6 @@ plot_phylo_beta(
 - text_size:
 
   Size of the names of species, in mm. One number greater than 0.
-
-- col, cex, ...:
-
-  Deprecated: `col` is now `colours` and `cex` is `text_size`; arguments
-  of [`graphics::image()`](https://rdrr.io/r/graphics/image.html) are no
-  longer used.
 
 ## Value
 

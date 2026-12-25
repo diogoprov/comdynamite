@@ -44,8 +44,11 @@ are equally distant from the root.
 
 ## Note
 
-Translated from the MATLAB function `CreateNodeContrasts` in the
-supplement of Leibold et al. (2010), with credit to its authors.
+The method is that of Leibold et al. (2010). The code was written from
+the coding described on this page and checked against the article and
+its Figure S2. Up to version 0.19.0 it was a translation of the MATLAB
+function `CreateNodeContrasts` of those authors, and the values are the
+same.
 
 ## References
 

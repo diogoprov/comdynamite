@@ -328,13 +328,13 @@ sim <- simulate_metacommunity(landscape_implicit(15), species_traits(tree),
                               competition_matrix(tree, "none"), n_steps = 100,
                               seed_steps = 1:5)
 ind <- sample_individuals(sim, n = 20, local_adaptation = 0.5, displacement = 2)
-fit <- population_shifts(ind, nboot = 49)
+fit <- population_shifts(ind, nboot = 19)
 fit
 #>   local_adaptation displacement    width r_squared n_populations n_species
 #> 1        0.4914459     1.990583 12.13176 0.9960785            91        14
 #>   displacement_corrected displacement_low displacement_high p_displacement
-#> 1               2.019634         1.851009          2.113893           0.02
+#> 1               1.983801         1.835398          2.116275           0.05
 #>   local_adaptation_low local_adaptation_high
-#> 1            0.4829497              0.503197
+#> 1            0.4812678             0.4980778
 if (requireNamespace("ggplot2", quietly = TRUE)) plot(fit)
 ```

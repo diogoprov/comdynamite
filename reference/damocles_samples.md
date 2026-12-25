@@ -200,43 +200,43 @@ diversification models. *Systematic Biology*, 66, 477–498.
 
 ``` r
 set.seed(7)
-tr <- treeshapesim::sim_tree_shape(30)
+tr <- treeshapesim::sim_tree_shape(20)
 crown <- ape::Ntip(tr) + 2
 comm <- simulate_damocles(tr, ifelse(clade_regimes(tr, list(A = crown)) == "A", 3, 0.5),
-                          mu = 1, n = 5)
-# three configurations, as if sampled from a posterior
-configurations <- lapply(c(crown, crown + 1, crown + 2), function(node) {
+                          mu = 1, n = 2)
+# two configurations, as if sampled from a posterior
+configurations <- lapply(c(crown, crown + 1), function(node) {
   clade_regimes(tr, list(A = node))
 })
 res <- damocles_samples(comm, tr, regimes = configurations, vary = "gamma",
                         integrate = TRUE)
 res
-#> DAMOCLES fits over 3 configurations, parameters shared by 5 communities
-#> Better than constant rates: p < 0.05 in 1 and AIC lower by more than 2 in 1 of 3 
-#> Integrated over configurations: likelihood-ratio statistic 4.01 on 1 df, p = 0.0452 
+#> DAMOCLES fits over 2 configurations, parameters shared by 2 communities
+#> Better than constant rates: p < 0.05 in 2 and AIC lower by more than 2 in 2 of 2 
+#> Integrated over configurations: likelihood-ratio statistic 11.7 on 1 df, p = 0.000639 
 summary(res)
-#> DAMOCLES fits over 3 configurations
+#> DAMOCLES fits over 2 configurations
 #> 
 #> Proportion of configurations better than constant rates:
 #>         measure proportion
-#>  p_value < 0.05      0.333
-#>  delta_aic < -2      0.333
+#>  p_value < 0.05          1
+#>  delta_aic < -2          1
 #> 
 #> Likelihood-ratio statistic:
 #>   5%  50%  95% 
-#> 1.68 3.35 5.72 
+#> 11.4 11.9 12.5 
 #> Difference in AIC (varying - constant):
 #>     5%    50%    95% 
-#> -3.718 -1.352  0.323 
+#> -10.52  -9.94  -9.36 
 #> 
 #> Parameters shared by every fit:
-#>          5%     50%  95%
-#> mu 1.88e-09 4.6e-09 3.05
+#>        5%   50%  95%
+#> mu 0.0693 0.693 1.32
 #> 
-#> Integrated over configurations (log-likelihood -56.3785):
+#> Integrated over configurations (log-likelihood -11.8004):
 #> gamma_background          gamma_A               mu 
-#>            0.723            3.849            2.923 
-#> Against constant rates: statistic 4.01 on 1 df, p = 0.0452 
+#>         1.10e-10         1.61e+00         2.40e-01 
+#> Against constant rates: statistic 11.7 on 1 df, p = 0.000639 
 #> 
 #> Rates of each edge: see `$edges`
 ```

@@ -20,9 +20,7 @@ plot_traits(
   legend = TRUE,
   point_size = 1.8,
   text_size = 3.5,
-  linewidth = 0.7,
-  ...,
-  labels = NULL
+  linewidth = 0.7
 )
 ```
 
@@ -79,11 +77,6 @@ plot_traits(
 - linewidth:
 
   Width of the branches. One number greater than 0.
-
-- labels, ...:
-
-  Deprecated: `labels` is now `tip_labels`; graphical arguments of base
-  graphics are no longer used (modify the ggplot object instead).
 
 ## Value
 

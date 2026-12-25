@@ -189,5 +189,5 @@ test
 #> slope of log(between variance) on log(eigenvalue): 0.956 (SE 0.189)
 #> 95% interval: 0.144 to 1.769
 #> test of slope = 1 (drift): t = -0.230, df = 2, p = 0.839
-plot(test)
+if (requireNamespace("ggplot2", quietly = TRUE)) plot(test)
 ```

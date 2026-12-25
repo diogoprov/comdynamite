@@ -8,11 +8,11 @@ report a problem, propose a change and submit code.
 comdynamite is in active development and has not reached version 1.0.0.
 The analysis and simulation functions are covered by automated tests,
 but their interfaces can still change between minor versions. When a
-function or argument is renamed, the old name keeps working with a
+function or argument is renamed, the change is listed in `NEWS.md`. From
+version 1.0.0 on, the old name will keep working for some time with a
 deprecation warning (through
-[`.Deprecated()`](https://rdrr.io/r/base/Deprecated.html)) until version
-1.0.0, and the change is listed in `NEWS.md`. Each release is archived
-on Zenodo with its own DOI.
+[`.Deprecated()`](https://rdrr.io/r/base/Deprecated.html)). Each release
+is archived on Zenodo with its own DOI.
 
 ## Reporting a problem
 

@@ -84,8 +84,7 @@ the rates that generated the data. Three models of how rates vary are available:
 <span>  relative <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  rate_sd <span class="op">=</span> <span class="fl">0.5</span>,</span>
 <span>  root <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>  edge_rates <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  root_value <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  edge_rates <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -148,10 +147,6 @@ after it to <code>sigma2</code> times <code>shift_size</code> (<code>FALSE</code
 <dd><p>Optional rate of each branch, in the order of the rows of <code>tree$edge</code>, such as
 those of <code><a href="history_rates.html">history_rates()</a></code>. When given, <code>model</code> and its arguments are ignored.</p></dd>
 
-
-<dt id="arg-root-value">root_value<a class="anchor" aria-label="anchor" href="#arg-root-value"></a></dt>
-<dd><p>Deprecated; use <code>root</code>.</p></dd>
-
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -159,7 +154,7 @@ those of <code><a href="history_rates.html">history_rates()</a></code>. When giv
 <li><p><code>nodes</code>: the trait at the internal nodes, named by their numbers in <code>tree$edge</code>, the
 root first;</p></li>
 <li><p><code>edge_rates</code>: the rate of each branch, in the order of the rows of <code>tree$edge</code>, as in
-<code><a href="trait_mk.html">trait_mk()</a></code> (also as <code>edge_rate</code>, its name before 0.7.0, until 1.0.0);</p></li>
+<code><a href="trait_mk.html">trait_mk()</a></code>;</p></li>
 <li><p><code>node_rate</code>: for <code>"gbm"</code>, the rate at every node, tips first, named by node number;
 <code>NULL</code> otherwise;</p></li>
 <li><p><code>shifts</code>: for <code>"shift"</code>, a data frame with the <code>edge</code> (row of <code>tree$edge</code>), the <code>node</code>

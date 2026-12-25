@@ -1123,12 +1123,14 @@ The functions
 [`trait_partition()`](https://provetelab.org/comdynamite/reference/trait_partition.md),
 and
 [`node_test()`](https://provetelab.org/comdynamite/reference/node_test.md)
-are translations of MATLAB code from the supplements of Leibold et
-al. (2010) and Peres-Neto et al. (2012). No criteria were registered for
-them. We checked them in three ways: (i) against the original code; (ii)
-against the type I error and power reported in the articles; and (iii)
-against the daphniid data of the first article. Each help page lists the
-differences between the text of the article and the code.
+implement the methods of Leibold et al. (2010) and Peres-Neto et
+al. (2012). Up to version 0.19.0 they were translations of the MATLAB
+code in the supplements; the present ones were rewritten and give the
+same results. No criteria were registered for them. We checked them in
+three ways: (i) against the original code; (ii) against the type I error
+and power reported in the articles; and (iii) against the daphniid data
+of the first article. Each help page lists the differences between the
+text of the article and the code.
 
 We ran the MATLAB code in Octave on the numerical example of Appendix A
 of Peres-Neto et al. (2012) and on simulated data. Weighted coordinates,
