@@ -30,7 +30,8 @@ simulate_evolving_metacommunity(
   kernel_step = NULL,
   dispersal_site = NULL,
   disturbance_sensitivity = 1,
-  kernel_group = NULL
+  kernel_group = NULL,
+  habitat_time = NULL
 )
 }
 \arguments{
@@ -138,6 +139,18 @@ populations.}
 index of a matrix \code{kernel_step} (steps x groups). New species stay in the group of their
 mother. The gene flow that keeps the populations of a species together follows the routes
 of its group. \code{NULL} (the default) for one route for all species.}
+
+\item{habitat_time}{Optional loss (and restoration) of habitat through time: a logical
+matrix with one row per site and one column per step, \code{TRUE} where the site is habitat,
+or a function of the step that returns one such value per site (as \code{env} may be). At a
+step where a site is not habitat, its populations (and its dormant bank) are gone at the
+end of the step, after they have sent out their emigrants, and the seeds and immigrants
+that would reach it die on the way, so the flows to the other sites do not change and
+the loss of habitat also costs dispersers. With \code{dispersal_rule = "habitat_selection"},
+emigrants do not choose a site that is not habitat. A site that becomes habitat again
+is open to colonisation. For example, deforestation during the run, whose effect on
+rescue \code{\link[=rescue_partition]{rescue_partition()}} can measure. Routes between sites are changed through time
+with \code{kernels} and \code{kernel_step}. \code{NULL} (the default) keeps every site as habitat.}
 }
 \value{
 An \code{mc_evolving} object, a list with:
@@ -196,8 +209,8 @@ steps as a fourth dimension in the histories), \code{genetic_var} and \code{env_
 matrix per species and \code{plasticity} is a matrix of species x traits.
 \item The \code{landscape}, \code{dispersal}, \code{extirpation}, \code{speciation} and \code{n_steps} used, and
 \code{dispersal_time}, \code{kernels} (rescaled), \code{kernel_step}, \code{dispersal_site},
-\code{disturbance_sensitivity} and \code{kernel_group} (one per species; \code{NULL} without groups).
-New species take the emigration through time, the sensitivity to disturbance and the
+\code{habitat_time}, \code{disturbance_sensitivity} and \code{kernel_group} (one per species; \code{NULL}
+without groups). New species take the emigration through time, the sensitivity to disturbance and the
 group of routes of their mother. The gene flow that keeps populations together follows
 the kernel of each step (that of the group of the species, with \code{kernel_group});
 fission by distance uses the kernel of \code{landscape}.
