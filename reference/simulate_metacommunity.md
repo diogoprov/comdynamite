@@ -43,7 +43,8 @@ simulate_metacommunity(
   trophic = NULL,
   dormancy = NULL,
   dispersal_rule = c("passive", "habitat_selection"),
-  disperser_survival = 1
+  disperser_survival = 1,
+  counterfactual = NULL
 )
 ```
 
@@ -354,6 +355,16 @@ simulate_metacommunity(
   In runs with random draws, the immigrants that survive are a binomial
   draw; with 1 (the default) nothing is drawn and results are as before.
 
+- counterfactual:
+
+  Optional settings from
+  [`counterfactual_control()`](https://provetelab.org/comdynamite/reference/counterfactual_control.md),
+  which switch off local adaptation, immigration, gene flow or
+  colonisation from one step on, for
+  [`rescue_partition()`](https://provetelab.org/comdynamite/reference/rescue_partition.md).
+  `NULL` (the default) changes nothing. The output then holds them as
+  `counterfactual`, with the cells occupied at that step.
+
 ## Value
 
 An `mc_sim` object: a list with `abundance` (sites x species matrix at
@@ -553,6 +564,8 @@ Other simulate metacommunities:
 [`as_metacommunity()`](https://provetelab.org/comdynamite/reference/as_metacommunity.md),
 [`coexistence_mechanisms()`](https://provetelab.org/comdynamite/reference/coexistence_mechanisms.md),
 [`colonisation_history()`](https://provetelab.org/comdynamite/reference/colonisation_history.md),
+[`counterfactual_control()`](https://provetelab.org/comdynamite/reference/counterfactual_control.md),
+[`critical_rate()`](https://provetelab.org/comdynamite/reference/critical_rate.md),
 [`dispersal_lineages()`](https://provetelab.org/comdynamite/reference/dispersal_lineages.md),
 [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md),
 [`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md),

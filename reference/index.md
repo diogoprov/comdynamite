@@ -32,6 +32,10 @@ The process-based model, from landscape and traits to abundances.
   : Metacommunity dynamics from growth rates
 - [`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md)
   : Evolution of local populations
+- [`counterfactual_control()`](https://provetelab.org/comdynamite/reference/counterfactual_control.md)
+  : Switch off mechanisms of persistence from a step on
+- [`critical_rate()`](https://provetelab.org/comdynamite/reference/critical_rate.md)
+  : Critical rate of environmental change
 - [`loci_effects_for_G()`](https://provetelab.org/comdynamite/reference/loci_effects_for_G.md)
   : Effects of loci that give a genetic covariance matrix
 - [`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md)
@@ -260,6 +264,9 @@ Grids of scenarios, summaries and checks.
 
 - [`run_scenarios()`](https://provetelab.org/comdynamite/reference/run_scenarios.md)
   : Run a grid of simulation scenarios
+- [`rescue_partition()`](https://provetelab.org/comdynamite/reference/rescue_partition.md)
+  : Partition rescue among adaptation, immigration, gene flow and
+  colonisation
 - [`summary_stats()`](https://provetelab.org/comdynamite/reference/summary_stats.md)
   : Summary statistics of a metacommunity
 - [`equilibrium_check()`](https://provetelab.org/comdynamite/reference/equilibrium_check.md)

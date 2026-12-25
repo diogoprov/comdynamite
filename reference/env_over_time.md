@@ -9,7 +9,7 @@ autocorrelation, not the one used by Thompson et al. (2020).
 ## Usage
 
 ``` r
-env_over_time(env, n_steps, rho = 0.9, sd = 5)
+env_over_time(env, n_steps, rho = 0.9, sd = 5, trend = 0, start = 1)
 ```
 
 ## Arguments
@@ -31,11 +31,30 @@ env_over_time(env, n_steps, rho = 0.9, sd = 5)
   Stationary standard deviation of the deviations: one number, 0 or
   more.
 
+- trend:
+
+  Change of the environment per step from `start` on: one finite number,
+  or one per site.
+
+- start:
+
+  First step of the trend: one whole number, 1 or more.
+
 ## Value
 
 Matrix with one row per site and one column per time step, for the
 `env_time` argument of
 [`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md).
+
+## Details
+
+With `trend`, the environment also changes steadily from step `start`
+on: at step \\t \ge\\ `start` it is shifted by `trend` \\\times (t -
+start + 1)\\, so that `start` is the first step that differs. The
+deviations are drawn as without a trend, so the same seed gives the same
+deviations.
+[`critical_rate()`](https://provetelab.org/comdynamite/reference/critical_rate.md)
+gives the fastest trend that each species can follow by evolution.
 
 ## See also
 
@@ -60,4 +79,8 @@ Other landscapes:
 set.seed(1)
 e <- env_over_time(c(20, 50, 80), n_steps = 100, rho = 0.95, sd = 5)
 matplot(t(e), type = "l", lty = 1, xlab = "step", ylab = "environment")
+
+# warming of 0.2 per step from step 50 on
+e2 <- env_over_time(c(20, 50, 80), n_steps = 100, sd = 2, trend = 0.2, start = 50)
+matplot(t(e2), type = "l", lty = 1, xlab = "step", ylab = "environment")
 ```

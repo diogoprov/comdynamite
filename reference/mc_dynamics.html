@@ -99,7 +99,8 @@ their own growth rates (e.g. responses to several environmental variables).</p>
 <span>  trophic <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  dormancy <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  dispersal_rule <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"passive"</span>, <span class="st">"habitat_selection"</span><span class="op">)</span>,</span>
-<span>  disperser_survival <span class="op">=</span> <span class="fl">1</span></span>
+<span>  disperser_survival <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  counterfactual <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -342,6 +343,13 @@ site pay it too, as the cost of testing another site. In runs with random draws,
 immigrants that survive are a binomial draw; with 1 (the default) nothing is drawn and
 results are as before.</p></dd>
 
+
+<dt id="arg-counterfactual">counterfactual<a class="anchor" aria-label="anchor" href="#arg-counterfactual"></a></dt>
+<dd><p>Optional settings from <code><a href="counterfactual_control.html">counterfactual_control()</a></code>, which switch off
+local adaptation, immigration, gene flow or colonisation from one step on, for
+<code><a href="rescue_partition.html">rescue_partition()</a></code>. <code>NULL</code> (the default) changes nothing. The output then holds them as
+<code>counterfactual</code>, with the cells occupied at that step.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -356,6 +364,8 @@ results are as before.</p></dd>
 <code><a href="as_metacommunity.html">as_metacommunity()</a></code>,
 <code><a href="coexistence_mechanisms.html">coexistence_mechanisms()</a></code>,
 <code><a href="colonisation_history.html">colonisation_history()</a></code>,
+<code><a href="counterfactual_control.html">counterfactual_control()</a></code>,
+<code><a href="critical_rate.html">critical_rate()</a></code>,
 <code><a href="dispersal_lineages.html">dispersal_lineages()</a></code>,
 <code><a href="dormancy_control.html">dormancy_control()</a></code>,
 <code><a href="evolution_control.html">evolution_control()</a></code>,

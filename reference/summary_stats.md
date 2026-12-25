@@ -240,6 +240,7 @@ e3683. [doi:10.1002/ecy.3683](https://doi.org/10.1002/ecy.3683)
 Other simulation studies:
 [`as.data.frame.mc_sim()`](https://provetelab.org/comdynamite/reference/as.data.frame.mc_sim.md),
 [`equilibrium_check()`](https://provetelab.org/comdynamite/reference/equilibrium_check.md),
+[`rescue_partition()`](https://provetelab.org/comdynamite/reference/rescue_partition.md),
 [`run_scenarios()`](https://provetelab.org/comdynamite/reference/run_scenarios.md)
 
 ## Examples
