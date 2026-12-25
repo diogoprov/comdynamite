@@ -3,10 +3,9 @@
 - `node_contrasts()`, `node_test()`, `phylo_vector()` and `trait_partition()` were rewritten from
   Appendices A and B of Peres-Neto et al. (2012) and from the descriptions of the methods in the
   help pages. They replace translations of the MATLAB code of Leibold et al. (2010) and Peres-Neto
-  et al. (2012), whose licence was not clear. Results are the same for a given seed, but a p-value can change by one draw when a
-  permutation ties with the observed statistic.
+  et al. (2012), whose licence was not clear. Results are the same for a given seed, but a p-value
+  can change by one draw when a permutation ties with the observed statistic.
 - `abc_diagnose()` needs posterior 1.6.0 or later: it stopped with an error with 1.5.0.
-
 - `evolution_control()` has a new argument `initial_mean`: the genetic means of the
   populations at the start in each site, as a matrix of sites x species (an array of sites x
   species x traits with several traits), instead of the optimum of each species. It lets a
