@@ -1,5 +1,12 @@
 # comdynamite (development version)
 
+- `simulate_metacommunity()`, `mc_dynamics()` and `simulate_evolving_metacommunity()` have a
+  new argument `habitat_time`, for the loss (and restoration) of habitat during a run: a
+  logical matrix of sites x steps, or a function of the step that returns one value per site.
+  Populations of a site that is not habitat are gone at the end of the step, and the seeds and
+  immigrants that would reach it die on the way, so habitat loss also costs dispersers; with
+  `dispersal_rule = "habitat_selection"` emigrants avoid it. A restored site is open to
+  colonisation (#329).
 - `evolution_control()` has a new argument `initial_mean`: the genetic means of the
   populations at the start in each site, as a matrix of sites x species (an array of sites x
   species x traits with several traits), instead of the optimum of each species. It lets a

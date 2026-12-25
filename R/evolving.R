@@ -321,8 +321,8 @@ print.mc_speciation <- function(x, ...) {
 #'     matrix per species and `plasticity` is a matrix of species x traits.
 #'   * The `landscape`, `dispersal`, `extirpation`, `speciation` and `n_steps` used, and
 #'     `dispersal_time`, `kernels` (rescaled), `kernel_step`, `dispersal_site`,
-#'     `disturbance_sensitivity` and `kernel_group` (one per species; `NULL` without groups).
-#'     New species take the emigration through time, the sensitivity to disturbance and the
+#'     `habitat_time`, `disturbance_sensitivity` and `kernel_group` (one per species; `NULL`
+#'     without groups). New species take the emigration through time, the sensitivity to disturbance and the
 #'     group of routes of their mother. The gene flow that keeps populations together follows
 #'     the kernel of each step (that of the group of the species, with `kernel_group`);
 #'     fission by distance uses the kernel of `landscape`.
@@ -355,7 +355,7 @@ simulate_evolving_metacommunity <- function(landscape, traits, speciation, evolu
                                             dispersal_time = NULL, kernels = NULL,
                                             kernel_step = NULL, dispersal_site = NULL,
                                             disturbance_sensitivity = 1,
-                                            kernel_group = NULL) {
+                                            kernel_group = NULL, habitat_time = NULL) {
   evolving_check_inputs(landscape, speciation)
   check_lineages_evolving(traits, dispersal)
   competition <- match.arg(competition)
@@ -383,7 +383,8 @@ simulate_evolving_metacommunity <- function(landscape, traits, speciation, evolu
          extirpation = extirpation, initial = initial, immigration = immigration,
          disturbance = disturbance, dispersal_time = dispersal_time, kernels = kernels,
          kernel_step = kernel_step, dispersal_site = dispersal_site,
-         disturbance_sensitivity = disturbance_sensitivity, kernel_group = kernel_group))
+         disturbance_sensitivity = disturbance_sensitivity, kernel_group = kernel_group,
+         habitat_time = habitat_time))
   evolving_output(run, landscape, speciation, comp, has_evolution)
 }
 
@@ -859,7 +860,7 @@ evolving_output <- function(run, landscape, speciation, comp, has_evolution) {
                  dispersal = st$dispersal[sp$idx], extirpation = st$extirpation[sp$idx],
                  disturbance = dyn$disturbance, dispersal_time = dyn$dispersal_time,
                  kernels = st$kernels, kernel_step = dyn$kernel_step,
-                 dispersal_site = dyn$dispersal_site,
+                 dispersal_site = dyn$dispersal_site, habitat_time = dyn$habitat_time,
                  disturbance_sensitivity = st$disturbance_sensitivity[sp$idx],
                  kernel_group = if (is.numeric(kernel_group)) st$kernel_group[sp$idx] else
                    colnames(dyn$kernel_step)[st$kernel_group[sp$idx]],

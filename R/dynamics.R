@@ -183,6 +183,17 @@
 #'   above 1 are set to 1), applied on top of `dispersal` and `dispersal_time`. For example, a
 #'   dispersal pulse only in the floodplain at high water. `NULL` (the default) for the same
 #'   emigration at every site.
+#' @param habitat_time Optional loss (and restoration) of habitat through time: a logical
+#'   matrix with one row per site and one column per step, `TRUE` where the site is habitat,
+#'   or a function of the step that returns one such value per site (as `env` may be). At a
+#'   step where a site is not habitat, its populations (and its dormant bank) are gone at the
+#'   end of the step, after they have sent out their emigrants, and the seeds and immigrants
+#'   that would reach it die on the way, so the flows to the other sites do not change and
+#'   the loss of habitat also costs dispersers. With `dispersal_rule = "habitat_selection"`,
+#'   emigrants do not choose a site that is not habitat. A site that becomes habitat again
+#'   is open to colonisation. For example, deforestation during the run, whose effect on
+#'   rescue [rescue_partition()] can measure. Routes between sites are changed through time
+#'   with `kernels` and `kernel_step`. `NULL` (the default) keeps every site as habitat.
 #' @param disturbance_sensitivity Probability that a population is lost when its site is disturbed,
 #'   between 0 and 1: one value or one per species. 1 (the default) removes all the populations of a
 #'   disturbed site, as without this argument; lower values let species that resist the disturbance
@@ -259,7 +270,7 @@
 #'   used, `env` when given, and `tree` when the traits came from [species_traits()] with a
 #'   tree, the colonisation history (`arrival`, `propagule`, `immigrants`, `migrant_load`;
 #'   see the section Colonisation history), `n_steps`, and the settings `dispersal_time`,
-#'   `kernels` (rescaled), `kernel_step`, `kernel_group`, `dispersal_site`,
+#'   `kernels` (rescaled), `kernel_step`, `kernel_group`, `dispersal_site`, `habitat_time`,
 #'   `disturbance_sensitivity` (one per species), `disturbance`, `recruitment`, `microsites`,
 #'   `mortality`, `dispersal_rule` and `disperser_survival`. With `dormancy`, also the dormant
 #'   individuals at the last step (`bank`, sites
@@ -342,7 +353,8 @@ simulate_metacommunity <- function(landscape, traits, alpha, dispersal = 0.01,
                                    dispersal_site = NULL, disturbance_sensitivity = 1,
                                    trophic = NULL, dormancy = NULL,
                                    dispersal_rule = c("passive", "habitat_selection"),
-                                   disperser_survival = 1, counterfactual = NULL) {
+                                   disperser_survival = 1, counterfactual = NULL,
+                                   habitat_time = NULL) {
   cite_method("simulate_metacommunity")
   if (!inherits(landscape, "mc_landscape")) {
     stop("`landscape` must be an `mc_landscape` object, such as one from ",
@@ -379,12 +391,12 @@ simulate_metacommunity <- function(landscape, traits, alpha, dispersal = 0.01,
                      trophic = trophic, dormancy = dormancy_in,
                      dispersal_rule = dispersal_rule,
                      disperser_survival = disperser_survival,
-                     counterfactual = counterfactual)
+                     counterfactual = counterfactual, habitat_time = habitat_time)
   structure(c(out, list(landscape = landscape, env = inp$env, traits = inp$niche,
                         alpha = inp$alpha, dispersal = dispersal,
                         dispersal_time = dispersal_time, kernels = kernels,
                         kernel_step = kernel_step, kernel_group = kernel_group,
-                        dispersal_site = dispersal_site,
+                        dispersal_site = dispersal_site, habitat_time = habitat_time,
                         disturbance_sensitivity = disturbance_sensitivity,
                         extirpation = extirpation, disturbance = disturbance, pool = out$pool,
                         tree = attr(inp$traits, "tree"), recruitment = recruitment,
@@ -583,7 +595,8 @@ mc_dynamics <- function(r, alpha, dispersal, n_steps = 1000,
                         kernel_step = NULL, kernel_group = NULL, dispersal_site = NULL,
                         disturbance_sensitivity = 1, trophic = NULL, dormancy = NULL,
                         dispersal_rule = c("passive", "habitat_selection"),
-                        disperser_survival = 1, counterfactual = NULL) {
+                        disperser_survival = 1, counterfactual = NULL,
+                        habitat_time = NULL) {
   # the state lives in this frame; the preparation, each step and the end are evaluated in it, so
   # that simulate_evolving_metacommunity() can run the same steps and change species in between
   check_lineages_evolution(evolution, "mc_dynamics", alpha, dispersal)
@@ -608,6 +621,7 @@ mc_setup <- function(st) {
   mc_setup_evolution(st)
   mc_setup_bank_traits(st)
   mc_setup_counterfactual(st)
+  mc_setup_habitat_loss(st)
   eval(quote({
     # colonisation history of every population (sites x all species): step of the last arrival,
     # number of founders, and immigrants and migrant load since then; no random draws, so seeds
@@ -1271,6 +1285,7 @@ probabilities_per_species <- function(x, name, k) {
 mc_step <- function(st, step) {
   assign("step", step, envir = st)
   if (!is.null(st$cf) && step == st$cf$step) mc_counterfactual_start(st)
+  if (!is.null(st$hab_time)) mc_habitat_step(st)
   mc_step_seeds(st)
   mc_step_prune(st)
   if (st$k > 0) {
@@ -1282,11 +1297,13 @@ mc_step <- function(st, step) {
     if (any(st$tot > 0)) {
       mc_step_immigrate(st)
       if (!is.null(st$cf_block)) mc_block_arrivals(st)
+      if (!is.null(st$hab_lost)) mc_habitat_arrivals(st)
       mc_step_gene_flow(st)
       st$n <- st$n - st$em + st$imm
     }
     if (st$lottery) mc_step_recruit(st)
     mc_step_losses(st)
+    if (!is.null(st$hab_lost)) mc_habitat_losses(st)
     mc_step_store(st)
     mc_step_colonisation(st)
   }
@@ -1308,6 +1325,8 @@ mc_step_seeds <- function(st) {
       added <- if (is.null(inside)) seeds else seeds * inside
       # seeds do not reach the populations that `counterfactual` closes
       if (!is.null(cf_block)) added <- added * !cf_block[, alive, drop = FALSE]
+      # nor the sites lost at this step (`habitat_time`)
+      if (!is.null(hab_lost)) added <- added * !hab_lost
       if (isTRUE(ev$mv)) {
         mc_seed_traits_mv(environment())
       } else if (!is.null(ev)) {
@@ -1665,6 +1684,10 @@ mc_step_emigrate <- function(st) {
     }
     # sites not yet open through `pool_from` are not destinations
     open_to <- if (!is.null(pool_from)) pool_from[, alive, drop = FALSE] <= step
+    # with habitat selection, emigrants do not choose the sites lost at this step
+    if (habitat && !is.null(hab_lost)) {
+      open_to <- (if (is.null(open_to)) matrix(TRUE, m, k) else open_to) & !hab_lost
+    }
     if (is.null(pool_from) || habitat) {
       # with habitat selection, the emigrants that would go to a closed site are held back
       # by habitat_flow()
