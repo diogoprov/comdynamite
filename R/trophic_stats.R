@@ -1,6 +1,6 @@
 #' Trophic level of each species
 #'
-#' **Experimental.** Assigns each species of a food web to a trophic level from the links in
+#' Assigns each species of a food web to a trophic level from the links in
 #' `attack` of [trophic_control()]: basal species, which eat no other species, are level 1, and
 #' a consumer is one level above the lowest of its prey, so that its level is the length of
 #' the shortest food chain from it to a basal species, counted in species. With an array of
@@ -107,7 +107,7 @@ trophic_levels <- function(x) {
 
 #' Statistics of a metacommunity by trophic level
 #'
-#' **Experimental.** The community and temporal statistics of [summary_stats()], computed
+#' The community and temporal statistics of [summary_stats()], computed
 #' separately for the species of each trophic level, so that diversity and its variation in
 #' space and time can be compared among levels of a food web, as in the multitrophic
 #' metacommunity framework of Guzman et al. (2019). For each level, `species` is the number of

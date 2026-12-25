@@ -44,7 +44,7 @@ sites with the mortality of the next step, as they do with the growth rates.}
 0 or more. With lineages from \code{\link[=dispersal_lineages]{dispersal_lineages()}}, the abundance compared is that of
 the species in the site, summed over its lineages.}
 
-\item{trait_attack}{Optional (experimental): a list named by species, each element a list
+\item{trait_attack}{Optional: a list named by species, each element a list
 with \code{consumption}, \code{vulnerability} or both, functions of the trait that return
 multipliers, 0 or more, of the attack rates of the species on its prey and of its
 consumers on it, and optionally \code{range}, the two limits of the trait (0 and 1 by
@@ -69,7 +69,7 @@ experience (see the description). \code{"ricker"} does not work with
 A list of class \code{trophic_control} with the settings.
 }
 \description{
-\strong{Experimental.} Turns some species of \code{\link[=simulate_metacommunity]{simulate_metacommunity()}} or \code{\link[=mc_dynamics]{mc_dynamics()}} into consumers of
+Turns some species of \code{\link[=simulate_metacommunity]{simulate_metacommunity()}} or \code{\link[=mc_dynamics]{mc_dynamics()}} into consumers of
 others. Species with prey in \code{attack} are consumers; the others are basal and grow, as
 without \code{trophic}, by Beverton-Holt competition among themselves. At each step, consumer
 \eqn{i} eats prey \eqn{j} at the type II rate
@@ -121,7 +121,7 @@ description of food webs (block A of the roadmap).
 }
 \section{Recruitment by lottery}{
 
-\strong{Experimental.} With \code{recruitment = "lottery"} of \code{\link[=simulate_metacommunity]{simulate_metacommunity()}} or
+With \code{recruitment = "lottery"} of \code{\link[=simulate_metacommunity]{simulate_metacommunity()}} or
 \code{\link[=mc_dynamics]{mc_dynamics()}}, the microsites are the limiting resource of basal species only: consumers
 stay outside the microsites and are limited by their food, as without a lottery. The
 lottery takes the place of the competition among basal species (\code{alpha}) and of nothing
@@ -162,7 +162,7 @@ lottery, since both are forms of the competition among basal species, and so is
 
 \section{Habitat selection}{
 
-\strong{Experimental.} \code{dispersal_rule = "habitat_selection"} of \code{\link[=simulate_metacommunity]{simulate_metacommunity()}} or
+\code{dispersal_rule = "habitat_selection"} of \code{\link[=simulate_metacommunity]{simulate_metacommunity()}} or
 \code{\link[=mc_dynamics]{mc_dynamics()}} (McPeek et al. 2024) works on expected flows, so it needs
 \code{deterministic = TRUE}, by design; this is also why it does not run with a lottery with
 random draws. The emigrants that head from site \eqn{i} to site \eqn{j} settle there only
@@ -218,7 +218,7 @@ when both are given.
 
 \section{Rates that depend on an evolving trait}{
 
-\strong{Experimental.} With \code{evolution} (from \code{\link[=evolution_control]{evolution_control()}}), \code{trait_attack}
+With \code{evolution} (from \code{\link[=evolution_control]{evolution_control()}}), \code{trait_attack}
 makes the attack rates depend on the trait of each population, so that the trait evolves
 through consumption. For a species \eqn{i} with trait \eqn{x_i} in a site, the attack rates
 of that site become

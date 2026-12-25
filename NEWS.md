@@ -1,5 +1,12 @@
-# comdynamite (development version)
+# comdynamite 1.0.0
 
+First version prepared for CRAN. The interface is stable from now on: a function or argument
+renamed later will keep working for some time with a deprecation warning.
+
+- `dormancy_control()`, `trophic_control()` (with `trait_attack`), `trophic_levels()`,
+  `trophic_stats()`, `adaptive_dynamics()` and `dispersal_lineages()` are no longer marked as
+  experimental. The article "Assessment of the functions that were experimental" records how far
+  each one was checked; `trophic_control()` was assessed against one of its six criteria.
 - The names replaced in earlier versions were removed. Functions: `traits_ou()` (use `trait_ou()`)
   and `fit_damocles()` (`damocles_fit()`). Arguments: `nperm` (`n_perm`), `root_value` (`root`) of
   `trait_rates()`, `root` (`root_state`) of `trait_mk()`, `alpha` (`level`) and `predictor` (`env`)

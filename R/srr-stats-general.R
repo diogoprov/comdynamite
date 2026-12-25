@@ -18,8 +18,8 @@
 #'   implementation of the model of Thompson et al. (2020), how the conventions of the two
 #'   differ and what comdynamite adds, and places the package next to gen3sis.
 #' @srrstats {G1.2} The section "Development stage" of .github/CONTRIBUTING.md is the life cycle
-#'   statement: active development before version 1.0.0, interfaces that can still change
-#'   between minor versions, with each renaming listed in NEWS.md. README.md carries the repostatus badge
+#'   statement: active development, with a stable interface since version 1.0.0 and a deprecation
+#'   warning for renamed functions and arguments. README.md carries the repostatus badge
 #'   "Active" and NEWS.md lists each change.
 #' @srrstats {G1.3} Statistical terms are defined where they are used: the Details and the
 #'   argument descriptions of each help page give the statistic, its null model and the meaning

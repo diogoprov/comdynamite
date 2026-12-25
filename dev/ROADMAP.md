@@ -2994,7 +2994,9 @@ a Fase 4 do bloco B (só `data-raw`, não muda a API, pode ir depois). O que fal
 `trophic_control()`, `trophic_levels()`/`trophic_stats()`, `adaptive_dynamics()` e
 `dispersal_lineages()`, ainda sem avaliação. Decisão: na 1.0.0, ou cada uma sai do rótulo, ou
 continua exportada como experimental, com o rótulo e o aviso de que a API pode mudar (o CRAN
-aceita); a segunda opção não bloqueia o CRAN. (b) Decidir o nome final de
+aceita); a segunda opção não bloqueia o CRAN. **Decidido em 2026-12-25:** o rótulo sai de todas
+na 1.0.0, sem esperar o E6; `trophic_control()` fica com E1, E2, E4 e E5 por avaliar (registrado
+no artigo). A versão do CRAN será a 1.0.0. (b) Decidir o nome final de
 `simulate_evolving_metacommunity()` (recomendado manter) e congelar a API: as renomeações com
 `.Deprecated()` saíram em 2026-12-25. (c) DESCRIPTION: tirar `Remotes`;
 `treeshapesim` e `cmdstanr` não estão no CRAN e ficam em `Suggests` com

@@ -1,7 +1,7 @@
 #' Settings for consumers in a metacommunity
 #'
 #' @description
-#' **Experimental.** Turns some species of [simulate_metacommunity()] or [mc_dynamics()] into consumers of
+#' Turns some species of [simulate_metacommunity()] or [mc_dynamics()] into consumers of
 #' others. Species with prey in `attack` are consumers; the others are basal and grow, as
 #' without `trophic`, by Beverton-Holt competition among themselves. At each step, consumer
 #' \eqn{i} eats prey \eqn{j} at the type II rate
@@ -52,7 +52,7 @@
 #' description of food webs (block A of the roadmap).
 #'
 #' @section Recruitment by lottery:
-#' **Experimental.** With `recruitment = "lottery"` of [simulate_metacommunity()] or
+#' With `recruitment = "lottery"` of [simulate_metacommunity()] or
 #' [mc_dynamics()], the microsites are the limiting resource of basal species only: consumers
 #' stay outside the microsites and are limited by their food, as without a lottery. The
 #' lottery takes the place of the competition among basal species (`alpha`) and of nothing
@@ -90,7 +90,7 @@
 #' `dormancy` (see [dormancy_control()]).
 #'
 #' @section Habitat selection:
-#' **Experimental.** `dispersal_rule = "habitat_selection"` of [simulate_metacommunity()] or
+#' `dispersal_rule = "habitat_selection"` of [simulate_metacommunity()] or
 #' [mc_dynamics()] (McPeek et al. 2024) works on expected flows, so it needs
 #' `deterministic = TRUE`, by design; this is also why it does not run with a lottery with
 #' random draws. The emigrants that head from site \eqn{i} to site \eqn{j} settle there only
@@ -143,7 +143,7 @@
 #' when both are given.
 #'
 #' @section Rates that depend on an evolving trait:
-#' **Experimental.** With `evolution` (from [evolution_control()]), `trait_attack`
+#' With `evolution` (from [evolution_control()]), `trait_attack`
 #' makes the attack rates depend on the trait of each population, so that the trait evolves
 #' through consumption. For a species \eqn{i} with trait \eqn{x_i} in a site, the attack rates
 #' of that site become
@@ -264,7 +264,7 @@
 #' @param threshold With `deterministic = TRUE`, the abundance below which a population is lost,
 #'   0 or more. With lineages from [dispersal_lineages()], the abundance compared is that of
 #'   the species in the site, summed over its lineages.
-#' @param trait_attack Optional (experimental): a list named by species, each element a list
+#' @param trait_attack Optional: a list named by species, each element a list
 #'   with `consumption`, `vulnerability` or both, functions of the trait that return
 #'   multipliers, 0 or more, of the attack rates of the species on its prey and of its
 #'   consumers on it, and optionally `range`, the two limits of the trait (0 and 1 by
@@ -563,7 +563,7 @@ check_trait_axis <- function(trait, parts, sp) {
 
 #' @export
 print.trophic_control <- function(x, ...) {
-  cat("Trophic settings (experimental):", sum(x$consumer), "consumers,",
+  cat("Trophic settings:", sum(x$consumer), "consumers,",
       sum(!x$consumer), "basal species,", sum(x$attack > 0), "links\n")
   if (!is.null(x$basal)) cat("Basal growth: Ricker\n")
   cat("Step length:", x$step_length,

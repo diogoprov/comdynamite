@@ -174,13 +174,13 @@ disturbed site, as without this argument; lower values let species that resist t
 populations.}
 
 \item{trophic}{Optional settings from \code{\link[=trophic_control]{trophic_control()}} that make some species consumers of
-others (experimental). With \code{evolution}, the attack rates can depend on the evolving
+others. With \code{evolution}, the attack rates can depend on the evolving
 trait (\code{trait_attack}). With \code{recruitment = "lottery"}, consumers stay outside the
 microsites, which limit basal species only; \code{basal = "ricker"} is then an error.
 \code{dispersal_rule = "habitat_selection"} needs \code{trophic} with \code{deterministic = TRUE}.}
 
 \item{dormancy}{Optional settings from \code{\link[=dormancy_control]{dormancy_control()}} for a local bank of dormant
-individuals in each population (experimental). Not available with a lottery, by design
+individuals in each population. Not available with a lottery, by design
 (see \code{\link[=dormancy_control]{dormancy_control()}}). With \code{evolution}, the bank keeps its own genetic state (the
 mean of the optimum and, with the options of \code{\link[=evolution_control]{evolution_control()}} that have them, the
 genetic variance, the linkage disequilibrium, the allele frequencies or the means of

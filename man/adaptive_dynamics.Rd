@@ -35,7 +35,7 @@ their \code{type}, one of \code{"CSS"}, \code{"branching point"}, \code{"Garden 
 where the mutant invades, with the singular strategies marked.
 }
 \description{
-\strong{Experimental.} Analyses the evolution of a continuous trait by small mutations with the
+Analyses the evolution of a continuous trait by small mutations with the
 tools of adaptive dynamics (Geritz et al. 1998), from an invasion fitness given by the user:
 the per-capita growth rate of a rare mutant with trait \eqn{y} in a population of residents
 with trait \eqn{x} at their ecological equilibrium, \eqn{W(y, x)}, with \eqn{W(x, x) = 0}.
