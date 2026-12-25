@@ -18,7 +18,8 @@ summary_stats(
   temporal_pairs = NULL,
   temporal_index = c("sorensen", "jaccard"),
   baseline = NULL,
-  trajectory = FALSE
+  trajectory = FALSE,
+  internal = FALSE
 )
 ```
 
@@ -90,10 +91,16 @@ summary_stats(
   Add the trajectory statistics of each site (`TRUE` or `FALSE`, the
   default)?
 
+- internal:
+
+  Add the statistics of the internal structure, among sites and among
+  species (`TRUE` or `FALSE`, the default)?
+
 ## Value
 
 Named numeric vector. Without `temporal_pairs`, `baseline` and
-`trajectory`, it has the same names whatever the inputs.
+`trajectory`, it has the same names whatever the inputs; `internal` adds
+the same names whatever the inputs.
 
 ## Details
 
@@ -207,6 +214,33 @@ that mean only. A site without species in two or more steps has
 undefined dissimilarities and is left out of the three means;
 `traj_undefined` is the share of such sites.
 
+With `internal = TRUE`, statistics of the internal structure of the
+metacommunity, which the means above hide (Leibold et al. 2022), are
+added at the end, with the prefix `int`. They come from the last step
+and summarise the differences among sites and among species, so their
+names do not depend on the sites or species. The contribution of each
+site (LCBD) and of each species (SCBD) to beta diversity follows
+Legendre & De Cáceres (2013): the variance of the Hellinger-transformed
+abundances of the sites with individuals, split by site and by species.
+Among sites: `int_alpha_sd`, the standard deviation of richness;
+`int_lcbd_cv`, the coefficient of variation of LCBD; `int_lcbd_alpha`,
+the correlation between LCBD and richness; and the correlations of
+richness and of LCBD with the environmental distinctiveness of the site,
+the absolute difference between its environment and the mean
+(`int_alpha_env`, `int_lcbd_env`, which need `env`), and with its
+isolation, the mean distance to the other sites (`int_alpha_isolation`,
+`int_lcbd_isolation`, which need `coords`). Among the species present:
+`int_scbd_cv`, the coefficient of variation of SCBD, and the
+correlations with occupancy, the share of sites occupied, of SCBD
+(`int_scbd_occupancy`), of the logarithm of the mean abundance where
+present (`int_abundance_occupancy`, the abundance-occupancy relationship
+of Gaston et al. 2000, undefined with 0/1 data), and, with `env`, of the
+breadth of the realised niche, the standard deviation of the environment
+of the sites weighted by abundance (`int_breadth_occupancy`), and of its
+marginality, the absolute difference between the realised niche position
+and the mean environment (`int_marginality_occupancy`). All are Pearson
+correlations, `NA` with fewer than three values or without variance.
+
 With these options the names depend only on the arguments and on the
 steps of `x`, never on the values, so results with the same design can
 still be bound by rows.
@@ -228,12 +262,27 @@ Mantel test in phylogenetic comparative analyses. *Evolution*, 64,
 2173–2178.
 [doi:10.1111/j.1558-5646.2010.00973.x](https://doi.org/10.1111/j.1558-5646.2010.00973.x)
 
+Gaston, K. J., Blackburn, T. M., Greenwood, J. J. D., Gregory, R. D.,
+Quinn, R. M., & Lawton, J. H. (2000). Abundance-occupancy relationships.
+*Journal of Applied Ecology*, 37(S1), 39–59.
+[doi:10.1046/j.1365-2664.2000.00485.x](https://doi.org/10.1046/j.1365-2664.2000.00485.x)
+
 Guzman, L. M., Thompson, P. L., Viana, D. S., Vanschoenwinkel, B.,
 Horváth, Z., Ptacnik, R., Jeliazkov, A., Gascón, S., Lemmens, P.,
 Anton-Pardo, M., Langenheder, S., De Meester, L., & Chase, J. M. (2022).
 Accounting for temporal change in multiple biodiversity patterns
 improves the inference of metacommunity processes. *Ecology*, 103,
 e3683. [doi:10.1002/ecy.3683](https://doi.org/10.1002/ecy.3683)
+
+Legendre, P., & De Cáceres, M. (2013). Beta diversity as the variance of
+community data: dissimilarity coefficients and partitioning. *Ecology
+Letters*, 16, 951–963.
+[doi:10.1111/ele.12141](https://doi.org/10.1111/ele.12141)
+
+Leibold, M. A., Rudolph, F. J., Blanchet, F. G., De Meester, L., Gravel,
+D., Hartig, F., Peres-Neto, P., Shoemaker, L., & Chase, J. M. (2022).
+The internal structure of metacommunities. *Oikos*, 2022(1).
+[doi:10.1111/oik.08618](https://doi.org/10.1111/oik.08618)
 
 ## See also
 
@@ -276,4 +325,15 @@ round(out[!names(out) %in% names(summary_stats(first))], 3)
 #>                0.040                0.000                0.481 
 #>             traj_net  traj_directionality       traj_undefined 
 #>                0.165                0.389                0.000 
+# the internal structure, among sites and among species
+inner <- summary_stats(sim, internal = TRUE, n_null = 19)
+round(inner[startsWith(names(inner), "int_")], 3)
+#>              int_alpha_sd             int_alpha_env       int_alpha_isolation 
+#>                     1.568                    -0.527                     0.087 
+#>               int_lcbd_cv            int_lcbd_alpha              int_lcbd_env 
+#>                     0.631                    -0.601                     0.896 
+#>        int_lcbd_isolation               int_scbd_cv        int_scbd_occupancy 
+#>                    -0.212                     0.658                     0.540 
+#>   int_abundance_occupancy     int_breadth_occupancy int_marginality_occupancy 
+#>                    -0.018                     0.915                    -0.722 
 ```
