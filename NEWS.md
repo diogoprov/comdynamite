@@ -13,6 +13,13 @@ renamed later will keep working for some time with a deprecation warning.
   only were ignored before. Its help page has new sections on assumptions and limits and on
   conventions. The type II response and interference were validated against differential
   equations, including the loss of stability by enrichment (Rosenzweig 1971).
+- `simulate_metacommunity()`, `mc_dynamics()` and `simulate_evolving_metacommunity()` have a
+  new argument `habitat_time`, for the loss (and restoration) of habitat during a run: a
+  logical matrix of sites x steps, or a function of the step that returns one value per site.
+  Populations of a site that is not habitat are gone at the end of the step, and the seeds and
+  immigrants that would reach it die on the way, so habitat loss also costs dispersers; with
+  `dispersal_rule = "habitat_selection"` emigrants avoid it. A restored site is open to
+  colonisation (#329).
 - The names replaced in earlier versions were removed. Functions: `traits_ou()` (use `trait_ou()`)
   and `fit_damocles()` (`damocles_fit()`). Arguments: `nperm` (`n_perm`), `root_value` (`root`) of
   `trait_rates()`, `root` (`root_state`) of `trait_mk()`, `alpha` (`level`) and `predictor` (`env`)

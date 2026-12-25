@@ -35,7 +35,8 @@ simulate_metacommunity(
   dormancy = NULL,
   dispersal_rule = c("passive", "habitat_selection"),
   disperser_survival = 1,
-  counterfactual = NULL
+  counterfactual = NULL,
+  habitat_time = NULL
 )
 }
 \arguments{
@@ -233,6 +234,18 @@ results are as before.}
 local adaptation, immigration, gene flow or colonisation from one step on, for
 \code{\link[=rescue_partition]{rescue_partition()}}. \code{NULL} (the default) changes nothing. The output then holds them as
 \code{counterfactual}, with the cells occupied at that step.}
+
+\item{habitat_time}{Optional loss (and restoration) of habitat through time: a logical
+matrix with one row per site and one column per step, \code{TRUE} where the site is habitat,
+or a function of the step that returns one such value per site (as \code{env} may be). At a
+step where a site is not habitat, its populations (and its dormant bank) are gone at the
+end of the step, after they have sent out their emigrants, and the seeds and immigrants
+that would reach it die on the way, so the flows to the other sites do not change and
+the loss of habitat also costs dispersers. With \code{dispersal_rule = "habitat_selection"},
+emigrants do not choose a site that is not habitat. A site that becomes habitat again
+is open to colonisation. For example, deforestation during the run, whose effect on
+rescue \code{\link[=rescue_partition]{rescue_partition()}} can measure. Routes between sites are changed through time
+with \code{kernels} and \code{kernel_step}. \code{NULL} (the default) keeps every site as habitat.}
 }
 \value{
 An \code{mc_sim} object: a list with \code{abundance} (sites x species matrix
@@ -241,7 +254,7 @@ at the last step), \code{history} (sites x species x recorded steps array, or
 used, \code{env} when given, and \code{tree} when the traits came from \code{\link[=species_traits]{species_traits()}} with a
 tree, the colonisation history (\code{arrival}, \code{propagule}, \code{immigrants}, \code{migrant_load};
 see the section Colonisation history), \code{n_steps}, and the settings \code{dispersal_time},
-\code{kernels} (rescaled), \code{kernel_step}, \code{kernel_group}, \code{dispersal_site},
+\code{kernels} (rescaled), \code{kernel_step}, \code{kernel_group}, \code{dispersal_site}, \code{habitat_time},
 \code{disturbance_sensitivity} (one per species), \code{disturbance}, \code{recruitment}, \code{microsites},
 \code{mortality}, \code{dispersal_rule} and \code{disperser_survival}. With \code{dormancy}, also the dormant
 individuals at the last step (\code{bank}, sites
