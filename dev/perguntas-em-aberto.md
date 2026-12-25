@@ -463,6 +463,33 @@ outro.
       e "the parameters inferred using the nonspatial tool bear some relationship to the real
       processes, but should not be interpreted too literally."
     - Nenhuma validação direta achada.
+32. **(Acrescentada em 2026-12-25.)** As assimetrias entre espécies incipientes e boas, que
+    Scherrer, Janzen & Etienne (2026, preprint) impõem ao modelo de nascimento e morte com
+    especiação prolongada, emergem da dinâmica de uma metacomunidade? Em que regiões de
+    dispersão, competição e largura de nicho? E as árvores resultantes caem nas regiões de
+    desequilíbrio, superequilíbrio e desaceleração que eles mapeiam?
+    - Eles fixam as taxas de início (b_G, b_I) e de extinção (µ_G, µ_I) por cenário: mayriano
+      (b_I = 0) ou simpsoniano (b_G = b/2). No pacote, `completion` só muda o que se reconhece
+      como espécie, e as linhagens incipientes seguem a mesma dinâmica que as boas. Então
+      qualquer diferença entre elas tem que vir da ecologia: populações pequenas, faixa estreita,
+      competição com a espécie-mãe.
+    - `simulate_evolving_metacommunity()` com `speciation_control(completion = ...)`. A tabela
+      `species` (pai, início, fim, destino, conclusão) dá as quatro taxas por estado, e `tree` e
+      `tree_full` dão a árvore de espécies e a de linhagens, as mesmas duas árvores do preprint.
+    - Falta a maquinaria (issue #341): os índices de forma da árvore (Colless e Sackin
+      normalizados pelo Yule, β de Aldous, γ) via `treestats`, como no `pcps-sim`, e uma função
+      que estime b_G, b_I, µ_G e µ_I da tabela `species`.
+    - **Respaldo forte.** Scherrer, Janzen & Etienne (2026, Discussão): os métodos de
+      verossimilhança da especiação prolongada "ignore the information contained in tree topology
+      and are restricted to cases in which good and incipient species diversify at the same
+      rate", e "non-likelihood-based inference methods, such as approximate Bayesian computation
+      or machine learning […], could in principle jointly use phylogenetic imbalance and
+      lineage-accumulation slowdowns". Eles mesmos não modelam a ecologia que geraria as
+      assimetrias.
+    - Resultado a esperar: o superequilíbrio aparece só no regime mayriano com λ entre b/2 e
+      b, e é a previsão mais fácil de falsificar.
+    - Pode entrar no pacote C (validação da inferência filogenética com especiação endógena),
+      que já usa o mesmo simulador.
 
 ## 8. Metacomunidades multitróficas
 
@@ -813,6 +840,8 @@ Conferidas no código em 2026-12-24.
 - `data-raw/abc_detection.R` fixa três visitas; a pergunta 5 pede um script que varie o número.
 - O pacote não ajusta modelos de diversificação dependente da diversidade a árvores, o que
   descartou a candidata de Aguilée et al. (2018).
+- O pacote não calcula índices de forma da árvore (Colless, Sackin, β, γ) nem as taxas de
+  linhagens incipientes e boas: pergunta 32, issue #341.
 
 ## Checklist do ecólogo virtual
 
@@ -836,6 +865,8 @@ quer dizer que a ferramenta está no pacote e tem testes, não que a pergunta fo
 - [ ] `coexistence_mechanisms()` e `storage_effect()` com `evolution` e `dormancy` juntos: só se
   o pacote A for decompor os mecanismos na pergunta 13.
 - [ ] `trophic_control(trait_attack = ...)` deixar de ser experimental: pergunta 25.
+- [ ] Índices de forma da árvore com `treestats` e taxas de linhagens incipientes e boas
+  (issue #341): pergunta 32.
 
 ### Pergunta 27: partição do resgate
 
@@ -865,8 +896,10 @@ As fases são as de [`plano-pergunta-27.md`](plano-pergunta-27.md).
   - [ ] Script que varie o número de visitas (pergunta 5), com a pergunta 6 como apêndice.
   - [ ] Validação entre paisagens: ajustar numa e prever outra (pergunta 29, script novo).
   - [ ] Rodadas e manuscrito.
-- **C. Validação da inferência filogenética com especiação endógena** (20, 21, 23)
+- **C. Validação da inferência filogenética com especiação endógena** (20, 21, 23; 32 se a
+  issue #341 entrar)
   - [x] Simulador com especiação e DAMOCLES disponíveis.
+  - [ ] Forma da árvore e taxas por estado (issue #341), para a pergunta 32.
   - [ ] Rodadas e manuscrito.
 - **D. Coexistência com evolução** (10, com 12 como apêndice)
   - [x] `coexistence_mechanisms()` com `evolution`.
@@ -955,6 +988,9 @@ Os trechos de texto completo foram lidos pelo Undermind (`ask_references`). Em L
 - Ellner, S. P., Snyder, R. E., Adler, P. B. & Hooker, G. 2019. An expanded modern
   coexistence theory for empirical applications. Ecol. Lett. doi:10.1111/ele.13159
   (OpenAlex: 2018)
+- Etienne, R. S. & Rosindell, J. 2012. Prolonging the past counteracts the pull of the
+  present: protracted speciation can explain observed slowdowns in diversification. Syst.
+  Biol. doi:10.1093/sysbio/syr091
 - Fielding, A. P. & Pantel, J. H. 2020. Eco-evolutionary feedbacks and the maintenance of
   metacommunity diversity in a changing environment. Genes. doi:10.3390/genes11121433
 - Frishkoff, L. O., de Valpine, P. & M'Gonigle, L. K. 2017. Phylogenetic occupancy models
@@ -1012,6 +1048,8 @@ Os trechos de texto completo foram lidos pelo Undermind (`ask_references`). Em L
 - Hurlbert, A. H. et al. 2026. Evaluating the robustness of process-pattern links using
   phylogenies: insights from a comparison of eight simulation models. Syst. Biol.
   doi:10.1093/sysbio/syag050
+- Janzen, T. & Etienne, R. S. 2024. Phylogenetic tree statistics: a systematic overview using
+  the new R package 'treestats'. Mol. Phylogenet. Evol. doi:10.1016/j.ympev.2024.108168
 - Johnson, E. C. & Hastings, A. 2023. Coexistence in spatiotemporally fluctuating
   environments. Theor. Ecol. doi:10.1007/s12080-022-00549-7
 - Kallimanis, A. S. et al. 2021. Ability of current phylogenetic clustering to detect
@@ -1106,6 +1144,9 @@ Os trechos de texto completo foram lidos pelo Undermind (`ask_references`). Em L
   data or point counts. Ecology. doi:10.1890/0012-9658(2003)084[0777:EAFRPA]2.0.CO;2
 - Ruffley, M. et al. 2019. Identifying models of trait-mediated community assembly using
   random forests and approximate Bayesian computation. Ecol. Evol. doi:10.1002/ece3.5773
+- Scherrer, R., Janzen, T. & Etienne, R. S. 2026. Protracted speciation explains
+  phylogenetic imbalance, overbalance, and lineage-accumulation slowdowns. EcoEvoRxiv
+  (preprint; sem DOI no PDF). https://ecoevorxiv.org/repository/view/16857/
 - Segar, S. T. et al. 2020. The role of evolution in shaping ecological networks. Trends
   Ecol. Evol. doi:10.1016/j.tree.2020.01.004
 - Si, X. et al. 2018. The importance of accounting for imperfect detection when estimating
