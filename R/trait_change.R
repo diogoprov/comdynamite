@@ -59,11 +59,10 @@
 #' and, over the species gained or lost (their eqn 7), `gain`:
 #' \eqn{\sum_{gained} q_2 z_{22}}{sum_gained q_2 z_22} and `loss`:
 #' \eqn{-\sum_{lost} q_1 z_{11}}{-sum_lost q_1 z_11}. The relative abundances are those in the
-#' whole community, so that the eight terms add up to `total` exactly. Govaert et al. (2016)
-#' leave the details of the partition with species gain and loss to their Supplementary
-#' Information E, which was not consulted here. Their equations do not divide sorting into
-#' the sorting of genetic lineages within species, which the model of this package does not
-#' have. In a simulation, and in a data frame with `genetic` and without `cross`, the plastic
+#' whole community, so that the eight terms add up to `total` exactly; this is their eqn E.5
+#' (Supplementary Information E). Eqn 5 does not separate the sorting of genetic lineages
+#' within species, which their eqn 6 (the Price-Reaction-Norm equation) does and which the
+#' model of this package does not have. In a simulation, and in a data frame with `genetic` and without `cross`, the plastic
 #' part of a population does not depend on its genetic state, so that
 #' \eqn{z_{12} = g_1 + (z_2 - g_2)}{z_12 = g_1 + (z_2 - g_2)} and
 #' \eqn{z_{21} = g_2 + (z_1 - g_1)}{z_21 = g_2 + (z_1 - g_1)}: plasticity does not evolve,
