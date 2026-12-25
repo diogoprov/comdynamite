@@ -195,7 +195,8 @@ test_that("populations follow a trend below the critical rate and not one above 
     ls$env <- c(50, 50)
     env <- env_over_time(ls$env, 300, sd = 0, trend = f * kc)
     simulate_metacommunity(ls, tr, matrix(0.002, 1, 1), dispersal = 0, n_steps = 300,
-                           seed_steps = integer(0), initial = matrix(500L, 2, 1, dimnames = list(NULL, "sp1")),
+                           seed_steps = integer(0),
+                           initial = matrix(500L, 2, 1, dimnames = list(NULL, "sp1")),
                            env_time = env, evolution = ev)
   }
   expect_true(all(run(0.7)$abundance > 0))
@@ -329,6 +330,7 @@ test_that("rescue_partition() helpers handle empty starts, records and bad input
   rp <- rescue_partition(rec, step = 16, horizon = 5, n_rep = 2, n_boot = 0)
   expect_equal(sum(rp$shapley$phi[rp$shapley$outcome == "species"]),
                rp$total$total[rp$total$outcome == "species"])
-  expect_error(critical_rate(evolution_control(loci = list(n = 4, effect = 1, mutation = 1e-4)), species_traits(2)),
+  loci <- evolution_control(loci = list(n = 4, effect = 1, mutation = 1e-4))
+  expect_error(critical_rate(loci, species_traits(2)),
                "one trait")
 })
