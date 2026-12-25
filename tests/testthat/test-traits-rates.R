@@ -47,6 +47,7 @@ test_that("shifts are inherited by descendants unless they change one branch", {
 })
 
 test_that("the log rate of gbm is Brownian motion and tips follow the rates", {
+  skip_on_cran() # slow
   tree <- ape::read.tree(text = "((a:1,b:1):1,(c:1,d:1):1);")
   set.seed(3)
   logs <- replicate(4000, log(trait_rates(tree, "gbm", rate_sd = 0.5)$node_rate[["1"]]))
@@ -122,6 +123,7 @@ test_that("hidden rate classes give an observed and a hidden history", {
 })
 
 test_that("shifts can follow a Poisson process and start regimes of their own", {
+  skip_on_cran() # slow
   tree <- ape::read.tree(text = "((a:1,b:1):1,(c:1,d:1):1);")
   set.seed(9)
   counts <- replicate(3000, nrow(trait_rates(tree, "shift", shift_rate = 0.25)$shifts))

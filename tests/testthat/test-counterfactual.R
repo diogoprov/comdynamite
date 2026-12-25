@@ -243,6 +243,7 @@ rp_run <- function(cf, dispersal = 0.1, genetic_var = 10, initial = NULL, n_spec
 }
 
 test_that("rescue_partition() adds up and has the known zeros", {
+  skip_on_cran() # slow
   rp <- rescue_partition(rp_run, step = 16, horizon = 15, n_rep = 3, n_boot = 20)
   expect_s3_class(rp, "rescue_partition")
   expect_identical(nrow(rp$values), 36L)

@@ -84,6 +84,7 @@ test_that("p-values of the whole-tree tests vary across seeds within Monte Carlo
 
 test_that("node_test() and phylo_vector() ignore trivial noise and the seed", {
   # G5.9a and G5.9b
+  skip_on_cran() # slow
   d <- noise_data()
   n_perm <- 99
   node <- function(d) {

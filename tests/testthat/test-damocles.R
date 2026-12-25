@@ -62,6 +62,7 @@ test_that("limits of the rates give the expected communities", {
 })
 
 test_that("damocles_fit reaches at least the likelihood of the true rates", {
+  skip_on_cran() # slow
   set.seed(3)
   skip_if_not_installed("treeshapesim")
   tree <- treeshapesim::sim_tree_shape(80)
@@ -140,6 +141,7 @@ test_that("an impossible community has a likelihood of zero at any rates", {
 })
 
 test_that("damocles_fit with shared rates maximises the summed log-likelihood", {
+  skip_on_cran() # slow
   set.seed(6)
   skip_if_not_installed("treeshapesim")
   tree <- treeshapesim::sim_tree_shape(40)
@@ -205,6 +207,7 @@ test_that("simulations with sympatry have the probabilities of the likelihood", 
 })
 
 test_that("damocles_fit estimates sympatry when asked", {
+  skip_on_cran() # slow
   set.seed(9)
   skip_if_not_installed("treeshapesim")
   tree <- treeshapesim::sim_tree_shape(40)

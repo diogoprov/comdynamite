@@ -24,6 +24,7 @@ test_that("the three tests read their own p-values", {
 })
 
 test_that("nodes are drawn in both layouts, with or without symbols", {
+  skip_on_cran() # slow
   out <- daphniid_result()
   p <- expect_ggplot(plot_node_test(out, daphniids$tree, test = "site", level = 0.2))
   marks <- attr(p, "marks")
@@ -70,6 +71,7 @@ test_that("the partition plot returns the three fractions in order", {
 })
 
 test_that("the heatmap holds predictors and events, with blanks where there is no value", {
+  skip_on_cran() # slow
   out <- daphniid_result()
   values <- attr(expect_ggplot(plot_node_heatmap(out, test = "site", level = 0.2)), "values")
   expect_identical(colnames(values), c(colnames(daphniids$env), colnames(daphniids$biogeography)))

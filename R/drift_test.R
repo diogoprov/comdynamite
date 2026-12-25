@@ -75,7 +75,7 @@
 #' ind <- means[rep(1:30, each = 20), ] + matrix(rnorm(600 * 4), 600) %*% chol(G)
 #' test <- drift_test(ind, group = rep(1:30, each = 20))
 #' test
-#' plot(test)
+#' if (requireNamespace("ggplot2", quietly = TRUE)) plot(test)
 #' @param na_action What to do with missing values: rows with a missing trait value or group
 #'   are left out, with a message giving their number (`"omit"`, the default), or the function
 #'   stops (`"fail"`).

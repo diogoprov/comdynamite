@@ -34,6 +34,7 @@ test_that("the log of ranges rebuilds the presence of every lineage", {
 })
 
 test_that("range_history() maps ranges of areas along the full and reconstructed trees", {
+  skip_on_cran() # slow
   for (mode in c("fission", "point", "geographic")) {
     r <- range_sim(mode)
     sim <- r$sim

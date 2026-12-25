@@ -29,6 +29,7 @@ test_that("plot.food_web draws the panels and frames", {
 })
 
 test_that("animate_food_web writes a GIF", {
+  skip_on_cran() # slow
   skip_if_not_installed("gifski")
   x <- fw()
   file <- tempfile(fileext = ".gif")

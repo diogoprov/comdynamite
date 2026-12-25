@@ -49,7 +49,7 @@ Suggests:
     nlme,
     phytools,
     picante,
-    posterior,
+    posterior (>= 1.6.0),
     purrr,
     rmarkdown,
     testthat (>= 3.0.0),

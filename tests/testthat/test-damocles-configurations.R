@@ -41,6 +41,7 @@ test_that("random_regimes keeps the regimes and the sizes of the clades", {
 })
 
 test_that("damocles_samples fits each configuration and summarises them", {
+  skip_on_cran() # slow
   set.seed(17)
   skip_if_not_installed("treeshapesim")
   tree <- treeshapesim::sim_tree_shape(30)
@@ -77,6 +78,7 @@ test_that("damocles_samples fits each configuration and summarises them", {
 })
 
 test_that("damocles_samples integrates the likelihood over configurations", {
+  skip_on_cran() # slow
   set.seed(21)
   skip_if_not_installed("treeshapesim")
   tree <- treeshapesim::sim_tree_shape(30)
@@ -121,6 +123,7 @@ test_that("damocles_samples integrates the likelihood over configurations", {
 })
 
 test_that("damocles_partition_test compares a partition with random ones", {
+  skip_on_cran() # slow
   set.seed(18)
   skip_if_not_installed("treeshapesim")
   tree <- treeshapesim::sim_tree_shape(30)
@@ -152,6 +155,7 @@ test_that("damocles_partition_test compares a partition with random ones", {
 })
 
 test_that("damocles_partition_test runs a parametric bootstrap under constant rates", {
+  skip_on_cran() # slow
   set.seed(18)
   skip_if_not_installed("treeshapesim")
   tree <- treeshapesim::sim_tree_shape(30)
@@ -175,6 +179,7 @@ test_that("damocles_partition_test runs a parametric bootstrap under constant ra
 })
 
 test_that("bootstrap fits that fail are left out", {
+  skip_on_cran() # slow
   set.seed(18)
   skip_if_not_installed("treeshapesim")
   tree <- treeshapesim::sim_tree_shape(30)

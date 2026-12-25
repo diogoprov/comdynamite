@@ -35,6 +35,7 @@ test_that("food_web_dynamics returns one row per time with the expected columns"
 
 test_that("an equilibrium stays put", {
   # the resource alone at its optimum and R* = c0 / d
+  skip_on_cran() # slow
   alone <- food_web_dynamics(c(0, 100, 500), init = c(R = 50, N = 0, P = 0),
                              traits = c(R = 10, N = 4, P = 1), dt = 0.5)
   expect_identical(alone$R, rep(50, 3))

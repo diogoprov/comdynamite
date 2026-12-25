@@ -6,6 +6,7 @@ calibration_data <- function(n) {
 }
 
 test_that("abc_calibrate() measures coverage and widens intervals that are too narrow", {
+  skip_on_cran() # slow
   skip_if_not_installed("abcrf")
   set.seed(11)
   # with one statistic per parameter and small leaves the nominal intervals are too narrow

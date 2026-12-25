@@ -416,8 +416,10 @@ test_that("result methods give tables and plots", {
   rownames(traits) <- tree$tip.label
   part <- trait_partition(comm, traits, env, rnorm(30), n_perm = 3)
   expect_identical(as.data.frame(part), summary(part))
-  if (requireNamespace("ggplot2", quietly = TRUE)) expect_s3_class(plot(part), "ggplot")
-  expect_warning(plot(part, test = "taxa"), "use `\"species\"`")
+  if (requireNamespace("ggplot2", quietly = TRUE)) {
+    expect_s3_class(plot(part), "ggplot")
+    expect_warning(plot(part, test = "taxa"), "use `\"species\"`")
+  }
   out <- node_test(comm, node_contrasts(tree), env, n_perm = 3)
   if (requireNamespace("ggplot2", quietly = TRUE)) {
     expect_s3_class(plot(out, tree, level = 0.5), "ggplot")

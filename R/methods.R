@@ -17,7 +17,9 @@
 #' out <- node_test(daphniids$comm, nodes, daphniids$env, n_perm = 9)
 #' head(as.data.frame(out), 3)
 #' head(summary(out), 3)
-#' plot(out, daphniids$tree_leibold, test = "site")
+#' if (requireNamespace("ggplot2", quietly = TRUE)) {
+#'   plot(out, daphniids$tree_leibold, test = "site")
+#' }
 #' @name result-methods
 NULL
 

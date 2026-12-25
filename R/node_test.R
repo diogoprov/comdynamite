@@ -242,7 +242,9 @@ contrast_sides <- function(children, n_tips, edge_length, branch_lengths) {
 #' out <- node_test(daphniids$comm, nodes, daphniids$env, n_perm = 49)
 #' out
 #' round(out$semipartial, 2)
-#' plot_node_test(out, daphniids$tree_leibold, test = "site")
+#' if (requireNamespace("ggplot2", quietly = TRUE)) {
+#'   plot_node_test(out, daphniids$tree_leibold, test = "site")
+#' }
 #' @export
 node_test <- function(comm, nodes, env, biogeography = NULL, n_perm = 999, cores = 1,
                       site_permutations = NULL, area_permutations = NULL,

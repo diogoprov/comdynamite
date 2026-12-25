@@ -120,6 +120,7 @@ test_that("plot() of trait_rarefaction() takes `colours` and warns on `colour`",
 })
 
 test_that("plots and rarefaction name the bad argument", {
+  skip_if_not_installed("ggplot2")
   tree <- ape::rtree(5)
   expect_error(plot_node_test(list(), tree), "`x` must come from node_test()")
   expect_error(plot_phylo_beta(list(), matrix(1), tree), "`x` must come from phylo_beta_test()")

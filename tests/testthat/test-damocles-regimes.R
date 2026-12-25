@@ -56,6 +56,7 @@ test_that("clade_regimes assigns edges to clades", {
 })
 
 test_that("damocles_fit with regimes recovers a difference among clades", {
+  skip_on_cran() # slow
   set.seed(11)
   skip_if_not_installed("treeshapesim")
   tree <- treeshapesim::sim_tree_shape(40)
@@ -87,6 +88,7 @@ test_that("damocles_fit with regimes recovers a difference among clades", {
 })
 
 test_that("damocles_fit with an edge covariate estimates its slope", {
+  skip_on_cran() # slow
   set.seed(12)
   skip_if_not_installed("treeshapesim")
   tree <- treeshapesim::sim_tree_shape(40)
@@ -114,6 +116,7 @@ test_that("damocles_fit with an edge covariate estimates its slope", {
 })
 
 test_that("profile intervals cover the estimate and flag unbounded rates", {
+  skip_on_cran() # slow
   set.seed(13)
   skip_if_not_installed("treeshapesim")
   tree <- treeshapesim::sim_tree_shape(30)

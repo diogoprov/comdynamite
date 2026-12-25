@@ -59,6 +59,7 @@ test_that("trait_gradient() and trait_gradient_weights() ignore trivial noise", 
 
 test_that("trait_gradient_test() ignores trivial noise and is stable across seeds", {
   # G5.9a with the same seed; G5.9b over 3 seeds, two-sided p-values with 299 null communities
+  skip_on_cran() # slow
   d <- traits_noise_data()$ind
   tg <- trait_gradient(d)
   tg_j <- trait_gradient(traits_jitter(d))
