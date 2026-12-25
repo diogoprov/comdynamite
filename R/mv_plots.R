@@ -25,8 +25,6 @@
 #' @param text_size Size of the tip labels, in mm (as in [ggplot2::geom_text()]). One number
 #'   greater than 0.
 #' @param linewidth Width of the branches. One number greater than 0.
-#' @param labels,... Deprecated: `labels` is now `tip_labels`; graphical arguments of base
-#'   graphics are no longer used (modify the ggplot object instead).
 #' @return A ggplot object.
 #' @seealso [trait_ou()], [rate_matrix()] and [plot.rate_matrix()].
 #' @family species traits
@@ -43,11 +41,9 @@
 #' @export
 plot_traits <- function(x, tree = NULL, traits = c(1, 2), regimes = NULL, colours = NULL,
                         tip_labels = FALSE, legend = TRUE, point_size = 1.8, text_size = 3.5,
-                        linewidth = 0.7,
-                        ..., labels = NULL) {
+                        linewidth = 0.7) {
   need_ggplot("plot_traits()")
-  tip_labels <- renamed_arg(tip_labels, labels, "tip_labels", "labels")
-  legend <- legend_flag(legend)
+  check_flag(legend, "legend")
   check_flag(tip_labels, "tip_labels")
   check_number(point_size, "point_size", lower = 0, open = TRUE)
   check_number(text_size, "text_size", lower = 0, open = TRUE)
@@ -222,7 +218,7 @@ trait_history_plot <- function(pieces, tips, root, tip_labels, sizes) {
 plot.rate_matrix <- function(x, traits = c(1, 2), level = 1, colours = NULL, legend = TRUE,
                              linewidth = 0.9, ...) {
   need_ggplot("plot() of rate_matrix()")
-  legend <- legend_flag(legend)
+  check_flag(legend, "legend")
   ms <- if (is.list(x)) lapply(unclass(x), unclass) else list(rates = unclass(x))
   if (ncol(ms[[1]]) < 2) stop("a rate matrix of one trait has no ellipse", call. = FALSE)
   if (length(traits) != 2) stop("plot.rate_matrix(): `traits` must name two traits", call. = FALSE)
@@ -271,9 +267,6 @@ plot.rate_matrix <- function(x, traits = c(1, 2), level = 1, colours = NULL, leg
 #' @param point_size Size of the species. One number greater than 0.
 #' @param text_size Size of the species labels, in mm (as in [ggplot2::geom_text()]). One
 #'   number greater than 0.
-#' @param labels,... Deprecated: `labels` is now `species_labels`; graphical arguments of base
-#'   graphics are no longer used. The aspect ratio is always 1, so that the contours of
-#'   Euclidean distances are circles.
 #' @return A ggplot object.
 #' @seealso [assemble_community()].
 #' @family rule-based assembly
@@ -288,10 +281,8 @@ plot.rate_matrix <- function(x, traits = c(1, 2), level = 1, colours = NULL, leg
 #'   ggplot2::ggtitle("Mahalanobis")
 #' @export
 plot_assembly <- function(x, traits = c(1, 2), colours = c("#0072B2", "grey60", "#D55E00"),
-                          species_labels = FALSE, point_size = 2, text_size = 3.5, ...,
-                          labels = NULL) {
+                          species_labels = FALSE, point_size = 2, text_size = 3.5) {
   need_ggplot("plot_assembly()")
-  species_labels <- renamed_arg(species_labels, labels, "species_labels", "labels")
   check_flag(species_labels, "species_labels")
   check_number(point_size, "point_size", lower = 0, open = TRUE)
   check_number(text_size, "text_size", lower = 0, open = TRUE)
@@ -430,14 +421,3 @@ need_ggplot <- function(what) {
   }
 }
 
-#' `legend` as TRUE or FALSE; a position keyword or NULL, as in base graphics before 0.7.0,
-#' still works
-#' @noRd
-legend_flag <- function(legend) {
-  if (is.null(legend)) return(FALSE)
-  if (is.character(legend)) return(TRUE)
-  if (!is.logical(legend) || length(legend) != 1 || is.na(legend)) {
-    stop("`legend` must be TRUE or FALSE", call. = FALSE)
-  }
-  legend
-}

@@ -11,9 +11,7 @@ phylo_vector(
   n_perm = 999,
   level = 0.05,
   n_sim = 1000,
-  site_permutations = NULL,
-  alpha = NULL,
-  predictor = NULL
+  site_permutations = NULL
 )
 }
 \arguments{
@@ -39,10 +37,6 @@ between 0 and 1, both excluded.}
 row, for example from \code{\link[=torus_permutations]{torus_permutations()}}, to use instead of free permutations.
 Empty sites are then allowed: they leave the analysis but their values can reach
 occupied sites.}
-
-\item{alpha}{Deprecated, use \code{level}.}
-
-\item{predictor}{Deprecated, use \code{env}.}
 }
 \value{
 List of class \code{mc_phylo_vector} with \code{correlation}, the correlations of \code{pev}
@@ -75,8 +69,8 @@ of the two are dropped with a warning. Species without individuals have no weigh
 are left out.
 }
 \note{
-Translated from the MATLAB functions \code{TraitEnvCor}, \code{ModelSelectionStochastic} and
-\code{PCoAWeigthed} in the supplement of Peres-Neto et al. (2012), with credit to its authors.
+Written from Appendices A and B of Peres-Neto et al. (2012). Up to version 0.19.0 this
+was a translation of the MATLAB functions of their supplement.
 }
 \section{Article and original code}{
 

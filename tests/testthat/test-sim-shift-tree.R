@@ -18,6 +18,7 @@ test_that("sim_shift_tree() returns a binary ultrametric tree with one regime pe
 })
 
 test_that("each shifted regime enters the tree through one edge", {
+  skip_on_cran() # slow
   set.seed(2)
   sim <- sim_shift_tree(80, n_shifts = 3, ratio = 2)
   tree <- sim$tree
@@ -39,6 +40,7 @@ test_that("sim_shift_tree() without shifts has a single regime and is reproducib
 })
 
 test_that("faster regimes have more speciation per unit of branch length", {
+  skip_on_cran() # slow
   set.seed(4)
   ratios <- vapply(1:20, function(i) {
     sim <- sim_shift_tree(80, n_shifts = 1, ratio = 4)

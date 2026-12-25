@@ -16,8 +16,7 @@ trait_rates(
   relative = TRUE,
   rate_sd = 0.5,
   root = 0,
-  edge_rates = NULL,
-  root_value = NULL
+  edge_rates = NULL
 )
 }
 \arguments{
@@ -52,8 +51,6 @@ after it to \code{sigma2} times \code{shift_size} (\code{FALSE})? \code{TRUE} or
 
 \item{edge_rates}{Optional rate of each branch, in the order of the rows of \code{tree$edge}, such as
 those of \code{\link[=history_rates]{history_rates()}}. When given, \code{model} and its arguments are ignored.}
-
-\item{root_value}{Deprecated; use \code{root}.}
 }
 \value{
 A list with
@@ -62,7 +59,7 @@ A list with
 \item \code{nodes}: the trait at the internal nodes, named by their numbers in \code{tree$edge}, the
 root first;
 \item \code{edge_rates}: the rate of each branch, in the order of the rows of \code{tree$edge}, as in
-\code{\link[=trait_mk]{trait_mk()}} (also as \code{edge_rate}, its name before 0.7.0, until 1.0.0);
+\code{\link[=trait_mk]{trait_mk()}};
 \item \code{node_rate}: for \code{"gbm"}, the rate at every node, tips first, named by node number;
 \code{NULL} otherwise;
 \item \code{shifts}: for \code{"shift"}, a data frame with the \code{edge} (row of \code{tree$edge}), the \code{node}

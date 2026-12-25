@@ -18,8 +18,9 @@
 #' @param branch_lengths `TRUE` or `FALSE`. Use the branch lengths of `tree`?
 #' @return Matrix with one row per tip and one column per node, named by the node
 #'   numbers of `tree`.
-#' @note Translated from the MATLAB function `CreateNodeContrasts` in the supplement of
-#'   Leibold et al. (2010), with credit to its authors.
+#' @note The method is that of Leibold et al. (2010). The code was written from the coding
+#'   described on this page and checked against the article and its Figure S2. Up to version 0.19.0 it was a translation of the MATLAB function
+#'   `CreateNodeContrasts` of those authors, and the values are the same.
 #' @references
 #' Leibold, M. A., Economo, E. P., & Peres-Neto, P. (2010). Metacommunity
 #' phylogenetics: separating the roles of environmental filters and historical
@@ -42,51 +43,54 @@ node_contrasts <- function(tree, cherries = TRUE, branch_lengths = FALSE) {
     stop("`tree` has no branch lengths", call. = FALSE)
   }
   n_tips <- length(tree$tip.label)
-  children <- split(tree$edge[, 2], tree$edge[, 1])
-  if (any(lengths(children) != 2)) stop("the tree must be dichotomous and rooted", call. = FALSE)
-  edge_length <- numeric(max(tree$edge))
-  if (branch_lengths) edge_length[tree$edge[, 2]] <- tree$edge.length
-  side_values <- contrast_sides(children, n_tips, edge_length, branch_lengths)
-  informative <- Filter(function(node) cherries || any(children[[node]] > n_tips), names(children))
-  contrasts <- vapply(informative, function(node) {
-    pair <- children[[node]]
-    out <- numeric(n_tips)
-    for (side in 1:2) {
-      values <- side_values(pair[side], c(-1, 1)[side])
-      out[as.integer(sub(".*\\.", "", names(values)))] <- values
-    }
-    out
-  }, numeric(n_tips))
-  matrix(contrasts, n_tips, dimnames = list(tree$tip.label, informative))
+  internal <- n_tips + seq_len(tree$Nnode)
+  if (any(tabulate(tree$edge[, 1], max(internal))[internal] != 2)) {
+    stop("the tree must be dichotomous and rooted", call. = FALSE)
+  }
+  paths <- tip_paths(tree)
+  size <- if (branch_lengths) shared_length(paths, tree) else 2^-paths$steps
+  first <- tree$edge[!duplicated(tree$edge[, 1]), 2]
+  contrasts <- matrix(0, n_tips, tree$Nnode, dimnames = list(tree$tip.label, internal))
+  contrasts[cbind(paths$tip, paths$node - n_tips)] <- ifelse(paths$top %in% first, -size, size)
+  if (!cherries) {
+    clades <- tree$edge[tree$edge[, 2] > n_tips, 1]
+    contrasts <- contrasts[, internal %in% clades, drop = FALSE]
+  }
+  contrasts
 }
 
-#' the function that gives the values of the tips on one side of a node, from the node at the
-#' top of that side and its sign: halved at each node, or weighted by the branch lengths
+#' every pair of a tip and a node above it, from the tips up: `tip`, `node`, `top`, the child of
+#' the node on the side of the tip, and `steps`, the number of branches between `top` and the tip
 #' @noRd
-contrast_sides <- function(children, n_tips, edge_length, branch_lengths) {
-  # value of each tip below a node, starting from the value of the node
-  spread <- function(node, value) {
-    if (node <= n_tips) return(stats::setNames(value, node))
-    unlist(lapply(children[[as.character(node)]], spread, value = value / 2),
-           use.names = TRUE)
+tip_paths <- function(tree) {
+  parent <- rep(NA_integer_, length(tree$tip.label) + tree$Nnode)
+  parent[tree$edge[, 2]] <- tree$edge[, 1]
+  tip <- top <- seq_along(tree$tip.label)
+  steps <- 0
+  levels <- list()
+  while (length(tip) > 0) {
+    levels[[steps + 1]] <- data.frame(tip = tip, node = parent[top], top = top, steps = steps)
+    top <- parent[top]
+    below_root <- !is.na(parent[top])
+    tip <- tip[below_root]
+    top <- top[below_root]
+    steps <- steps + 1
   }
-  n_below <- function(node) {
-    if (node <= n_tips) return(1)
-    sum(vapply(children[[as.character(node)]], n_below, numeric(1)))
-  }
-  # branch lengths on the way to each tip, shared among the species below each branch
-  shared <- function(node, value) {
-    value <- value + edge_length[node] / n_below(node)
-    if (node <= n_tips) return(stats::setNames(value, node))
-    unlist(lapply(children[[as.character(node)]], shared, value = value), use.names = TRUE)
-  }
-  function(node, sign) {
-    if (!branch_lengths) return(spread(node, sign))
-    values <- shared(node, 0)
-    # a clade with branches of length zero has equal weights
-    if (sum(values) == 0) values[] <- 1
-    sign * values / sum(values)
-  }
+  do.call(rbind, levels)
+}
+
+#' the weight of each tip in its side of each node of `tip_paths()`: every branch from the node
+#' to the tip counts its length over the number of tips that share it, and the weights of a side
+#' add up to 1. A side without any length gives equal weights
+#' @noRd
+shared_length <- function(paths, tree) {
+  length_above <- numeric(length(tree$tip.label) + tree$Nnode)
+  length_above[tree$edge[, 2]] <- tree$edge.length
+  sharing <- tabulate(paths$top, length(length_above))
+  # the rows of a tip go from the tip up, so the sum runs over its path
+  along <- stats::ave(length_above[paths$top] / sharing[paths$top], paths$tip, FUN = cumsum)
+  side <- stats::ave(along, paths$top, FUN = sum)
+  ifelse(side == 0, 1 / sharing[paths$top], along / side)
 }
 
 #' Test clades against the environment, node by node
@@ -154,8 +158,8 @@ contrast_sides <- function(children, n_tips, edge_length, branch_lengths) {
 #'     takes into account that draws of species occupy different numbers of sites. Here
 #'     draws are ranked on F statistics. `statistic` is still the one of the original, and
 #'     p-values of sites alone are the same, but those that use species differ.
-#'   \item The R2 of the original sums squares without site weights, although the fit uses
-#'     them, so it is not the R2 of a weighted regression and can exceed 1. Here `r2` and the
+#'   \item The R2 of the original, like the equation of the semipartial correlation in the
+#'     article, sums squares without site weights, although the fit uses them, so it is not the R2 of a weighted regression and can exceed 1. Here `r2` and the
 #'     semipartial correlations sum squares with the site weights and stay between 0 and 1;
 #'     the R2 of the original is kept as `r2_original`. Both adjusted R2 use the degrees of
 #'     freedom of an unweighted model. `statistic` and the F statistics on which draws are
@@ -204,8 +208,7 @@ contrast_sides <- function(children, n_tips, edge_length, branch_lengths) {
 #'   still depend on the number of cores.
 #' @return List of class `mc_node_test` with `nodes`, a data frame with one row per
 #'   node with `node`, `n_species`, `n_sites`, `r2`, `r2_adjusted`, `r2_original`,
-#'   `r2_adjusted_original` (the R2 of the original code, see Details), `r2_weighted` (equal
-#'   to `r2`, kept for compatibility until version 1.0.0), `statistic`,
+#'   `r2_adjusted_original` (the R2 of the original code, see Details), `statistic`,
 #'   `p_site`, `p_species`, `p_max`, `p_joint`, `n_draws`, the valid draws of sites, since a
 #'   draw without variance does not count, and `p_adjusted`; `semipartial`, a matrix of
 #'   nodes by predictors; `p_partial_max`, with the larger of the two p-values for each of
@@ -214,9 +217,9 @@ contrast_sides <- function(children, n_tips, edge_length, branch_lengths) {
 #'   four matrices for the events, or `NULL`; and `permutations`, the numbers of
 #'   permutations, per event for `area_permutations`, and whether those of sites were free or
 #'   restricted.
-#' @note Translated from the MATLAB function `MetacommunityPhylogenetics` in the supplement of
-#'   Leibold et al. (2010), with credit to its authors and with the differences listed in
-#'   Details.
+#' @note The method is that of Leibold et al. (2010). The code was written from the description
+#'   on this page and checked against the equations of the article and its supplement. Up to version 0.19.0 it was a translation of the MATLAB function
+#'   `MetacommunityPhylogenetics` of those authors, which Details compares with this one.
 #' @references
 #' Leibold, M. A., Economo, E. P., & Peres-Neto, P. (2010). Metacommunity
 #' phylogenetics: separating the roles of environmental filters and historical
@@ -242,7 +245,9 @@ contrast_sides <- function(children, n_tips, edge_length, branch_lengths) {
 #' out <- node_test(daphniids$comm, nodes, daphniids$env, n_perm = 49)
 #' out
 #' round(out$semipartial, 2)
-#' plot_node_test(out, daphniids$tree_leibold, test = "site")
+#' if (requireNamespace("ggplot2", quietly = TRUE)) {
+#'   plot_node_test(out, daphniids$tree_leibold, test = "site")
+#' }
 #' @export
 node_test <- function(comm, nodes, env, biogeography = NULL, n_perm = 999, cores = 1,
                       site_permutations = NULL, area_permutations = NULL,
@@ -380,40 +385,34 @@ area_shuffle <- function(comm, env, event, permutations) {
 #' events
 #' @noRd
 node_test_events <- function(data, n_perm, site_permutations, area_permutations, workers) {
-  biogeography <- data$biogeography
-  nodes <- data$nodes
-  events <- colnames(biogeography) %||% paste0("event", seq_len(ncol(biogeography)))
-  by_event <- lapply(seq_len(ncol(biogeography)), function(e) {
-    sites <- biogeography[, e] != 0
-    predictors <- cbind(biogeography[sites, e], data$env[sites, , drop = FALSE])
-    local_comm <- data$comm[sites, , drop = FALSE]
-    permutations <- area_permutations[[e]] %||% site_permutations
-    shuffle <- if (is.null(permutations)) {
-      function(r) {
-        list(comm = local_comm[sample.int(nrow(local_comm)), , drop = FALSE],
-             env = predictors)
-      }
+  events <- data$biogeography
+  event_names <- colnames(events) %||% paste0("event", seq_len(ncol(events)))
+  node_names <- colnames(data$nodes) %||% seq_len(ncol(data$nodes))
+  tests <- lapply(seq_len(ncol(events)), function(e) {
+    event <- events[, e]
+    inside <- event != 0
+    comm <- data$comm[inside, , drop = FALSE]
+    env <- cbind(event[inside], data$env[inside, , drop = FALSE])
+    moves <- area_permutations[[e]] %||% site_permutations
+    if (is.null(moves)) {
+      shuffle <- site_shuffle(comm, env, NULL, NULL)
+      n_site <- n_perm
     } else {
-      area_shuffle(data$comm, data$env, biogeography[, e], permutations)
+      shuffle <- area_shuffle(data$comm, data$env, event, moves)
+      n_site <- nrow(moves)
     }
-    n_area <- if (is.null(permutations)) n_perm else nrow(permutations)
-    map_nodes(nodes, function(contrast) {
-      one_node(local_comm, contrast, predictors, n_perm, shuffle, n_area)
-    }, paste("Nodes,", events[e]), workers)
+    map_nodes(data$nodes, function(contrast) {
+      one_node(comm, contrast, env, n_perm, shuffle, n_site)
+    }, paste0("Nodes, ", event_names[e]), workers)
   })
-  first <- function(field) {
-    vapply(by_event, function(event) {
-      vapply(event, function(node) node[[field]][1], numeric(1))
-    }, numeric(ncol(nodes)))
-  }
-  node_names <- colnames(nodes) %||% seq_len(ncol(nodes))
-  shaped <- function(x) {
-    matrix(x, ncol(nodes), length(events), dimnames = list(node_names, events))
-  }
-  list(semipartial = shaped(first("semipartial")),
-       p_partial_max = shaped(first("p_partial_max")),
-       p_partial_site = shaped(first("p_partial_site")),
-       p_partial_joint = shaped(first("p_partial_joint")))
+  fields <- c("semipartial", "p_partial_max", "p_partial_site", "p_partial_joint")
+  # the event is the first predictor
+  sapply(fields, function(field) {
+    values <- unlist(lapply(tests, function(nodes) {
+      vapply(nodes, function(node) node[[field]][[1]], numeric(1))
+    }))
+    matrix(values, ncol(data$nodes), dimnames = list(node_names, event_names))
+  }, simplify = FALSE)
 }
 
 #' Matrix of biogeographic events
@@ -584,7 +583,7 @@ untested_node <- function(n_species, n_sites, n_env) {
                             r2 = NA_real_, r2_adjusted = NA_real_,
                             r2_original = NA_real_,
                             r2_adjusted_original = NA_real_,
-                            r2_weighted = NA_real_, statistic = NA_real_,
+                            statistic = NA_real_,
                             p_site = NA_real_, p_species = NA_real_, p_max = NA_real_,
                             p_joint = NA_real_, n_draws = NA_integer_),
        semipartial = blank, p_partial_max = blank, p_partial_site = blank,
@@ -601,44 +600,39 @@ one_node <- function(comm, contrast, env, n_perm, shuffle, n_site) {
   if (is.na(observed$statistic)) {
     return(untested_node(length(members), observed$n_sites, ncol(env)))
   }
-  null_of <- function(n, draw) {
-    t(vapply(seq_len(n), function(r) {
-      fit <- draw(r)
-      c(fit$f, fit$partial_f)
-    }, numeric(ncol(env) + 1)))
+  # F of the model, then those of the predictors
+  f_values <- function(comm, species, env) {
+    fit <- node_fit(comm[, species, drop = FALSE], values, env)
+    c(fit$f, fit$partial_f)
   }
-  by_site <- null_of(n_site, function(r) {
+  any_species <- function() sample.int(ncol(comm), length(members))
+  draws <- function(n, draw) vapply(seq_len(n), draw, numeric(1 + ncol(env)))
+  site <- draws(n_site, function(r) {
     moved <- shuffle(r)
-    node_fit(moved$comm[, members, drop = FALSE], values, moved$env)
+    f_values(moved$comm, members, moved$env)
   })
-  by_taxa <- null_of(n_perm, function(r) {
-    node_fit(comm[, sample.int(ncol(comm), length(members)), drop = FALSE], values, env)
-  })
-  by_both <- null_of(n_site, function(r) {
+  species <- draws(n_perm, function(r) f_values(comm, any_species(), env))
+  joint <- draws(n_site, function(r) {
     moved <- shuffle(r)
-    node_fit(moved$comm[, sample.int(ncol(comm), length(members)), drop = FALSE], values,
-             moved$env)
+    f_values(moved$comm, any_species(), moved$env)
   })
-  p_site <- permutation_p(by_site[, 1], observed$f)
-  p_species <- permutation_p(by_taxa[, 1], observed$f)
-  p_joint <- permutation_p(by_both[, 1], observed$f)
-  partial_p <- function(null) {
-    vapply(seq_len(ncol(env)), function(j) permutation_p(null[, j + 1], observed$partial_f[j]),
-           numeric(1))
+  f <- c(observed$f, observed$partial_f)
+  p_values <- function(null) {
+    vapply(seq_along(f), function(i) permutation_p(null[i, ], f[i]), numeric(1))
   }
-  partial_site <- partial_p(by_site)
-  partial_taxa <- partial_p(by_taxa)
-  partial_joint <- partial_p(by_both)
+  p_site <- p_values(site)
+  p_species <- p_values(species)
+  p_max <- pmax(p_site, p_species)
+  p_joint <- p_values(joint)
   list(summary = data.frame(n_species = length(members), n_sites = observed$n_sites,
                             r2 = observed$r2, r2_adjusted = observed$r2_adjusted,
                             r2_original = observed$r2_original,
                             r2_adjusted_original = observed$r2_adjusted_original,
-                            r2_weighted = observed$r2,
-                            statistic = observed$statistic, p_site = p_site, p_species = p_species,
-                            p_max = max(p_site, p_species), p_joint = p_joint,
-                            n_draws = sum(!is.na(by_site[, 1]))),
-       semipartial = observed$semipartial, p_partial_max = pmax(partial_site, partial_taxa),
-       p_partial_site = partial_site, p_partial_joint = partial_joint)
+                            statistic = observed$statistic,
+                            p_site = p_site[1], p_species = p_species[1], p_max = p_max[1],
+                            p_joint = p_joint[1], n_draws = sum(!is.na(site[1, ]))),
+       semipartial = observed$semipartial, p_partial_max = p_max[-1],
+       p_partial_site = p_site[-1], p_partial_joint = p_joint[-1])
 }
 
 #' statistics of one node; all NA when the model cannot be fitted. `statistic` is that of
@@ -646,49 +640,52 @@ one_node <- function(comm, contrast, env, n_perm, shuffle, n_site) {
 #' takes into account that draws can occupy different numbers of sites
 #' @noRd
 node_fit <- function(incidence, values, env) {
-  occupied <- rowSums(incidence) > 0
-  incidence <- incidence[occupied, , drop = FALSE]
-  env <- env[occupied, , drop = FALSE]
-  n <- nrow(incidence)
+  kept <- rowSums(incidence) > 0
+  incidence <- incidence[kept, , drop = FALSE]
+  env <- env[kept, , drop = FALSE]
+  n <- sum(kept)
   p <- ncol(env)
-  failed <- list(statistic = NA_real_, f = NA_real_, partial_f = rep(NA_real_, p), n_sites = n)
-  site_weights <- rowSums(incidence)
+  untestable <- list(statistic = NA_real_, f = NA_real_, partial_f = rep(NA_real_, p),
+                     n_sites = n)
   species_weights <- colSums(incidence)
-  both_clades <- any(species_weights[values > 0] > 0) && any(species_weights[values < 0] > 0)
-  if (!both_clades || n < p + 2 || any(no_variance(env))) return(failed)
-  standard <- weighted_standardise(matrix(values), species_weights)
-  response <- drop(incidence %*% standard)
-  predictors <- weighted_standardise(env, site_weights)
-  fit <- weighted_fit(predictors, response, site_weights)
-  if (is.null(fit)) return(failed)
-  # sums of squares as in the original code, without site weights: they give `statistic`
-  # and the F statistics on which draws are ranked
-  total <- sum(response^2)
-  explained <- sum(fit^2)
-  residual <- sum((response - fit)^2)
-  r2_original <- explained / total
-  reduced <- lapply(seq_len(p), function(j) {
-    if (p == 1) return(rep(0, n))
-    weighted_fit(predictors[, -j, drop = FALSE], response, site_weights)
-  })
-  partial_original <- vapply(reduced, function(f) r2_original - sum(f^2) / total, numeric(1))
-  # the same with site weights, as in the weighted fit: R2 between 0 and 1
-  weighted_total <- sum(site_weights * response^2)
-  r2 <- sum(site_weights * fit^2) / weighted_total
-  partial_r2 <- vapply(reduced, function(f) r2 - sum(site_weights * f^2) / weighted_total,
-                       numeric(1))
-  slopes <- colSums(site_weights * predictors * response)
-  mean_residual <- residual / (n - p - 1)
-  adjust <- function(x) 1 - (n - 1) / (n - p - 1) * (1 - x)
-  list(statistic = explained / residual, f = explained / p / mean_residual,
-       partial_f = partial_original * total / mean_residual, r2 = r2,
-       r2_adjusted = adjust(r2), r2_original = r2_original,
-       r2_adjusted_original = adjust(r2_original),
-       semipartial = sign(slopes) * sqrt(pmax(partial_r2, 0)), n_sites = n)
+  both_sides <- sum(species_weights[values > 0]) > 0 && sum(species_weights[values < 0]) > 0
+  if (!both_sides || n < p + 2 || any(no_variance(env))) return(untestable)
+  w <- rowSums(incidence)
+  y <- drop(incidence %*% weighted_standardise(cbind(values), species_weights))
+  x <- weighted_standardise(env, w)
+  fitted <- weighted_fit(x, y, w)
+  if (is.null(fitted)) return(untestable)
+  # fitted values without each predictor, one column per predictor left out
+  reduced <- vapply(seq_len(p), function(j) {
+    without <- if (p > 1) weighted_fit(x[, -j, drop = FALSE], y, w)
+    if (is.null(without)) numeric(n) else as.vector(without)
+  }, numeric(n))
+  adjusted <- function(r2) 1 - (n - 1) / (n - p - 1) * (1 - r2)
+  # sums of squares without site weights, as in the statistic of the article
+  explained <- sum(fitted^2)
+  residual <- sum((y - fitted)^2)
+  residual_ms <- residual / (n - p - 1)
+  # and with them, for the R2 of the weighted regression
+  total_w <- sum(w * y^2)
+  r2 <- sum(w * fitted^2) / total_w
+  lost <- r2 - colSums(w * reduced^2) / total_w
+  direction <- sign(colSums(w * x * y))
+  list(statistic = explained / residual,
+       f = explained / p / residual_ms,
+       partial_f = (explained - colSums(reduced^2)) / residual_ms,
+       r2 = r2, r2_adjusted = adjusted(r2),
+       r2_original = explained / sum(y^2),
+       r2_adjusted_original = adjusted(explained / sum(y^2)),
+       semipartial = direction * sqrt(pmax(lost, 0)),
+       n_sites = n)
 }
 
+#' fitted values of the weighted regression of `response` on `predictors`, without intercept;
+#' NULL when the predictors are collinear
+#' @noRd
 weighted_fit <- function(predictors, response, weights) {
-  cross <- crossprod(predictors, weights * predictors)
-  if (rcond(cross) < .Machine$double.eps) return(NULL)
-  drop(predictors %*% solve(cross, crossprod(predictors, weights * response)))
+  weighted <- weights * predictors
+  normal <- crossprod(predictors, weighted)
+  if (rcond(normal) < .Machine$double.eps) return(NULL)
+  drop(predictors %*% solve(normal, crossprod(weighted, response)))
 }

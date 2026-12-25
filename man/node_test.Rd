@@ -63,8 +63,7 @@ it has them.}
 \value{
 List of class \code{mc_node_test} with \code{nodes}, a data frame with one row per
 node with \code{node}, \code{n_species}, \code{n_sites}, \code{r2}, \code{r2_adjusted}, \code{r2_original},
-\code{r2_adjusted_original} (the R2 of the original code, see Details), \code{r2_weighted} (equal
-to \code{r2}, kept for compatibility until version 1.0.0), \code{statistic},
+\code{r2_adjusted_original} (the R2 of the original code, see Details), \code{statistic},
 \code{p_site}, \code{p_species}, \code{p_max}, \code{p_joint}, \code{n_draws}, the valid draws of sites, since a
 draw without variance does not count, and \code{p_adjusted}; \code{semipartial}, a matrix of
 nodes by predictors; \code{p_partial_max}, with the larger of the two p-values for each of
@@ -139,8 +138,8 @@ response, and with one predictor it does not rank draws as the global one does. 
 takes into account that draws of species occupy different numbers of sites. Here
 draws are ranked on F statistics. \code{statistic} is still the one of the original, and
 p-values of sites alone are the same, but those that use species differ.
-\item The R2 of the original sums squares without site weights, although the fit uses
-them, so it is not the R2 of a weighted regression and can exceed 1. Here \code{r2} and the
+\item The R2 of the original, like the equation of the semipartial correlation in the
+article, sums squares without site weights, although the fit uses them, so it is not the R2 of a weighted regression and can exceed 1. Here \code{r2} and the
 semipartial correlations sum squares with the site weights and stay between 0 and 1;
 the R2 of the original is kept as \code{r2_original}. Both adjusted R2 use the degrees of
 freedom of an unweighted model. \code{statistic} and the F statistics on which draws are
@@ -156,9 +155,9 @@ Sites are matched by name when \code{comm}, \code{env} and \code{biogeography} a
 otherwise by position.
 }
 \note{
-Translated from the MATLAB function \code{MetacommunityPhylogenetics} in the supplement of
-Leibold et al. (2010), with credit to its authors and with the differences listed in
-Details.
+The method is that of Leibold et al. (2010). The code was written from the description
+on this page and checked against the equations of the article and its supplement. Up to version 0.19.0 it was a translation of the MATLAB function
+\code{MetacommunityPhylogenetics} of those authors, which Details compares with this one.
 }
 \examples{
 # daphniids of Leibold et al. (2010)
@@ -167,7 +166,9 @@ set.seed(1)
 out <- node_test(daphniids$comm, nodes, daphniids$env, n_perm = 49)
 out
 round(out$semipartial, 2)
-plot_node_test(out, daphniids$tree_leibold, test = "site")
+if (requireNamespace("ggplot2", quietly = TRUE)) {
+  plot_node_test(out, daphniids$tree_leibold, test = "site")
+}
 }
 \references{
 Leibold, M. A., Economo, E. P., & Peres-Neto, P. (2010). Metacommunity

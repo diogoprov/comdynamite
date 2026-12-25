@@ -181,7 +181,7 @@ plot_rates(gbm, title = "gbm")
 plot_rates(iid, title = "iid")
 ```
 
-Each result keeps the rates (`edge_rate`), the trait values at the tips (`tips`) and nodes
+Each result keeps the rates (`edge_rates`), the trait values at the tips (`tips`) and nodes
 (`nodes`), and the shifts, so the truth is available for any comparison.
 
 ### Rates from a history along the tree

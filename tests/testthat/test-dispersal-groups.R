@@ -255,6 +255,7 @@ test_that("kernel_group routes immigrants and their genes with selection and sev
 })
 
 test_that("the evolving engine takes kernel_group: same matrix, same run", {
+  skip_on_cran() # slow
   set.seed(17)
   ls <- landscape_grid(5, disp_scale = 0.5)
   other <- dispersal_kernel(as.matrix(stats::dist(expand.grid(1:5, 1:5))), 2)

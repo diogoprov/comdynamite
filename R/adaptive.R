@@ -136,7 +136,7 @@
 #' }
 #' ad <- adaptive_dynamics(fitness, range = c(0.05, 1))
 #' ad
-#' plot(ad)
+#' if (requireNamespace("ggplot2", quietly = TRUE)) plot(ad)
 #' @export
 adaptive_dynamics <- function(fitness, range = c(0, 1), n = 101, h = 1e-4, tol = 1e-6) {
   cite_method("adaptive_dynamics")

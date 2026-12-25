@@ -110,8 +110,8 @@ sites, and when that test is not significant at \code{level}, \code{b} is left u
 \code{shared$tested} is \code{FALSE}.
 }
 \note{
-Translated from the MATLAB function \code{PartitionRDATwoDataMatricesPhylogeny} in the
-supplement of Peres-Neto et al. (2012), with credit to its authors.
+Written from Appendix A of Peres-Neto et al. (2012). Up to version 0.19.0 this was a
+translation of the MATLAB function of their supplement.
 }
 \section{Simulations}{
 
