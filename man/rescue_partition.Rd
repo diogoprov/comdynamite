@@ -45,9 +45,11 @@ A \code{rescue_partition} object, a list with:
 \itemize{
 \item \code{shapley}: one row per outcome and mechanism, with \code{phi}, \code{share} and the interval
 (\code{lower}, \code{upper});
-\item \code{total}: one row per outcome, with \code{all} (\eqn{v(\{A, D, F, T\})}{v(ADFT)}), \code{none}
-(\eqn{v(\emptyset)}{v(none)}), \code{total}, their difference, which the values of \code{shapley}
-add up to, and its interval;
+\item \code{total}: one row per outcome, with \code{n_rep}, the replicates used, \code{all}
+(\eqn{v(\{A, D, F, T\})}{v(ADFT)}), \code{none} (\eqn{v(\emptyset)}{v(none)}), \code{total}, their
+difference, which the values of \code{shapley} add up to, and its interval. A replicate whose
+outcome is \code{NA}, as the built-in ones are when no cell is occupied at \code{step}, has
+nothing to rescue: it is left out of that outcome, with a warning;
 \item \code{interactions}: one row per outcome and pair of mechanisms;
 \item \code{values}: \eqn{v(S)}{v(S)} for each outcome and combination, with the switches and the
 standard deviation over replicates, to redo the calculation;
@@ -68,12 +70,18 @@ turnover).
 \details{
 \strong{The game.} Let \eqn{v(S)}{v(S)} be the mean outcome over replicates when only the
 mechanisms in \eqn{S}{S} act from \code{step} on. Gene flow needs immigrants, so the admissible
-sets are those in which F comes with D: 12 of the 16 subsets. The contribution of each
-mechanism is its Shapley value restricted to the 12 orders in which D comes before F,
-\deqn{\phi_j = \frac{1}{12} \sum_{\pi} [v(P_j^\pi \cup \{j\}) - v(P_j^\pi)],}{phi_j = (1/12)
+sets are those in which F comes with D: 12 of the 16 subsets. Immigrants and their genes
+form one union in the sense of Owen (1977), in which D comes first: the contribution of
+each mechanism is the average of its marginal effects over the 6 orders in which F comes
+right after D,
+\deqn{\phi_j = \frac{1}{6} \sum_{\pi} [v(P_j^\pi \cup \{j\}) - v(P_j^\pi)],}{phi_j = (1/6)
 sum over orders pi of [v(P_j(pi) + j) - v(P_j(pi))],}
 where \eqn{P_j^\pi}{P_j(pi)} are the mechanisms before \eqn{j}{j} in the order
-\eqn{\pi}{pi}. The four values add up to the whole effect of the mechanisms,
+\eqn{\pi}{pi}. An interaction between A or T and immigration is thus split in halves, as
+between A and T, and an effect that needs the genes of the immigrants goes all to F. (The
+Shapley value over the 12 orders in which D merely comes before F would give D one third of
+its interactions with A and with T.) The four values add up to the whole effect of the
+mechanisms,
 \eqn{v(\{A, D, F, T\}) - v(\emptyset)}{v(ADFT) - v(none)}: with a binary outcome, the excess
 probability of persistence that they give. \code{share} is \eqn{\phi_j / \sum |\phi|}{phi_j /
 sum |phi|}. The interaction of two mechanisms is the factorial contrast
@@ -119,6 +127,10 @@ rp
 Shapley, L. S. (1953). A value for n-person games. In \emph{Contributions to the
 Theory of Games II} (pp. 307--318). Princeton University Press.
 \doi{10.1515/9781400881970-018}
+
+Owen, G. (1977). Values of games with a priori unions. In \emph{Mathematical Economics and Game
+Theory: Essays in Honor of Oskar Morgenstern} (pp. 76--88). Lecture Notes in Economics and
+Mathematical Systems. Springer. \doi{10.1007/978-3-642-45494-3_7}
 
 Hufbauer, R. A., Szűcs, M., Kasyon, E., Youngberg, C., Koontz, M. J., Richards, C. M., Tuff,
 T., & Melbourne, B. A. (2015). Three types of rescue can avert extinction in a changing

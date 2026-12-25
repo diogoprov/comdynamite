@@ -288,6 +288,120 @@ test_that("in a source and a sink, persistence in the sink is all immigration", 
   expect_identical(unname(phi[c("A", "F", "T")]), c(0, 0, 0))
 })
 
+test_that("immigrants and their genes are one union, with immigration first", {
+  sets <- rescue_sets()
+  pure <- function(on) {
+    stats::setNames(as.numeric(apply(sets[, on, drop = FALSE], 1, all)), sets$label)
+  }
+  expect_length(rescue_orders(), 6L)
+  # interactions of immigration with adaptation or colonisation are split in halves
+  expect_equal(rescue_shapley(pure(c("D", "T"))), c(A = 0, D = 0.5, F = 0, T = 0.5))
+  expect_equal(rescue_shapley(pure(c("A", "D"))), c(A = 0.5, D = 0.5, F = 0, T = 0))
+  expect_equal(rescue_shapley(pure(c("A", "T"))), c(A = 0.5, D = 0, F = 0, T = 0.5))
+  # an effect that needs the genes of the immigrants goes all to gene flow
+  expect_equal(rescue_shapley(pure(c("D", "F"))), c(A = 0, D = 0, F = 1, T = 0))
+  expect_equal(rescue_shapley(pure("D")), c(A = 0, D = 1, F = 0, T = 0))
+  # with all four needed, A, the union (through F) and T each come last in a third of the orders
+  expect_equal(rescue_shapley(pure(c("A", "D", "F", "T"))), c(A = 1, D = 0, F = 1, T = 1) / 3)
+})
+
+# phase 0 of question 27: the two known cases that need their own landscapes
+uniform_run <- function(cf, evolution = evolution_control(10, ne_ratio = Inf, founder = FALSE),
+                        trend = 1.5) {
+  tr <- data.frame(optimum = c(44, 48, 52, 56), sigma = 10, r_max = 3,
+                   row.names = paste0("sp", 1:4))
+  ls <- landscape_implicit(6)
+  ls$env[] <- 50
+  env <- env_over_time(ls$env, 30, sd = 0, trend = trend, start = 16)
+  simulate_metacommunity(ls, tr, competition_matrix(4, "none"), dispersal = 0.1, n_steps = 30,
+                         seed_steps = integer(0),
+                         initial = matrix(30L, 6, 4, dimnames = list(NULL, rownames(tr))),
+                         env_time = env, evolution = evolution, counterfactual = cf)
+}
+
+test_that("with the same environment everywhere and no drift, gene flow changes nothing", {
+  skip_on_cran() # slow
+  rp <- rescue_partition(uniform_run, step = 16, horizon = 15, n_rep = 4, n_boot = 0)
+  expect_gt(rp$total$total[rp$total$outcome == "population"], 0.5)
+  expect_equal(rp$shapley$phi[rp$shapley$mechanism == "F"], c(0, 0, 0))
+  v <- rp$values
+  for (pair in list(c("DF", "D"), c("ADF", "AD"), c("DFT", "DT"), c("ADFT", "ADT"))) {
+    expect_equal(v$value[v$combination == pair[1]], v$value[v$combination == pair[2]])
+  }
+  # drift makes the populations differ, and the genes of the immigrants matter again
+  drift <- rescue_partition(function(cf) uniform_run(cf, evolution_control(10, ne_ratio = 0.5)),
+                            step = 16, horizon = 15, n_rep = 4, n_boot = 0,
+                            outcome = "population")
+  expect_true(drift$shapley$phi[drift$shapley$mechanism == "F"] != 0)
+  # so does recolonisation: the frozen mean of a lost population is not that of its sources
+  lost <- rescue_partition(function(cf) uniform_run(cf, trend = 2), step = 16, horizon = 15,
+                           n_rep = 4, n_boot = 0, outcome = "population")
+  expect_true(lost$shapley$phi[lost$shapley$mechanism == "F"] != 0)
+})
+
+test_that("with one species, colonisation is the shift of its range", {
+  skip_on_cran() # slow
+  shift <- function(cf) {
+    ls <- landscape_points(cbind(x = 1:12, y = 0), env = seq(0, 110, by = 10),
+                           disp_scale = 0.7)
+    tr <- data.frame(optimum = 95, sigma = 6, r_max = 3, row.names = "sp1")
+    init <- matrix(0L, 12, 1, dimnames = list(NULL, "sp1"))
+    init[10, 1] <- 50L
+    env <- env_over_time(ls$env, 50, sd = 0, trend = 2, start = 21)
+    simulate_metacommunity(ls, tr, matrix(0.01, 1, 1, dimnames = list("sp1", "sp1")),
+                           dispersal = 0.2, n_steps = 50, seed_steps = integer(0),
+                           initial = init, env_time = env, counterfactual = cf)
+  }
+  rp <- rescue_partition(shift, step = 21, horizon = 30, n_rep = 4, n_boot = 0)
+  phi <- function(o, m) rp$shapley$phi[rp$shapley$outcome == o & rp$shapley$mechanism == m]
+  # the species persists only by moving to the cells that become suitable
+  expect_equal(rp$total$none[rp$total$outcome == "species"], 0)
+  expect_gt(phi("species", "T"), phi("species", "D"))
+  # for the populations present at the step, colonisation alone does nothing: it acts only
+  # through the immigrants that the new populations send back (the D x T interaction)
+  v <- rp$values[rp$values$outcome == "population", ]
+  val <- stats::setNames(v$value, v$combination)
+  expect_identical(val[["T"]], val[["none"]])
+  expect_gt(phi("population", "T"), 0)
+  dt <- rp$interactions$value[rp$interactions$outcome == "population" &
+                                rp$interactions$pair == "DxT"]
+  expect_equal(phi("population", "T"), dt / 2)
+})
+
+test_that("replicates with nothing to rescue are left out, with a warning", {
+  skip_on_cran() # slow
+  # with seeds only in the first steps, some replicates have lost every species by the step
+  seeded <- function(cf) {
+    ls <- landscape_implicit(6)
+    ls$env[] <- 50
+    env <- env_over_time(ls$env, 30, sd = 0, trend = 3, start = 16)
+    simulate_metacommunity(ls, species_traits(4), competition_matrix(4, "none"),
+                           dispersal = 0.1, n_steps = 30, seed_steps = 1:5, env_time = env,
+                           evolution = evolution_control(genetic_var = 10), counterfactual = cf)
+  }
+  expect_warning(rp <- rescue_partition(seeded, step = 16, horizon = 15, n_rep = 4, n_boot = 20),
+                 "1 of 4 replicates")
+  expect_identical(rp$total$n_rep, c(3L, 3L, 3L))
+  expect_identical(sum(is.na(rp$replicates$value)), 3L * 12L)
+  expect_true(all(is.finite(rp$shapley$phi)))
+  expect_true(all(is.finite(rp$shapley$lower)))
+  expect_output(print(rp), "3 replicates")
+  dead <- function(cf) {
+    tr <- data.frame(optimum = 50, sigma = 10, r_max = 3, row.names = "sp1")
+    simulate_metacommunity(landscape_implicit(3), tr,
+                           matrix(0.01, 1, 1, dimnames = list("sp1", "sp1")), dispersal = 0.1,
+                           n_steps = 10, seed_steps = integer(0),
+                           initial = matrix(0L, 3, 1, dimnames = list(NULL, "sp1")),
+                           counterfactual = cf)
+  }
+  expect_warning(rp <- rescue_partition(dead, step = 5, horizon = 6, n_rep = 2, n_boot = 5),
+                 "2 of 2 replicates")
+  expect_identical(rp$total$n_rep, c(0L, 0L, 0L))
+  expect_true(all(is.na(rp$shapley$share)))
+  expect_identical(nrow(rp$replicates), 3L * 2L * 12L)
+  expect_output(print(rp), "0 replicates")
+})
+
 test_that("rescue_partition() checks its inputs and the pairing of the runs", {
   expect_error(rescue_partition(rp_run, step = 16, horizon = 15, outcome = "x"), "outcome")
   expect_error(rescue_partition(function(cf) rp_run(NULL), step = 16, horizon = 15,
