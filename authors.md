@@ -354,6 +354,35 @@ https://doi.org/10.1038/227520a0
       doi = {10.1038/227520a0},
     }
 
+Govaert, L., Pantel, J. H., & De Meester, L. (2016). Eco-evolutionary
+partitioning metrics: assessing the importance of ecological and
+evolutionary contributions to population and community change. Ecology
+Letters, 19, 839-853. https://doi.org/10.1111/ele.12632
+
+    @Article{,
+      author = {L. Govaert and J. H. Pantel and L. {De Meester}},
+      year = {2016},
+      title = {Eco-evolutionary partitioning metrics: assessing the importance of ecological and evolutionary contributions to population and community change},
+      journal = {Ecology Letters},
+      volume = {19},
+      pages = {839--853},
+      doi = {10.1111/ele.12632},
+    }
+
+Fox, J. W., & Kerr, B. (2012). Analyzing the effects of species gain and
+loss on ecosystem function using the extended Price equation partition.
+Oikos, 121, 290-298. https://doi.org/10.1111/j.1600-0706.2011.19656.x
+
+    @Article{,
+      author = {J. W. Fox and B. Kerr},
+      year = {2012},
+      title = {Analyzing the effects of species gain and loss on ecosystem function using the extended Price equation partition},
+      journal = {Oikos},
+      volume = {121},
+      pages = {290--298},
+      doi = {10.1111/j.1600-0706.2011.19656.x},
+    }
+
 Messier, J., McGill, B. J., & Lechowicz, M. J. (2010). How do traits
 vary across ecological scales? A case for trait-based ecology. Ecology
 Letters, 13, 838-848. https://doi.org/10.1111/j.1461-0248.2010.01476.x

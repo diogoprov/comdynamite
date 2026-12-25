@@ -138,6 +138,7 @@ Other trait variation among individuals:
 [`coef.population_shifts()`](https://provetelab.org/comdynamite/reference/coef.population_shifts.md),
 [`community_index()`](https://provetelab.org/comdynamite/reference/community_index.md),
 [`drift_test()`](https://provetelab.org/comdynamite/reference/drift_test.md),
+[`function_change()`](https://provetelab.org/comdynamite/reference/function_change.md),
 [`kernel_sigma()`](https://provetelab.org/comdynamite/reference/kernel_sigma.md),
 [`nested_variance()`](https://provetelab.org/comdynamite/reference/nested_variance.md),
 [`null_intervals()`](https://provetelab.org/comdynamite/reference/null_intervals.md),

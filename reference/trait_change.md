@@ -22,7 +22,8 @@ trait_change(
   site = "site",
   species = "species",
   step = "step",
-  abundance = "abundance"
+  abundance = "abundance",
+  cross = NULL
 )
 ```
 
@@ -67,6 +68,15 @@ trait_change(
   the step (numbers) and the abundance of each population. One character
   string each.
 
+- cross:
+
+  For a data frame with two steps, the name of a column with the mean
+  phenotype of each population raised in the environment of the other
+  step (from a common garden or a reciprocal transplant), for the
+  reaction-norm partition; `NULL` (the default) to derive it from
+  `genetic` without evolution of plasticity. One character string or
+  `NULL`.
+
 ## Value
 
 A list of class `trait_change` with `community`, a data frame with one
@@ -75,7 +85,11 @@ row per site and pair of steps (`site`, `from`, `to`, `mean_from`,
 `genetic`, `plastic`, `cov_genetic`, `cov_plastic`), and `growth`, a
 data frame with one row per population present at both steps of each
 pair (`site`, `species`, `from`, `to`, `total`, `genetic`, `plastic`,
-`environment`) or `NULL`.
+`environment`) or `NULL`, and `reaction_norm`, a data frame with one row
+per site and pair of steps (`site`, `from`, `to`, `total`, `gain`,
+`loss`, `plasticity`, `constitutive`, `plasticity_evolution`, `sorting`,
+`sorting_constitutive`, `sorting_plasticity`), or `NULL` without genetic
+means or `cross`.
 [summary()](https://provetelab.org/comdynamite/reference/summary.trait_change.md)
 averages them over sites and populations, and
 [plot()](https://provetelab.org/comdynamite/reference/plot.trait_change.md)
@@ -121,6 +135,53 @@ whole non-heritable part: the plastic part plus the canalization offset
 of the population, so that the genetic and plastic parts still add up to
 `within` and `covariance`.
 
+**Reaction norms (Govaert et al. 2016).** When the genetic and plastic
+parts are known, or the phenotype of each population in the environment
+of the other step is given (`cross`), the change is also split as in the
+reaction-norm approach of Govaert et al. (2016, eqns 5 and 7), in
+`reaction_norm`. With \\z\_{kl}\\ the mean phenotype of a species with
+the genetic state of step \\k\\ in the environment of step \\l\\ (1 for
+`from`, 2 for `to`) and \\q_1, q_2\\ its relative abundances, over the
+species present at both steps:
+
+- `plasticity`: \\\sum q_1 (z\_{12} - z\_{11})\\;
+
+- `constitutive`: \\\sum q_1 (z\_{21} - z\_{11})\\, constitutive
+  evolution;
+
+- `plasticity_evolution`: \\\sum q_1 (\[z\_{22} - z\_{21}\] -
+  \[z\_{12} - z\_{11}\])\\;
+
+- `sorting`: \\\sum z\_{12} (q_2 - q_1)\\, species sorting;
+
+- `sorting_constitutive`: \\\sum (q_2 - q_1)(z\_{21} - z\_{11})\\;
+
+- `sorting_plasticity`: \\\sum (q_2 - q_1)(\[z\_{22} - z\_{21}\] -
+  \[z\_{12} - z\_{11}\])\\;
+
+and, over the species gained or lost (their eqn 7), `gain`:
+\\\sum\_{gained} q_2 z\_{22}\\ and `loss`: \\-\sum\_{lost} q_1
+z\_{11}\\. The relative abundances are those in the whole community, so
+that the eight terms add up to `total` exactly; this is their eqn E.5
+(Supplementary Information E). Eqn 5 does not separate the sorting of
+genetic lineages within species, which their eqn 6 (the
+Price-Reaction-Norm equation) does and which the model of this package
+does not have. In a simulation, and in a data frame with `genetic` and
+without `cross`, the plastic part of a population does not depend on its
+genetic state, so that \\z\_{12} = g_1 + (z_2 - g_2)\\ and \\z\_{21} =
+g_2 + (z_1 - g_1)\\: plasticity does not evolve, and
+`plasticity_evolution` and `sorting_plasticity` are 0. Compared with
+`community`, `constitutive` is `genetic`, `sorting_constitutive` is
+`cov_genetic`, and `sorting` is `sorting` plus `cov_plastic`: Govaert et
+al. evaluate sorting at the phenotypes of the environment of step 2.
+
+**Individuals.** A data frame with several rows per population, such as
+the output of
+[`sample_individuals()`](https://provetelab.org/comdynamite/reference/sample_individuals.md)
+with several steps, is reduced to the mean of `trait`, `genetic` and
+`cross` in each population; the rows of a population must share its
+`abundance`.
+
 In a simulation, the phenotype of a population is its genetic mean plus
 its plastic response to the environment of the site at that step, as in
 its growth; the `phenotype` recorded by
@@ -159,6 +220,12 @@ traits with `sigma` and `r_max`.
 
 ## References
 
+Govaert, L., Pantel, J. H., & De Meester, L. (2016). Eco-evolutionary
+partitioning metrics: assessing the importance of ecological and
+evolutionary contributions to population and community change. *Ecology
+Letters*, 19, 839–853.
+[doi:10.1111/ele.12632](https://doi.org/10.1111/ele.12632)
+
 Ellner, S. P., Geber, M. A., & Hairston, N. G. (2011). Does rapid
 evolution matter? Measuring the rate of contemporary evolution and its
 impacts on ecological dynamics. *Ecology Letters*, 14, 603–614.
@@ -189,6 +256,7 @@ Other trait variation among individuals:
 [`coef.population_shifts()`](https://provetelab.org/comdynamite/reference/coef.population_shifts.md),
 [`community_index()`](https://provetelab.org/comdynamite/reference/community_index.md),
 [`drift_test()`](https://provetelab.org/comdynamite/reference/drift_test.md),
+[`function_change()`](https://provetelab.org/comdynamite/reference/function_change.md),
 [`kernel_sigma()`](https://provetelab.org/comdynamite/reference/kernel_sigma.md),
 [`neighbour_metrics`](https://provetelab.org/comdynamite/reference/neighbour_metrics.md),
 [`nested_variance()`](https://provetelab.org/comdynamite/reference/nested_variance.md),
@@ -247,6 +315,14 @@ summary(res)
 #> 1   0.2641327       0.8804424
 #> 2   0.2430454       0.8101514
 #> 
+#> $reaction_norm
+#>   from to sites    total      gain        loss plasticity constitutive
+#> 1   20 40    16 4.131249 0.6591623 -0.05938534   2.997201    0.2442858
+#> 2   40 60    16 6.839728 2.8465314 -0.28613645   2.988448    0.6892079
+#>   plasticity_evolution   sorting sorting_constitutive sorting_plasticity
+#> 1          -2.6504e-17 0.3071717          -0.01718681       2.632268e-17
+#> 2           0.0000e+00 0.6820053          -0.08032792       0.000000e+00
+#> 
 if (requireNamespace("ggplot2", quietly = TRUE)) plot(res)
 
 
@@ -258,4 +334,50 @@ trait_change(d)$community
 #> 1    a    1  2         2   2.625 0.625     0.5        0   0.25     -0.125
 #>   genetic plastic cov_genetic cov_plastic
 #> 1      NA      NA          NA          NA
+
+# a common garden: the phenotype of each population in the environment of the other date
+d$cross <- c(1.4, 3.2, 1.2, 2.9)
+trait_change(d, cross = "cross")$reaction_norm
+#>   site from to total gain loss plasticity constitutive plasticity_evolution
+#> 1    a    1  2 0.625    0    0        0.3         0.05                 -0.1
+#>   sorting sorting_constitutive sorting_plasticity
+#> 1    0.45               -0.075      -5.551115e-17
+
+# individuals sampled at two dates, reduced to the means of their populations
+ind <- sample_individuals(sim, n = 10, step = c(40, 60))
+trait_change(ind)$community
+#>      site from to mean_from   mean_to       total      sorting   turnover
+#> 1   site1   40 60 100.00407  99.85251 -0.15155407   1.03674206 -0.4768285
+#> 2   site2   40 60  99.87975 100.27588  0.39613065   0.00000000  0.0000000
+#> 3   site3   40 60 100.16201  99.85791 -0.30409415   0.00000000  0.0000000
+#> 4   site4   40 60  99.54125  99.24845 -0.29279739  -0.01646851  0.0000000
+#> 5   site5   40 60  46.47407  66.29480 19.82072381 -17.12202655 36.6295896
+#> 6   site6   40 60  99.66479  99.60640 -0.05839217   1.13922558 -0.5521685
+#> 7   site7   40 60  99.07800  99.83694  0.75894334   1.69444011 -0.8004743
+#> 8   site8   40 60  46.76718  47.70979  0.94260549  -1.16917960  2.4780534
+#> 9   site9   40 60  46.16201  46.35151  0.18949830   0.00000000  0.0000000
+#> 10 site10   40 60  47.24704  47.30986  0.06282326  -0.08619489  0.0000000
+#> 11 site11   40 60  46.22842  47.11077  0.88234688  -0.62470843  1.3438357
+#> 12 site12   40 60  46.68196  46.01485 -0.66710821   0.00000000  0.0000000
+#> 13 site13   40 60  47.79443  46.51626 -1.27817326   1.07025604 -2.3085496
+#> 14 site14   40 60  47.59824  48.32539  0.72714293   1.35714176  0.0000000
+#> 15 site15   40 60  49.87837  80.92838 31.05001822  30.76906298  0.0000000
+#> 16 site16   40 60  46.04337  47.78083  1.73746423  -1.00094278  2.1822728
+#>         within    covariance genetic plastic cov_genetic cov_plastic
+#> 1  -0.70413288 -0.0073347174      NA      NA          NA          NA
+#> 2   0.39613065  0.0000000000      NA      NA          NA          NA
+#> 3  -0.30409415  0.0000000000      NA      NA          NA          NA
+#> 4  -0.27659903  0.0002701427      NA      NA          NA          NA
+#> 5   0.49583788 -0.1826771144      NA      NA          NA          NA
+#> 6  -0.63811458 -0.0073346503      NA      NA          NA          NA
+#> 7  -0.13273399 -0.0022885171      NA      NA          NA          NA
+#> 8  -0.37565979  0.0093914949      NA      NA          NA          NA
+#> 9   0.18949830  0.0000000000      NA      NA          NA          NA
+#> 10  0.14766392  0.0013542323      NA      NA          NA          NA
+#> 11  0.16545553 -0.0022358855      NA      NA          NA          NA
+#> 12 -0.66710821  0.0000000000      NA      NA          NA          NA
+#> 13 -0.03896295 -0.0009167752      NA      NA          NA          NA
+#> 14 -0.61017463 -0.0198241993      NA      NA          NA          NA
+#> 15 -0.28908953  0.5700447680      NA      NA          NA          NA
+#> 16  0.56849271 -0.0123585371      NA      NA          NA          NA
 ```

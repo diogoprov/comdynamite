@@ -60,6 +60,7 @@ Other trait variation among individuals:
 [`coef.population_shifts()`](https://provetelab.org/comdynamite/reference/coef.population_shifts.md),
 [`community_index()`](https://provetelab.org/comdynamite/reference/community_index.md),
 [`drift_test()`](https://provetelab.org/comdynamite/reference/drift_test.md),
+[`function_change()`](https://provetelab.org/comdynamite/reference/function_change.md),
 [`kernel_sigma()`](https://provetelab.org/comdynamite/reference/kernel_sigma.md),
 [`neighbour_metrics`](https://provetelab.org/comdynamite/reference/neighbour_metrics.md),
 [`nested_variance()`](https://provetelab.org/comdynamite/reference/nested_variance.md),
@@ -109,7 +110,7 @@ res
 #>  trait         total     42.50   2.6700 45.20 1.34e-03
 formula(res)
 #> ~moisture
-#> <environment: 0x55a5bd883b18>
+#> <environment: 0x55971c47a030>
 head(residuals(res))
 #> [1]  0.9149881 -1.2164700  0.1542713 -0.1912190  0.2105633  0.1278662
 ```

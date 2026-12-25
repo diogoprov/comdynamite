@@ -115,6 +115,7 @@ Other trait variation among individuals:
 [`coef.population_shifts()`](https://provetelab.org/comdynamite/reference/coef.population_shifts.md),
 [`community_index()`](https://provetelab.org/comdynamite/reference/community_index.md),
 [`drift_test()`](https://provetelab.org/comdynamite/reference/drift_test.md),
+[`function_change()`](https://provetelab.org/comdynamite/reference/function_change.md),
 [`kernel_sigma()`](https://provetelab.org/comdynamite/reference/kernel_sigma.md),
 [`neighbour_metrics`](https://provetelab.org/comdynamite/reference/neighbour_metrics.md),
 [`null_intervals()`](https://provetelab.org/comdynamite/reference/null_intervals.md),
@@ -160,8 +161,8 @@ res <- nested_variance(d, "trait", c("region", "site", "population"))
 #> This message is shown once per session; options(comdynamite.cite = FALSE) turns it off.
 res
 #>        level        trait
-#> 1     region 2.551909e-08
-#> 2       site 3.509259e-17
+#> 1     region 1.741575e-08
+#> 2       site 1.125857e-17
 #> 3 population 9.862820e-01
 #> 4     within 1.371800e-02
 if (requireNamespace("ggplot2", quietly = TRUE)) plot(res)

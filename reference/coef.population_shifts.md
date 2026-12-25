@@ -73,6 +73,7 @@ Other trait variation among individuals:
 [`coef.mc_trait_gradient()`](https://provetelab.org/comdynamite/reference/coef.mc_trait_gradient.md),
 [`community_index()`](https://provetelab.org/comdynamite/reference/community_index.md),
 [`drift_test()`](https://provetelab.org/comdynamite/reference/drift_test.md),
+[`function_change()`](https://provetelab.org/comdynamite/reference/function_change.md),
 [`kernel_sigma()`](https://provetelab.org/comdynamite/reference/kernel_sigma.md),
 [`neighbour_metrics`](https://provetelab.org/comdynamite/reference/neighbour_metrics.md),
 [`nested_variance()`](https://provetelab.org/comdynamite/reference/nested_variance.md),

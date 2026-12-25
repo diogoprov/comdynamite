@@ -93,7 +93,8 @@ genotype-phenotype-environment partition of Ellner et al. (2011).</p>
 <span>  site <span class="op">=</span> <span class="st">"site"</span>,</span>
 <span>  species <span class="op">=</span> <span class="st">"species"</span>,</span>
 <span>  step <span class="op">=</span> <span class="st">"step"</span>,</span>
-<span>  abundance <span class="op">=</span> <span class="st">"abundance"</span></span>
+<span>  abundance <span class="op">=</span> <span class="st">"abundance"</span>,</span>
+<span>  cross <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -136,6 +137,13 @@ species unsplit. One character string or <code>NULL</code>.</p></dd>
 site, the species, the step (numbers) and the abundance of each population. One
 character string each.</p></dd>
 
+
+<dt id="arg-cross">cross<a class="anchor" aria-label="anchor" href="#arg-cross"></a></dt>
+<dd><p>For a data frame with two steps, the name of a column with the mean phenotype
+of each population raised in the environment of the other step (from a common garden or a
+reciprocal transplant), for the reaction-norm partition; <code>NULL</code> (the default) to derive it
+from <code>genetic</code> without evolution of plasticity. One character string or <code>NULL</code>.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -144,7 +152,11 @@ site and pair of steps (<code>site</code>, <code>from</code>, <code>to</code>, <
 <code>turnover</code>, <code>within</code>, <code>covariance</code>, <code>genetic</code>, <code>plastic</code>, <code>cov_genetic</code>, <code>cov_plastic</code>),
 and <code>growth</code>, a data frame with one row per population present at both steps of each
 pair (<code>site</code>, <code>species</code>, <code>from</code>, <code>to</code>, <code>total</code>, <code>genetic</code>, <code>plastic</code>, <code>environment</code>) or
-<code>NULL</code>. <a href="summary.trait_change.html">summary()</a> averages them over sites and populations, and
+<code>NULL</code>, and <code>reaction_norm</code>, a data frame with one row per site and pair of steps (<code>site</code>,
+<code>from</code>, <code>to</code>, <code>total</code>, <code>gain</code>, <code>loss</code>, <code>plasticity</code>, <code>constitutive</code>,
+<code>plasticity_evolution</code>, <code>sorting</code>, <code>sorting_constitutive</code>, <code>sorting_plasticity</code>), or <code>NULL</code>
+without genetic means or <code>cross</code>. <a href="summary.trait_change.html">summary()</a> averages them over
+sites and populations, and
 <a href="plot.trait_change.html">plot()</a> draws the averages.</p>
     </div>
     <div class="section level2">
@@ -174,6 +186,36 @@ either step give <code>NA</code>. For a simulation of individuals with canalizat
 and the plastic part is the whole non-heritable part: the plastic part plus the
 canalization offset of the population, so that the genetic and plastic parts still add
 up to <code>within</code> and <code>covariance</code>.</p>
+<p><strong>Reaction norms (Govaert et al. 2016).</strong> When the genetic and plastic parts are known, or
+the phenotype of each population in the environment of the other step is given (<code>cross</code>),
+the change is also split as in the reaction-norm approach of Govaert et al. (2016, eqns 5
+and 7), in <code>reaction_norm</code>. With \(z_{kl}\) the mean phenotype of a species with
+the genetic state of step \(k\) in the environment of step \(l\) (1 for <code>from</code>, 2
+for <code>to</code>) and \(q_1, q_2\) its relative abundances, over the species present at
+both steps:</p><ul><li><p><code>plasticity</code>: \(\sum q_1 (z_{12} - z_{11})\);</p></li>
+<li><p><code>constitutive</code>: \(\sum q_1 (z_{21} - z_{11})\), constitutive
+evolution;</p></li>
+<li><p><code>plasticity_evolution</code>: \(\sum q_1 ([z_{22} - z_{21}] - [z_{12} - z_{11}])\);</p></li>
+<li><p><code>sorting</code>: \(\sum z_{12} (q_2 - q_1)\), species sorting;</p></li>
+<li><p><code>sorting_constitutive</code>: \(\sum (q_2 - q_1)(z_{21} - z_{11})\);</p></li>
+<li><p><code>sorting_plasticity</code>: \(\sum (q_2 - q_1)([z_{22} - z_{21}] - [z_{12} - z_{11}])\);</p></li>
+</ul><p>and, over the species gained or lost (their eqn 7), <code>gain</code>:
+\(\sum_{gained} q_2 z_{22}\) and <code>loss</code>:
+\(-\sum_{lost} q_1 z_{11}\). The relative abundances are those in the
+whole community, so that the eight terms add up to <code>total</code> exactly; this is their eqn E.5
+(Supplementary Information E). Eqn 5 does not separate the sorting of genetic lineages
+within species, which their eqn 6 (the Price-Reaction-Norm equation) does and which the
+model of this package does not have. In a simulation, and in a data frame with <code>genetic</code> and without <code>cross</code>, the plastic
+part of a population does not depend on its genetic state, so that
+\(z_{12} = g_1 + (z_2 - g_2)\) and
+\(z_{21} = g_2 + (z_1 - g_1)\): plasticity does not evolve,
+and <code>plasticity_evolution</code> and <code>sorting_plasticity</code> are 0. Compared with <code>community</code>,
+<code>constitutive</code> is <code>genetic</code>, <code>sorting_constitutive</code> is <code>cov_genetic</code>, and <code>sorting</code> is
+<code>sorting</code> plus <code>cov_plastic</code>: Govaert et al. evaluate sorting at the phenotypes of the
+environment of step 2.</p>
+<p><strong>Individuals.</strong> A data frame with several rows per population, such as the output of
+<code><a href="sample_individuals.html">sample_individuals()</a></code> with several steps, is reduced to the mean of <code>trait</code>, <code>genetic</code> and
+<code>cross</code> in each population; the rows of a population must share its <code>abundance</code>.</p>
 <p>In a simulation, the phenotype of a population is its genetic mean plus its plastic
 response to the environment of the site at that step, as in its growth; the <code>phenotype</code>
 recorded by <code><a href="simulate_metacommunity.html">simulate_metacommunity()</a></code> after dispersal, which mixes in immigrants still
@@ -204,7 +246,11 @@ of traits with <code>sigma</code> and <code>r_max</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Ellner, S. P., Geber, M. A., &amp; Hairston, N. G. (2011). Does rapid evolution
+    <p>Govaert, L., Pantel, J. H., &amp; De Meester, L. (2016). Eco-evolutionary
+partitioning metrics: assessing the importance of ecological and evolutionary
+contributions to population and community change. <em>Ecology Letters</em>, 19, 839–853.
+<a href="https://doi.org/10.1111/ele.12632" class="external-link">doi:10.1111/ele.12632</a></p>
+<p>Ellner, S. P., Geber, M. A., &amp; Hairston, N. G. (2011). Does rapid evolution
 matter? Measuring the rate of contemporary evolution and its impacts on ecological
 dynamics. <em>Ecology Letters</em>, 14, 603–614. <a href="https://doi.org/10.1111/j.1461-0248.2011.01616.x" class="external-link">doi:10.1111/j.1461-0248.2011.01616.x</a></p>
 <p>Hairston, N. G., Ellner, S. P., Geber, M. A., Yoshida, T., &amp; Fox, J. A. (2005). Rapid
@@ -225,6 +271,7 @@ environment: disentangling species turnover vs intraspecific trait variability e
 <code><a href="coef.population_shifts.html">coef.population_shifts()</a></code>,
 <code><a href="community_index.html">community_index()</a></code>,
 <code><a href="drift_test.html">drift_test()</a></code>,
+<code><a href="function_change.html">function_change()</a></code>,
 <code><a href="kernel_sigma.html">kernel_sigma()</a></code>,
 <code><a href="neighbour_metrics.html">neighbour_metrics</a></code>,
 <code><a href="nested_variance.html">nested_variance()</a></code>,
@@ -283,6 +330,14 @@ environment: disentangling species turnover vs intraspecific trait variability e
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1   0.2641327       0.8804424</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2   0.2430454       0.8101514</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $reaction_norm</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   from to sites    total      gain        loss plasticity constitutive</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   20 40    16 4.131249 0.6591623 -0.05938534   2.997201    0.2442858</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   40 60    16 6.839728 2.8465314 -0.28613645   2.988448    0.6892079</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   plasticity_evolution   sorting sorting_constitutive sorting_plasticity</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1          -2.6504e-17 0.3071717          -0.01718681       2.632268e-17</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2           0.0000e+00 0.6820053          -0.08032792       0.000000e+00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"ggplot2"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="trait_change-1.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
@@ -294,6 +349,52 @@ environment: disentangling species turnover vs intraspecific trait variability e
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1    a    1  2         2   2.625 0.625     0.5        0   0.25     -0.125</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   genetic plastic cov_genetic cov_plastic</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1      NA      NA          NA          NA</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># a common garden: the phenotype of each population in the environment of the other date</span></span></span>
+<span class="r-in"><span><span class="va">d</span><span class="op">$</span><span class="va">cross</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.4</span>, <span class="fl">3.2</span>, <span class="fl">1.2</span>, <span class="fl">2.9</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">trait_change</span><span class="op">(</span><span class="va">d</span>, cross <span class="op">=</span> <span class="st">"cross"</span><span class="op">)</span><span class="op">$</span><span class="va">reaction_norm</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   site from to total gain loss plasticity constitutive plasticity_evolution</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1    a    1  2 0.625    0    0        0.3         0.05                 -0.1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   sorting sorting_constitutive sorting_plasticity</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1    0.45               -0.075      -5.551115e-17</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># individuals sampled at two dates, reduced to the means of their populations</span></span></span>
+<span class="r-in"><span><span class="va">ind</span> <span class="op">&lt;-</span> <span class="fu"><a href="sample_individuals.html">sample_individuals</a></span><span class="op">(</span><span class="va">sim</span>, n <span class="op">=</span> <span class="fl">10</span>, step <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">40</span>, <span class="fl">60</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">trait_change</span><span class="op">(</span><span class="va">ind</span><span class="op">)</span><span class="op">$</span><span class="va">community</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      site from to mean_from   mean_to       total      sorting   turnover</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   site1   40 60 100.00407  99.85251 -0.15155407   1.03674206 -0.4768285</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   site2   40 60  99.87975 100.27588  0.39613065   0.00000000  0.0000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3   site3   40 60 100.16201  99.85791 -0.30409415   0.00000000  0.0000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4   site4   40 60  99.54125  99.24845 -0.29279739  -0.01646851  0.0000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5   site5   40 60  46.47407  66.29480 19.82072381 -17.12202655 36.6295896</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6   site6   40 60  99.66479  99.60640 -0.05839217   1.13922558 -0.5521685</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7   site7   40 60  99.07800  99.83694  0.75894334   1.69444011 -0.8004743</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8   site8   40 60  46.76718  47.70979  0.94260549  -1.16917960  2.4780534</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9   site9   40 60  46.16201  46.35151  0.18949830   0.00000000  0.0000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10 site10   40 60  47.24704  47.30986  0.06282326  -0.08619489  0.0000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11 site11   40 60  46.22842  47.11077  0.88234688  -0.62470843  1.3438357</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12 site12   40 60  46.68196  46.01485 -0.66710821   0.00000000  0.0000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13 site13   40 60  47.79443  46.51626 -1.27817326   1.07025604 -2.3085496</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 14 site14   40 60  47.59824  48.32539  0.72714293   1.35714176  0.0000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 15 site15   40 60  49.87837  80.92838 31.05001822  30.76906298  0.0000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 16 site16   40 60  46.04337  47.78083  1.73746423  -1.00094278  2.1822728</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         within    covariance genetic plastic cov_genetic cov_plastic</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1  -0.70413288 -0.0073347174      NA      NA          NA          NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   0.39613065  0.0000000000      NA      NA          NA          NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3  -0.30409415  0.0000000000      NA      NA          NA          NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4  -0.27659903  0.0002701427      NA      NA          NA          NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5   0.49583788 -0.1826771144      NA      NA          NA          NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6  -0.63811458 -0.0073346503      NA      NA          NA          NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7  -0.13273399 -0.0022885171      NA      NA          NA          NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8  -0.37565979  0.0093914949      NA      NA          NA          NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9   0.18949830  0.0000000000      NA      NA          NA          NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10  0.14766392  0.0013542323      NA      NA          NA          NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11  0.16545553 -0.0022358855      NA      NA          NA          NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12 -0.66710821  0.0000000000      NA      NA          NA          NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13 -0.03896295 -0.0009167752      NA      NA          NA          NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 14 -0.61017463 -0.0198241993      NA      NA          NA          NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 15 -0.28908953  0.5700447680      NA      NA          NA          NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 16  0.56849271 -0.0123585371      NA      NA          NA          NA</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

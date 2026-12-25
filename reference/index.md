@@ -398,6 +398,8 @@ analysis, community trait indices and decompositions of trait variation.
   : Summarise an eco-evolutionary partition of trait change
 - [`plot(`*`<trait_change>`*`)`](https://provetelab.org/comdynamite/reference/plot.trait_change.md)
   : Plot an eco-evolutionary partition of trait change
+- [`function_change()`](https://provetelab.org/comdynamite/reference/function_change.md)
+  : Extended Price partition of the change in a summed function
 - [`nested_variance()`](https://provetelab.org/comdynamite/reference/nested_variance.md)
   : Variance components of traits across nested or crossed levels
 - [`plot(`*`<nested_variance>`*`)`](https://provetelab.org/comdynamite/reference/plot.nested_variance.md)

@@ -51,6 +51,7 @@ plot(trait_change(d))
 #>   Hairston, N. G., Ellner, S. P., Geber, M. A., Yoshida, T., & Fox, J. A. (2005). Rapid evolution and the convergence of ecological and evolutionary time. Ecology Letters, 8, 1114-1127. https://doi.org/10.1111/j.1461-0248.2005.00812.x
 #>   Price, G. R. (1970). Selection and covariance. Nature, 227, 520-521. https://doi.org/10.1038/227520a0
 #>   Lepš, J., de Bello, F., Šmilauer, P., & Doležal, J. (2011). Community trait response to environment: disentangling species turnover vs intraspecific trait variability effects. Ecography, 34, 856-863. https://doi.org/10.1111/j.1600-0587.2010.06904.x
+#>   Govaert, L., Pantel, J. H., & De Meester, L. (2016). Eco-evolutionary partitioning metrics: assessing the importance of ecological and evolutionary contributions to population and community change. Ecology Letters, 19, 839-853. https://doi.org/10.1111/ele.12632
 #> Please cite these papers together with comdynamite (citation("comdynamite")).
 #> This message is shown once per session; options(comdynamite.cite = FALSE) turns it off.
 ```
