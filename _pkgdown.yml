@@ -188,6 +188,7 @@ reference:
   - trait_change
   - summary.trait_change
   - plot.trait_change
+  - function_change
   - nested_variance
   - plot.nested_variance
   - null_intervals

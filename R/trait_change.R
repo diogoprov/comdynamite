@@ -38,6 +38,44 @@
 #' canalization offset of the population, so that the genetic and plastic parts still add
 #' up to `within` and `covariance`.
 #'
+#' **Reaction norms (Govaert et al. 2016).** When the genetic and plastic parts are known, or
+#' the phenotype of each population in the environment of the other step is given (`cross`),
+#' the change is also split as in the reaction-norm approach of Govaert et al. (2016, eqns 5
+#' and 7), in `reaction_norm`. With \eqn{z_{kl}}{z_kl} the mean phenotype of a species with
+#' the genetic state of step \eqn{k}{k} in the environment of step \eqn{l}{l} (1 for `from`, 2
+#' for `to`) and \eqn{q_1, q_2}{q_1, q_2} its relative abundances, over the species present at
+#' both steps:
+#' * `plasticity`: \eqn{\sum q_1 (z_{12} - z_{11})}{sum q_1 (z_12 - z_11)};
+#' * `constitutive`: \eqn{\sum q_1 (z_{21} - z_{11})}{sum q_1 (z_21 - z_11)}, constitutive
+#'   evolution;
+#' * `plasticity_evolution`: \eqn{\sum q_1 ([z_{22} - z_{21}] - [z_{12} - z_{11}])}{sum q_1
+#'   ((z_22 - z_21) - (z_12 - z_11))};
+#' * `sorting`: \eqn{\sum z_{12} (q_2 - q_1)}{sum z_12 (q_2 - q_1)}, species sorting;
+#' * `sorting_constitutive`: \eqn{\sum (q_2 - q_1)(z_{21} - z_{11})}{sum (q_2 - q_1)(z_21 -
+#'   z_11)};
+#' * `sorting_plasticity`: \eqn{\sum (q_2 - q_1)([z_{22} - z_{21}] - [z_{12} - z_{11}])}{sum
+#'   (q_2 - q_1)((z_22 - z_21) - (z_12 - z_11))};
+#'
+#' and, over the species gained or lost (their eqn 7), `gain`:
+#' \eqn{\sum_{gained} q_2 z_{22}}{sum_gained q_2 z_22} and `loss`:
+#' \eqn{-\sum_{lost} q_1 z_{11}}{-sum_lost q_1 z_11}. The relative abundances are those in the
+#' whole community, so that the eight terms add up to `total` exactly. Govaert et al. (2016)
+#' leave the details of the partition with species gain and loss to their Supplementary
+#' Information E, which was not consulted here. Their equations do not divide sorting into
+#' the sorting of genetic lineages within species, which the model of this package does not
+#' have. In a simulation, and in a data frame with `genetic` and without `cross`, the plastic
+#' part of a population does not depend on its genetic state, so that
+#' \eqn{z_{12} = g_1 + (z_2 - g_2)}{z_12 = g_1 + (z_2 - g_2)} and
+#' \eqn{z_{21} = g_2 + (z_1 - g_1)}{z_21 = g_2 + (z_1 - g_1)}: plasticity does not evolve,
+#' and `plasticity_evolution` and `sorting_plasticity` are 0. Compared with `community`,
+#' `constitutive` is `genetic`, `sorting_constitutive` is `cov_genetic`, and `sorting` is
+#' `sorting` plus `cov_plastic`: Govaert et al. evaluate sorting at the phenotypes of the
+#' environment of step 2.
+#'
+#' **Individuals.** A data frame with several rows per population, such as the output of
+#' [sample_individuals()] with several steps, is reduced to the mean of `trait`, `genetic` and
+#' `cross` in each population; the rows of a population must share its `abundance`.
+#'
 #' In a simulation, the phenotype of a population is its genetic mean plus its plastic
 #' response to the environment of the site at that step, as in its growth; the `phenotype`
 #' recorded by [simulate_metacommunity()] after dispersal, which mixes in immigrants still
@@ -82,6 +120,10 @@
 #' @param genetic For a data frame, the name of a column with the genetic mean of each
 #'   population (from a common garden, for example), or `NULL` to leave the change within
 #'   species unsplit. One character string or `NULL`.
+#' @param cross For a data frame with two steps, the name of a column with the mean phenotype
+#'   of each population raised in the environment of the other step (from a common garden or a
+#'   reciprocal transplant), for the reaction-norm partition; `NULL` (the default) to derive it
+#'   from `genetic` without evolution of plasticity. One character string or `NULL`.
 #' @param site,species,step,abundance For a data frame, the names of its columns with the
 #'   site, the species, the step (numbers) and the abundance of each population. One
 #'   character string each.
@@ -90,9 +132,18 @@
 #'   `turnover`, `within`, `covariance`, `genetic`, `plastic`, `cov_genetic`, `cov_plastic`),
 #'   and `growth`, a data frame with one row per population present at both steps of each
 #'   pair (`site`, `species`, `from`, `to`, `total`, `genetic`, `plastic`, `environment`) or
-#'   `NULL`. [summary()][summary.trait_change] averages them over sites and populations, and
+#'   `NULL`, and `reaction_norm`, a data frame with one row per site and pair of steps (`site`,
+#'   `from`, `to`, `total`, `gain`, `loss`, `plasticity`, `constitutive`,
+#'   `plasticity_evolution`, `sorting`, `sorting_constitutive`, `sorting_plasticity`), or `NULL`
+#'   without genetic means or `cross`. [summary()][summary.trait_change] averages them over
+#'   sites and populations, and
 #'   [plot()][plot.trait_change] draws the averages.
-#' @references Ellner, S. P., Geber, M. A., & Hairston, N. G. (2011). Does rapid evolution
+#' @references Govaert, L., Pantel, J. H., & De Meester, L. (2016). Eco-evolutionary
+#'   partitioning metrics: assessing the importance of ecological and evolutionary
+#'   contributions to population and community change. *Ecology Letters*, 19, 839--853.
+#'   \doi{10.1111/ele.12632}
+#'
+#'   Ellner, S. P., Geber, M. A., & Hairston, N. G. (2011). Does rapid evolution
 #'   matter? Measuring the rate of contemporary evolution and its impacts on ecological
 #'   dynamics. *Ecology Letters*, 14, 603--614. \doi{10.1111/j.1461-0248.2011.01616.x}
 #'
@@ -125,10 +176,18 @@
 #' d <- data.frame(site = "a", species = rep(c("x", "y"), 2), step = rep(1:2, each = 2),
 #'                 abundance = c(10, 10, 5, 15), trait = c(1, 3, 1.5, 3))
 #' trait_change(d)$community
+#'
+#' # a common garden: the phenotype of each population in the environment of the other date
+#' d$cross <- c(1.4, 3.2, 1.2, 2.9)
+#' trait_change(d, cross = "cross")$reaction_norm
+#'
+#' # individuals sampled at two dates, reduced to the means of their populations
+#' ind <- sample_individuals(sim, n = 10, step = c(40, 60))
+#' trait_change(ind)$community
 #' @export
 trait_change <- function(x, steps = NULL, growth = NULL, trait = "trait", genetic = NULL,
                          site = "site", species = "species", step = "step",
-                         abundance = "abundance") {
+                         abundance = "abundance", cross = NULL) {
   cite_method("trait_change")
   if (!is.null(growth)) check_flag(growth, "growth")
   if (is.data.frame(x)) {
@@ -136,7 +195,7 @@ trait_change <- function(x, steps = NULL, growth = NULL, trait = "trait", geneti
       stop("`growth = TRUE` needs a simulation with evolution, not a data frame",
            call. = FALSE)
     }
-    state <- change_data_state(x, trait, genetic, site, species, step, abundance)
+    state <- change_data_state(x, trait, genetic, site, species, step, abundance, cross)
     growth <- FALSE
   } else {
     state <- change_sim_state(x, trait)
@@ -160,10 +219,11 @@ trait_change <- function(x, steps = NULL, growth = NULL, trait = "trait", geneti
       change_growth(state$at(steps[i]), state$at(steps[i + 1]), steps[i], steps[i + 1], niche)
     }))
   }
+  norm <- change_reaction_table(state, steps)
   rownames(community) <- NULL
   if (!is.null(growth_tab)) rownames(growth_tab) <- NULL
-  structure(list(community = community, growth = growth_tab, steps = steps,
-                 split = state$split),
+  structure(list(community = community, growth = growth_tab, reaction_norm = norm,
+                 steps = steps, split = state$split),
             class = "trait_change")
 }
 
@@ -244,14 +304,16 @@ change_sim_state <- function(x, trait) {
 
 #' the state of a long data frame of populations, as change_sim_state()
 #' @noRd
-change_data_state <- function(x, trait, genetic, site, species, step, abundance) {
+change_data_state <- function(x, trait, genetic, site, species, step, abundance,
+                              cross = NULL) {
   check_string(trait, "trait")
   check_string(genetic, "genetic", null_ok = TRUE)
+  check_string(cross, "cross", null_ok = TRUE)
   check_string(site, "site")
   check_string(species, "species")
   check_string(step, "step")
   check_string(abundance, "abundance")
-  check_data_columns(x, c(site, species, step, abundance, trait, genetic), name = "x")
+  check_data_columns(x, c(site, species, step, abundance, trait, genetic, cross), name = "x")
   if (!is.numeric(x[[step]]) || anyNA(x[[step]])) {
     stop("column `", step, "` must be numbers without missing values", call. = FALSE)
   }
@@ -260,7 +322,7 @@ change_data_state <- function(x, trait, genetic, site, species, step, abundance)
     stop("column `", abundance, "` must be finite non-negative numbers", call. = FALSE)
   }
   present <- a > 0
-  for (col in c(trait, genetic)) {
+  for (col in c(trait, genetic, cross)) {
     v <- x[[col]]
     if (!is.numeric(v)) stop("column `", col, "` must be numeric", call. = FALSE)
     if (any(!is.finite(v[present]))) {
@@ -269,7 +331,8 @@ change_data_state <- function(x, trait, genetic, site, species, step, abundance)
   }
   keys <- paste(x[[site]], x[[species]], x[[step]], sep = "\r")
   if (anyDuplicated(keys)) {
-    stop("`x` must have one row per site, species and step", call. = FALSE)
+    x <- change_population_means(x, keys, a, c(trait, genetic, cross), abundance)
+    a <- x[[abundance]]
   }
   sites <- unique(as.character(x[[site]]))
   spp <- unique(as.character(x[[species]]))
@@ -286,15 +349,37 @@ change_data_state <- function(x, trait, genetic, site, species, step, abundance)
     ab <- fill(a, s, 0)
     z <- fill(x[[trait]], s, NA_real_)
     z[ab <= 0] <- NA_real_
-    if (is.null(genetic)) {
+    out <- if (is.null(genetic)) {
       list(abundance = ab, genetic = z, plastic = NULL)
     } else {
       g <- fill(x[[genetic]], s, NA_real_)
       g[ab <= 0] <- NA_real_
       list(abundance = ab, genetic = g, plastic = z - g)
     }
+    if (!is.null(cross)) {
+      out$phenotype <- z
+      out$cross <- fill(x[[cross]], s, NA_real_)
+    }
+    out
   }
-  list(at = at, steps = steps, univariate = TRUE, split = !is.null(genetic))
+  list(at = at, steps = steps, univariate = TRUE, split = !is.null(genetic),
+       cross = !is.null(cross))
+}
+
+#' one row per population from several (individuals): the mean of the columns `means`, with
+#' the abundance, which must be the same in all the rows of a population
+#' @noRd
+change_population_means <- function(x, keys, a, means, abundance) {
+  groups <- factor(keys, unique(keys))
+  if (any(tapply(a, groups, function(v) any(v != v[1])))) {
+    stop("`x` has several rows for a site, species and step with different `", abundance,
+         "`: the rows of a population (its individuals) must share its abundance",
+         call. = FALSE)
+  }
+  first <- !duplicated(keys)
+  out <- x[first, , drop = FALSE]
+  for (col in means) out[[col]] <- as.vector(tapply(x[[col]], groups, mean))
+  out
 }
 
 #' the community-level partition between two states, one row per site
@@ -340,6 +425,75 @@ change_community <- function(s0, s1, from, to) {
     cov_plastic = if (split) wsum(dp, q1 - q0, both) else NA_real_
   )
   out$total <- out$mean_to - out$mean_from
+  empty <- rowSums(a0) <= 0 | rowSums(a1) <= 0
+  out[empty, -(1:3)] <- NA_real_
+  out
+}
+
+#' the reaction-norm partition over the consecutive pairs of `steps`, or NULL without genetic
+#' means or phenotypes in the other environment
+#' @noRd
+change_reaction_table <- function(state, steps) {
+  if (!state$split && !isTRUE(state$cross)) return(NULL)
+  if (isTRUE(state$cross) && length(steps) != 2) {
+    stop("`cross` needs exactly two steps", call. = FALSE)
+  }
+  out <- do.call(rbind, lapply(seq_len(length(steps) - 1), function(i) {
+    change_reaction_norm(state$at(steps[i]), state$at(steps[i + 1]), steps[i], steps[i + 1])
+  }))
+  rownames(out) <- NULL
+  out
+}
+
+#' the reaction-norm partition of Govaert et al. (2016, eqns 5 and 7) between two states, one
+#' row per site: with `cross`, the phenotypes in the environment of the other step are given;
+#' otherwise the plastic part does not depend on the genetic state
+#' @noRd
+change_reaction_norm <- function(s0, s1, from, to) {
+  sites <- rownames(s0$abundance)
+  spp <- union(colnames(s0$abundance), colnames(s1$abundance))
+  widen <- function(m, empty) {
+    out <- matrix(empty, length(sites), length(spp), dimnames = list(sites, spp))
+    out[, colnames(m)] <- m[sites, , drop = FALSE]
+    out
+  }
+  a0 <- widen(s0$abundance, 0)
+  a1 <- widen(s1$abundance, 0)
+  if (!is.null(s0$cross)) {
+    z11 <- widen(s0$phenotype, NA_real_)
+    z22 <- widen(s1$phenotype, NA_real_)
+    z12 <- widen(s0$cross, NA_real_)
+    z21 <- widen(s1$cross, NA_real_)
+  } else {
+    g0 <- widen(s0$genetic, NA_real_)
+    g1 <- widen(s1$genetic, NA_real_)
+    q0 <- widen(s0$plastic, NA_real_)
+    q1 <- widen(s1$plastic, NA_real_)
+    z11 <- g0 + q0
+    z22 <- g1 + q1
+    z12 <- g0 + q1
+    z21 <- g1 + q0
+  }
+  q_1 <- a0 / rowSums(a0)
+  q_2 <- a1 / rowSums(a1)
+  in0 <- a0 > 0
+  in1 <- a1 > 0
+  both <- in0 & in1
+  wsum <- function(w, v, keep) rowSums(ifelse(keep, w * v, 0))
+  dq <- q_2 - q_1
+  evo_plastic <- (z22 - z21) - (z12 - z11)
+  out <- data.frame(
+    site = sites, from = from, to = to,
+    total = wsum(q_2, z22, in1) - wsum(q_1, z11, in0),
+    gain = wsum(q_2, z22, in1 & !in0),
+    loss = -wsum(q_1, z11, in0 & !in1),
+    plasticity = wsum(q_1, z12 - z11, both),
+    constitutive = wsum(q_1, z21 - z11, both),
+    plasticity_evolution = wsum(q_1, evo_plastic, both),
+    sorting = wsum(dq, z12, both),
+    sorting_constitutive = wsum(dq, z21 - z11, both),
+    sorting_plasticity = wsum(dq, evo_plastic, both)
+  )
   empty <- rowSums(a0) <= 0 | rowSums(a1) <= 0
   out[empty, -(1:3)] <- NA_real_
   out
@@ -437,6 +591,10 @@ print.trait_change <- function(x, digits = 3, ...) {
     cat("\nGrowth rate (log lambda) of populations, averaged over populations:\n")
     print(s$growth, digits = digits, row.names = FALSE)
   }
+  if (!is.null(s$reaction_norm)) {
+    cat("\nReaction norms (Govaert et al. 2016), averaged over sites:\n")
+    print(s$reaction_norm, digits = digits, row.names = FALSE)
+  }
   invisible(x)
 }
 
@@ -450,7 +608,8 @@ print.trait_change <- function(x, digits = 3, ...) {
 #' @return A list with `community`, a data frame with one row per pair of steps, the number
 #'   of sites with both steps occupied (`sites`) and the mean of each component over those
 #'   sites, and `growth`, the same over populations (with `populations` and the mean absolute
-#'   value of each component, `abs_genetic`, `abs_plastic` and `abs_environment`) or `NULL`.
+#'   value of each component, `abs_genetic`, `abs_plastic` and `abs_environment`) or `NULL`,
+#'   and `reaction_norm`, the mean over sites of the reaction-norm partition, or `NULL`.
 #' @examples
 #' d <- data.frame(site = "a", species = rep(c("x", "y"), 2), step = rep(1:2, each = 2),
 #'                 abundance = c(10, 10, 5, 15), trait = c(1, 3, 1.5, 3))
@@ -481,7 +640,20 @@ summary.trait_change <- function(object, ...) {
     }))
     rownames(growth) <- NULL
   }
-  list(community = community, growth = growth)
+  norm <- NULL
+  if (!is.null(object$reaction_norm)) {
+    rn <- object$reaction_norm
+    ok <- !is.na(rn$total)
+    keys <- paste(rn$from, rn$to)
+    by_pair <- split(rn[ok, ], factor(keys[ok], unique(keys)))
+    norm <- do.call(rbind, lapply(by_pair, function(d) {
+      data.frame(from = d$from[1], to = d$to[1], sites = nrow(d),
+                 t(colMeans(d[setdiff(names(d), c("site", "from", "to"))])),
+                 check.names = FALSE)
+    }))
+    rownames(norm) <- NULL
+  }
+  list(community = community, growth = growth, reaction_norm = norm)
 }
 
 #' Plot an eco-evolutionary partition of trait change

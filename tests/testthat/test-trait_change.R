@@ -131,7 +131,7 @@ test_that("inputs are checked", {
   expect_error(trait_change(d, steps = 1), "at least two")
   expect_error(trait_change(d, steps = c(2, 1)), "increasing")
   expect_error(trait_change(d, steps = c(1, 3)), "not recorded")
-  expect_error(trait_change(rbind(d, d)), "one row per")
+  expect_error(trait_change(rbind(d, transform(d, abundance = abundance + 1))), "share")
   bad <- d
   bad$abundance[1] <- -1
   expect_error(trait_change(bad), "non-negative")
@@ -182,4 +182,66 @@ test_that("an interval without shared populations gives an empty growth table", 
   s1$genetic[] <- s1$plastic[] <- c(NA, 0)
   niche <- list(sigma = c(x = 1, y = 1), r_max = c(x = 2, y = 2), v = c(x = 0, y = 0))
   expect_identical(nrow(change_growth(s, s1, 1, 2, niche)), 0L)
+})
+
+test_that("the reaction-norm partition of Govaert et al. (2016) by hand", {
+  # two species shared, one lost, one gained; phenotypes in both environments
+  d <- data.frame(site = "a", species = c("x", "y", "u", "x", "y", "v"),
+                  step = rep(1:2, each = 3), abundance = c(2, 1, 1, 1, 2, 1),
+                  trait = c(1, 3, 5, 2, 4, 7), cross = c(1.5, 3.5, 0, 1.2, 3.8, 0))
+  rn <- trait_change(d, cross = "cross")$reaction_norm
+  q1 <- c(x = 0.5, y = 0.25)
+  q2 <- c(x = 0.25, y = 0.5)
+  z11 <- c(1, 3)
+  z22 <- c(2, 4)
+  z12 <- c(1.5, 3.5)
+  z21 <- c(1.2, 3.8)
+  ep <- (z22 - z21) - (z12 - z11)
+  expect_equal(rn$plasticity, sum(q1 * (z12 - z11)))
+  expect_equal(rn$constitutive, sum(q1 * (z21 - z11)))
+  expect_equal(rn$plasticity_evolution, sum(q1 * ep))
+  expect_equal(rn$sorting, sum(z12 * (q2 - q1)))
+  expect_equal(rn$sorting_constitutive, sum((q2 - q1) * (z21 - z11)))
+  expect_equal(rn$sorting_plasticity, sum((q2 - q1) * ep))
+  expect_equal(rn$gain, 0.25 * 7)
+  expect_equal(rn$loss, -0.25 * 5)
+  expect_equal(rn$total, sum(rn[5:12]))
+  expect_equal(rn$total, (0.25 * 2 + 0.5 * 4 + 0.25 * 7) - (0.5 + 0.75 + 1.25))
+  s <- summary(trait_change(d, cross = "cross"))
+  expect_equal(s$reaction_norm$sorting, rn$sorting)
+  expect_output(print(trait_change(d, cross = "cross")), "Govaert")
+  expect_error(trait_change(rbind(d, transform(d[1:3, ], step = 3)), cross = "cross"),
+               "exactly two steps")
+})
+
+test_that("reaction norms from genetic means map onto the Price partition", {
+  set.seed(8)
+  ls <- landscape_grid(4)
+  tr <- ape::rcoal(4)
+  warming <- outer(ls$env, 0.5 * seq_len(40), "+")
+  sim <- simulate_metacommunity(ls, species_traits(tr), competition_matrix(tr, "phylo"),
+                                n_steps = 40, record_steps = c(20, 40), env_time = warming,
+                                evolution = evolution_control(1, plasticity = 0.3))
+  res <- trait_change(sim)
+  rn <- res$reaction_norm
+  com <- res$community
+  ok <- !is.na(rn$total)
+  expect_equal(rn$constitutive[ok], com$genetic[ok])
+  expect_equal(rn$plasticity[ok], com$plastic[ok])
+  expect_equal(rn$sorting_constitutive[ok], com$cov_genetic[ok])
+  expect_equal(rn$sorting[ok], com$sorting[ok] + com$cov_plastic[ok])
+  expect_equal(rn$gain[ok] + rn$loss[ok], com$turnover[ok])
+  expect_equal(rn$plasticity_evolution[ok], rep(0, sum(ok)))
+  expect_equal(rn$total, com$total)
+  expect_null(trait_change(data.frame(site = "a", species = "x", step = 1:2, abundance = 1,
+                                      trait = 1:2))$reaction_norm)
+})
+
+test_that("individuals are reduced to the means of their populations", {
+  ind <- data.frame(site = "a", species = c("x", "x", "y", "x", "y", "y"),
+                    step = c(1, 1, 1, 2, 2, 2), abundance = c(10, 10, 5, 8, 6, 6),
+                    trait = c(1, 3, 4, 2.5, 5, 7))
+  pop <- data.frame(site = "a", species = c("x", "y", "x", "y"), step = c(1, 1, 2, 2),
+                    abundance = c(10, 5, 8, 6), trait = c(2, 4, 2.5, 6))
+  expect_equal(trait_change(ind)$community, trait_change(pop)$community)
 })

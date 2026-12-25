@@ -1,5 +1,17 @@
 # comdynamite (development version)
 
+- New `function_change()`: the extended Price equation partition of Fox & Kerr (2012) for the
+  change in a summed function between steps, such as total abundance. It splits the change
+  into the richness and composition effects of species loss and gain and the context
+  dependence of the species present at both steps. It reads simulations, `mc_data` objects with
+  `series` (as from `observe_detection()`), arrays and long data frames.
+- `trait_change()` adds `reaction_norm`, the reaction-norm partition of Govaert et al. (2016,
+  eqns 5 and 7). It splits the change into plasticity, constitutive evolution, evolution of
+  plasticity, species sorting, their interactions, and the gain and loss of species. The new
+  argument `cross` takes the phenotype of each population in the environment of the other step
+  (a common garden); without it, plasticity is taken not to evolve. A data frame with several
+  rows per population, such as individuals from `sample_individuals()`, is now reduced to the
+  population means instead of stopping.
 - New `counterfactual_control()`, for the new `counterfactual` argument of
   `simulate_metacommunity()` and `mc_dynamics()`: from a given step on, it switches off local
   adaptation (genetic means frozen, with the genetic variance kept in the phenotypic variance,

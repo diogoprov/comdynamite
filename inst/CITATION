@@ -274,6 +274,28 @@ bibentry(
 )
 bibentry(
   bibtype = "Article",
+  author = c(person("L.", "Govaert"), person("J. H.", "Pantel"), person("L.", "De Meester")),
+  year = "2016",
+  title = "Eco-evolutionary partitioning metrics: assessing the importance of ecological and evolutionary contributions to population and community change",
+  journal = "Ecology Letters",
+  volume = "19",
+  pages = "839--853",
+  doi = "10.1111/ele.12632",
+  textVersion = "Govaert, L., Pantel, J. H., & De Meester, L. (2016). Eco-evolutionary partitioning metrics: assessing the importance of ecological and evolutionary contributions to population and community change. Ecology Letters, 19, 839-853. https://doi.org/10.1111/ele.12632"
+)
+bibentry(
+  bibtype = "Article",
+  author = c(person("J. W.", "Fox"), person("B.", "Kerr")),
+  year = "2012",
+  title = "Analyzing the effects of species gain and loss on ecosystem function using the extended Price equation partition",
+  journal = "Oikos",
+  volume = "121",
+  pages = "290--298",
+  doi = "10.1111/j.1600-0706.2011.19656.x",
+  textVersion = "Fox, J. W., & Kerr, B. (2012). Analyzing the effects of species gain and loss on ecosystem function using the extended Price equation partition. Oikos, 121, 290-298. https://doi.org/10.1111/j.1600-0706.2011.19656.x"
+)
+bibentry(
+  bibtype = "Article",
   author = c(person("J.", "Messier"), person("B. J.", "McGill"), person("M. J.", "Lechowicz")),
   year = "2010",
   title = "How do traits vary across ecological scales? A case for trait-based ecology",

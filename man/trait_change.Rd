@@ -13,7 +13,8 @@ trait_change(
   site = "site",
   species = "species",
   step = "step",
-  abundance = "abundance"
+  abundance = "abundance",
+  cross = NULL
 )
 }
 \arguments{
@@ -40,6 +41,11 @@ species unsplit. One character string or \code{NULL}.}
 \item{site, species, step, abundance}{For a data frame, the names of its columns with the
 site, the species, the step (numbers) and the abundance of each population. One
 character string each.}
+
+\item{cross}{For a data frame with two steps, the name of a column with the mean phenotype
+of each population raised in the environment of the other step (from a common garden or a
+reciprocal transplant), for the reaction-norm partition; \code{NULL} (the default) to derive it
+from \code{genetic} without evolution of plasticity. One character string or \code{NULL}.}
 }
 \value{
 A list of class \code{trait_change} with \code{community}, a data frame with one row per
@@ -47,7 +53,11 @@ site and pair of steps (\code{site}, \code{from}, \code{to}, \code{mean_from}, \
 \code{turnover}, \code{within}, \code{covariance}, \code{genetic}, \code{plastic}, \code{cov_genetic}, \code{cov_plastic}),
 and \code{growth}, a data frame with one row per population present at both steps of each
 pair (\code{site}, \code{species}, \code{from}, \code{to}, \code{total}, \code{genetic}, \code{plastic}, \code{environment}) or
-\code{NULL}. \link[=summary.trait_change]{summary()} averages them over sites and populations, and
+\code{NULL}, and \code{reaction_norm}, a data frame with one row per site and pair of steps (\code{site},
+\code{from}, \code{to}, \code{total}, \code{gain}, \code{loss}, \code{plasticity}, \code{constitutive},
+\code{plasticity_evolution}, \code{sorting}, \code{sorting_constitutive}, \code{sorting_plasticity}), or \code{NULL}
+without genetic means or \code{cross}. \link[=summary.trait_change]{summary()} averages them over
+sites and populations, and
 \link[=plot.trait_change]{plot()} draws the averages.
 }
 \description{
@@ -90,6 +100,46 @@ either step give \code{NA}. For a simulation of individuals with canalization
 and the plastic part is the whole non-heritable part: the plastic part plus the
 canalization offset of the population, so that the genetic and plastic parts still add
 up to \code{within} and \code{covariance}.
+
+\strong{Reaction norms (Govaert et al. 2016).} When the genetic and plastic parts are known, or
+the phenotype of each population in the environment of the other step is given (\code{cross}),
+the change is also split as in the reaction-norm approach of Govaert et al. (2016, eqns 5
+and 7), in \code{reaction_norm}. With \eqn{z_{kl}}{z_kl} the mean phenotype of a species with
+the genetic state of step \eqn{k}{k} in the environment of step \eqn{l}{l} (1 for \code{from}, 2
+for \code{to}) and \eqn{q_1, q_2}{q_1, q_2} its relative abundances, over the species present at
+both steps:
+\itemize{
+\item \code{plasticity}: \eqn{\sum q_1 (z_{12} - z_{11})}{sum q_1 (z_12 - z_11)};
+\item \code{constitutive}: \eqn{\sum q_1 (z_{21} - z_{11})}{sum q_1 (z_21 - z_11)}, constitutive
+evolution;
+\item \code{plasticity_evolution}: \eqn{\sum q_1 ([z_{22} - z_{21}] - [z_{12} - z_{11}])}{sum q_1
+  ((z_22 - z_21) - (z_12 - z_11))};
+\item \code{sorting}: \eqn{\sum z_{12} (q_2 - q_1)}{sum z_12 (q_2 - q_1)}, species sorting;
+\item \code{sorting_constitutive}: \eqn{\sum (q_2 - q_1)(z_{21} - z_{11})}{sum (q_2 - q_1)(z_21 -
+  z_11)};
+\item \code{sorting_plasticity}: \eqn{\sum (q_2 - q_1)([z_{22} - z_{21}] - [z_{12} - z_{11}])}{sum
+  (q_2 - q_1)((z_22 - z_21) - (z_12 - z_11))};
+}
+
+and, over the species gained or lost (their eqn 7), \code{gain}:
+\eqn{\sum_{gained} q_2 z_{22}}{sum_gained q_2 z_22} and \code{loss}:
+\eqn{-\sum_{lost} q_1 z_{11}}{-sum_lost q_1 z_11}. The relative abundances are those in the
+whole community, so that the eight terms add up to \code{total} exactly. Govaert et al. (2016)
+leave the details of the partition with species gain and loss to their Supplementary
+Information E, which was not consulted here. Their equations do not divide sorting into
+the sorting of genetic lineages within species, which the model of this package does not
+have. In a simulation, and in a data frame with \code{genetic} and without \code{cross}, the plastic
+part of a population does not depend on its genetic state, so that
+\eqn{z_{12} = g_1 + (z_2 - g_2)}{z_12 = g_1 + (z_2 - g_2)} and
+\eqn{z_{21} = g_2 + (z_1 - g_1)}{z_21 = g_2 + (z_1 - g_1)}: plasticity does not evolve,
+and \code{plasticity_evolution} and \code{sorting_plasticity} are 0. Compared with \code{community},
+\code{constitutive} is \code{genetic}, \code{sorting_constitutive} is \code{cov_genetic}, and \code{sorting} is
+\code{sorting} plus \code{cov_plastic}: Govaert et al. evaluate sorting at the phenotypes of the
+environment of step 2.
+
+\strong{Individuals.} A data frame with several rows per population, such as the output of
+\code{\link[=sample_individuals]{sample_individuals()}} with several steps, is reduced to the mean of \code{trait}, \code{genetic} and
+\code{cross} in each population; the rows of a population must share its \code{abundance}.
 
 In a simulation, the phenotype of a population is its genetic mean plus its plastic
 response to the environment of the site at that step, as in its growth; the \code{phenotype}
@@ -137,8 +187,21 @@ if (requireNamespace("ggplot2", quietly = TRUE)) plot(res)
 d <- data.frame(site = "a", species = rep(c("x", "y"), 2), step = rep(1:2, each = 2),
                 abundance = c(10, 10, 5, 15), trait = c(1, 3, 1.5, 3))
 trait_change(d)$community
+
+# a common garden: the phenotype of each population in the environment of the other date
+d$cross <- c(1.4, 3.2, 1.2, 2.9)
+trait_change(d, cross = "cross")$reaction_norm
+
+# individuals sampled at two dates, reduced to the means of their populations
+ind <- sample_individuals(sim, n = 10, step = c(40, 60))
+trait_change(ind)$community
 }
 \references{
+Govaert, L., Pantel, J. H., & De Meester, L. (2016). Eco-evolutionary
+partitioning metrics: assessing the importance of ecological and evolutionary
+contributions to population and community change. \emph{Ecology Letters}, 19, 839--853.
+\doi{10.1111/ele.12632}
+
 Ellner, S. P., Geber, M. A., & Hairston, N. G. (2011). Does rapid evolution
 matter? Measuring the rate of contemporary evolution and its impacts on ecological
 dynamics. \emph{Ecology Letters}, 14, 603--614. \doi{10.1111/j.1461-0248.2011.01616.x}
@@ -163,6 +226,7 @@ Other trait variation among individuals:
 \code{\link[=coef.population_shifts]{coef.population_shifts()}},
 \code{\link[=community_index]{community_index()}},
 \code{\link[=drift_test]{drift_test()}},
+\code{\link[=function_change]{function_change()}},
 \code{\link[=kernel_sigma]{kernel_sigma()}},
 \code{\link{neighbour_metrics}},
 \code{\link[=nested_variance]{nested_variance()}},
