@@ -1,5 +1,12 @@
 # comdynamite (development version)
 
+- `evolution_control()` has a new argument `initial_mean`: the genetic means of the
+  populations at the start in each site, as a matrix of sites x species (an array of sites x
+  species x traits with several traits), instead of the optimum of each species. It lets a
+  run start from local adaptation, for example from the end of an earlier run, or from
+  maladaptation. Seeds and later arrivals still come from the regional pool at the optimum.
+  It works in `simulate_metacommunity()`, `mc_dynamics()` and
+  `simulate_evolving_metacommunity()`, but not with `loci` or in `simulate_individuals()`.
 - New `function_change()`: the extended Price equation partition of Fox & Kerr (2012) for the
   change in a summed function between steps, such as total abundance. It splits the change
   into the richness and composition effects of species loss and gain and the context
