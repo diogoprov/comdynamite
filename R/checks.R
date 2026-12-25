@@ -309,14 +309,6 @@ permutation_line <- function(record) {
       sep = "")
 }
 
-#' `alpha` also names the competition matrix, so significance levels are called `level`
-#' @noRd
-deprecated_level <- function(level, alpha) {
-  if (is.null(alpha)) return(level)
-  warning("`alpha` is deprecated, use `level`", call. = FALSE)
-  alpha
-}
-
 #' sites with individuals. With restricted permutations, empty sites stay in the landscape, so
 #' draws take the predictors of any site and keep those that land on occupied sites. Row r of
 #' the result gives the rows of the predictors for the occupied sites

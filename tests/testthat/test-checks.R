@@ -90,33 +90,22 @@ test_that("other arguments are checked with their names", {
   expect_error(damocles_loglik(comm, tree, 1, 1), "no species of `comm`")
 })
 
-test_that("renamed functions and arguments still work, with a warning", {
+test_that("arguments that do not exist stop with an error", {
   set.seed(5)
-  tree <- ape::rtree(6)
-  set.seed(1); new <- trait_ou(tree)
-  set.seed(1); old <- expect_warning_value(traits_ou(tree), "deprecated")
-  expect_identical(old, new)
-  x <- expect_warning_value(trait_rates(tree, "iid", root_value = 3), "`root_value` is deprecated")
-  expect_identical(x$edge_rates, x$edge_rate)
-  h <- expect_warning_value(trait_mk(tree, q = 0.1, root = "1"), "`root` is deprecated")
   ind <- data.frame(site = rep(c("a", "b"), each = 6), species = rep(c("x", "y"), 6),
                     trait = rnorm(12))
-  res <- expect_warning_value(tstats(ind, nperm = 9), "`nperm` is deprecated")
-  expect_identical(dim(attr(res, "null"))[1], 9L)
-  expect_warning(community_index(ind, stats::var, nperm = 0), "`nperm` is deprecated")
+  expect_error(tstats(ind, nperm = 9), "unknown arguments")
+  expect_identical(dim(attr(tstats(ind, n_perm = 9), "null"))[1], 9L)
   expect_warning(tstats_summary(tstats(ind, n_perm = 49), level = 0.05), "coverage")
-  comm <- matrix(c(1, 0, 1, 0, 1, 0), 1, dimnames = list(NULL, tree$tip.label))
-  expect_warning(fit_damocles(comm, tree), "deprecated")
 })
 
-test_that("plot() of trait_rarefaction() takes `colours` and warns on `colour`", {
+test_that("plot() of trait_rarefaction() takes `colours`", {
   skip_if_not_installed("ggplot2", "3.5.0")
   set.seed(2)
   ind <- data.frame(site = rep(c("a", "b"), each = 20), species = rep(c("x", "y"), 20),
                     trait = rnorm(40))
   r <- trait_rarefaction(ind, n = 2:5, reps = 3)
   expect_s3_class(plot(r, colours = "red"), "ggplot")
-  expect_warning(plot(r, colour = "red"), "`colour` is deprecated")
 })
 
 test_that("plots and rarefaction name the bad argument", {

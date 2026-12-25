@@ -10,9 +10,7 @@ plot_assembly(
   colours = c("#0072B2", "grey60", "#D55E00"),
   species_labels = FALSE,
   point_size = 2,
-  text_size = 3.5,
-  ...,
-  labels = NULL
+  text_size = 3.5
 )
 }
 \arguments{
@@ -28,10 +26,6 @@ plot_assembly(
 
 \item{text_size}{Size of the species labels, in mm (as in \code{\link[ggplot2:geom_text]{ggplot2::geom_text()}}). One
 number greater than 0.}
-
-\item{labels, ...}{Deprecated: \code{labels} is now \code{species_labels}; graphical arguments of base
-graphics are no longer used. The aspect ratio is always 1, so that the contours of
-Euclidean distances are circles.}
 }
 \value{
 A ggplot object.

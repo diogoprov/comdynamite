@@ -62,7 +62,7 @@ test_that("seeds and priors of ABC are checked", {
   expect_error(check_prior(list(a = c(1, 0))), "increasing pair")
 })
 
-test_that("phylo_vector() takes the deprecated `predictor` and one variable only", {
+test_that("phylo_vector() takes one variable only", {
   set.seed(1)
   tree <- ape::rcoal(10)
   env <- runif(30, 0, 100)
@@ -70,11 +70,7 @@ test_that("phylo_vector() takes the deprecated `predictor` and one variable only
   comm <- outer(env, optima, function(e, o) as.numeric(abs(e - o) < 25))
   comm[rowSums(comm) == 0, 1] <- 1
   set.seed(2)
-  expect_warning(old <- phylo_vector(comm, tree, predictor = env, n_perm = 9, n_sim = 5),
-                 "`predictor` is deprecated, use `env`", fixed = TRUE)
-  set.seed(2)
   new <- phylo_vector(comm, tree, env, n_perm = 9, n_sim = 5)
-  expect_identical(old, new)
   expect_s3_class(new, "mc_phylo_vector")
   expect_error(phylo_vector(comm, tree, cbind(env, rev(env)), n_perm = 9),
                "`env` must be a single variable", fixed = TRUE)

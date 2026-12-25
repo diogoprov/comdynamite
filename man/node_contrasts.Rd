@@ -34,7 +34,7 @@ distant from the root.
 }
 \note{
 The method is that of Leibold et al. (2010). The code was written from the coding
-described on this page. Up to version 0.19.0 it was a translation of the MATLAB function
+described on this page and checked against the article and its Figure S2. Up to version 0.19.0 it was a translation of the MATLAB function
 \code{CreateNodeContrasts} of those authors, and the values are the same.
 }
 \examples{

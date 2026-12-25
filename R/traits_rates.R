@@ -46,7 +46,6 @@
 #' @param rate_sd Standard deviation of the logarithm of the rate: per square root of time for
 #'   `"gbm"` and among branches for `"iid"`. One finite number, 0 or more.
 #' @param root Trait value at the root. One finite number.
-#' @param root_value Deprecated; use `root`.
 #' @param edge_rates Optional rate of each branch, in the order of the rows of `tree$edge`, such as
 #'   those of [history_rates()]. When given, `model` and its arguments are ignored.
 #' @return A list with
@@ -54,7 +53,7 @@
 #'   * `nodes`: the trait at the internal nodes, named by their numbers in `tree$edge`, the
 #'     root first;
 #'   * `edge_rates`: the rate of each branch, in the order of the rows of `tree$edge`, as in
-#'     [trait_mk()] (also as `edge_rate`, its name before 0.7.0, until 1.0.0);
+#'     [trait_mk()];
 #'   * `node_rate`: for `"gbm"`, the rate at every node, tips first, named by node number;
 #'     `NULL` otherwise;
 #'   * `shifts`: for `"shift"`, a data frame with the `edge` (row of `tree$edge`), the `node`
@@ -100,13 +99,12 @@
 trait_rates <- function(tree, model = c("shift", "gbm", "iid"), sigma2 = 1, shifts = 1,
                         shift_size = 4, shift_edges = NULL, shift_rate = NULL,
                         shift_branch = FALSE, relative = TRUE, rate_sd = 0.5, root = 0,
-                        edge_rates = NULL, root_value = NULL) {
-  root_value <- renamed_arg(root, root_value, "root", "root_value")
+                        edge_rates = NULL) {
   check_tree(tree)
   model <- if (is.null(edge_rates)) match.arg(model) else "given"
   check_number(sigma2, "sigma2", lower = 0, open = TRUE)
   check_number(rate_sd, "rate_sd", lower = 0)
-  check_number(root_value, "root")
+  check_number(root, "root")
   check_number(shift_rate, "shift_rate", lower = 0, null_ok = TRUE)
   check_flag(shift_branch, "shift_branch")
   check_flag(relative, "relative")
@@ -126,9 +124,9 @@ trait_rates <- function(tree, model = c("shift", "gbm", "iid"), sigma2 = 1, shif
   scaled <- tree
   scaled$edge.length <- tree$edge.length * edge_rate
   tips <- trait_bm(scaled, 1, nodes = TRUE)
-  nodes <- attr(tips, "nodes") + root_value
+  nodes <- attr(tips, "nodes") + root
   attr(tips, "nodes") <- NULL
-  list(tips = tips + root_value, nodes = nodes, edge_rates = edge_rate, edge_rate = edge_rate,
+  list(tips = tips + root, nodes = nodes, edge_rates = edge_rate,
        node_rate = rates$node_rate,
        shifts = rates$shifts, tree = tree, scaled = scaled)
 }

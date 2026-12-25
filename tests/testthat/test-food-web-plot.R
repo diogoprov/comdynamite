@@ -15,7 +15,6 @@ test_that("plot.food_web draws the panels and frames", {
   expect_true(all(frame$data$time <= 200))
   expect_ggplot(plot(x, panels = c("abundance", "rate"), log_abundance = TRUE,
                      legend = FALSE))
-  expect_warning(plot(x, col = c("red", "blue", "green")), "`col` is deprecated")
   # a level absent during the whole run is left out
   y <- food_web_dynamics(seq(0, 100, by = 20), dt = 0.5)
   expect_ggplot(plot(y))

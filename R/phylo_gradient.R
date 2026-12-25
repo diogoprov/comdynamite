@@ -21,14 +21,12 @@
 #'   at least one individual.
 #'   Or an [mc_data()] object, whose parts fill the arguments left out.
 #' @param tree A `phylo` object.
-#' @param predictor Deprecated, use `env`.
 #' @param env Numeric vector with the value of each site. The authors estimate one vector for
 #'   each predictor. Columns must be numeric or logical: factors and character columns stop
 #'   with an error, so code a factor as dummy variables first, for example with
 #'   [stats::model.matrix()].
 #' @param level Significance level of the global test and of the selection. One number
 #'   between 0 and 1, both excluded.
-#' @param alpha Deprecated, use `level`.
 #' @param n_sim Number of Brownian vectors. One whole number, 1 or more.
 #' @param n_perm Number of permutations of sites and of species. One whole number, 1 or more.
 #' @param site_permutations Optional matrix of site indices with one permutation per
@@ -110,17 +108,12 @@
 #' phylo_vector(comm[keep, ], tree, env[keep], n_perm = 99, n_sim = 100)
 #' @export
 phylo_vector <- function(comm, tree, env = NULL, n_perm = 999, level = 0.05, n_sim = 1000,
-                         site_permutations = NULL, alpha = NULL, predictor = NULL) {
+                         site_permutations = NULL) {
   cite_method("phylo_vector")
   if (inherits(comm, "mc_data")) {
     if (missing(tree)) tree <- data_part(comm, "tree")
     if (missing(env)) env <- one_column(comm$env, "env")
     comm <- comm$comm
-  }
-  level <- deprecated_level(level, alpha)
-  if (!is.null(predictor)) {
-    warning("`predictor` is deprecated, use `env`", call. = FALSE)
-    env <- predictor
   }
   check_count(n_perm, "n_perm")
   check_count(n_sim, "n_sim")

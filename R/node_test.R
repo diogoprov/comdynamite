@@ -19,7 +19,7 @@
 #' @return Matrix with one row per tip and one column per node, named by the node
 #'   numbers of `tree`.
 #' @note The method is that of Leibold et al. (2010). The code was written from the coding
-#'   described on this page. Up to version 0.19.0 it was a translation of the MATLAB function
+#'   described on this page and checked against the article and its Figure S2. Up to version 0.19.0 it was a translation of the MATLAB function
 #'   `CreateNodeContrasts` of those authors, and the values are the same.
 #' @references
 #' Leibold, M. A., Economo, E. P., & Peres-Neto, P. (2010). Metacommunity
@@ -158,8 +158,8 @@ shared_length <- function(paths, tree) {
 #'     takes into account that draws of species occupy different numbers of sites. Here
 #'     draws are ranked on F statistics. `statistic` is still the one of the original, and
 #'     p-values of sites alone are the same, but those that use species differ.
-#'   \item The R2 of the original sums squares without site weights, although the fit uses
-#'     them, so it is not the R2 of a weighted regression and can exceed 1. Here `r2` and the
+#'   \item The R2 of the original, like the equation of the semipartial correlation in the
+#'     article, sums squares without site weights, although the fit uses them, so it is not the R2 of a weighted regression and can exceed 1. Here `r2` and the
 #'     semipartial correlations sum squares with the site weights and stay between 0 and 1;
 #'     the R2 of the original is kept as `r2_original`. Both adjusted R2 use the degrees of
 #'     freedom of an unweighted model. `statistic` and the F statistics on which draws are
@@ -208,8 +208,7 @@ shared_length <- function(paths, tree) {
 #'   still depend on the number of cores.
 #' @return List of class `mc_node_test` with `nodes`, a data frame with one row per
 #'   node with `node`, `n_species`, `n_sites`, `r2`, `r2_adjusted`, `r2_original`,
-#'   `r2_adjusted_original` (the R2 of the original code, see Details), `r2_weighted` (equal
-#'   to `r2`, kept for compatibility until version 1.0.0), `statistic`,
+#'   `r2_adjusted_original` (the R2 of the original code, see Details), `statistic`,
 #'   `p_site`, `p_species`, `p_max`, `p_joint`, `n_draws`, the valid draws of sites, since a
 #'   draw without variance does not count, and `p_adjusted`; `semipartial`, a matrix of
 #'   nodes by predictors; `p_partial_max`, with the larger of the two p-values for each of
@@ -219,7 +218,7 @@ shared_length <- function(paths, tree) {
 #'   permutations, per event for `area_permutations`, and whether those of sites were free or
 #'   restricted.
 #' @note The method is that of Leibold et al. (2010). The code was written from the description
-#'   on this page. Up to version 0.19.0 it was a translation of the MATLAB function
+#'   on this page and checked against the equations of the article and its supplement. Up to version 0.19.0 it was a translation of the MATLAB function
 #'   `MetacommunityPhylogenetics` of those authors, which Details compares with this one.
 #' @references
 #' Leibold, M. A., Economo, E. P., & Peres-Neto, P. (2010). Metacommunity
@@ -584,7 +583,7 @@ untested_node <- function(n_species, n_sites, n_env) {
                             r2 = NA_real_, r2_adjusted = NA_real_,
                             r2_original = NA_real_,
                             r2_adjusted_original = NA_real_,
-                            r2_weighted = NA_real_, statistic = NA_real_,
+                            statistic = NA_real_,
                             p_site = NA_real_, p_species = NA_real_, p_max = NA_real_,
                             p_joint = NA_real_, n_draws = NA_integer_),
        semipartial = blank, p_partial_max = blank, p_partial_site = blank,
@@ -629,7 +628,7 @@ one_node <- function(comm, contrast, env, n_perm, shuffle, n_site) {
                             r2 = observed$r2, r2_adjusted = observed$r2_adjusted,
                             r2_original = observed$r2_original,
                             r2_adjusted_original = observed$r2_adjusted_original,
-                            r2_weighted = observed$r2, statistic = observed$statistic,
+                            statistic = observed$statistic,
                             p_site = p_site[1], p_species = p_species[1], p_max = p_max[1],
                             p_joint = p_joint[1], n_draws = sum(!is.na(site[1, ]))),
        semipartial = observed$semipartial, p_partial_max = p_max[-1],

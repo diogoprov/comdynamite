@@ -1,5 +1,14 @@
 # comdynamite (development version)
 
+- The names replaced in earlier versions were removed. Functions: `traits_ou()` (use `trait_ou()`)
+  and `fit_damocles()` (`damocles_fit()`). Arguments: `nperm` (`n_perm`), `root_value` (`root`) of
+  `trait_rates()`, `root` (`root_state`) of `trait_mk()`, `alpha` (`level`) and `predictor` (`env`)
+  of `phylo_vector()`, `alpha`, `col`, `cex`, `lwd`, `colour` and `labels` of the plots (`level`,
+  `colours`, `text_size`, `linewidth`, `colours`, and `tip_labels` or `species_labels`), and
+  `test = "taxa"` (`"species"`) of `plot_trait_partition()`. Results: `r2_weighted` of
+  `node_test()`, equal to `r2`, and `edge_rate` of `trait_rates()` (`edge_rates`). `legend` takes
+  only `TRUE` or `FALSE`.
+- `tstats()` stops when it gets an unknown argument with `method = "base"`, which it ignored.
 - `node_contrasts()`, `node_test()`, `phylo_vector()` and `trait_partition()` were rewritten from
   Appendices A and B of Peres-Neto et al. (2012) and from the descriptions of the methods in the
   help pages. They replace translations of the MATLAB code of Leibold et al. (2010) and Peres-Neto

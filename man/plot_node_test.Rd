@@ -12,11 +12,7 @@ plot_node_test(
   level = 0.05,
   colours = c("#0072B2", "#D55E00"),
   text_size = 3.5,
-  legend = TRUE,
-  ...,
-  alpha = NULL,
-  col = NULL,
-  cex = NULL
+  legend = TRUE
 )
 }
 \arguments{
@@ -39,11 +35,6 @@ names of the variables along the radii so that they stay clear of the species.}
 than 0.}
 
 \item{legend}{\code{TRUE} or \code{FALSE}. Draw the legend?}
-
-\item{alpha}{Deprecated, use \code{level}.}
-
-\item{col, cex, ...}{Deprecated: \code{col} is now \code{colours} and \code{cex} is \code{text_size} (in mm,
-about 3.5 times the old value); arguments of \code{\link[ape:plot.phylo]{ape::plot.phylo()}} are no longer used.}
 }
 \value{
 A ggplot object, with the table of symbols in the attribute \code{marks}: one row per

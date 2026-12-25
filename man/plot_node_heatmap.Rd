@@ -9,11 +9,7 @@ plot_node_heatmap(
   test = c("max", "site", "joint"),
   level = 0.05,
   colours = c("#0072B2", "#D55E00"),
-  text_size = 3.2,
-  ...,
-  alpha = NULL,
-  col = NULL,
-  cex = NULL
+  text_size = 3.2
 )
 }
 \arguments{
@@ -29,11 +25,6 @@ See \code{\link[=node_test]{node_test()}} for what each one tests.}
 
 \item{text_size}{Size of the text, in mm (as in \code{\link[ggplot2:geom_text]{ggplot2::geom_text()}}). One number greater
 than 0.}
-
-\item{alpha}{Deprecated, use \code{level}.}
-
-\item{col, cex, ...}{Deprecated: \code{col} is now \code{colours} and \code{cex} is \code{text_size}; arguments of
-\code{\link[graphics:image]{graphics::image()}} are no longer used.}
 }
 \value{
 A ggplot object, with the matrix of semipartial correlations (predictors followed

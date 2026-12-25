@@ -15,8 +15,7 @@ tstats(
   null_ip = c("site", "species"),
   null_pc = c("populations", "individuals"),
   na_action = c("omit", "fail"),
-  ...,
-  nperm = NULL
+  ...
 )
 }
 \arguments{
@@ -55,8 +54,6 @@ default), or the function stops (\code{"fail"}).}
 
 \item{...}{Further arguments to \code{\link[cati:Tstats]{cati::Tstats()}}, such as \code{reg.pool} or
 \code{independantTraits}.}
-
-\item{nperm}{Deprecated; use \code{n_perm}.}
 }
 \value{
 With \code{method = "base"}, a data frame with one row per site and trait and the columns

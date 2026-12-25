@@ -2970,7 +2970,9 @@ em 2026-11-17 com os itens marcados, que têm testes e artigos.
 
 Objetivo: API estável e pacote no CRAN.
 
-- [ ] Congelar a API e registrar as funções depreciadas no `NEWS.md`.
+- [x] Nomes antigos removidos em 2026-12-25, antes da 1.0.0 e do CRAN, porque ninguém usava o
+      pacote: `traits_ou()`, `fit_damocles()` e os argumentos renomeados (lista no `NEWS.md`).
+- [ ] Congelar a API.
 - [ ] Tirar `Remotes` do `DESCRIPTION`: o CRAN não aceita. `treeshapesim` precisa estar
       no CRAN, ou ficar só em `Additional_repositories` com o CI ajustado.
 - [ ] `cran-comments.md`; rodar `R CMD check --as-cran`, `rhub` e `win-builder`.
@@ -2994,7 +2996,7 @@ a Fase 4 do bloco B (só `data-raw`, não muda a API, pode ir depois). O que fal
 continua exportada como experimental, com o rótulo e o aviso de que a API pode mudar (o CRAN
 aceita); a segunda opção não bloqueia o CRAN. (b) Decidir o nome final de
 `simulate_evolving_metacommunity()` (recomendado manter) e congelar a API: as renomeações com
-`.Deprecated()` saem na 1.0.0, como prometido em CONTRIBUTING. (c) DESCRIPTION: tirar `Remotes`;
+`.Deprecated()` saíram em 2026-12-25. (c) DESCRIPTION: tirar `Remotes`;
 `treeshapesim` e `cmdstanr` não estão no CRAN e ficam em `Suggests` com
 `Additional_repositories` (r-universe), usados só com `requireNamespace()`; conferir que testes,
 exemplos e vignettes passam sem eles (`_R_CHECK_FORCE_SUGGESTS_=false`). (d) Tempo: o CRAN pede
@@ -3036,8 +3038,11 @@ Em 2026-12-25, o nome de (b) ficou decidido: `simulate_evolving_metacommunity()`
   traduções: uma leitura separada produziu a especificação (entradas, saídas, fórmulas, ordem dos
   sorteios) e o código novo saiu dela, da ajuda e dos Apêndices A e B de 2012. O código antigo só
   serviu para comparar resultados: 261 comparações, 259 iguais (tolerância 1e-10) e 2 em que um
-  valor de p muda em um sorteio por empate. Falta conferir `node_contrasts()` e `node_test()`
-  contra o PDF de Leibold et al. (2010), que não estava disponível. O arquivo do suplemento de 2012
+  valor de p muda em um sorteio por empate. Depois de pronto, o código foi
+  conferido com o texto e as equações de Leibold et al. (2010) e do suplemento: a codificação, a
+  Figura S2, a estatística e o R2 são iguais (teste em `test-node.R`). O código MATLAB do
+  suplemento não foi usado. A semiparcial do pacote usa os pesos dos sítios e a do artigo não: nos
+  dafnídeos a diferença vai até 0,05. O arquivo do suplemento de 2012
   aparece no figshare como CC0 (10.6084/m9.figshare.3554034.v1), mas a página do suplemento diz
   "Copyright Authors"; para o de 2010 não se achou licença.
   `food_web_dynamics()` foi escrito a partir das equações; o MATLAB de McPeek só foi rodado.

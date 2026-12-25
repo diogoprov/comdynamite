@@ -3,7 +3,7 @@ test_that("trait_rates multiplies branch lengths by the rates and keeps them", {
   tree <- ape::rcoal(10)
   for (model in c("shift", "gbm", "iid")) {
     x <- trait_rates(tree, model, root = 5)
-    expect_named(x, c("tips", "nodes", "edge_rates", "edge_rate", "node_rate", "shifts", "tree", "scaled"))
+    expect_named(x, c("tips", "nodes", "edge_rates", "node_rate", "shifts", "tree", "scaled"))
     expect_named(x$tips, tree$tip.label)
     expect_named(x$nodes, as.character(11:19))
     expect_length(x$edge_rates, nrow(tree$edge))

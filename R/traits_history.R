@@ -15,7 +15,6 @@
 #' probabilities.
 #'
 #' @param tree A rooted `phylo` tree with branch lengths.
-#' @param root Deprecated; use `root_state`.
 #' @param q One rate for every change between states (the equal-rates model; one finite number,
 #'   0 or more), or a square matrix
 #'   of rates from the state of each row to the state of each column, with the states as names;
@@ -67,9 +66,8 @@
 #' hr$classes
 #' @export
 trait_mk <- function(tree, q = 1, states = c("0", "1"), root_state = NULL, alpha = NULL,
-                     edge_rates = NULL, rate_classes = NULL, class_switch = 0.1, root = NULL) {
+                     edge_rates = NULL, rate_classes = NULL, class_switch = 0.1) {
   check_tree(tree)
-  root <- renamed_arg(root_state, root, "root_state", "root")
   check_number(alpha, "alpha", lower = 0, open = TRUE, null_ok = TRUE)
   check_number(class_switch, "class_switch", lower = 0)
   model <- mk_rate_matrix(q, states)
@@ -78,7 +76,7 @@ trait_mk <- function(tree, q = 1, states = c("0", "1"), root_state = NULL, alpha
   edge_rates <- mk_edge_rates(tree, alpha, edge_rates)
   observed_q <- q
   diag(observed_q) <- -rowSums(q)
-  root <- root %||% sample(states, 1)
+  root <- root_state %||% sample(states, 1)
   if (length(root) != 1 || !root %in% states) {
     stop("`root_state` must be one of the states", call. = FALSE)
   }

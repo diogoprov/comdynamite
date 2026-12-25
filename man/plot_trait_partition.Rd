@@ -11,11 +11,7 @@ plot_trait_partition(
   level = 0.05,
   colours = "#0072B2",
   labels = c("Environment", "Space"),
-  text_size = 3.5,
-  ...,
-  alpha = NULL,
-  col = NULL,
-  cex = NULL
+  text_size = 3.5
 )
 }
 \arguments{
@@ -34,11 +30,6 @@ plot_trait_partition(
 \item{labels}{Names of the two sets of predictors.}
 
 \item{text_size}{Size of the text, in mm. One number greater than 0.}
-
-\item{alpha}{Deprecated, use \code{level}.}
-
-\item{col, cex, ...}{Deprecated: \code{col} is now \code{colours} and \code{cex} is \code{text_size}; arguments of
-\code{\link[graphics:plot.window]{graphics::plot.window()}} are no longer used.}
 }
 \value{
 A ggplot object, with the rows of \code{x$fractions} for \code{a}, \code{b}, \code{c} and \code{d} in the

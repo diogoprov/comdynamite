@@ -18,8 +18,7 @@
 #'   `TRUE` or `FALSE`.
 #' @param legend Draw the legend of the levels? `TRUE` or `FALSE`.
 #' @param linewidth Width of the lines, one number greater than 0.
-#' @param col,lwd,... Deprecated: `col` is now `colours` and `lwd` is `linewidth`; graphical
-#'   arguments of base graphics are no longer used.
+#' @param ... Not used.
 #' @return A ggplot object.
 #' @seealso [animate_food_web()], [food_web_dynamics()]
 #' @family coevolution in food webs
@@ -33,12 +32,9 @@
 #' @export
 plot.food_web <- function(x, panels = c("abundance", "trait", "rate"), time = NULL,
                           colours = c(R = "#009E73", N = "#0072B2", P = "#D55E00"),
-                          log_abundance = FALSE, legend = TRUE, linewidth = 0.8, ...,
-                          col = NULL, lwd = NULL) {
+                          log_abundance = FALSE, legend = TRUE, linewidth = 0.8, ...) {
   need_ggplot("plot() of food_web_dynamics()")
-  colours <- renamed_arg(colours, col, "colours", "col")
-  linewidth <- renamed_arg(linewidth, lwd, "linewidth", "lwd")
-  legend <- legend_flag(legend)
+  check_flag(legend, "legend")
   check_food_web(x)
   panels <- unique(match.arg(panels, several.ok = TRUE))
   if (length(colours) != 3) {

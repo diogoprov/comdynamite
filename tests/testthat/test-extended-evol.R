@@ -223,13 +223,6 @@ test_that("trait_ou() recovers alpha and sigma2, and the error shrinks with more
     }, numeric(1)))
   }
   expect_lt(alpha_error(300), alpha_error(50) / 1.5)
-  # the deprecated alias draws the same values
-  tree <- evol_tree(20)
-  set.seed(303)
-  a <- trait_ou(tree, alpha = 2)
-  set.seed(303)
-  b <- expect_warning_value(traits_ou(tree, alpha = 2), "deprecated")
-  expect_identical(a, b)
 })
 
 test_that("trait_rates() is unit-rate Brownian motion on the scaled tree and recovers sigma2", {
