@@ -15,7 +15,7 @@ with immigrants and starts from a sample of its founders."><meta property="og:im
 
     <a class="navbar-brand me-2" href="../index.html">comdynamite</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.19.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -50,7 +50,7 @@ with immigrants and starts from a sample of its founders."><meta property="og:im
     <li><h6 class="dropdown-header" data-toc-skip>Validation</h6></li>
     <li><a class="dropdown-item" href="../articles/replication.html">Validation and replication of published models</a></li>
     <li><a class="dropdown-item" href="../articles/replication-appendix.html">Technical appendix: validation and replication</a></li>
-    <li><a class="dropdown-item" href="../articles/experimental.html">Experimental functions and how they become stable</a></li>
+    <li><a class="dropdown-item" href="../articles/experimental.html">Assessment of the functions that were experimental</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -328,14 +328,14 @@ share \(m\) of individuals each generation, with selection \(a = G / (\sigma^2 +
 P)\) and no drift, reach the divergence \(d^* = (1 - 2m) a (E_1 -
 E_2) / (1 - (1 - 2m)(1 - a))\), which
 follows from the recursion of the steps above.</p>
-<p>With a bank of dormant individuals (<code>dormancy</code>, experimental; see <code><a href="dormancy_control.html">dormancy_control()</a></code>),
+<p>With a bank of dormant individuals (<code>dormancy</code>; see <code><a href="dormancy_control.html">dormancy_control()</a></code>),
 the bank of each population carries its own genetic state, which pools with that of the
 active individuals at the start of each step, weighted by their numbers, and slows the
 response to selection: the genetic mean and, with the options below that have them, the
 genetic variance (<code>mutation_var</code>), the linkage disequilibrium
 (<code>variance_selection = "sexual"</code>), the allele frequencies (<code>loci</code>) or the vector of means
 (several traits). With <code>immigrant_selection = "two_class"</code> the bank counts as residents.</p>
-<p>With consumers (<code>trophic</code>, experimental; see <code><a href="trophic_control.html">trophic_control()</a></code>), the environment does
+<p>With consumers (<code>trophic</code>; see <code><a href="trophic_control.html">trophic_control()</a></code>), the environment does
 not select the consumers, whatever the option below, and the attack rates can depend on
 the evolving traits (<code>trait_attack</code>): trophic selection then changes the means, of one
 trait or several, and the allele frequencies of <code>loci</code>, but not the genetic variance of

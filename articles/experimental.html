@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Experimental functions and how they become stable • comdynamite</title>
+<title>Assessment of the functions that were experimental • comdynamite</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
@@ -15,7 +15,7 @@
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Experimental functions and how they become stable">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Assessment of the functions that were experimental">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">comdynamite</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.19.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -62,7 +62,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>Validation</h6></li>
     <li><a class="dropdown-item" href="../articles/replication.html">Validation and replication of published models</a></li>
     <li><a class="dropdown-item" href="../articles/replication-appendix.html">Technical appendix: validation and replication</a></li>
-    <li><a class="dropdown-item" href="../articles/experimental.html">Experimental functions and how they become stable</a></li>
+    <li><a class="dropdown-item" href="../articles/experimental.html">Assessment of the functions that were experimental</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -84,7 +84,7 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../logo.png" class="logo" alt=""><h1>Experimental functions and how they become stable</h1>
+      <img src="../logo.png" class="logo" alt=""><h1>Assessment of the functions that were experimental</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/diogoprov/comdynamite/blob/main/vignettes/articles/experimental.Rmd" class="external-link"><code>vignettes/articles/experimental.Rmd</code></a></small>
@@ -93,29 +93,25 @@
 
     
     
-<p>Some functions of comdynamite are marked
-<strong>Experimental</strong> in their documentation and in what they
-print. The label means that the function runs and has unit tests, but
-that we do not yet consider its results ready to be relied on without
-checking them: it may not work with every option of the engines it plugs
-into, its validation against published results may be partial, or its
-interface may still change. This article states the criteria a function
-must meet to lose the label, and records where each experimental
-function stands. The criteria were fixed on 2026-12-12, before any
-function was assessed against them.</p>
-<p>The package as a whole is still in the experimental stage of the
-lifecycle of r-lib (<a href="https://lifecycle.r-lib.org/articles/stages.html" class="external-link uri">https://lifecycle.r-lib.org/articles/stages.html</a>), so a
-function without the label is not a promise that its interface will
-never change before version 1.0.0. It is a statement that the function
-meets the criteria below, and renamed functions or arguments keep
-working with a deprecation warning until 1.0.0.</p>
+<p>Until version 0.19.0, five groups of functions of comdynamite were
+marked <strong>Experimental</strong> in their documentation and in what
+they print. The label was removed in version 1.0.0. This article states
+the criteria fixed on 2026-12-12 to assess them, before any function was
+assessed, and records which ones each function met and which ones were
+still open when the label was removed.</p>
+<p>The label did not come off by the rule of this article, which asked
+for all six criteria. It was removed because 1.0.0 is the first version
+on CRAN and its interface is stable from then on, so the waiting period
+of E6 lost its purpose: a function or argument renamed after 1.0.0 will
+keep working for some time with a deprecation warning. All of the
+functions meet the other five criteria.</p>
 <div class="section level2">
 <h2 id="criteria">Criteria<a class="anchor" aria-label="anchor" href="#criteria"></a>
 </h2>
-<p>A function stops being experimental when it meets all six criteria.
-Each is checked against the code, the tests and the documentation as
-they are on the main branch, and the assessment is recorded in this
-article and in <code>NEWS.md</code>.</p>
+<p>These were the six criteria for a function to stop being
+experimental. Each is checked against the code, the tests and the
+documentation as they are on the main branch, and the assessment is
+recorded in this article and in <code>NEWS.md</code>.</p>
 <p><strong>E1. Documentation.</strong> The help page gives the equations
 of what the function does, the meaning and admissible range of every
 argument, the assumptions of the model, and the limits of the
@@ -153,13 +149,9 @@ arguments and the structure of the output have not changed for one minor
 release after E1 to E5 were met. Changes that only add an argument with
 a default that keeps the previous behaviour do not restart this
 period.</p>
-<p>When a function meets the six criteria, the label is removed from its
-help page, its print method and the help pages of the functions that
-mention it, and <code>NEWS.md</code> records the change and points to
-this article.</p>
 </div>
 <div class="section level2">
-<h2 id="status-of-the-experimental-functions">Status of the experimental functions<a class="anchor" aria-label="anchor" href="#status-of-the-experimental-functions"></a>
+<h2 id="status-when-the-label-was-removed">Status when the label was removed<a class="anchor" aria-label="anchor" href="#status-when-the-label-was-removed"></a>
 </h2>
 <table class="table">
 <colgroup>
@@ -170,38 +162,38 @@ this article.</p>
 <thead><tr class="header">
 <th>Function</th>
 <th>Assessed</th>
-<th>Criteria not yet met</th>
+<th>Criteria open at 1.0.0</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
 <td><code><a href="../reference/dormancy_control.html">dormancy_control()</a></code></td>
 <td>2026-12-12, E5 2026-12-13, E3 2026-12-19, E4 2026-12-20</td>
-<td>E6 (see below)</td>
+<td>E6</td>
 </tr>
 <tr class="even">
 <td>
 <code><a href="../reference/trophic_control.html">trophic_control()</a></code>, including
 <code>trait_attack</code>
 </td>
-<td>E3 2026-12-20</td>
-<td>E1, E2, E4, E5 and E6 not yet assessed</td>
+<td>E3 2026-12-20, E1, E2, E4 and E5 2026-12-25</td>
+<td>E6</td>
 </tr>
 <tr class="odd">
 <td><code><a href="../reference/adaptive_dynamics.html">adaptive_dynamics()</a></code></td>
 <td>2026-12-20</td>
-<td>E6 (see below)</td>
+<td>E6</td>
 </tr>
 <tr class="even">
 <td>
 <code><a href="../reference/trophic_levels.html">trophic_levels()</a></code> and <code><a href="../reference/trophic_stats.html">trophic_stats()</a></code>
 </td>
 <td>2026-12-20</td>
-<td>E6 (see below)</td>
+<td>E6</td>
 </tr>
 <tr class="odd">
 <td><code><a href="../reference/dispersal_lineages.html">dispersal_lineages()</a></code></td>
 <td>2026-12-20, E3 2026-12-21</td>
-<td>E6 (see below)</td>
+<td>E6</td>
 </tr>
 </tbody>
 </table>
@@ -309,19 +301,34 @@ survival of the bank and with the difference between optima; all six
 criteria pass. The measurement is now in the package as
 <code><a href="../reference/storage_effect.html">storage_effect()</a></code>, validated in
 <code>data-raw/validation_storage_effect_helper.R</code>.</p>
-<p><strong>E6, in its waiting period.</strong> E1 to E5 were met on
-2026-12-20, so the period started then. E6 is met if the names and
-defaults of the arguments of <code><a href="../reference/dormancy_control.html">dormancy_control()</a></code> and the
-structure of its output do not change until the next minor release after
-0.19.0; the label is then removed.</p>
+<p><strong>E6, not completed.</strong> E1 to E5 were met on 2026-12-20,
+but the label was removed without a minor release in which the interface
+stayed the same.</p>
 </div>
 <div class="section level3">
 <h3 id="trophic_control">
 <code>trophic_control()</code><a class="anchor" aria-label="anchor" href="#trophic_control"></a>
 </h3>
-<p>Only E3 has been assessed, on 2026-12-20, against the main branch
-after version 0.19.0. E1, E2, E4, E5 and E6 have not yet been
-assessed.</p>
+<p>E3 was assessed on 2026-12-20, against the main branch after version
+0.19.0, and E1, E2, E4 and E5 on 2026-12-25, before version 1.0.0.</p>
+<p><strong>E1, met on 2026-12-25.</strong> The help page gives the
+functional response, the growth of consumers and of basal species, the
+lottery, habitat selection and the selection gradient of
+<code>trait_attack</code>, with the admissible range of every argument.
+The assessment added a section of assumptions and limits, which the page
+did not have; the main one is that with long steps a consumer can gain
+more than its prey lose. It also removed a sentence that announced a
+change of the interface. The references were checked against their
+digital object identifiers.</p>
+<p><strong>E2, met on 2026-12-25.</strong> The tests cover every line of
+<code>R/trophic.R</code> and check the input errors. The exact results
+are one step calculated by hand with handling and with interference, and
+results identical to those without <code>trophic</code> when no species
+is a consumer. The assessment found and fixed two errors in the checks:
+a matrix in <code>handling</code> or <code>efficiency</code> named by
+other species stopped with an uninformative message, or, with names on
+the columns only, was used with those names ignored; and a species
+repeated in <code>attack</code> was accepted.</p>
 <p><strong>E3, met on 2026-12-20.</strong> Until then
 <code>trophic</code> stopped with “does not yet work” for the lottery
 (<code>recruitment = "lottery"</code>), for several traits,
@@ -382,6 +389,31 @@ lottery (see <code><a href="../reference/dormancy_control.html">dormancy_control
 <code><a href="../reference/evolution_control.html">evolution_control()</a></code> itself hold with or without
 <code>trophic</code>: <code>mutation_var</code> and <code>loci</code>
 are not available with several traits.</p>
+<p><strong>E4, met on 2026-12-25.</strong> Three published models with
+consumers are registered in the technical appendix, each with criteria
+fixed before running and all of them passed: <a href="replication-appendix.html#consumers">Haegeman &amp; Loreau (2014)
+and Guariento et al. (2026)</a>, run on 2026-11-29 and registered now,
+and <a href="replication-appendix.html#mcpeek2024">McPeek et
+al. (2024)</a>. Since the three have linear responses, a new validation
+compared the type II response and interference with the differential
+equations solved by independent software
+(<code>data-raw/validation_trophic_type2.R</code>), and its four
+criteria passed. The replication of the experiment of <a href="replication-appendix.html#livingston2017">Livingston et
+al. (2017)</a>, which also uses consumers, remains partial, and its
+difference was not traced to a single cause; E4 does not rest on it. The
+lottery with consumers and habitat selection with a lottery have no
+published model to reproduce, and were checked only against the
+calculations of E3.</p>
+<p><strong>E5, met on 2026-12-25.</strong> A new section Conventions of
+the help page states the choices of the engine: rates taken at the start
+of the step, dispersal as a probability and how to obtain it from a
+rate, the order of events against that of the code of McPeek et
+al. (2024), interference that counts the consumer itself and how to
+count only the others, and the place of the efficiency. The rules of the
+lottery and of habitat selection that follow no published model are
+identified as choices of the package in their own sections.</p>
+<p><strong>E6, not completed.</strong> E1 to E5 were met on 2026-12-25,
+in the version that removed the label.</p>
 </div>
 <div class="section level3">
 <h3 id="adaptive_dynamics">
@@ -440,12 +472,14 @@ zero for a mutant equal to the resident; the step is relative to the
 width of the range; and the direction of selection is <code>NA</code>
 when the gradient changes sign without a singular strategy being
 detected.</p>
-<p><strong>E6, in its waiting period.</strong> E1 to E5 were met on
-2026-12-20, so the period started then, with the interface that includes
-the argument <code>tol</code> and the columns <code>curvature</code> and
-<code>convergence</code>. E6 is met if it does not change until the next
-minor release after 0.19.0. ### <code><a href="../reference/trophic_levels.html">trophic_levels()</a></code> and
-<code><a href="../reference/trophic_stats.html">trophic_stats()</a></code></p>
+<p><strong>E6, not completed.</strong> E1 to E5 were met on 2026-12-20,
+but the label was removed without a minor release in which the interface
+stayed the same.</p>
+</div>
+<div class="section level3">
+<h3 id="trophic_levels-and-trophic_stats">
+<code>trophic_levels()</code> and <code>trophic_stats()</code><a class="anchor" aria-label="anchor" href="#trophic_levels-and-trophic_stats"></a>
+</h3>
 <p>Assessed on 2026-12-20, against the main branch after version
 0.19.0.</p>
 <p><strong>E1, met.</strong> The help page of
@@ -505,11 +539,9 @@ above 0), cannibalism is refused as in <code><a href="../reference/trophic_contr
 species without links counts as basal, species without a level are left
 out, <code>species</code> counts extinct species, and
 <code>persisting</code> is judged on the last step alone.</p>
-<p><strong>E6, in its waiting period.</strong> E1 to E5 were met on
-2026-12-20, so the period started then. E6 is met if the names and
-defaults of the arguments of both functions and the structure of their
-output do not change until the next minor release after 0.19.0; the
-label is then removed.</p>
+<p><strong>E6, not completed.</strong> E1 to E5 were met on 2026-12-20,
+but the label was removed without a minor release in which the interface
+stayed the same.</p>
 </div>
 <div class="section level3">
 <h3 id="dispersal_lineages">
@@ -599,11 +631,9 @@ article), the weighting of <code><a href="https://rdrr.io/r/base/summary.html" c
 lineages, the census after dispersal rather than after regulation, and
 the dependence of habitat selection on rounding when sites start
 equal.</p>
-<p><strong>E6, in its waiting period.</strong> E1 to E5 were met on
-2026-12-21, so the period started then. E6 is met if the names and
-defaults of the arguments of <code><a href="../reference/dispersal_lineages.html">dispersal_lineages()</a></code> and the
-structure of its output do not change until the next minor release after
-0.19.0; the label is then removed.</p>
+<p><strong>E6, not completed.</strong> E1 to E5 were met on 2026-12-21,
+but the label was removed without a minor release in which the interface
+stayed the same.</p>
 </div>
 </div>
 <div class="section level2">

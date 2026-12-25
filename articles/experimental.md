@@ -1,28 +1,25 @@
-# Experimental functions and how they become stable
+# Assessment of the functions that were experimental
 
-Some functions of comdynamite are marked **Experimental** in their
-documentation and in what they print. The label means that the function
-runs and has unit tests, but that we do not yet consider its results
-ready to be relied on without checking them: it may not work with every
-option of the engines it plugs into, its validation against published
-results may be partial, or its interface may still change. This article
-states the criteria a function must meet to lose the label, and records
-where each experimental function stands. The criteria were fixed on
-2026-12-12, before any function was assessed against them.
+Until version 0.19.0, five groups of functions of comdynamite were
+marked **Experimental** in their documentation and in what they print.
+The label was removed in version 1.0.0. This article states the criteria
+fixed on 2026-12-12 to assess them, before any function was assessed,
+and records which ones each function met and which ones were still open
+when the label was removed.
 
-The package as a whole is still in the experimental stage of the
-lifecycle of r-lib (<https://lifecycle.r-lib.org/articles/stages.html>),
-so a function without the label is not a promise that its interface will
-never change before version 1.0.0. It is a statement that the function
-meets the criteria below, and renamed functions or arguments keep
-working with a deprecation warning until 1.0.0.
+The label did not come off by the rule of this article, which asked for
+all six criteria. It was removed because 1.0.0 is the first version on
+CRAN and its interface is stable from then on, so the waiting period of
+E6 lost its purpose: a function or argument renamed after 1.0.0 will
+keep working for some time with a deprecation warning. All of the
+functions meet the other five criteria.
 
 ## Criteria
 
-A function stops being experimental when it meets all six criteria. Each
-is checked against the code, the tests and the documentation as they are
-on the main branch, and the assessment is recorded in this article and
-in `NEWS.md`.
+These were the six criteria for a function to stop being experimental.
+Each is checked against the code, the tests and the documentation as
+they are on the main branch, and the assessment is recorded in this
+article and in `NEWS.md`.
 
 **E1. Documentation.** The help page gives the equations of what the
 function does, the meaning and admissible range of every argument, the
@@ -66,19 +63,15 @@ the structure of the output have not changed for one minor release after
 E1 to E5 were met. Changes that only add an argument with a default that
 keeps the previous behaviour do not restart this period.
 
-When a function meets the six criteria, the label is removed from its
-help page, its print method and the help pages of the functions that
-mention it, and `NEWS.md` records the change and points to this article.
+## Status when the label was removed
 
-## Status of the experimental functions
-
-| Function | Assessed | Criteria not yet met |
+| Function | Assessed | Criteria open at 1.0.0 |
 |----|----|----|
-| [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md) | 2026-12-12, E5 2026-12-13, E3 2026-12-19, E4 2026-12-20 | E6 (see below) |
-| [`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md), including `trait_attack` | E3 2026-12-20 | E1, E2, E4, E5 and E6 not yet assessed |
-| [`adaptive_dynamics()`](https://provetelab.org/comdynamite/reference/adaptive_dynamics.md) | 2026-12-20 | E6 (see below) |
-| [`trophic_levels()`](https://provetelab.org/comdynamite/reference/trophic_levels.md) and [`trophic_stats()`](https://provetelab.org/comdynamite/reference/trophic_stats.md) | 2026-12-20 | E6 (see below) |
-| [`dispersal_lineages()`](https://provetelab.org/comdynamite/reference/dispersal_lineages.md) | 2026-12-20, E3 2026-12-21 | E6 (see below) |
+| [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md) | 2026-12-12, E5 2026-12-13, E3 2026-12-19, E4 2026-12-20 | E6 |
+| [`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md), including `trait_attack` | E3 2026-12-20, E1, E2, E4 and E5 2026-12-25 | E6 |
+| [`adaptive_dynamics()`](https://provetelab.org/comdynamite/reference/adaptive_dynamics.md) | 2026-12-20 | E6 |
+| [`trophic_levels()`](https://provetelab.org/comdynamite/reference/trophic_levels.md) and [`trophic_stats()`](https://provetelab.org/comdynamite/reference/trophic_stats.md) | 2026-12-20 | E6 |
+| [`dispersal_lineages()`](https://provetelab.org/comdynamite/reference/dispersal_lineages.md) | 2026-12-20, E3 2026-12-21 | E6 |
 
 ### `dormancy_control()`
 
@@ -186,17 +179,32 @@ measurement is now in the package as
 [`storage_effect()`](https://provetelab.org/comdynamite/reference/storage_effect.md),
 validated in `data-raw/validation_storage_effect_helper.R`.
 
-**E6, in its waiting period.** E1 to E5 were met on 2026-12-20, so the
-period started then. E6 is met if the names and defaults of the
-arguments of
-[`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md)
-and the structure of its output do not change until the next minor
-release after 0.19.0; the label is then removed.
+**E6, not completed.** E1 to E5 were met on 2026-12-20, but the label
+was removed without a minor release in which the interface stayed the
+same.
 
 ### `trophic_control()`
 
-Only E3 has been assessed, on 2026-12-20, against the main branch after
-version 0.19.0. E1, E2, E4, E5 and E6 have not yet been assessed.
+E3 was assessed on 2026-12-20, against the main branch after version
+0.19.0, and E1, E2, E4 and E5 on 2026-12-25, before version 1.0.0.
+
+**E1, met on 2026-12-25.** The help page gives the functional response,
+the growth of consumers and of basal species, the lottery, habitat
+selection and the selection gradient of `trait_attack`, with the
+admissible range of every argument. The assessment added a section of
+assumptions and limits, which the page did not have; the main one is
+that with long steps a consumer can gain more than its prey lose. It
+also removed a sentence that announced a change of the interface. The
+references were checked against their digital object identifiers.
+
+**E2, met on 2026-12-25.** The tests cover every line of `R/trophic.R`
+and check the input errors. The exact results are one step calculated by
+hand with handling and with interference, and results identical to those
+without `trophic` when no species is a consumer. The assessment found
+and fixed two errors in the checks: a matrix in `handling` or
+`efficiency` named by other species stopped with an uninformative
+message, or, with names on the columns only, was used with those names
+ignored; and a species repeated in `attack` was accepted.
 
 **E3, met on 2026-12-20.** Until then `trophic` stopped with “does not
 yet work” for the lottery (`recruitment = "lottery"`), for several
@@ -254,6 +262,36 @@ Two limits of
 [`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md)
 itself hold with or without `trophic`: `mutation_var` and `loci` are not
 available with several traits.
+
+**E4, met on 2026-12-25.** Three published models with consumers are
+registered in the technical appendix, each with criteria fixed before
+running and all of them passed: [Haegeman & Loreau (2014) and Guariento
+et
+al. (2026)](https://provetelab.org/comdynamite/articles/replication-appendix.html#consumers),
+run on 2026-11-29 and registered now, and [McPeek et
+al. (2024)](https://provetelab.org/comdynamite/articles/replication-appendix.html#mcpeek2024).
+Since the three have linear responses, a new validation compared the
+type II response and interference with the differential equations solved
+by independent software (`data-raw/validation_trophic_type2.R`), and its
+four criteria passed. The replication of the experiment of [Livingston
+et
+al. (2017)](https://provetelab.org/comdynamite/articles/replication-appendix.html#livingston2017),
+which also uses consumers, remains partial, and its difference was not
+traced to a single cause; E4 does not rest on it. The lottery with
+consumers and habitat selection with a lottery have no published model
+to reproduce, and were checked only against the calculations of E3.
+
+**E5, met on 2026-12-25.** A new section Conventions of the help page
+states the choices of the engine: rates taken at the start of the step,
+dispersal as a probability and how to obtain it from a rate, the order
+of events against that of the code of McPeek et al. (2024), interference
+that counts the consumer itself and how to count only the others, and
+the place of the efficiency. The rules of the lottery and of habitat
+selection that follow no published model are identified as choices of
+the package in their own sections.
+
+**E6, not completed.** E1 to E5 were met on 2026-12-25, in the version
+that removed the label.
 
 ### `adaptive_dynamics()`
 
@@ -314,13 +352,11 @@ the step is relative to the width of the range; and the direction of
 selection is `NA` when the gradient changes sign without a singular
 strategy being detected.
 
-**E6, in its waiting period.** E1 to E5 were met on 2026-12-20, so the
-period started then, with the interface that includes the argument `tol`
-and the columns `curvature` and `convergence`. E6 is met if it does not
-change until the next minor release after 0.19.0. \###
-[`trophic_levels()`](https://provetelab.org/comdynamite/reference/trophic_levels.md)
-and
-[`trophic_stats()`](https://provetelab.org/comdynamite/reference/trophic_stats.md)
+**E6, not completed.** E1 to E5 were met on 2026-12-20, but the label
+was removed without a minor release in which the interface stayed the
+same.
+
+### `trophic_levels()` and `trophic_stats()`
 
 Assessed on 2026-12-20, against the main branch after version 0.19.0.
 
@@ -394,11 +430,9 @@ a species without links counts as basal, species without a level are
 left out, `species` counts extinct species, and `persisting` is judged
 on the last step alone.
 
-**E6, in its waiting period.** E1 to E5 were met on 2026-12-20, so the
-period started then. E6 is met if the names and defaults of the
-arguments of both functions and the structure of their output do not
-change until the next minor release after 0.19.0; the label is then
-removed.
+**E6, not completed.** E1 to E5 were met on 2026-12-20, but the label
+was removed without a minor release in which the interface stayed the
+same.
 
 ### `dispersal_lineages()`
 
@@ -493,12 +527,9 @@ default propensities (the 21 types of the article), the weighting of
 lineages, the census after dispersal rather than after regulation, and
 the dependence of habitat selection on rounding when sites start equal.
 
-**E6, in its waiting period.** E1 to E5 were met on 2026-12-21, so the
-period started then. E6 is met if the names and defaults of the
-arguments of
-[`dispersal_lineages()`](https://provetelab.org/comdynamite/reference/dispersal_lineages.md)
-and the structure of its output do not change until the next minor
-release after 0.19.0; the label is then removed.
+**E6, not completed.** E1 to E5 were met on 2026-12-21, but the label
+was removed without a minor release in which the interface stayed the
+same.
 
 ## References
 

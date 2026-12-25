@@ -19,7 +19,7 @@ configuration."><meta property="og:image" content="https://provetelab.org/comdyn
 
     <a class="navbar-brand me-2" href="../index.html">comdynamite</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.19.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -54,7 +54,7 @@ configuration."><meta property="og:image" content="https://provetelab.org/comdyn
     <li><h6 class="dropdown-header" data-toc-skip>Validation</h6></li>
     <li><a class="dropdown-item" href="../articles/replication.html">Validation and replication of published models</a></li>
     <li><a class="dropdown-item" href="../articles/replication-appendix.html">Technical appendix: validation and replication</a></li>
-    <li><a class="dropdown-item" href="../articles/experimental.html">Experimental functions and how they become stable</a></li>
+    <li><a class="dropdown-item" href="../articles/experimental.html">Assessment of the functions that were experimental</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -235,7 +235,7 @@ Biology</em>, 66, 477–498. <a href="https://doi.org/10.1093/sysbio/syx037" cla
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">7</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">tr</span> <span class="op">&lt;-</span> <span class="fu">treeshapesim</span><span class="fu">::</span><span class="fu"><a href="https://provetelab.org/treeshapesim/reference/sim_tree_shape.html" class="external-link">sim_tree_shape</a></span><span class="op">(</span><span class="fl">20</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">tr</span> <span class="op">&lt;-</span> <span class="fu">treeshapesim</span><span class="fu">::</span><span class="fu"><a href="https://provetelab.org/treeshapesim/reference/sim_tree_shape.html" class="external-link">sim_tree_shape</a></span><span class="op">(</span><span class="fl">15</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">crown</span> <span class="op">&lt;-</span> <span class="fu">ape</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ape/man/summary.phylo.html" class="external-link">Ntip</a></span><span class="op">(</span><span class="va">tr</span><span class="op">)</span> <span class="op">+</span> <span class="fl">2</span></span></span>
 <span class="r-in"><span><span class="va">comm</span> <span class="op">&lt;-</span> <span class="fu"><a href="simulate_damocles.html">simulate_damocles</a></span><span class="op">(</span><span class="va">tr</span>, <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="fu"><a href="clade_regimes.html">clade_regimes</a></span><span class="op">(</span><span class="va">tr</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>A <span class="op">=</span> <span class="va">crown</span><span class="op">)</span><span class="op">)</span> <span class="op">==</span> <span class="st">"A"</span>, <span class="fl">3</span>, <span class="fl">0.5</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                          mu <span class="op">=</span> <span class="fl">1</span>, n <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
@@ -247,31 +247,31 @@ Biology</em>, 66, 477–498. <a href="https://doi.org/10.1093/sysbio/syx037" cla
 <span class="r-in"><span>                        integrate <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">res</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> DAMOCLES fits over 2 configurations, parameters shared by 2 communities</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Better than constant rates: p &lt; 0.05 in 2 and AIC lower by more than 2 in 2 of 2 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Integrated over configurations: likelihood-ratio statistic 11.7 on 1 df, p = 0.000639 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Better than constant rates: p &lt; 0.05 in 0 and AIC lower by more than 2 in 0 of 2 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Integrated over configurations: likelihood-ratio statistic 2.48 on 1 df, p = 0.116 </span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> DAMOCLES fits over 2 configurations</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Proportion of configurations better than constant rates:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         measure proportion</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  p_value &lt; 0.05          1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  delta_aic &lt; -2          1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  p_value &lt; 0.05          0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  delta_aic &lt; -2          0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Likelihood-ratio statistic:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   5%  50%  95% </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 11.4 11.9 12.5 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1.91 2.63 3.35 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Difference in AIC (varying - constant):</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     5%    50%    95% </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -10.52  -9.94  -9.36 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      5%     50%     95% </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -1.3514 -0.6308  0.0898 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Parameters shared by every fit:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        5%   50%  95%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mu 0.0693 0.693 1.32</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        5%   50%   95%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mu 0.0418 0.418 0.794</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Integrated over configurations (log-likelihood -11.8004):</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Integrated over configurations (log-likelihood -12.9129):</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> gamma_background          gamma_A               mu </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         1.10e-10         1.61e+00         2.40e-01 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Against constant rates: statistic 11.7 on 1 df, p = 0.000639 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            0.315            1.743            0.263 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Against constant rates: statistic 2.48 on 1 df, p = 0.116 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Rates of each edge: see `$edges`</span>
 </code></pre></div>

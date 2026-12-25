@@ -1,9 +1,9 @@
 # Clonal lineages that differ in dispersal propensity
 
-**Experimental.** Splits each species into clonal lineages that differ
-only in the fraction of individuals that emigrate at each step, as in
-the model of the evolution of dispersal of McPeek et al. (2024). There
-is no mutation: the propensity of a species evolves by the change in the
+Splits each species into clonal lineages that differ only in the
+fraction of individuals that emigrate at each step, as in the model of
+the evolution of dispersal of McPeek et al. (2024). There is no
+mutation: the propensity of a species evolves by the change in the
 frequencies of its lineages. The inputs of the engine are expanded into
 blocks, so that the lineages of a species have the same growth rates,
 compete with and eat the same species at the same rates, and so share

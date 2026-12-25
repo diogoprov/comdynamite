@@ -9,7 +9,7 @@ their own growth rates (e.g. responses to several environmental variables)."><me
 
     <a class="navbar-brand me-2" href="../index.html">comdynamite</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.19.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,7 +44,7 @@ their own growth rates (e.g. responses to several environmental variables)."><me
     <li><h6 class="dropdown-header" data-toc-skip>Validation</h6></li>
     <li><a class="dropdown-item" href="../articles/replication.html">Validation and replication of published models</a></li>
     <li><a class="dropdown-item" href="../articles/replication-appendix.html">Technical appendix: validation and replication</a></li>
-    <li><a class="dropdown-item" href="../articles/experimental.html">Experimental functions and how they become stable</a></li>
+    <li><a class="dropdown-item" href="../articles/experimental.html">Assessment of the functions that were experimental</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -293,7 +293,7 @@ populations.</p></dd>
 
 <dt id="arg-trophic">trophic<a class="anchor" aria-label="anchor" href="#arg-trophic"></a></dt>
 <dd><p>Optional settings from <code><a href="trophic_control.html">trophic_control()</a></code> that make some species consumers of
-others (experimental). With <code>evolution</code>, the attack rates can depend on the evolving
+others. With <code>evolution</code>, the attack rates can depend on the evolving
 trait (<code>trait_attack</code>). With <code>recruitment = "lottery"</code>, consumers stay outside the
 microsites, which limit basal species only; <code>basal = "ricker"</code> is then an error.
 <code>dispersal_rule = "habitat_selection"</code> needs <code>trophic</code> with <code>deterministic = TRUE</code>.</p></dd>
@@ -301,7 +301,7 @@ microsites, which limit basal species only; <code>basal = "ricker"</code> is the
 
 <dt id="arg-dormancy">dormancy<a class="anchor" aria-label="anchor" href="#arg-dormancy"></a></dt>
 <dd><p>Optional settings from <code><a href="dormancy_control.html">dormancy_control()</a></code> for a local bank of dormant
-individuals in each population (experimental). Not available with a lottery, by design
+individuals in each population. Not available with a lottery, by design
 (see <code><a href="dormancy_control.html">dormancy_control()</a></code>). With <code>evolution</code>, the bank keeps its own genetic state (the
 mean of the optimum and, with the options of <code><a href="evolution_control.html">evolution_control()</a></code> that have them, the
 genetic variance, the linkage disequilibrium, the allele frequencies or the means of

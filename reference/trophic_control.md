@@ -1,6 +1,6 @@
 # Settings for consumers in a metacommunity
 
-**Experimental.** Turns some species of
+Turns some species of
 [`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md)
 or
 [`mc_dynamics()`](https://provetelab.org/comdynamite/reference/mc_dynamics.md)
@@ -62,9 +62,7 @@ immigrants the expected flow, seeds their mean, and populations below
 differential equations, not for inference.
 
 Without `trophic`, or with an `attack` matrix of zeros, results are the
-same as before it existed, for the same seed. The interface will change
-when the engine gets a general description of food webs (block A of the
-roadmap).
+same as before it existed, for the same seed.
 
 ## Usage
 
@@ -97,12 +95,14 @@ trophic_control(
 
 - handling:
 
-  Handling times, 0 or more: one value or a matrix like `attack`.
+  Handling times, 0 or more: one value or a matrix like `attack`, with
+  the species on named rows and columns, in any order, or without names,
+  in the order of `attack`.
 
 - efficiency:
 
-  Conversion efficiencies, 0 or more: one value or a matrix like
-  `attack`.
+  Conversion efficiencies, 0 or more: one value or a matrix, as
+  `handling`.
 
 - mortality:
 
@@ -136,12 +136,12 @@ trophic_control(
 
 - trait_attack:
 
-  Optional (experimental): a list named by species, each element a list
-  with `consumption`, `vulnerability` or both, functions of the trait
-  that return multipliers, 0 or more, of the attack rates of the species
-  on its prey and of its consumers on it, and optionally `range`, the
-  two limits of the trait (0 and 1 by default). The functions take a
-  vector of traits and return one value for each. With several traits in
+  Optional: a list named by species, each element a list with
+  `consumption`, `vulnerability` or both, functions of the trait that
+  return multipliers, 0 or more, of the attack rates of the species on
+  its prey and of its consumers on it, and optionally `range`, the two
+  limits of the trait (0 and 1 by default). The functions take a vector
+  of traits and return one value for each. With several traits in
   `evolution`, an optional `trait` gives the trait that the functions
   read: the name or the number of one axis of the niche (the first by
   default), or one for each function, as in
@@ -172,9 +172,75 @@ trophic_control(
 
 A list of class `trophic_control` with the settings.
 
+## Assumptions and limits
+
+- Every population is well mixed within a site, and links, handling
+  times, efficiencies and interference are constant in time. Attack
+  rates can differ among sites and, through `trait_attack`, with an
+  evolving trait; mortality can differ among sites and steps; handling
+  times and efficiencies are the same in every site.
+
+- Consumers do not choose their prey: there is no switching, and nothing
+  but interference and the shortage of prey limits the density of a
+  consumer.
+
+- The environment does not act on the growth of consumers directly. They
+  respond to it through their prey, or through attack rates and
+  mortality given by site.
+
+- Consumers of different species compete for prey but do not interfere
+  with each other, and no species eats itself.
+
+- With long steps the intake is not limited by the prey available: a
+  consumer gains \\e f \Delta t\\, whereas its prey lose the fraction
+  \\1 - \exp(-p \Delta t)\\, which is smaller than \\p \Delta t\\. The
+  two agree when \\p \Delta t\\ is small, so with rates per unit of time
+  `step_length` should be short enough that halving it does not change
+  the results of interest.
+
+## Conventions
+
+- **Discrete steps.** Every rate is taken at the abundances of the start
+  of the step, for all species at once, and dispersal comes after
+  reproduction and consumption. The models of Haegeman & Loreau (2014)
+  and Guariento et al. (2026) are in continuous time, and the engine
+  approaches them with an error proportional to `step_length`. The
+  growth rate \\r = \exp(b B \Delta t)\\ with \\\alpha = (r - 1) / B\\
+  gives the exact step of the logistic, and is more accurate than the
+  short form \\r = 1 + b B \Delta t\\ of the description.
+
+- **Dispersal.** `dispersal` is the probability of leaving in a step,
+  not a rate. Between two sites, a rate \\d\\ towards the mean of the
+  sites, as in Haegeman & Loreau (2014), is the probability \\(1 -
+  \exp(-d \Delta t)) / 2\\.
+
+- **Order of events.** The code of McPeek et al. (2024) disperses and
+  then regulates; here reproduction comes first, so that only the point
+  of the census differs.
+
+- **Interference** counts all the consumers of the species in the site,
+  \\N_i\\, including the one that eats. To count only the others,
+  \\N_i - 1\\, with a coefficient \\c \< 1\\, give `interference` \\c /
+  (1 - c)\\ and divide the attack rates of that consumer by \\1 - c\\:
+  the response is the same.
+
+- **Efficiency** multiplies the intake, and not the attack rate, so that
+  prey are lost at the full rate. In a model with a single coefficient
+  for the gain of the consumer, `efficiency` is that coefficient divided
+  by the attack rate.
+
+The engine was checked against the equations of Haegeman & Loreau (2014)
+and Guariento et al. (2026) and the code of McPeek et al. (2024), all
+with linear responses, and against the equations with a type II response
+and interference, including the loss of stability by enrichment
+(Rosenzweig 1971); see `data-raw/trophic_validation.R`,
+`data-raw/validation_guariento2026.R`,
+`data-raw/replication_mcpeek2024.R` and
+`data-raw/validation_trophic_type2.R` in the source of the package.
+
 ## Recruitment by lottery
 
-**Experimental.** With `recruitment = "lottery"` of
+With `recruitment = "lottery"` of
 [`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md)
 or
 [`mc_dynamics()`](https://provetelab.org/comdynamite/reference/mc_dynamics.md),
@@ -221,7 +287,7 @@ basal species, and so is `dormancy` (see
 
 ## Habitat selection
 
-**Experimental.** `dispersal_rule = "habitat_selection"` of
+`dispersal_rule = "habitat_selection"` of
 [`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md)
 or
 [`mc_dynamics()`](https://provetelab.org/comdynamite/reference/mc_dynamics.md)
@@ -287,7 +353,7 @@ species once their traits differ; the engines stop when both are given.
 
 ## Rates that depend on an evolving trait
 
-**Experimental.** With `evolution` (from
+With `evolution` (from
 [`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md)),
 `trait_attack` makes the attack rates depend on the trait of each
 population, so that the trait evolves through consumption. For a species
@@ -444,6 +510,10 @@ evolution of passive dispersal versus habitat selection have differing
 emergent consequences in metacommunities. *Philosophical Transactions of
 the Royal Society B*, 379, 20230126.
 [doi:10.1098/rstb.2023.0126](https://doi.org/10.1098/rstb.2023.0126)
+
+Rosenzweig, M. L. (1971). Paradox of enrichment: destabilization of
+exploitation ecosystems in ecological time. *Science*, 171, 385–387.
+[doi:10.1126/science.171.3969.385](https://doi.org/10.1126/science.171.3969.385)
 
 Wright, S. (1937). The distribution of gene frequencies in populations.
 *Proceedings of the National Academy of Sciences*, 23, 307–320.

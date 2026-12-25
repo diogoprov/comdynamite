@@ -1,6 +1,6 @@
 # Settings for a dormant bank in a metacommunity
 
-**Experimental.** Gives each population of
+Gives each population of
 [`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md)
 or
 [`mc_dynamics()`](https://provetelab.org/comdynamite/reference/mc_dynamics.md)

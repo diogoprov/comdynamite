@@ -54,5 +54,5 @@ Tests of the engines against analytical results and published models.
   models](https://provetelab.org/comdynamite/articles/replication.md):
 - [Technical appendix: validation and
   replication](https://provetelab.org/comdynamite/articles/replication-appendix.md):
-- [Experimental functions and how they become
-  stable](https://provetelab.org/comdynamite/articles/experimental.md):
+- [Assessment of the functions that were
+  experimental](https://provetelab.org/comdynamite/articles/experimental.md):

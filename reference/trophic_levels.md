@@ -1,7 +1,7 @@
 # Trophic level of each species
 
-**Experimental.** Assigns each species of a food web to a trophic level
-from the links in `attack` of
+Assigns each species of a food web to a trophic level from the links in
+`attack` of
 [`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md):
 basal species, which eat no other species, are level 1, and a consumer
 is one level above the lowest of its prey, so that its level is the

@@ -1,24 +1,23 @@
 # Adaptive dynamics of a single trait
 
-**Experimental.** Analyses the evolution of a continuous trait by small
-mutations with the tools of adaptive dynamics (Geritz et al. 1998), from
-an invasion fitness given by the user: the per-capita growth rate of a
-rare mutant with trait \\y\\ in a population of residents with trait
-\\x\\ at their ecological equilibrium, \\W(y, x)\\, with \\W(x, x) =
-0\\. The function computes the pairwise invasibility plot (PIP), the
-selection gradient \\D(x) = \partial W(y, x) / \partial y\\ at \\y =
-x\\, and the singular strategies \\x^\*\\ where \\D(x^\*) = 0\\. Each
-singular strategy is classified by two conditions: evolutionary
-stability (ES, no nearby mutant can invade, so \\\partial^2 W / \partial
-y^2 \< 0\\) and convergence stability (CS, nearby residents evolve
-towards it, so \\dD / dx \< 0\\). A strategy that is both is a
-continuously stable strategy (CSS), the end point of evolution; CS
-without ES is a branching point, where the population splits into two;
-ES without CS is a "Garden of Eden" that cannot be reached; and neither
-is a repeller. When one of the two derivatives is zero the strategy is
-reported as degenerate (see Conventions). Without an interior singular
-strategy, selection is directional and the trait evolves to a limit of
-`range`.
+Analyses the evolution of a continuous trait by small mutations with the
+tools of adaptive dynamics (Geritz et al. 1998), from an invasion
+fitness given by the user: the per-capita growth rate of a rare mutant
+with trait \\y\\ in a population of residents with trait \\x\\ at their
+ecological equilibrium, \\W(y, x)\\, with \\W(x, x) = 0\\. The function
+computes the pairwise invasibility plot (PIP), the selection gradient
+\\D(x) = \partial W(y, x) / \partial y\\ at \\y = x\\, and the singular
+strategies \\x^\*\\ where \\D(x^\*) = 0\\. Each singular strategy is
+classified by two conditions: evolutionary stability (ES, no nearby
+mutant can invade, so \\\partial^2 W / \partial y^2 \< 0\\) and
+convergence stability (CS, nearby residents evolve towards it, so \\dD /
+dx \< 0\\). A strategy that is both is a continuously stable strategy
+(CSS), the end point of evolution; CS without ES is a branching point,
+where the population splits into two; ES without CS is a "Garden of
+Eden" that cannot be reached; and neither is a repeller. When one of the
+two derivatives is zero the strategy is reported as degenerate (see
+Conventions). Without an interior singular strategy, selection is
+directional and the trait evolves to a limit of `range`.
 
 ## Usage
 
@@ -234,7 +233,7 @@ ad <- adaptive_dynamics(fitness, range = c(0.05, 1))
 #> Please cite these papers together with comdynamite (citation("comdynamite")).
 #> This message is shown once per session; options(comdynamite.cite = FALSE) turns it off.
 ad
-#> Adaptive dynamics (experimental) on 0.05 to 1.00 
+#> Adaptive dynamics on 0.05 to 1.00 
 #> singular strategy x* = 0.37: CSS (ES TRUE, CS TRUE)
 if (requireNamespace("ggplot2", quietly = TRUE)) plot(ad)
 ```

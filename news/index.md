@@ -1,6 +1,32 @@
 # Changelog
 
-## comdynamite (development version)
+## comdynamite 1.0.0
+
+First version prepared for CRAN. The interface is stable from now on: a
+function or argument renamed later will keep working for some time with
+a deprecation warning.
+
+- [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md),
+  [`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md)
+  (with `trait_attack`),
+  [`trophic_levels()`](https://provetelab.org/comdynamite/reference/trophic_levels.md),
+  [`trophic_stats()`](https://provetelab.org/comdynamite/reference/trophic_stats.md),
+  [`adaptive_dynamics()`](https://provetelab.org/comdynamite/reference/adaptive_dynamics.md)
+  and
+  [`dispersal_lineages()`](https://provetelab.org/comdynamite/reference/dispersal_lineages.md)
+  are no longer marked as experimental. The article “Assessment of the
+  functions that were experimental” records how far each one was
+  checked: all of them meet five of the six criteria, and the sixth, a
+  minor version with an unchanged interface, was not completed.
+
+- [`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md)
+  stops when a species appears twice in `attack`, or when a matrix in
+  `handling` or `efficiency` is not named by the species of `attack`;
+  names on the columns only were ignored before. Its help page has new
+  sections on assumptions and limits and on conventions. The type II
+  response and interference were validated against differential
+  equations, including the loss of stability by enrichment (Rosenzweig
+  1971).
 
 - [`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md),
   [`mc_dynamics()`](https://provetelab.org/comdynamite/reference/mc_dynamics.md)

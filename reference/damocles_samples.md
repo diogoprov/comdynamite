@@ -200,7 +200,7 @@ diversification models. *Systematic Biology*, 66, 477–498.
 
 ``` r
 set.seed(7)
-tr <- treeshapesim::sim_tree_shape(20)
+tr <- treeshapesim::sim_tree_shape(15)
 crown <- ape::Ntip(tr) + 2
 comm <- simulate_damocles(tr, ifelse(clade_regimes(tr, list(A = crown)) == "A", 3, 0.5),
                           mu = 1, n = 2)
@@ -212,31 +212,31 @@ res <- damocles_samples(comm, tr, regimes = configurations, vary = "gamma",
                         integrate = TRUE)
 res
 #> DAMOCLES fits over 2 configurations, parameters shared by 2 communities
-#> Better than constant rates: p < 0.05 in 2 and AIC lower by more than 2 in 2 of 2 
-#> Integrated over configurations: likelihood-ratio statistic 11.7 on 1 df, p = 0.000639 
+#> Better than constant rates: p < 0.05 in 0 and AIC lower by more than 2 in 0 of 2 
+#> Integrated over configurations: likelihood-ratio statistic 2.48 on 1 df, p = 0.116 
 summary(res)
 #> DAMOCLES fits over 2 configurations
 #> 
 #> Proportion of configurations better than constant rates:
 #>         measure proportion
-#>  p_value < 0.05          1
-#>  delta_aic < -2          1
+#>  p_value < 0.05          0
+#>  delta_aic < -2          0
 #> 
 #> Likelihood-ratio statistic:
 #>   5%  50%  95% 
-#> 11.4 11.9 12.5 
+#> 1.91 2.63 3.35 
 #> Difference in AIC (varying - constant):
-#>     5%    50%    95% 
-#> -10.52  -9.94  -9.36 
+#>      5%     50%     95% 
+#> -1.3514 -0.6308  0.0898 
 #> 
 #> Parameters shared by every fit:
-#>        5%   50%  95%
-#> mu 0.0693 0.693 1.32
+#>        5%   50%   95%
+#> mu 0.0418 0.418 0.794
 #> 
-#> Integrated over configurations (log-likelihood -11.8004):
+#> Integrated over configurations (log-likelihood -12.9129):
 #> gamma_background          gamma_A               mu 
-#>         1.10e-10         1.61e+00         2.40e-01 
-#> Against constant rates: statistic 11.7 on 1 df, p = 0.000639 
+#>            0.315            1.743            0.263 
+#> Against constant rates: statistic 2.48 on 1 df, p = 0.116 
 #> 
 #> Rates of each edge: see `$edges`
 ```

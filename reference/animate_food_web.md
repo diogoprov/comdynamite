@@ -71,8 +71,8 @@ Other coevolution in food webs:
 ``` r
 # \donttest{
 if (requireNamespace("gifski", quietly = TRUE)) {
-  x <- food_web_dynamics(seq(0, 3000, by = 30), dt = 0.5)
-  gif <- animate_food_web(x, tempfile(fileext = ".gif"), frames = 30)
+  x <- food_web_dynamics(seq(0, 3000, by = 30), dt = 1)
+  gif <- animate_food_web(x, tempfile(fileext = ".gif"), frames = 10)
   file.exists(gif)
 }
 #> food_web_dynamics() implements the method of:

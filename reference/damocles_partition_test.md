@@ -189,29 +189,29 @@ test. Each simulation costs two fits, twice a random partition. Set
 
 ``` r
 set.seed(9)
-tr <- treeshapesim::sim_tree_shape(30)
+tr <- treeshapesim::sim_tree_shape(20)
 reg <- clade_regimes(tr, list(A = ape::Ntip(tr) + 2))
 comm <- simulate_damocles(tr, ifelse(reg == "A", 3, 0.5), mu = 1, n = 3)
-# few sites and random partitions, to keep the example quick
+# a small tree, few sites and random partitions, to keep the example quick
 damocles_partition_test(comm, tr, reg, n_rand = 2, vary = "gamma")
 #> Warning: only 2 distinct random partitions in 2 draws: the tree has few places for clades like those of `regimes`, and `p_random` cannot be below 0.33
 #> Partition of the tree against constant rates (DAMOCLES)
-#> Likelihood ratio against constant rates: 2.857 on 1 df
-#> p (chi-squared): 0.091 
+#> Likelihood ratio against constant rates: 3.314 on 1 df
+#> p (chi-squared): 0.0687 
 #> p (random partitions): 0.333 (2 distinct random partitions)
 # \donttest{
 # random partitions and the parametric bootstrap refit the model many times
 comm <- simulate_damocles(tr, ifelse(reg == "A", 3, 0.5), mu = 1, n = 5)
 damocles_partition_test(comm, tr, reg, n_rand = 19, vary = "gamma")
-#> Warning: only 18 distinct random partitions in 19 draws: the tree has few places for clades like those of `regimes`, and `p_random` cannot be below 0.053
+#> Warning: only 4 distinct random partitions in 19 draws: the tree has few places for clades like those of `regimes`, and `p_random` cannot be below 0.2
 #> Partition of the tree against constant rates (DAMOCLES)
-#> Likelihood ratio against constant rates: 24.81 on 1 df
-#> p (chi-squared): 6.33e-07 
-#> p (random partitions): 0.0526 (18 distinct random partitions)
-damocles_partition_test(comm, tr, reg, n_rand = 0, n_boot = 19, vary = "gamma")
+#> Likelihood ratio against constant rates: 3.891 on 1 df
+#> p (chi-squared): 0.0485 
+#> p (random partitions): 0.2 (4 distinct random partitions)
+damocles_partition_test(comm, tr, reg, n_rand = 0, n_boot = 9, vary = "gamma")
 #> Partition of the tree against constant rates (DAMOCLES)
-#> Likelihood ratio against constant rates: 24.81 on 1 df
-#> p (chi-squared): 6.33e-07 
-#> p (parametric bootstrap): 0.05 (19 simulations under constant rates)
+#> Likelihood ratio against constant rates: 3.891 on 1 df
+#> p (chi-squared): 0.0485 
+#> p (parametric bootstrap): 0.2 (9 simulations under constant rates)
 # }
 ```

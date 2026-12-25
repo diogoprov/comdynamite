@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">comdynamite</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.19.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -62,7 +62,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>Validation</h6></li>
     <li><a class="dropdown-item" href="../articles/replication.html">Validation and replication of published models</a></li>
     <li><a class="dropdown-item" href="../articles/replication-appendix.html">Technical appendix: validation and replication</a></li>
-    <li><a class="dropdown-item" href="../articles/experimental.html">Experimental functions and how they become stable</a></li>
+    <li><a class="dropdown-item" href="../articles/experimental.html">Assessment of the functions that were experimental</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -1359,6 +1359,87 @@ not test which.</p>
 argument <code>round2</code>, the second).</p>
 </div>
 <div class="section level2">
+<h2 id="consumers">Consumers: Haegeman &amp; Loreau (2014), Guariento et al. (2026) and
+the type II response<a class="anchor" aria-label="anchor" href="#consumers"></a>
+</h2>
+<p><code><a href="../reference/trophic_control.html">trophic_control()</a></code> turns species into consumers in an
+engine of discrete steps, whereas most models of food webs are
+differential equations. With short steps and
+<code>deterministic = TRUE</code> the engine should approach them. We
+tested this in three parts, each with criteria fixed before the run.</p>
+<p>The first is the consumer-resource metacommunity of Haegeman &amp;
+Loreau (2014), with two patches, two specialists and a generalist with
+linear responses, and dispersal of consumers and of the resource over
+several orders of magnitude. We first solved their equations with
+deSolve, and the ten criteria taken from the text and Fig. 2 of the
+article passed. We then ran the engine with steps of 0.05 on 806
+combinations of the two rates of dispersal in each of the four panels of
+their figure. The criterion was that the consumers that persist were the
+same as in the equations in at least 95% of the combinations of each
+panel; they were the same in 99.5%, 98.3%, 98.8% and 98.6%. The median
+relative difference in the biomass of the consumers that persist,
+reported without a criterion, was 2% to 4%.</p>
+<p>The second is the evolution of defence in the model of Guariento et
+al. (2026), with <code>trait_attack</code> and
+<code><a href="../reference/evolution_control.html">evolution_control()</a></code>. The trait of the prey had to end
+within 0.03 of the value of the article at four carrying capacities,
+from two starts, when the cost of defence is accelerating (<span class="math inline">\alpha = 2</span>), and above 0.97 when <span class="math inline">\alpha</span> is 0.5 or 1. All 24 runs passed, with
+a constant excess of 0.002 to 0.003 over the values of the article whose
+cause we did not investigate.</p>
+<p>These two, and the model of McPeek et al. (2024) above, have linear
+responses. The third part tested the type II response and interference
+against the same equations solved with <code>deSolve::lsoda()</code>, in
+one site. The equilibrium of one consumer with handling time <span class="math inline">h</span> on a logistic resource loses stability when
+the carrying capacity exceeds <span class="math inline">(e + m h) / (a h
+(e - m h))</span>, the paradox of enrichment (Rosenzweig 1971). We
+derived this threshold from the equations and did not compare our
+results with figures of that article.</p>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th>Criterion</th>
+<th>Result</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>F1, trajectories of three food webs within 2% of the equations with
+steps of 0.005, and an error that halves with the step (factor 1.7 to
+2.3)</td>
+<td>0.3%, 0.3% and 0.7%; factors of 2.0</td>
+</tr>
+<tr class="even">
+<td>F2, loss of stability within 2% of the threshold with steps of 0.01,
+and a distance that halves with the step, in three sets of
+parameters</td>
+<td>0.05%, 0.4% and 0.02%; factors of 2.0</td>
+</tr>
+<tr class="odd">
+<td>F3, equilibrium at 0.8 times the threshold, and cycles at 1.3 times
+it with extremes within 5% of those of the equations</td>
+<td>equilibrium reached; extremes within 0.7%</td>
+</tr>
+<tr class="even">
+<td>F4, interference that removes the cycles within 5% of that of the
+equations</td>
+<td>0.105 against 0.106 (0.9%)</td>
+</tr>
+</tbody>
+</table>
+<p>All four passed. In the first run F1 and F3 failed because the script
+read the output of the engine with species and steps exchanged; only
+that reading was corrected, as the script records. One replication with
+consumers did not reach its criteria: that of <a href="#livingston2017">Livingston et al. (2017)</a>, an experiment
+rather than a model, whose partition of variation was reproduced only in
+part.</p>
+<p>Scripts: <code>replication_haegeman2014.R</code>,
+<code>trophic_validation.R</code>,
+<code>validation_guariento2026.R</code> and
+<code>validation_trophic_type2.R</code>.</p>
+</div>
+<div class="section level2">
 <h2 id="clade-methods">Methods of Leibold et al. (2010) and Peres-Neto et al. (2012)<a class="anchor" aria-label="anchor" href="#clade-methods"></a>
 </h2>
 <p>The functions <code><a href="../reference/phylo_vector.html">phylo_vector()</a></code>,
@@ -1546,6 +1627,9 @@ branching of the evolutionary tree. <em>Evolutionary Ecology</em>, 12,
 Santangelo, J. M., Carneiro, L. S., &amp; Caliman, A. (2026).
 Defense-competition trade-offs shape prey eco-evolutionary dynamics
 across environmental gradients. <em>Ecology</em>, 107, e70518. <a href="https://doi.org/10.1002/ecy.70518" class="external-link uri">https://doi.org/10.1002/ecy.70518</a></p>
+<p>Haegeman, B., &amp; Loreau, M. (2014). General relationships between
+consumer dispersal, resource dispersal and metacommunity diversity.
+<em>Ecology Letters</em>, 17, 175–184. <a href="https://doi.org/10.1111/ele.12214" class="external-link uri">https://doi.org/10.1111/ele.12214</a></p>
 <p>Hajian-Forooshani, Z., &amp; Chase, J. M. (2026). Disturbance
 interacts with dispersal and niche breadth to shape scale-dependent
 diversity change in metacommunities. <em>The American Naturalist</em>,
@@ -1577,6 +1661,9 @@ comparison of fractions. <em>Ecology</em>, 87, 2614–2625. <a href="https://doi
 <p>Peres-Neto, P. R., Leibold, M. A., &amp; Dray, S. (2012). Assessing
 the effects of spatial contingency and environmental filtering on
 metacommunity phylogenetics. <em>Ecology</em>, 93, S14–S30. <a href="https://doi.org/10.1890/11-0494.1" class="external-link uri">https://doi.org/10.1890/11-0494.1</a></p>
+<p>Rosenzweig, M. L. (1971). Paradox of enrichment: destabilization of
+exploitation ecosystems in ecological time. <em>Science</em>, 171,
+385–387. <a href="https://doi.org/10.1126/science.171.3969.385" class="external-link uri">https://doi.org/10.1126/science.171.3969.385</a></p>
 <p>Thompson, P. L., Guzman, L. M., De Meester, L., Horváth, Z., Ptacnik,
 R., Vanschoenwinkel, B., Viana, D. S., &amp; Chase, J. M. (2020). A
 process-based metacommunity framework linking local and regional scale

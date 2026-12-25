@@ -330,7 +330,7 @@ and no drift, reach the divergence \\d^\* = (1 - 2m) a (E_1 - E_2) /
 (1 - (1 - 2m)(1 - a))\\, which follows from the recursion of the steps
 above.
 
-With a bank of dormant individuals (`dormancy`, experimental; see
+With a bank of dormant individuals (`dormancy`; see
 [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md)),
 the bank of each population carries its own genetic state, which pools
 with that of the active individuals at the start of each step, weighted
@@ -341,7 +341,7 @@ and, with the options below that have them, the genetic variance
 the vector of means (several traits). With
 `immigrant_selection = "two_class"` the bank counts as residents.
 
-With consumers (`trophic`, experimental; see
+With consumers (`trophic`; see
 [`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md)),
 the environment does not select the consumers, whatever the option
 below, and the attack rates can depend on the evolving traits

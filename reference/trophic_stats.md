@@ -1,6 +1,6 @@
 # Statistics of a metacommunity by trophic level
 
-**Experimental.** The community and temporal statistics of
+The community and temporal statistics of
 [`summary_stats()`](https://provetelab.org/comdynamite/reference/summary_stats.md),
 computed separately for the species of each trophic level, so that
 diversity and its variation in space and time can be compared among

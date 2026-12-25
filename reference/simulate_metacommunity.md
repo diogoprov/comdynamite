@@ -289,11 +289,10 @@ simulate_metacommunity(
 
   Optional settings from
   [`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md)
-  that make some species consumers of others (experimental). With
-  `evolution`, the attack rates can depend on the evolving trait
-  (`trait_attack`). With `recruitment = "lottery"`, consumers stay
-  outside the microsites, which limit basal species only;
-  `basal = "ricker"` is then an error.
+  that make some species consumers of others. With `evolution`, the
+  attack rates can depend on the evolving trait (`trait_attack`). With
+  `recruitment = "lottery"`, consumers stay outside the microsites,
+  which limit basal species only; `basal = "ricker"` is then an error.
   `dispersal_rule = "habitat_selection"` needs `trophic` with
   `deterministic = TRUE`.
 
@@ -301,8 +300,8 @@ simulate_metacommunity(
 
   Optional settings from
   [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md)
-  for a local bank of dormant individuals in each population
-  (experimental). Not available with a lottery, by design (see
+  for a local bank of dormant individuals in each population. Not
+  available with a lottery, by design (see
   [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md)).
   With `evolution`, the bank keeps its own genetic state (the mean of
   the optimum and, with the options of

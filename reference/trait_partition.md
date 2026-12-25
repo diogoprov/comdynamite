@@ -357,17 +357,17 @@ space <- as.matrix(adespatial::dbmem(coords, silent = TRUE))[, 1:3]
 trait <- setNames(runif(15, 0, 100), paste0("sp", 1:15))
 comm <- outer(env, trait, function(e, t) exp(-(e - t)^2 / 800))
 colnames(comm) <- names(trait)
-out <- trait_partition(comm, trait, env, space, n_perm = 49)
+out <- trait_partition(comm, trait, env, space, n_perm = 19)
 out
 #> <mc_trait_partition> mean component, 0.511 of the total variation
-#> permutations: 49 free of sites, 49 of species; smallest possible p: 0.02
+#> permutations: 19 free of sites, 19 of species; smallest possible p: 0.05
 #>   fraction       r2 r2_adjusted r2_component statistic p_site p_species p_max
-#> 1      abc 0.490557      0.4323      0.96059    0.4906   0.02      0.02  0.02
-#> 2       ab 0.489712      0.4763      0.95894    0.4897   0.02      0.02  0.02
-#> 3       bc 0.020911     -0.0607      0.04095    0.0209   0.58      0.02  0.58
-#> 4        a 0.469647      0.4930      0.91965    0.9589   0.02      0.14  0.14
+#> 1      abc 0.490557      0.4323      0.96059    0.4906   0.05      0.05  0.05
+#> 2       ab 0.489712      0.4763      0.95894    0.4897   0.05      0.05  0.05
+#> 3       bc 0.020911     -0.0607      0.04095    0.0209   0.50      0.05  0.50
+#> 4        a 0.469647      0.4930      0.91965    0.9589   0.05      0.45  0.45
 #> 5        b 0.020065     -0.0167      0.03929    0.0201     NA        NA    NA
-#> 6        c 0.000846     -0.0439      0.00166    0.0403   0.62      0.28  0.62
+#> 6        c 0.000846     -0.0439      0.00166    0.0403   0.55      0.30  0.55
 #> 7        d 0.509443      0.5677      0.03941        NA     NA        NA    NA
 plot_trait_partition(out)
 
@@ -375,16 +375,16 @@ plot_trait_partition(out)
 env <- 50 + 30 * sin(1:40 / 6) + rnorm(40, 0, 5)
 comm <- outer(env, trait, function(e, t) exp(-(e - t)^2 / 800))
 colnames(comm) <- names(trait)
-trait_partition(comm, trait, env, space, n_perm = 49, shared_null = "msr", coords = coords)
-#> <mc_trait_partition> mean component, 0.404 of the total variation
-#> permutations: 49 free of sites, 49 of species; smallest possible p: 0.02
-#> shared fraction b: 49 Moran spectral randomisations of env (env against space: p = 0.02)
+trait_partition(comm, trait, env, space, n_perm = 19, shared_null = "msr", coords = coords)
+#> <mc_trait_partition> mean component, 0.408 of the total variation
+#> permutations: 19 free of sites, 19 of species; smallest possible p: 0.05
+#> shared fraction b: 19 Moran spectral randomisations of env (env against space: p = 0.05)
 #>   fraction      r2 r2_adjusted r2_component statistic p_site p_species p_max
-#> 1      abc 0.39600      0.3270      0.97986     0.396   0.02      0.02  0.02
-#> 2       ab 0.39484      0.3789      0.97697     0.395   0.02      0.02  0.02
-#> 3       bc 0.35841      0.3049      0.88684     0.358   0.02      0.02  0.02
-#> 4        a 0.03759      0.0220      0.09302     0.822   0.02      0.14  0.14
-#> 5        b 0.35724      0.3569      0.88395     0.357   0.02      0.02  0.02
-#> 6        c 0.00117     -0.0519      0.00289     0.125   0.12      0.70  0.70
-#> 7        d 0.60400      0.6730      0.02014        NA     NA        NA    NA
+#> 1      abc 0.39963      0.3310      0.97890     0.400   0.05      0.05  0.05
+#> 2       ab 0.39778      0.3819      0.97439     0.398   0.05      0.05  0.05
+#> 3       bc 0.35824      0.3048      0.87751     0.358   0.05      0.05  0.05
+#> 4        a 0.04139      0.0263      0.10139     0.828   0.05      0.25  0.25
+#> 5        b 0.35639      0.3557      0.87300     0.356   0.05      0.05  0.05
+#> 6        c 0.00184     -0.0509      0.00451     0.176   0.05      0.15  0.15
+#> 7        d 0.60037      0.6690      0.02110        NA     NA        NA    NA
 ```
