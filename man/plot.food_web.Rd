@@ -52,7 +52,7 @@ axes keep the limits of the whole run, so that successive plots are frames of an
 \dontshow{if (requireNamespace("ggplot2", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 x <- food_web_dynamics(seq(0, 4000, by = 20), init = c(R = 50, N = 0.1, P = 0.1),
                        traits = c(R = 10, N = 4, P = 6), introductions = c(P = 2000),
-                       dt = 0.5)
+                       dt = 1)
 plot(x)
 # one frame: the state at time 1000, on the axes of the whole run
 plot(x, panels = c("abundance", "trait"), time = 1000)

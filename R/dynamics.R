@@ -200,12 +200,12 @@
 #'   (for instance drought-tolerant or air-breathing fish when a lake dries out) keep their
 #'   populations.
 #' @param trophic Optional settings from [trophic_control()] that make some species consumers of
-#'   others (experimental). With `evolution`, the attack rates can depend on the evolving
+#'   others. With `evolution`, the attack rates can depend on the evolving
 #'   trait (`trait_attack`). With `recruitment = "lottery"`, consumers stay outside the
 #'   microsites, which limit basal species only; `basal = "ricker"` is then an error.
 #'   `dispersal_rule = "habitat_selection"` needs `trophic` with `deterministic = TRUE`.
 #' @param dormancy Optional settings from [dormancy_control()] for a local bank of dormant
-#'   individuals in each population (experimental). Not available with a lottery, by design
+#'   individuals in each population. Not available with a lottery, by design
 #'   (see [dormancy_control()]). With `evolution`, the bank keeps its own genetic state (the
 #'   mean of the optimum and, with the options of [evolution_control()] that have them, the
 #'   genetic variance, the linkage disequilibrium, the allele frequencies or the means of

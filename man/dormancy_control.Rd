@@ -41,7 +41,7 @@ default) lets the bank close completely in poor steps.}
 A list of class \code{dormancy_control} with the settings.
 }
 \description{
-\strong{Experimental.} Gives each population of \code{\link[=simulate_metacommunity]{simulate_metacommunity()}} or \code{\link[=mc_dynamics]{mc_dynamics()}} a
+Gives each population of \code{\link[=simulate_metacommunity]{simulate_metacommunity()}} or \code{\link[=mc_dynamics]{mc_dynamics()}} a
 local bank of dormant individuals (seeds, eggs, cysts), as in the metacommunity model with
 seed banks of Wisnoski & Shoemaker (2022), which extends that of Thompson et al. (2020). At
 the start of each step, the individuals of a population, active and dormant, become active

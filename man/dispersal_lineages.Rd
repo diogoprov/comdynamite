@@ -60,7 +60,7 @@ the species of the engine), \code{dispersal} (their propensities) and each of th
 arguments given, expanded to the lineages.
 }
 \description{
-\strong{Experimental.} Splits each species into clonal lineages that differ only in the
+Splits each species into clonal lineages that differ only in the
 fraction of individuals that emigrate at each step, as in the model of the evolution of
 dispersal of McPeek et al. (2024). There is no mutation: the propensity of a species
 evolves by the change in the frequencies of its lineages. The inputs of the engine are

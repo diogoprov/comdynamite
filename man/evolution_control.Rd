@@ -243,7 +243,7 @@ P)}{a = G / (sigma^2 + P)} and no drift, reach the divergence \eqn{d^* = (1 - 2m
 E_2) / (1 - (1 - 2m)(1 - a))}{d* = (1 - 2m) a (E1 - E2) / (1 - (1 - 2m)(1 - a))}, which
 follows from the recursion of the steps above.
 
-With a bank of dormant individuals (\code{dormancy}, experimental; see \code{\link[=dormancy_control]{dormancy_control()}}),
+With a bank of dormant individuals (\code{dormancy}; see \code{\link[=dormancy_control]{dormancy_control()}}),
 the bank of each population carries its own genetic state, which pools with that of the
 active individuals at the start of each step, weighted by their numbers, and slows the
 response to selection: the genetic mean and, with the options below that have them, the
@@ -251,7 +251,7 @@ genetic variance (\code{mutation_var}), the linkage disequilibrium
 (\code{variance_selection = "sexual"}), the allele frequencies (\code{loci}) or the vector of means
 (several traits). With \code{immigrant_selection = "two_class"} the bank counts as residents.
 
-With consumers (\code{trophic}, experimental; see \code{\link[=trophic_control]{trophic_control()}}), the environment does
+With consumers (\code{trophic}; see \code{\link[=trophic_control]{trophic_control()}}), the environment does
 not select the consumers, whatever the option below, and the attack rates can depend on
 the evolving traits (\code{trait_attack}): trophic selection then changes the means, of one
 trait or several, and the allele frequencies of \code{loci}, but not the genetic variance of

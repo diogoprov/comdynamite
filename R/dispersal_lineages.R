@@ -1,7 +1,7 @@
 #' Clonal lineages that differ in dispersal propensity
 #'
 #' @description
-#' **Experimental.** Splits each species into clonal lineages that differ only in the
+#' Splits each species into clonal lineages that differ only in the
 #' fraction of individuals that emigrate at each step, as in the model of the evolution of
 #' dispersal of McPeek et al. (2024). There is no mutation: the propensity of a species
 #' evolves by the change in the frequencies of its lineages. The inputs of the engine are
@@ -466,7 +466,7 @@ lineage_order <- function(nm, name, species) {
 #' @export
 print.dispersal_lineages <- function(x, ...) {
   count <- table(factor(x$lineages$species, unique(x$lineages$species)))
-  cat("Dispersal lineages (experimental):", nrow(x$lineages), "lineages of", length(count),
+  cat("Dispersal lineages:", nrow(x$lineages), "lineages of", length(count),
       "species\n")
   for (sp in names(count)) {
     p <- x$lineages$propensity[x$lineages$species == sp]
