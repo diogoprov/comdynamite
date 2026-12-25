@@ -314,6 +314,34 @@ Escrever a definição formal (seção 2) como vinheta curta e verificar à mão
 - Um piloto para medir o tempo de uma corrida e dimensionar a fase 2. Não ponho números de
   custo antes do piloto.
 
+*Piloto feito em 2026-12-25:* `data-raw/rescue_pilot.R`, resultados em
+`data-raw/rescue_pilot.rds`, rodado neste contêiner com 4 núcleos e 20 réplicas.
+
+Cenário: 25 sítios; o núcleo de dispersão é ajustado em cada topologia para que o número
+efetivo de destinos de um emigrante, exp(entropia) da linha da matriz de dispersão, seja 4 em
+média; gradiente de 0 a 100; ótimos espaçados; competição pela sobreposição de nichos;
+sementes nos passos 1 a 10; mudança a partir do passo 101, medida 50 passos depois.
+
+| Parte | Resultado |
+|---|---|
+| Tempo | 0,22 a 0,38 s por corrida, com pouca diferença entre 5, 15 e 30 espécies e entre as três topologias. Uma partição com 20 réplicas (240 corridas) levou cerca de 14 s com 4 núcleos. |
+| Taxa como múltiplo k da taxa crítica | Não serve para o fatorial. A taxa crítica cresce com G, e k mexe na velocidade junto com a variância. Com G = 10, k = 2 e k = 4 não deixam o que particionar: v(ADFT) é 0,06 e 0. |
+| Taxa fixa | Com 0,45 unidade por passo, os dois níveis de G dão resgate a particionar no nível da população: com G = 2, v(∅) = 0,40 e v(ADFT) = 0,64; com G = 10, 0,60 e 0,89. 0,3 e 0,6 também servem. |
+| Réplicas | Para meia largura de 0,05 no intervalo de 95%: 16 réplicas para φ_A no nível da população, 15 no da comunidade e 37 no da espécie; os outros φ pedem 12 ou menos. Medido só no meio do desenho. |
+| Riqueza realizada | Pools de 5, 15 e 30 espécies dão em t₀ cerca de 4, 8 e 13 espécies na metacomunidade, e 2,5, 4,6 e 6,0 por sítio. |
+| Custo projetado | 360 células × 12 combinações × 37 réplicas ≈ 14 horas de CPU. São cerca de 3,5 horas em 4 núcleos; em 18 núcleos, perto de 1 hora, se escalar bem (não medido). |
+
+Decisões para a fase 2:
+
+- **Ritmo:** taxa absoluta fixa de 0,45 por passo para os dois níveis de G, e não um
+  múltiplo da taxa crítica. A mudança abrupta é o mesmo deslocamento total aplicado em t₀.
+- **Réplicas:** 40 por célula, acima das 37 do pior caso medido, porque os extremos do desenho
+  (dispersão 0,001 ou 0,3) podem variar mais que o meio. Ainda dá cerca de 15 horas de CPU.
+- **Riqueza:** o pool é o fator do desenho, e a riqueza realizada em t₀ entra na análise como
+  covariável.
+- O custo deixa de ser o risco que limita o desenho. Se preciso, dá para aumentar o número
+  de sítios ou o horizonte.
+
 ### Fase 2: o experimento da pergunta 27
 
 O fatorial, a ser ajustado pelo piloto:
@@ -391,7 +419,8 @@ São expectativas tiradas da literatura citada, a serem testadas, não resultado
   de números aleatórios separados por processo, se o piloto mostrar que é preciso.
 - **Concorrência.** Christie et al. (2026) podem ter uma proposta quantitativa que eu não vi,
   porque li só o resumo. O passo 1 da fase 4 é ler o texto completo.
-- **Custo.** 12 conjuntos × réplicas × células do fatorial. O piloto da fase 1 decide o tamanho.
+- **Custo.** 12 conjuntos × réplicas × células do fatorial. *Medido no piloto:* cerca de 15 horas
+  de CPU para 360 células com 40 réplicas.
 
 ---
 
