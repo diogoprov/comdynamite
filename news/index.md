@@ -2,6 +2,16 @@
 
 ## comdynamite (development version)
 
+- [`trait_change()`](https://provetelab.org/comdynamite/reference/trait_change.md)
+  adds `prn`, the Price-Reaction-Norm partition of Govaert et al. (2016,
+  eqns 6, A.17 and E.6), for data frames with the new argument `lineage`
+  (clones or genotypes within species) and `genetic` or `cross`. It
+  separates species sorting, lineage sorting, genetic change within
+  lineages, evolution of plasticity and plasticity, and the interactions
+  of species sorting with each. Lineages gained or lost within a species
+  are kept apart (`lineage_turnover`, `sorting_lineage_turnover`), and
+  the terms add up to the change exactly.
+
 - New
   [`function_change()`](https://provetelab.org/comdynamite/reference/function_change.md):
   the extended Price equation partition of Fox & Kerr (2012) for the

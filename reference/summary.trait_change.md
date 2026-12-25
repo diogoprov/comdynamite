@@ -29,9 +29,9 @@ A list with `community`, a data frame with one row per pair of steps,
 the number of sites with both steps occupied (`sites`) and the mean of
 each component over those sites, and `growth`, the same over populations
 (with `populations` and the mean absolute value of each component,
-`abs_genetic`, `abs_plastic` and `abs_environment`) or `NULL`, and
-`reaction_norm`, the mean over sites of the reaction-norm partition, or
-`NULL`.
+`abs_genetic`, `abs_plastic` and `abs_environment`) or `NULL`,
+`reaction_norm` and `prn`, the means over sites of the reaction-norm and
+Price-Reaction-Norm partitions, or `NULL`.
 
 ## Examples
 
@@ -49,6 +49,9 @@ summary(trait_change(d))
 #> NULL
 #> 
 #> $reaction_norm
+#> NULL
+#> 
+#> $prn
 #> NULL
 #> 
 ```

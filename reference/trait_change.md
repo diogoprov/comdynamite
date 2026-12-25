@@ -23,7 +23,8 @@ trait_change(
   species = "species",
   step = "step",
   abundance = "abundance",
-  cross = NULL
+  cross = NULL,
+  lineage = NULL
 )
 ```
 
@@ -77,6 +78,13 @@ trait_change(
   `genetic` without evolution of plasticity. One character string or
   `NULL`.
 
+- lineage:
+
+  For a data frame, the name of a column with the genetic lineage
+  (clone, genotype) of each row within its species, for the
+  Price-Reaction-Norm partition; it needs `genetic` or `cross`. `NULL`
+  (the default) for none. One character string or `NULL`.
+
 ## Value
 
 A list of class `trait_change` with `community`, a data frame with one
@@ -89,7 +97,11 @@ pair (`site`, `species`, `from`, `to`, `total`, `genetic`, `plastic`,
 per site and pair of steps (`site`, `from`, `to`, `total`, `gain`,
 `loss`, `plasticity`, `constitutive`, `plasticity_evolution`, `sorting`,
 `sorting_constitutive`, `sorting_plasticity`), or `NULL` without genetic
-means or `cross`.
+means or `cross`, and `prn`, the same for the Price-Reaction-Norm
+partition (`total`, `gain`, `loss`, `sorting`, `sorting_lineage`,
+`sorting_genetic`, `sorting_plasticity`, `sorting_lineage_turnover`,
+`lineage_sorting`, `within_genetic`, `plasticity_evolution`,
+`plasticity`, `lineage_turnover`), or `NULL` without `lineage`.
 [summary()](https://provetelab.org/comdynamite/reference/summary.trait_change.md)
 averages them over sites and populations, and
 [plot()](https://provetelab.org/comdynamite/reference/plot.trait_change.md)
@@ -174,6 +186,61 @@ g_2 + (z_1 - g_1)\\: plasticity does not evolve, and
 `community`, `constitutive` is `genetic`, `sorting_constitutive` is
 `cov_genetic`, and `sorting` is `sorting` plus `cov_plastic`: Govaert et
 al. evaluate sorting at the phenotypes of the environment of step 2.
+
+**Lineages: the Price-Reaction-Norm equation (Govaert et al. 2016).**
+With `lineage`, the column of the genetic lineage (clone, genotype)
+within each species, and `genetic` or `cross`, `prn` gives their eqn 6
+over the species present at both steps, with the gain and loss of
+species (their eqn E.6). With \\q^i_k\\ and \\q^{ij}\_k\\ the relative
+abundances of species \\i\\ and of its lineage \\j\\ in the whole
+community, \\p^{ij}\_k = q^{ij}\_k / q^i_k\\ the frequency of the
+lineage within its species, \\z^{ij}\_{kl}\\ the phenotype of the
+lineage with the genetic state of step \\k\\ in the environment of step
+\\l\\, and \\z^i\_{kl} = \sum_j p^{ij}\_k z^{ij}\_{kl}\\:
+
+- `sorting`: \\\sum_i z^i\_{12} (q^i_2 - q^i_1)\\, species sorting;
+
+- `lineage_sorting`: \\\sum_i q^i_1 \sum_j z^{ij}\_{22} (p^{ij}\_2 -
+  p^{ij}\_1)\\;
+
+- `within_genetic`: \\\sum_i q^i_1 \sum_j p^{ij}\_1 (z^{ij}\_{21} -
+  z^{ij}\_{11})\\, genetic change within lineages;
+
+- `plasticity_evolution`: the same with \\\[z^{ij}\_{22} -
+  z^{ij}\_{21}\] - \[z^{ij}\_{12} - z^{ij}\_{11}\]\\;
+
+- `plasticity`: the same with \\z^{ij}\_{12} - z^{ij}\_{11}\\;
+
+- `sorting_lineage`, `sorting_genetic`, `sorting_plasticity`: the
+  interactions of species sorting with lineage sorting, genetic change
+  and the evolution of plasticity, the three terms above with \\q^i_2 -
+  q^i_1\\ in place of \\q^i_1\\;
+
+- `gain`, `loss`: as in `reaction_norm`.
+
+Their equations assume the same lineages at both steps. Lineages gained
+or lost within a species present at both steps are kept apart, as in
+their eqn E.3 for the Price-in-Price equation: the sums over lineages
+above run over the lineages present at both steps, and
+`lineage_turnover` is \\\sum_i q^i_1 (\sum\_{gained} p^{ij}\_2
+z^{ij}\_{22} - \sum\_{lost} p^{ij}\_1 z^{ij}\_{11})\\, and
+`sorting_lineage_turnover` the same with \\q^i_2 - q^i_1\\ in place of
+\\q^i_1\\ and \\z^{ij}\_{12}\\ in place of \\z^{ij}\_{11}\\. These two
+terms are derived here, not taken from their paper; with them the
+thirteen terms add up to `total` exactly. The species means
+\\z^i\_{kl}\\ are those of their Supplementary Information A (eqn A.15).
+In their eqns A.17 and E.6, the genetic change within lineages is
+printed with \\z^i\_{21} - z^i\_{11}\\ of the species; the derivation
+that leads to it (their eqns A.8 and A.16) and eqn 6 of their main text
+have those of the lineages, which are used here, and only with them do
+the terms add up to the change. With one lineage per species,
+`lineage_sorting`, `sorting_lineage` and the turnover of lineages are 0,
+and the rest is `reaction_norm`. Without `cross`, the phenotype of a
+lineage in the environment of the other step is its genetic mean plus
+its own plastic part at that step, or, for a lineage absent at that
+step, the mean plastic part of its species there. In `community` and
+`reaction_norm`, the lineages of a species are pooled: their abundances
+summed and their phenotypes averaged, weighted by abundance.
 
 **Individuals.** A data frame with several rows per population, such as
 the output of
@@ -323,6 +390,9 @@ summary(res)
 #> 1          -2.6504e-17 0.3071717          -0.01718681       2.632268e-17
 #> 2           0.0000e+00 0.6820053          -0.08032792       0.000000e+00
 #> 
+#> $prn
+#> NULL
+#> 
 if (requireNamespace("ggplot2", quietly = TRUE)) plot(res)
 
 
@@ -342,6 +412,20 @@ trait_change(d, cross = "cross")$reaction_norm
 #> 1    a    1  2 0.625    0    0        0.3         0.05                 -0.1
 #>   sorting sorting_constitutive sorting_plasticity
 #> 1    0.45               -0.075      -5.551115e-17
+
+# two clones of each species, in a common garden
+clones <- data.frame(site = "a", species = rep(c("x", "y"), each = 2, times = 2),
+                     clone = rep(c("x1", "x2", "y1", "y2"), 2), step = rep(1:2, each = 4),
+                     abundance = c(6, 4, 5, 5, 2, 6, 3, 9),
+                     trait = c(1, 1.4, 3, 3.6, 1.6, 2, 3.1, 4),
+                     cross = c(1.3, 1.7, 3.2, 3.8, 1.2, 1.7, 2.9, 3.7))
+trait_change(clones, cross = "cross", lineage = "clone")$prn
+#>   site from to total gain loss sorting sorting_lineage sorting_genetic
+#> 1    a    1  2 0.795    0    0   0.204          0.0085          -0.024
+#>   sorting_plasticity sorting_lineage_turnover lineage_sorting within_genetic
+#> 1             -0.001                        0          0.1825           0.12
+#>   plasticity_evolution plasticity lineage_turnover
+#> 1                0.055       0.25                0
 
 # individuals sampled at two dates, reduced to the means of their populations
 ind <- sample_individuals(sim, n = 10, step = c(40, 60))
