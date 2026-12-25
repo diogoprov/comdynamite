@@ -133,6 +133,7 @@ test_that("community adds competitors that were not measured", {
 })
 
 test_that("the bootstrap tests and corrects displacement", {
+  skip_on_cran() # slow
   strong <- make_shifts(c = 3, w = 0.5, n_ind = 4, seed = 5)
   set.seed(2)
   fit <- population_shifts(strong, width = 0.5, nboot = 39)

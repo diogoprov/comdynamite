@@ -103,6 +103,7 @@ test_that("tstats() gives NA where a ratio is undefined and handles several trai
 })
 
 test_that("tstats() matches cati::Tstats(), also with site names that are prefixes", {
+  skip_on_cran() # slow
   skip_if_not_installed("cati")
   sim <- small_sim()
   set.seed(2)

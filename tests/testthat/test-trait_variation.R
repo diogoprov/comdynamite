@@ -181,6 +181,7 @@ test_that("nested_variance() falls back to lme4 when nlme::lme() errors", {
 })
 
 test_that("nested_variance() agrees with cati::partvar()", {
+  skip_on_cran() # slow
   skip_if_not_installed("nlme")
   skip_if_not_installed("cati")
   d <- toy_individuals(n_sites = 8, n = 240)

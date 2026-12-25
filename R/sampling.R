@@ -261,7 +261,6 @@ rarefaction_table <- function(values, effort, level) {
 #'   the lines. `NULL` (the default) marks the 80% rule for `cover` and nothing for `n`;
 #'   `FALSE` draws no line.
 #' @param colours Colour of the line and band; the default is the blue of the Okabe-Ito palette.
-#' @param colour Deprecated; use `colours`, as in the other plots.
 #' @param alpha Transparency of the band. One number between 0 and 1.
 #' @param scales Passed to [ggplot2::facet_wrap()]. One character string.
 #' @param ... Not used.
@@ -282,12 +281,11 @@ rarefaction_table <- function(values, effort, level) {
 #' plot(trait_rarefaction(ind, n = 2:10, reps = 10), reference = c("protocol" = 5))
 #' @export
 plot.trait_rarefaction <- function(x, reference = NULL, colours = "#0072B2", alpha = 0.25,
-                                   scales = "free_y", ..., colour = NULL) {
-  colour <- renamed_arg(colours, colour, "colours", "colour")
+                                   scales = "free_y", ...) {
   if (!requireNamespace("ggplot2", quietly = TRUE)) {
     stop("plot() of trait_rarefaction() needs the package ggplot2", call. = FALSE) # nocov
   }
-  check_colours(colour, 1)
+  check_colours(colours, 1)
   by <- attr(x, "by")
   if (is.null(by)) by <- "n"
   if (is.null(reference)) {
@@ -316,10 +314,10 @@ plot.trait_rarefaction <- function(x, reference = NULL, colours = "#0072B2", alp
                          size = 3, colour = "grey35")
   }
   p +
-    ggplot2::geom_ribbon(ggplot2::aes(ymin = .data$low, ymax = .data$high), fill = colour,
+    ggplot2::geom_ribbon(ggplot2::aes(ymin = .data$low, ymax = .data$high), fill = colours,
                          alpha = alpha, na.rm = TRUE) +
-    ggplot2::geom_line(colour = colour, na.rm = TRUE) +
-    ggplot2::geom_point(colour = colour, size = 1.5, na.rm = TRUE) +
+    ggplot2::geom_line(colour = colours, na.rm = TRUE) +
+    ggplot2::geom_point(colour = colours, size = 1.5, na.rm = TRUE) +
     ggplot2::facet_wrap(ggplot2::vars(.data$statistic), scales = scales) +
     ggplot2::scale_x_continuous(labels = if (by == "cover") function(v) paste0(100 * v, "%")
                                 else ggplot2::waiver()) +

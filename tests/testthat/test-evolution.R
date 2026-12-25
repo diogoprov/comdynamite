@@ -282,6 +282,7 @@ test_that("variance_selection erodes the variance to the mutation-selection-drif
 })
 
 test_that("variance_selection = 'sexual' keeps the Bulmer reduction as transient disequilibrium", {
+  skip_on_cran() # slow
   ev <- list(vm = 0, nu = Inf)
   g <- matrix(10)
   # without selection (infinite width), the disequilibrium halves each generation
@@ -361,6 +362,7 @@ test_that("variance_selection = 'sexual' with gene flow, seeds, founders and a l
 })
 
 test_that("evolution under lottery recruitment: adaptation, drift on recruits and variance", {
+  skip_on_cran() # slow
   tr <- data.frame(optimum = 40, sigma = 20, r_max = 5, row.names = "sp")
   ls <- landscape_points(cbind(c(0, 10), c(0, 0)), env = c(60, 60), disp_scale = 1)
   init <- matrix(400L, 2, 1, dimnames = list(NULL, "sp"))

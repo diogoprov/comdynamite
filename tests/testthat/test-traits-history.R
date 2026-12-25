@@ -22,6 +22,7 @@ test_that("node values do not change the tips nor the other traits", {
 test_that("node values have the joint distribution of Brownian motion", {
   # a node with two tips at distance 1 each, its own branch of length 1 from the root:
   # the node is N(0, 1) and each tip N(node, 1); with lambda = 0.5 the node is N(0, 0.5)
+  skip_on_cran() # slow
   tree <- ape::read.tree(text = "((a:1,b:1):1,c:2);")
   set.seed(4)
   draws <- t(replicate(4000, {

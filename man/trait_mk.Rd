@@ -12,8 +12,7 @@ trait_mk(
   alpha = NULL,
   edge_rates = NULL,
   rate_classes = NULL,
-  class_switch = 0.1,
-  root = NULL
+  class_switch = 0.1
 )
 }
 \arguments{
@@ -41,8 +40,6 @@ among branches.}
 
 \item{class_switch}{Rate of moving from one hidden class to each other one. One finite
 number, 0 or more.}
-
-\item{root}{Deprecated; use \code{root_state}.}
 }
 \value{
 The tree, reordered "cladewise", with class \code{c("simmap", "phylo")} and, as in

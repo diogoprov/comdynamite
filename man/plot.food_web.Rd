@@ -12,9 +12,7 @@
   log_abundance = FALSE,
   legend = TRUE,
   linewidth = 0.8,
-  ...,
-  col = NULL,
-  lwd = NULL
+  ...
 )
 }
 \arguments{
@@ -34,8 +32,7 @@ the whole run.}
 
 \item{linewidth}{Width of the lines, one number greater than 0.}
 
-\item{col, lwd, ...}{Deprecated: \code{col} is now \code{colours} and \code{lwd} is \code{linewidth}; graphical
-arguments of base graphics are no longer used.}
+\item{...}{Not used.}
 }
 \value{
 A ggplot object.

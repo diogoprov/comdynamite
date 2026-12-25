@@ -941,7 +941,6 @@ displace_sites <- function(pop_mean, abundance, displacement, width) {
 #'   One character string each.
 #' @param method `"base"` (the default), computed in base R, or `"cati"` for [cati::Tstats()];
 #'   it needs the package cati.
-#' @param nperm Deprecated; use `n_perm`.
 #' @param n_perm Number of randomisations of the null models (one whole number, 0 or more); 0
 #'   or `NULL` for the observed values only, much faster in simulation studies with many
 #'   replicates.
@@ -1001,11 +1000,13 @@ tstats <- function(individuals, traits = "trait", site = "site", species = "spec
                    alternative = c("less", "greater", "two.sided"),
                    null_ip = c("site", "species"),
                    null_pc = c("populations", "individuals"), na_action = c("omit", "fail"),
-                   ..., nperm = NULL) {
+                   ...) {
   cite_method("tstats")
   na_action <- match.arg(na_action)
-  n_perm <- renamed_arg(n_perm, nperm, "n_perm", "nperm")
   method <- match.arg(method)
+  if (method == "base" && ...length() > 0) {
+    stop("tstats(): unknown arguments; `...` is only used with `method = \"cati\"`", call. = FALSE)
+  }
   alternative <- match.arg(alternative)
   null_ip <- match.arg(null_ip)
   null_pc <- match.arg(null_pc)

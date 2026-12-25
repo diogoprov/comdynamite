@@ -380,7 +380,6 @@ test_that("node_test() has a weighted R2 and counts draws", {
   out <- node_test(daphniids$comm, nodes, daphniids$env[, 1:2], n_perm = 5)
   tested <- out$nodes[!is.na(out$nodes$r2), ]
   expect_true(all(tested$r2 >= 0 & tested$r2 <= 1))
-  expect_identical(tested$r2_weighted, tested$r2)
   expect_true(all(abs(out$semipartial) <= 1, na.rm = TRUE))
   expect_true(all(tested$n_draws <= 5))
   expect_identical(nrow(as.data.frame(out)), ncol(nodes))
@@ -416,8 +415,10 @@ test_that("result methods give tables and plots", {
   rownames(traits) <- tree$tip.label
   part <- trait_partition(comm, traits, env, rnorm(30), n_perm = 3)
   expect_identical(as.data.frame(part), summary(part))
-  if (requireNamespace("ggplot2", quietly = TRUE)) expect_s3_class(plot(part), "ggplot")
-  expect_warning(plot(part, test = "taxa"), "use `\"species\"`")
+  if (requireNamespace("ggplot2", quietly = TRUE)) {
+    expect_s3_class(plot(part), "ggplot")
+    expect_error(plot(part, cex = 1), "unused argument")
+  }
   out <- node_test(comm, node_contrasts(tree), env, n_perm = 3)
   if (requireNamespace("ggplot2", quietly = TRUE)) {
     expect_s3_class(plot(out, tree, level = 0.5), "ggplot")
@@ -443,4 +444,37 @@ test_that("patch_permutations() needs `gap` when most sites share coordinates", 
   events <- cbind(e = rep(c(1, -1), 5))
   expect_error(patch_permutations(coords, events, n_perm = 3),
                "most sites share their coordinates")
+})
+
+test_that("the statistic, R2 and semipartials follow the equations of the article", {
+  # standardisation of section V of the supplement of Leibold et al. (2010), whose variance
+  # divides by the sum of the weights minus one
+  standardise <- function(x, w) {
+    centred <- sweep(x, 2, colSums(w * x) / sum(w))
+    sweep(centred, 2, sqrt(colSums(w * centred^2) / (sum(w) - 1)), "/")
+  }
+  comm <- daphniids$comm
+  env <- as.matrix(daphniids$env)
+  nodes <- node_contrasts(daphniids$tree_leibold)[colnames(comm), ]
+  set.seed(1)
+  out <- node_test(comm, nodes, env, n_perm = 1)
+  for (j in which(!is.na(out$nodes$statistic))) {
+    incidence <- comm[, nodes[, j] != 0]
+    kept <- rowSums(incidence) > 0
+    incidence <- incidence[kept, ]
+    w <- rowSums(incidence)
+    y <- incidence %*% standardise(nodes[nodes[, j] != 0, j, drop = FALSE], colSums(incidence))
+    x <- standardise(env[kept, ], w)
+    slope <- function(x) solve(t(x) %*% diag(w) %*% x, t(x) %*% diag(w) %*% y)
+    fitted <- x %*% slope(x)
+    expect_equal(out$nodes$statistic[j], sum(fitted^2) / sum((y - fitted)^2))
+    expect_equal(out$nodes$r2_original[j], sum(fitted^2) / sum(y^2))
+    # the article sums squares without site weights here, and node_test() uses them
+    semipartial <- vapply(seq_len(ncol(x)), function(i) {
+      without <- x[, -i] %*% slope(x[, -i])
+      sign(slope(x[, i, drop = FALSE])) *
+        sqrt(max(sum(w * fitted^2) - sum(w * without^2), 0) / sum(w * y^2))
+    }, numeric(1))
+    expect_equal(unname(out$semipartial[j, ]), semipartial)
+  }
 })

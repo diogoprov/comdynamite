@@ -10,8 +10,7 @@
   colours = "#0072B2",
   alpha = 0.25,
   scales = "free_y",
-  ...,
-  colour = NULL
+  ...
 )
 }
 \arguments{
@@ -28,8 +27,6 @@ the lines. \code{NULL} (the default) marks the 80\% rule for \code{cover} and no
 \item{scales}{Passed to \code{\link[ggplot2:facet_wrap]{ggplot2::facet_wrap()}}. One character string.}
 
 \item{...}{Not used.}
-
-\item{colour}{Deprecated; use \code{colours}, as in the other plots.}
 }
 \value{
 A ggplot object.

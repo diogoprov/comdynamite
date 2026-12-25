@@ -791,7 +791,6 @@ plot.nested_variance <- function(x, min_label = 0.05, colours = NULL, ...) {
 #' @param null Null model (see Details).
 #' @param n_perm Number of randomisations (one whole number, 0 or more); 0 or `NULL` for the
 #'   observed values only.
-#' @param nperm Deprecated; use `n_perm`.
 #' @param alternative Direction of the test: `"two.sided"` (the default), `"less"` or
 #'   `"greater"`.
 #' @param multivariate If `TRUE`, the index receives all traits at once. `TRUE` or `FALSE`.
@@ -828,11 +827,9 @@ community_index <- function(individuals, index, traits = "trait", site = "site",
                             null = c("local", "regional.ind", "regional.pop",
                                      "regional.pop.prab"),
                             n_perm = 99, alternative = c("two.sided", "less", "greater"),
-                            multivariate = FALSE, na_action = c("omit", "fail"),
-                            nperm = NULL) {
+                            multivariate = FALSE, na_action = c("omit", "fail")) {
   cite_method("community_index")
   na_action <- match.arg(na_action)
-  n_perm <- renamed_arg(n_perm, nperm, "n_perm", "nperm")
   null <- match.arg(null)
   alternative <- match.arg(alternative)
   index <- index_functions(index, deparse1(substitute(index), collapse = ""))

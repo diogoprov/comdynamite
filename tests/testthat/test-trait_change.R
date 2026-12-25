@@ -154,6 +154,7 @@ test_that("inputs are checked", {
 })
 
 test_that("evolving metacommunities, with species named in the settings, are taken", {
+  skip_on_cran() # slow
   set.seed(1)
   ls <- landscape_grid(5, disp_scale = 0.5)
   anc <- data.frame(optimum = 50, sigma = 20, r_max = 5, row.names = "sp1")

@@ -113,6 +113,7 @@ test_that("ecological speciation follows divergence of genetic means despite gen
 })
 
 test_that("the trees and tables agree", {
+  skip_on_cran() # slow
   set.seed(5)
   ls <- landscape_grid(6, disp_scale = 0.5)
   ev <- evolution_control(genetic_var = 20, ne_ratio = 0.5)
@@ -315,6 +316,7 @@ test_that("competition falls with the difference of phenotypes in each site", {
 })
 
 test_that("point mutation starts new species from single individuals", {
+  skip_on_cran() # slow
   set.seed(1)
   ls <- landscape_grid(4, disp_scale = 0.5)
   run <- function(rate) {
@@ -420,6 +422,7 @@ test_that("fission splits species into spatial or random groups", {
 })
 
 test_that("incipient lineages belong to the nearest good species", {
+  skip_on_cran() # slow
   set.seed(1)
   sp <- data.frame(species = paste0("sp", 1:5), parent = c(NA, "sp1", "sp2", "sp1", "sp4"),
                    birth = c(0, 10, 20, 30, 40), end = c(50, 50, 50, 45, 50),
@@ -502,6 +505,7 @@ test_that("split times of several buddings at once agree with one at a time", {
 })
 
 test_that("the evolving engine takes dispersal_time and kernels", {
+  skip_on_cran() # slow
   set.seed(11)
   ls <- landscape_grid(5, disp_scale = 0.5)
   anc <- data.frame(optimum = 50, sigma = 20, r_max = 5, row.names = "sp1")

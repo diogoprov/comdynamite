@@ -48,7 +48,7 @@ test_that("drift_test() regresses log variance among groups on log eigenvalues o
   expect_error(drift_test(ind, grp, W = bad), "names of `W`")
   expect_identical(unname(known$W), G)
   expect_output(print(known), "slope = 1")
-  expect_s3_class(plot(known), "ggplot")
+  if (requireNamespace("ggplot2", quietly = TRUE)) expect_s3_class(plot(known), "ggplot")
   # divergence only along the minor axis gives a slope below 1
   e <- eigen(G, symmetric = TRUE)
   minor <- outer(rnorm(25), e$vectors[, 4]) + matrix(rnorm(25 * 4, sd = 0.05), 25)

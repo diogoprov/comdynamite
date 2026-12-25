@@ -24,6 +24,7 @@ test_that("the three tests read their own p-values", {
 })
 
 test_that("nodes are drawn in both layouts, with or without symbols", {
+  skip_on_cran() # slow
   out <- daphniid_result()
   p <- expect_ggplot(plot_node_test(out, daphniids$tree, test = "site", level = 0.2))
   marks <- attr(p, "marks")
@@ -34,9 +35,6 @@ test_that("nodes are drawn in both layouts, with or without symbols", {
   expect_ggplot(plot_node_test(out, daphniids$tree, test = "site", type = "fan", level = 0.2,
                                legend = FALSE))
   expect_identical(nrow(attr(plot_node_test(out, daphniids$tree, level = 0), "marks")), 0L)
-  expect_warning(plot_node_test(out, daphniids$tree, col = c("red", "blue"), level = 0.2),
-                 "`col` is deprecated")
-  expect_warning(plot_node_test(out, daphniids$tree, cex = 1, level = 0.2), "`cex` is deprecated")
 })
 
 test_that("a tree that cannot hold the nodes is an error", {
@@ -65,11 +63,10 @@ test_that("the partition plot returns the three fractions in order", {
   expect_ggplot(plot_trait_partition(out, value = "r2", test = "site"))
   expect_error(plot_trait_partition(list()), "trait_partition")
   expect_error(plot_trait_partition(out, labels = "a"), "two names")
-  expect_warning(plot_trait_partition(out, cex = 1), "`cex` is deprecated")
-  expect_warning(plot_trait_partition(out, test = "taxa"), "deprecated")
 })
 
 test_that("the heatmap holds predictors and events, with blanks where there is no value", {
+  skip_on_cran() # slow
   out <- daphniid_result()
   values <- attr(expect_ggplot(plot_node_heatmap(out, test = "site", level = 0.2)), "values")
   expect_identical(colnames(values), c(colnames(daphniids$env), colnames(daphniids$biogeography)))
@@ -79,7 +76,6 @@ test_that("the heatmap holds predictors and events, with blanks where there is n
   expect_identical(ncol(attr(plot_node_heatmap(only_env, level = 0), "values")),
                    ncol(daphniids$env))
   expect_error(plot_node_heatmap(list()), "node_test")
-  expect_warning(plot_node_heatmap(out, level = 0.2, cex = 1), "`cex` is deprecated")
 })
 
 test_that("labels of small fractions stay apart and inside the line", {
@@ -122,7 +118,6 @@ test_that("plot_phylo_beta() orders sites and species", {
   expect_identical(colnames(shown), intersect(ladder$tip.label[tips], colnames(shown)))
   expect_error(plot_phylo_beta(out, comm[keep, ][-1, ], tree), "occupied sites")
   expect_error(plot_phylo_beta(out, comm[keep, ], tree, axis = 99), "`axis`")
-  expect_warning(plot_phylo_beta(out, comm[keep, ], tree, cex = 1), "`cex` is deprecated")
   no_lengths <- tree
   no_lengths$edge.length <- NULL
   expect_ggplot(plot_phylo_beta(out, comm[keep, ], no_lengths))

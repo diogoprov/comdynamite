@@ -6,6 +6,7 @@ ev_mv_setup <- function(side = 5) {
 }
 
 test_that("several traits evolve and speciate in evolving metacommunities", {
+  set.seed(2)  # the landscape is random
   s <- ev_mv_setup(6)
   G <- matrix(c(10, 2, 2, 1), 2)
   set.seed(2)
@@ -43,6 +44,7 @@ test_that("several traits evolve and speciate in evolving metacommunities", {
 })
 
 test_that("jumps follow jump_var and species without genetic variance keep their optimum", {
+  set.seed(2)  # the landscape is random
   s <- ev_mv_setup(6)
   set.seed(4)
   # a jump of rank one moves both traits by the same amount
@@ -83,6 +85,7 @@ test_that("ecological speciation with several traits uses the Mahalanobis distan
   # a singular P leaves out the direction without variance
   ev0 <- list(whiten = list(evolution_whiten(diag(c(4, 0)))))
   expect_identical(unname(mv_distance(ev0, 1, rbind(c(0, 0), c(2, 9))))[1, 2], 1)
+  set.seed(2)  # the landscape is random
   s <- ev_mv_setup(6)
   set.seed(1)
   sim <- simulate_evolving_metacommunity(s$ls, s$anc,
@@ -108,6 +111,7 @@ test_that("niche overlap on several axes is the product over axes", {
 })
 
 test_that("evolving metacommunities check settings for several traits", {
+  set.seed(2)  # the landscape is random
   s <- ev_mv_setup()
   sc <- speciation_control("fission", rate = 0.01)
   expect_error(simulate_evolving_metacommunity(s$ls, s$anc, sc), "needs `env`")
@@ -132,6 +136,7 @@ test_that("evolving metacommunities check settings for several traits", {
 })
 
 test_that("several traits survive total extinction, sigma = 0 and named axes", {
+  set.seed(2)  # the landscape is random
   s <- ev_mv_setup(5)
   G <- matrix(c(10, 2, 2, 1), 2)
   set.seed(1)

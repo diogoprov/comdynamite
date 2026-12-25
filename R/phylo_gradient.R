@@ -21,14 +21,12 @@
 #'   at least one individual.
 #'   Or an [mc_data()] object, whose parts fill the arguments left out.
 #' @param tree A `phylo` object.
-#' @param predictor Deprecated, use `env`.
 #' @param env Numeric vector with the value of each site. The authors estimate one vector for
 #'   each predictor. Columns must be numeric or logical: factors and character columns stop
 #'   with an error, so code a factor as dummy variables first, for example with
 #'   [stats::model.matrix()].
 #' @param level Significance level of the global test and of the selection. One number
 #'   between 0 and 1, both excluded.
-#' @param alpha Deprecated, use `level`.
 #' @param n_sim Number of Brownian vectors. One whole number, 1 or more.
 #' @param n_perm Number of permutations of sites and of species. One whole number, 1 or more.
 #' @param site_permutations Optional matrix of site indices with one permutation per
@@ -44,8 +42,8 @@
 #'   `eigenvector_correlation`, whose signs follow those of `eigenvectors`; and
 #'   `permutations`. Check
 #'   `pev` before combining gradients with `cbind()`, which drops a `NULL` without warning.
-#' @note Translated from the MATLAB functions `TraitEnvCor`, `ModelSelectionStochastic` and
-#'   `PCoAWeigthed` in the supplement of Peres-Neto et al. (2012), with credit to its authors.
+#' @note Written from Appendices A and B of Peres-Neto et al. (2012). Up to version 0.19.0 this
+#'   was a translation of the MATLAB functions of their supplement.
 #' @section Article and original code:
 #' The functions `TraitEnvCor`, `ModelSelectionStochastic` and `PCoAWeigthed` and the
 #' script `ScriptDemo` of the supplement differ from the article and its appendices in the
@@ -110,17 +108,12 @@
 #' phylo_vector(comm[keep, ], tree, env[keep], n_perm = 99, n_sim = 100)
 #' @export
 phylo_vector <- function(comm, tree, env = NULL, n_perm = 999, level = 0.05, n_sim = 1000,
-                         site_permutations = NULL, alpha = NULL, predictor = NULL) {
+                         site_permutations = NULL) {
   cite_method("phylo_vector")
   if (inherits(comm, "mc_data")) {
     if (missing(tree)) tree <- data_part(comm, "tree")
     if (missing(env)) env <- one_column(comm$env, "env")
     comm <- comm$comm
-  }
-  level <- deprecated_level(level, alpha)
-  if (!is.null(predictor)) {
-    warning("`predictor` is deprecated, use `env`", call. = FALSE)
-    env <- predictor
   }
   check_count(n_perm, "n_perm")
   check_count(n_sim, "n_sim")
@@ -134,39 +127,44 @@ phylo_vector <- function(comm, tree, env = NULL, n_perm = 999, level = 0.05, n_s
   draws <- site_draws(comm, n_perm, site_permutations)
   comm <- comm[draws$occupied, , drop = FALSE]
   env <- check_env(landscape_env[draws$occupied, , drop = FALSE], comm)
-  species <- colnames(comm)
 
-  # with the square root of path lengths as distance, D^2 / 2 is half the path length
-  pcoa <- weighted_pcoa(ape::cophenetic.phylo(tree)[species, species] / 2, colSums(comm))
-  observed <- corner_correlation(comm, pcoa$vectors, env)[1, ]
-  nulls <- corner_nulls(comm, pcoa$vectors, env, landscape_env, draws$rows, n_perm)
-  global <- sum(observed^2 * pcoa$values)
-  p_site <- permutation_p(nulls$site^2 %*% pcoa$values, global)
-  p_species <- permutation_p(nulls$taxa^2 %*% pcoa$values, global)
-  out <- list(correlation = c(pev = NA_real_, pev_brown = NA_real_), p_site = p_site,
-              p_species = p_species, p_max = max(p_site, p_species), selected = integer(), pev = NULL,
-              pev_brown = NULL, eigenvectors = pcoa$vectors, eigenvalues = pcoa$values,
-              eigenvector_correlation = observed,
-              permutations = permutation_record(n_perm, site_permutations))
-  if (out$p_max <= level) out$selected <- selected_vectors(observed, nulls, level)
-  if (length(out$selected) > 0) {
-    estimates <- vector_estimates(comm, tree, env, pcoa$vectors, observed, out$selected,
-                                  n_sim)
-    out[names(estimates)] <- estimates
+  # Appendix B: the distance is the square root of the path length, so D^2 / 2 is half the path
+  species <- colnames(comm)
+  half_path <- ape::cophenetic.phylo(tree)[species, species] / 2
+  axes <- weighted_pcoa(half_path, colSums(comm))
+  observed <- as.vector(corner_correlation(comm, axes$vectors, env))
+  nulls <- corner_nulls(comm, axes$vectors, env, landscape_env, draws$rows, n_perm)
+
+  # global test: R2 of each eigenvector times its eigenvalue, summed
+  global <- function(r) drop(r^2 %*% axes$values)
+  p_site <- permutation_p(global(nulls$site), global(rbind(observed)))
+  p_species <- permutation_p(global(nulls$taxa), global(rbind(observed)))
+  p_max <- max(p_site, p_species)
+  selected <- if (p_max <= level) selected_vectors(observed, nulls, level) else integer(0)
+  estimates <- if (length(selected) > 0) {
+    vector_estimates(comm, tree, env, axes$vectors, observed, selected, n_sim)
+  } else {
+    list(correlation = c(pev = NA_real_, pev_brown = NA_real_))
   }
-  structure(out, class = "mc_phylo_vector")
+  structure(list(correlation = estimates$correlation, p_site = p_site, p_species = p_species,
+                 p_max = p_max, selected = selected, pev = estimates$pev,
+                 pev_brown = estimates[["pev_brown"]], eigenvectors = axes$vectors,
+                 eigenvalues = axes$values, eigenvector_correlation = observed,
+                 permutations = permutation_record(n_perm, site_permutations)),
+            class = "mc_phylo_vector")
 }
 
 #' the eigenvectors that enter the estimate of `phylo_vector()`: taken from the strongest
 #' correlation with the predictor down, until one is not significant at `level`
 #' @noRd
 selected_vectors <- function(observed, nulls, level) {
-  ranked <- order(abs(observed), decreasing = TRUE)
-  p_each <- pmax(vapply(ranked, function(j) permutation_p(abs(nulls$site[, j]), abs(observed[j])),
-                        numeric(1)),
-                 vapply(ranked, function(j) permutation_p(abs(nulls$taxa[, j]), abs(observed[j])),
-                        numeric(1)))
-  ranked[cumsum(p_each > level) == 0]
+  strength <- abs(observed)
+  entry <- order(-strength)
+  significant <- vapply(entry, function(k) {
+    max(permutation_p(abs(nulls$site[, k]), strength[k]),
+        permutation_p(abs(nulls$taxa[, k]), strength[k])) <= level
+  }, logical(1))
+  entry[cumsum(!significant) == 0]
 }
 
 #' the estimates of `phylo_vector()` from the `selected` eigenvectors: `pev`, `pev_brown`, the
@@ -176,13 +174,13 @@ selected_vectors <- function(observed, nulls, level) {
 vector_estimates <- function(comm, tree, env, vectors, observed, selected, n_sim) {
   species <- colnames(comm)
   pev <- drop(vectors[, selected, drop = FALSE] %*% observed[selected])
+  names(pev) <- species
   candidates <- pev + brownian_vectors(ape::vcv(tree)[species, species], n_sim)
-  fit <- corner_correlation(comm, candidates, env)[1, ]
-  best <- which.max(abs(fit))
-  list(pev = stats::setNames(pev, species),
-       pev_brown = stats::setNames(candidates[, best], species),
-       correlation = c(pev = corner_correlation(comm, as.matrix(pev), env)[1],
-                       pev_brown = fit[best]))
+  strength <- as.vector(corner_correlation(comm, candidates, env))
+  best <- which.max(abs(strength))
+  list(pev = pev, pev_brown = stats::setNames(candidates[, best], species),
+       correlation = c(pev = as.vector(corner_correlation(comm, cbind(pev), env)),
+                       pev_brown = strength[best]))
 }
 
 #' @export
@@ -380,8 +378,8 @@ plot.mc_phylo_vector <- function(x, colour = "#0072B2", ...) {
 #'   `NA` if predictors are collinear; `shared`, with `null`, `draws`, `p_env_space`, the
 #'   p-value of `env` against `space`, and `tested`; and `permutations`, whose `moved` is
 #'   `"together"` with free permutations and `"each set alone"` with `site_permutations`.
-#' @note Translated from the MATLAB function `PartitionRDATwoDataMatricesPhylogeny` in the
-#'   supplement of Peres-Neto et al. (2012), with credit to its authors.
+#' @note Written from Appendix A of Peres-Neto et al. (2012). Up to version 0.19.0 this was a
+#'   translation of the MATLAB function of their supplement.
 #' @section Article and original code:
 #' Raw and adjusted fractions of the total for the mean component agree with
 #' `PartitionRDATwoDataMatricesPhylogeny` of the supplement, checked in Octave. The code
@@ -493,33 +491,32 @@ trait_partition <- function(comm, traits, env, space, component = c("mean", "var
   check_count(n_perm, "n_perm")
   check_number(level, "level", lower = 0, upper = 1, open = TRUE)
   if (!is.null(coords)) check_coords(coords)
-  matched <- partition_species(comm, traits, !is.null(site_permutations))
-  comm <- matched$comm
-  env <- check_env(env, comm, collinear = TRUE)
-  space <- check_env(space, comm, "`space`", collinear = TRUE)
-  check_permutations(site_permutations, comm)
-  draws <- site_draws(comm, n_perm, site_permutations)
+  restricted <- !is.null(site_permutations)
+  present <- partition_species(comm, traits, restricted)
+  env <- check_env(env, present$comm, collinear = TRUE)
+  space <- check_env(space, present$comm, "`space`", collinear = TRUE)
+  check_permutations(site_permutations, present$comm)
+  draws <- site_draws(present$comm, n_perm, site_permutations)
   shared_env <- shared_nulls(shared_null, env, coords, site_permutations, n_perm)
-  m <- partition_model(comm, matched$traits, env, space, draws$occupied, component)
+
+  m <- partition_model(present$comm, present$traits, env, space, draws$occupied, component)
   ss <- partition_ss(m$response, m$env, m$space, m$site_weights)
   observed <- partition_statistics(m, m$response, m$env, m$space)
-  null_site <- partition_site_null(m, draws$rows, draws$rows, "Sites")
-  null_taxa <- partition_species_null(m, n_perm)
-  p_site <- partition_p(null_site, observed, names(observed))
-  p_species <- partition_p(null_taxa, observed, names(observed))
-  moved <- if (is.null(site_permutations)) "together" else "each set alone"
-  if (moved == "each set alone") p_site <- sets_alone_p(p_site, m, draws, observed)
-  # the shared fraction: sites move `env` alone, with its spatial structure, and species are
-  # permuted as above; neither applies when `env` is unrelated to `space`
+  site_null <- partition_site_null(m, draws$rows, draws$rows, "Sites")
+  species_null <- partition_species_null(m, n_perm)
+  p_site <- partition_p(site_null, observed, names(observed))
+  p_species <- partition_p(species_null, observed, names(observed))
+  if (restricted) p_site <- sets_alone_p(p_site, m, draws, observed)
+
+  # permutations of sites break the relation of env and space, so `b` has its own null model
   shared <- shared_status(shared_null, shared_env, m, n_perm, level)
-  p_site[["b"]] <- p_species[["b"]] <- NA_real_
-  if (shared$tested) {
-    null_shared <- shared_draws(shared_env, m, draws$occupied, ss[["bc"]])
-    p_site[["b"]] <- permutation_p(null_shared, observed[["b"]])
-    p_species[["b"]] <- permutation_p(null_taxa["b", ], observed[["b"]])
-  }
+  p_site["b"] <- if (shared$tested) {
+    permutation_p(shared_draws(shared_env, m, draws$occupied, ss[["bc"]]), observed[["b"]])
+  } else NA_real_
+  if (!shared$tested) p_species["b"] <- NA_real_
+  moved <- if (restricted) "each set alone" else "together"
   partition_result(m, ss, observed, p_site, p_species, shared,
-                   c(permutation_record(n_perm, site_permutations), moved = moved))
+                   c(permutation_record(n_perm, site_permutations), list(moved = moved)))
 }
 
 #' the traits of `trait_partition()` as a numeric matrix without infinite values
@@ -552,26 +549,33 @@ partition_species <- function(comm, traits, allow_empty) {
 #' `landscape_space`), the total variation and the response
 #' @noRd
 partition_model <- function(comm, traits, env, space, occupied, component) {
-  landscape_env <- env
-  landscape_space <- space
-  comm <- comm[occupied, , drop = FALSE]
-  env <- check_env(env[occupied, , drop = FALSE], comm, collinear = TRUE)
-  space <- check_env(space[occupied, , drop = FALSE], comm, "`space`", collinear = TRUE)
-  list(comm = comm, traits = traits, env = env, space = space, landscape_env = landscape_env,
-       landscape_space = landscape_space, site_weights = rowSums(comm),
-       total = ncol(traits) * sum(comm), component = component,
-       response = trait_response(comm, traits, component))
+  local <- comm[occupied, , drop = FALSE]
+  list(comm = local, traits = traits,
+       env = check_env(env[occupied, , drop = FALSE], local, collinear = TRUE),
+       space = check_env(space[occupied, , drop = FALSE], local, "`space`", collinear = TRUE),
+       landscape_env = env, landscape_space = space, site_weights = rowSums(local),
+       # each standardised trait has the sum of the community as its sum of squares
+       total = ncol(traits) * sum(local), component = component,
+       response = trait_response(local, traits, component))
 }
 
 #' sums of squares of the response explained by both sets of predictors (`abc`), by the
 #' environment (`ab`) and by space (`bc`)
 #' @noRd
 partition_ss <- function(response, env, space, site_weights) {
+  partition_models(response, env, space, site_weights)$ss
+}
+
+#' the three weighted regressions of Appendix A: `ss`, the sums of squares of
+#' `partition_ss()`, and `full`, the model of both sets from `full_model()`
+#' @noRd
+partition_models <- function(response, env, space, site_weights) {
   env <- weighted_standardise(env, site_weights)
   space <- weighted_standardise(space, site_weights)
-  c(abc = explained_ss(cbind(env, space), response, site_weights),
-    ab = explained_ss(env, response, site_weights),
-    bc = explained_ss(space, response, site_weights))
+  full <- full_model(cbind(env, space), response, site_weights)
+  list(ss = c(abc = sum(full$fitted), ab = explained_ss(env, response, site_weights),
+              bc = explained_ss(space, response, site_weights)),
+       full = full)
 }
 
 #' statistics of the tests: fractions of the total for the whole models and `b`, and for
@@ -580,9 +584,12 @@ partition_ss <- function(response, env, space, site_weights) {
 #' conservative when the other set explains much
 #' @noRd
 partition_tested <- function(ss, component_ss, total) {
-  c(ss / total, b = (ss[["ab"]] + ss[["bc"]] - ss[["abc"]]) / total,
-    a = share_left(ss[["abc"]] - ss[["bc"]], component_ss - ss[["bc"]], component_ss),
-    c = share_left(ss[["abc"]] - ss[["ab"]], component_ss - ss[["ab"]], component_ss))
+  whole <- ss / total
+  alone <- function(without) {
+    share_left(ss[["abc"]] - without, component_ss - without, component_ss)
+  }
+  c(whole, b = whole[["ab"]] + whole[["bc"]] - whole[["abc"]],
+    a = alone(ss[["bc"]]), c = alone(ss[["ab"]]))
 }
 
 #' the statistics of `partition_tested()` with, for each predictor and trait, the loss of R2
@@ -590,15 +597,14 @@ partition_tested <- function(ss, component_ss, total) {
 #' unexplained; `m` comes from `partition_model()`
 #' @noRd
 partition_statistics <- function(m, response, env, space) {
-  weights <- m$site_weights
-  full <- full_model(cbind(weighted_standardise(env, weights),
-                           weighted_standardise(space, weights)), response, weights)
-  component <- rep(column_ss(response, weights), each = nrow(full$loss))
-  partial <- share_left(full$loss, full$loss + component - rep(full$fitted, each = nrow(full$loss)),
-                        component)
-  c(partition_tested(partition_ss(response, env, space, weights),
-                     sum(column_ss(response, weights)), m$total),
-    stats::setNames(as.vector(partial), paste0("loss", seq_along(partial))))
+  models <- partition_models(response, env, space, m$site_weights)
+  trait_ss <- column_ss(response, m$site_weights)
+  loss <- models$full$loss
+  per_trait <- function(x) rep(x, each = nrow(loss))
+  unexplained <- loss + per_trait(trait_ss - models$full$fitted)
+  partial <- as.vector(share_left(loss, unexplained, per_trait(trait_ss)))
+  names(partial) <- paste0("loss", seq_along(partial))
+  c(partition_tested(models$ss, sum(trait_ss), m$total), partial)
 }
 
 #' statistics of the draws of sites, one column per draw: row r of `env_rows` and of
@@ -623,7 +629,7 @@ partition_species_null <- function(m, n_perm) {
 #' p-values of the `tests` named, from the rows of `null` and the `observed` statistics
 #' @noRd
 partition_p <- function(null, observed, tests) {
-  vapply(tests, function(f) permutation_p(null[f, ], observed[[f]]), numeric(1))
+  vapply(tests, function(test) permutation_p(null[test, ], observed[[test]]), numeric(1))
 }
 
 #' p-values of sites with restricted permutations, which keep the structure of what they
@@ -634,15 +640,15 @@ partition_p <- function(null, observed, tests) {
 #' still moves both
 #' @noRd
 sets_alone_p <- function(p_site, m, draws, observed) {
-  n_predictors <- ncol(m$env) + ncol(m$space)
-  fixed <- matrix(which(draws$occupied), nrow(draws$rows), nrow(m$comm), byrow = TRUE)
-  of_env <- (seq_len(sum(grepl("^loss", names(observed)))) - 1) %% n_predictors < ncol(m$env)
-  env_tests <- c("ab", "a", grep("^loss", names(observed), value = TRUE)[of_env])
-  space_tests <- c("bc", "c", grep("^loss", names(observed), value = TRUE)[!of_env])
-  p_site[env_tests] <- partition_p(partition_site_null(m, draws$rows, fixed, "Sites (env)"),
-                                   observed, env_tests)
-  p_site[space_tests] <- partition_p(partition_site_null(m, fixed, draws$rows, "Sites (space)"),
-                                     observed, space_tests)
+  in_place <- matrix(which(draws$occupied), nrow(draws$rows), ncol(draws$rows), byrow = TRUE)
+  is_env <- rep(rep(c(TRUE, FALSE), c(ncol(m$env), ncol(m$space))), ncol(m$traits))
+  losses <- paste0("loss", seq_along(is_env))
+  env_tests <- c("ab", "a", losses[is_env])
+  space_tests <- c("bc", "c", losses[!is_env])
+  env_null <- partition_site_null(m, draws$rows, in_place, "Sites (env)")
+  p_site[env_tests] <- partition_p(env_null, observed, env_tests)
+  space_null <- partition_site_null(m, in_place, draws$rows, "Sites (space)")
+  p_site[space_tests] <- partition_p(space_null, observed, space_tests)
   p_site
 }
 
@@ -675,28 +681,26 @@ shared_draws <- function(shared_env, m, occupied, ss_bc) {
 #' trait, the semipartial correlation and its p-values
 #' @noRd
 partition_result <- function(m, ss, observed, p_site, p_species, shared, permutations) {
-  sizes <- c(abc = ncol(m$env) + ncol(m$space), ab = ncol(m$env), bc = ncol(m$space))
-  labels <- c(colnames(m$env) %||% paste0("env", seq_len(ncol(m$env))),
-              colnames(m$space) %||% paste0("space", seq_len(ncol(m$space))))
-  component_ss <- sum(column_ss(m$response, m$site_weights))
-  names_by_trait <- list(labels, colnames(m$traits) %||% paste0("trait", seq_len(ncol(m$traits))))
-  by_trait <- function(x) {
-    matrix(x[grep("^loss", names(x))], length(labels), dimnames = names_by_trait)
-  }
-  all_predictors <- cbind(weighted_standardise(m$env, m$site_weights),
-                          weighted_standardise(m$space, m$site_weights))
-  slopes <- crossprod(all_predictors, m$site_weights * m$response)
-  loss <- full_model(all_predictors, m$response, m$site_weights)$loss / sum(m$comm)
-  # p-values stay NA where the statistic is NA
-  tested_p <- function(p) by_trait(p) + 0 * by_trait(observed)
-  structure(list(fractions = partition_table(ss, m$total, component_ss, sizes, nrow(m$comm),
-                                             observed, p_site, p_species),
+  w <- m$site_weights
+  x <- weighted_standardise(cbind(m$env, m$space), w)
+  labels <- list(c(colnames(m$env) %||% paste0("env", seq_len(ncol(m$env))),
+                   colnames(m$space) %||% paste0("space", seq_len(ncol(m$space)))),
+                 colnames(m$traits) %||% paste0("trait", seq_len(ncol(m$traits))))
+  by_predictor <- function(values) matrix(values, ncol(x), ncol(m$traits), dimnames = labels)
+  loss <- full_model(x, m$response, w)$loss
+  # each trait has the sum of the weights as its total variation
+  semipartial <- sign(crossprod(x, w * m$response)) * sqrt(loss / sum(w))
+  losses <- paste0("loss", seq_along(loss))
+  structure(list(fractions = partition_table(ss, m$total, sum(column_ss(m$response, w)),
+                                             c(abc = ncol(x), ab = ncol(m$env),
+                                               bc = ncol(m$space)),
+                                             nrow(m$comm), observed, p_site, p_species),
                  component = m$component,
-                 component_share = sum(m$site_weights * m$response^2) / m$total,
-                 semipartial = matrix(sqrt(loss) * sign(slopes), length(labels),
-                                      dimnames = names_by_trait),
-                 p_partial_max = pmax(tested_p(p_site), tested_p(p_species)),
-                 p_partial_site = tested_p(p_site), p_partial_species = tested_p(p_species),
+                 component_share = sum(w * m$response^2) / m$total,
+                 semipartial = by_predictor(semipartial),
+                 p_partial_max = by_predictor(pmax(p_site[losses], p_species[losses])),
+                 p_partial_site = by_predictor(p_site[losses]),
+                 p_partial_species = by_predictor(p_species[losses]),
                  shared = shared, permutations = permutations),
             class = "mc_trait_partition")
 }
@@ -773,27 +777,42 @@ spatial_structure_p <- function(env, space, site_weights, n_perm) {
 #' traits; species without individuals have no weight
 #' @noRd
 corner_correlation <- function(comm, traits, env) {
-  site_weights <- rowSums(comm)
-  means <- comm %*% weighted_standardise(traits, colSums(comm)) / site_weights
-  crossprod(weighted_standardise(env, site_weights), site_weights * means) / sum(site_weights)
+  site_correlation(trait_response(comm, traits, "mean"), env, rowSums(comm))
+}
+
+#' weighted correlations of the columns of `env` with site means of standardised traits, over
+#' the total variation of the traits (section 7 of Appendix A)
+#' @noRd
+site_correlation <- function(means, env, site_weights) {
+  crossprod(site_weights * weighted_standardise(env, site_weights), means) / sum(site_weights)
 }
 
 #' one row per permutation and one column per column of traits
 #' @noRd
 corner_nulls <- function(comm, traits, env, landscape_env, rows, n_perm) {
-  permuted <- matrix(landscape_env[as.vector(t(rows)), 1], nrow(comm))
-  list(site = corner_correlation(comm, traits, permuted),
-       taxa = do.call(rbind, progress_map(seq_len(n_perm), function(r) {
-         corner_correlation(comm, traits[sample.int(nrow(traits)), , drop = FALSE], env)[1, ]
-       }, "Species")))
+  w <- rowSums(comm)
+  env <- env[, 1, drop = FALSE]
+  as_draws <- function(draws) {
+    matrix(unlist(draws), length(draws), ncol(traits), byrow = TRUE,
+           dimnames = list(NULL, colnames(traits)))
+  }
+  means <- trait_response(comm, traits, "mean")
+  site <- lapply(seq_len(nrow(rows)), function(r) {
+    site_correlation(means, landscape_env[rows[r, ], 1, drop = FALSE], w)
+  })
+  taxa <- progress_map(seq_len(n_perm), function(r) {
+    corner_correlation(comm, traits[sample.int(nrow(traits)), , drop = FALSE], env)
+  }, "Species")
+  list(site = as_draws(site), taxa = as_draws(taxa))
 }
 
 #' a permutation can leave a variable without variance, and then it does not count; if
 #' none counts, or the statistic itself cannot be estimated, there is no test
 #' @noRd
 permutation_p <- function(null, observed) {
-  if (is.na(observed) || all(is.na(null))) return(NA_real_)
-  (sum(null >= observed, na.rm = TRUE) + 1) / (sum(!is.na(null)) + 1)
+  valid <- null[!is.na(null)]
+  if (is.na(observed) || length(valid) == 0) return(NA_real_)
+  (sum(valid >= observed) + 1) / (length(valid) + 1)
 }
 
 #' principal coordinates with species weights (Appendix B of Peres-Neto et al. 2012);
@@ -801,15 +820,16 @@ permutation_p <- function(null, observed) {
 #' under the weights
 #' @noRd
 weighted_pcoa <- function(half_squared, weights) {
-  w <- weights / sum(weights)
-  n <- length(w)
-  projector <- diag(n) - matrix(w, n, n, byrow = TRUE)
-  centred <- projector %*% half_squared %*% t(projector)
-  root <- sqrt(w)
-  eig <- eigen(-outer(root, root) * centred, symmetric = TRUE)
-  keep <- eig$values > sqrt(.Machine$double.eps) * max(eig$values)
-  vectors <- sweep(eig$vectors[, keep, drop = FALSE], 2, sqrt(eig$values[keep]), "*") / root
-  list(vectors = orient_vectors(vectors), values = eig$values[keep])
+  q <- weights / sum(weights)
+  # taking the weighted means out of rows and columns is the product with the projector Q
+  row_means <- drop(half_squared %*% q)
+  centred <- outer(row_means, row_means, "+") - half_squared - sum(q * row_means)
+  decomposition <- eigen(centred * tcrossprod(sqrt(q)), symmetric = TRUE)
+  values <- decomposition$values
+  kept <- values > sqrt(.Machine$double.eps) * max(values)
+  vectors <- decomposition$vectors[, kept, drop = FALSE] / sqrt(q)
+  vectors <- vectors * rep(sqrt(values[kept]), each = length(q))
+  list(vectors = orient_vectors(unname(vectors)), values = values[kept])
 }
 
 #' eigenvectors have no sign: flip each column so that its largest absolute value is positive,
@@ -829,38 +849,61 @@ orient_vectors <- function(vectors) {
 #' one Brownian vector per column
 #' @noRd
 brownian_vectors <- function(covariance, n_sim) {
-  eig <- eigen(covariance, symmetric = TRUE)
-  eig$vectors %*% (sqrt(pmax(eig$values, 0)) * matrix(stats::rnorm(nrow(covariance) * n_sim),
-                                                      nrow(covariance)))
+  n <- nrow(covariance)
+  root <- eigen(covariance, symmetric = TRUE)
+  independent <- matrix(stats::rnorm(n * n_sim), n, n_sim)
+  root$vectors %*% (sqrt(pmax(root$values, 0)) * independent)
 }
 
 #' site means or standard deviations of the standardised traits (Appendix A)
 #' @noRd
 trait_response <- function(comm, traits, component) {
   site_weights <- rowSums(comm)
-  standardised <- weighted_standardise(traits, colSums(comm))
-  means <- comm %*% standardised / site_weights
+  z <- weighted_standardise(traits, colSums(comm))
+  means <- comm %*% z / site_weights
   if (component == "mean") return(means)
-  sqrt(pmax(comm %*% standardised^2 / site_weights - means^2, 0))
+  sqrt(pmax(comm %*% z^2 / site_weights - means^2, 0))
 }
 
 #' share of what a model leaves (`left`) that another gains (`gain`); not estimable when
 #' nothing is left, as when the model has as many predictors as sites
 #' @noRd
 share_left <- function(gain, left, scale) {
-  ifelse(left > sqrt(.Machine$double.eps) * scale, gain / left, NA_real_)
+  estimable <- !is.na(left) & left > sqrt(.Machine$double.eps) * scale
+  share <- gain / left
+  share[!estimable] <- NA_real_
+  share
 }
 
 #' weighted sums of squares of each column around its weighted mean
 #' @noRd
 column_ss <- function(response, site_weights) {
-  colSums(site_weights * sweep(response, 2, colSums(site_weights * response) / sum(site_weights))^2)
+  colSums(site_weights * weighted_centre(response, site_weights)^2)
+}
+
+#' the columns of `x` minus their weighted means
+#' @noRd
+weighted_centre <- function(x, w) {
+  x - rep(colSums(w * x) / sum(w), each = nrow(x))
 }
 
 #' weighted sum of squares explained by centred predictors, around the weighted mean
 #' @noRd
 explained_ss <- function(predictors, response, site_weights) {
-  sum(full_model(predictors, response, site_weights)$fitted)
+  sum(weighted_projection(predictors, response, site_weights)$explained)
+}
+
+#' the weighted regression of the centred `response` on `predictors`: `qr`, the decomposition of
+#' the predictors, `effects`, the response rotated by it, and `explained`, the explained sum of
+#' squares of each column
+#' @noRd
+weighted_projection <- function(predictors, response, site_weights) {
+  decomposition <- qr(sqrt(site_weights) * predictors)
+  effects <- qr.qty(decomposition,
+                    sqrt(site_weights) * weighted_centre(response, site_weights))
+  explained <- colSums(effects[seq_len(decomposition$rank), , drop = FALSE]^2)
+  names(explained) <- colnames(response)
+  list(qr = decomposition, effects = effects, explained = explained)
 }
 
 #' the model of all predictors: `fitted`, the explained sum of squares of each column of the
@@ -869,29 +912,38 @@ explained_ss <- function(predictors, response, site_weights) {
 #' per predictor, and it is NA when predictors are collinear
 #' @noRd
 full_model <- function(predictors, response, site_weights) {
-  root <- sqrt(site_weights)
-  centred <- sweep(response, 2, colSums(site_weights * response) / sum(site_weights))
-  fit <- qr(root * predictors)
-  fitted <- colSums(qr.fitted(fit, root * centred)^2)
-  if (fit$rank < ncol(predictors)) {
-    return(list(fitted = fitted, loss = matrix(NA_real_, ncol(predictors), ncol(response))))
+  fit <- weighted_projection(predictors, response, site_weights)
+  k <- ncol(predictors)
+  if (fit$qr$rank < k) {
+    loss <- matrix(NA_real_, k, ncol(response))
+  } else {
+    inverse <- backsolve(qr.R(fit$qr), diag(k))
+    slopes <- inverse %*% fit$effects[seq_len(k), , drop = FALSE]
+    loss <- slopes^2 / rowSums(inverse^2)
+    dimnames(loss) <- list(colnames(predictors), colnames(response))
   }
-  list(fitted = fitted, loss = qr.coef(fit, root * centred)^2 / diag(chol2inv(qr.R(fit))))
+  list(fitted = fit$explained, loss = loss)
 }
 
+#' the seven fractions of Peres-Neto et al. (2006) with their tests, one per row
+#' @noRd
 partition_table <- function(ss, total, component_ss, sizes, n, observed, p_site, p_species) {
-  fractions <- function(x) {
-    c(x, a = x[["abc"]] - x[["bc"]], b = x[["ab"]] + x[["bc"]] - x[["abc"]],
-      c = x[["abc"]] - x[["ab"]], d = 1 - x[["abc"]])
+  fractions <- function(r2) {
+    abc <- r2[["abc"]]
+    ab <- r2[["ab"]]
+    bc <- r2[["bc"]]
+    c(abc, ab, bc, a = abc - bc, b = ab + bc - abc, c = abc - ab, d = 1 - abc)
   }
-  r2 <- ss / total
-  table <- data.frame(fraction = c("abc", "ab", "bc", "a", "b", "c", "d"),
-                      r2 = fractions(r2),
-                      r2_adjusted = fractions(1 - (n - 1) / (n - sizes - 1) * (1 - r2)),
-                      r2_component = fractions(ss / component_ss), row.names = NULL)
-  table$statistic <- unname(observed[table$fraction])
-  table$p_site <- unname(p_site[table$fraction])
-  table$p_species <- unname(p_species[table$fraction])
+  models <- names(sizes)
+  names <- c("abc", "ab", "bc", "a", "b", "c", "d")
+  r2 <- ss[models] / total
+  # the residual fraction has no test
+  tested <- function(x) unname(x[names])
+  table <- data.frame(fraction = names, r2 = unname(fractions(r2)),
+                      r2_adjusted = unname(fractions(1 - (n - 1) / (n - sizes - 1) * (1 - r2))),
+                      r2_component = unname(fractions(ss[models] / component_ss)),
+                      statistic = tested(observed), p_site = tested(p_site),
+                      p_species = tested(p_species))
   table$p_max <- pmax(table$p_site, table$p_species)
   table
 }

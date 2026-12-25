@@ -57,14 +57,10 @@ test_that("plot_assembly() draws each rule", {
   expect_error(plot_assembly(a, traits = 1), "two traits")
 })
 
-test_that("old arguments of the plots still work, with a warning", {
+test_that("`legend` and `level` of the plots are checked", {
   set.seed(1)
   x <- trait_ou(tr4, sigma2 = rate_matrix(c(1, 2), correlation = 0.5))
-  expect_warning(plot_traits(x, tr4, labels = TRUE), "`labels` is deprecated")
-  a <- assemble_community(x, 2, "neutral")
-  expect_warning(plot_assembly(a, labels = TRUE), "`labels` is deprecated")
-  expect_ggplot(plot_traits(x, tr4, legend = "topleft"))
-  expect_ggplot(plot_traits(x, tr4, legend = NULL))
+  expect_ggplot(plot_traits(x, tr4, legend = FALSE))
   expect_error(plot_traits(x, tr4, legend = NA), "TRUE or FALSE")
   expect_error(plot(rate_matrix(c(1, 2)), level = -1), "`level`")
 })

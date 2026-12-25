@@ -20,6 +20,6 @@ This is a new submission.
 
 ## Check time
 
-With every suggested package installed, the local check took about 7.5 minutes, of which the
-tests took about 3 minutes and the examples about 50 seconds (2.5 minutes with
-`--run-donttest`). Without `cmdstanr` and `treeshapesim` it took about 6 minutes.
+Slow tests are skipped on CRAN. On Linux with R 4.3.3 and without the suggested packages, the
+check of tests and examples took 4.7 minutes, without the vignettes and the manual. With the
+suggested packages, the examples took 2.3 minutes and those in `\donttest` 3.3 minutes.

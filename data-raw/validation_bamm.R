@@ -68,8 +68,8 @@ one_tree <- function(r) {
   shift_probability <- probability$edge.length[match(tree$edge[, 2], probability$edge[, 2])]
   shifted <- seq_len(nrow(tree$edge)) %in% x$shifts$edge
   data.frame(shifts = nrow(x$shifts),
-             spearman = stats::cor(estimate, x$edge_rate, method = "spearman"),
-             pearson_log = stats::cor(log(estimate), log(x$edge_rate)),
+             spearman = stats::cor(estimate, x$edge_rates, method = "spearman"),
+             pearson_log = stats::cor(log(estimate), log(x$edge_rates)),
              prob_shift = if (any(shifted)) mean(shift_probability[shifted]) else NA,
              prob_none = mean(shift_probability[!shifted]),
              ess_loglik = unname(ess["logLik"]), ess_shifts = unname(ess["N_shifts"]))
