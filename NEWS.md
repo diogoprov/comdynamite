@@ -6,7 +6,13 @@ renamed later will keep working for some time with a deprecation warning.
 - `dormancy_control()`, `trophic_control()` (with `trait_attack`), `trophic_levels()`,
   `trophic_stats()`, `adaptive_dynamics()` and `dispersal_lineages()` are no longer marked as
   experimental. The article "Assessment of the functions that were experimental" records how far
-  each one was checked; `trophic_control()` was assessed against one of its six criteria.
+  each one was checked: all of them meet five of the six criteria, and the sixth, a minor
+  version with an unchanged interface, was not completed.
+- `trophic_control()` stops when a species appears twice in `attack`, or when a matrix in
+  `handling` or `efficiency` is not named by the species of `attack`; names on the columns
+  only were ignored before. Its help page has new sections on assumptions and limits and on
+  conventions. The type II response and interference were validated against differential
+  equations, including the loss of stability by enrichment (Rosenzweig 1971).
 - The names replaced in earlier versions were removed. Functions: `traits_ou()` (use `trait_ou()`)
   and `fit_damocles()` (`damocles_fit()`). Arguments: `nperm` (`n_perm`), `root_value` (`root`) of
   `trait_rates()`, `root` (`root_state`) of `trait_mk()`, `alpha` (`level`) and `predictor` (`env`)

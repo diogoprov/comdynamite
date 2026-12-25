@@ -10,9 +10,8 @@ records which ones each function met and which ones were still open when the lab
 The label did not come off by the rule of this article, which asked for all six criteria. It was
 removed because 1.0.0 is the first version on CRAN and its interface is stable from then on, so
 the waiting period of E6 lost its purpose: a function or argument renamed after 1.0.0 will keep
-working for some time with a deprecation warning. The other criteria still say how far each
-function was checked. `trophic_control()` was assessed against E3 only, so its results deserve
-more care than those of the others.
+working for some time with a deprecation warning. All of the functions meet the other five
+criteria.
 
 ## Criteria
 
@@ -57,7 +56,7 @@ argument with a default that keeps the previous behaviour do not restart this pe
 | Function | Assessed | Criteria open at 1.0.0 |
 |---|---|---|
 | `dormancy_control()` | 2026-12-12, E5 2026-12-13, E3 2026-12-19, E4 2026-12-20 | E6 |
-| `trophic_control()`, including `trait_attack` | E3 2026-12-20 | E1, E2, E4, E5 and E6 not assessed |
+| `trophic_control()`, including `trait_attack` | E3 2026-12-20, E1, E2, E4 and E5 2026-12-25 | E6 |
 | `adaptive_dynamics()` | 2026-12-20 | E6 |
 | `trophic_levels()` and `trophic_stats()` | 2026-12-20 | E6 |
 | `dispersal_lineages()` | 2026-12-20, E3 2026-12-21 | E6 |
@@ -141,8 +140,22 @@ removed without a minor release in which the interface stayed the same.
 
 ### `trophic_control()`
 
-Only E3 has been assessed, on 2026-12-20, against the main branch after version 0.19.0. E1,
-E2, E4, E5 and E6 were not assessed.
+E3 was assessed on 2026-12-20, against the main branch after version 0.19.0, and E1, E2, E4 and
+E5 on 2026-12-25, before version 1.0.0.
+
+**E1, met on 2026-12-25.** The help page gives the functional response, the growth of consumers
+and of basal species, the lottery, habitat selection and the selection gradient of
+`trait_attack`, with the admissible range of every argument. The assessment added a section of
+assumptions and limits, which the page did not have; the main one is that with long steps a
+consumer can gain more than its prey lose. It also removed a sentence that announced a change
+of the interface. The references were checked against their digital object identifiers.
+
+**E2, met on 2026-12-25.** The tests cover every line of `R/trophic.R` and check the input
+errors. The exact results are one step calculated by hand with handling and with interference,
+and results identical to those without `trophic` when no species is a consumer. The assessment
+found and fixed two errors in the checks: a matrix in `handling` or `efficiency` named by other
+species stopped with an uninformative message, or, with names on the columns only, was used
+with those names ignored; and a species repeated in `attack` was accepted.
 
 **E3, met on 2026-12-20.** Until then `trophic` stopped with "does not yet work" for the
 lottery (`recruitment = "lottery"`), for several traits, `loci`, `immigrant_selection` (`TRUE`
@@ -184,6 +197,27 @@ design, with the reason on the help page and in the error: habitat selection wit
 species; `dormancy` with a lottery (see `dormancy_control()` above); and `evolution` with the
 lineages of `dispersal_lineages()`. Two limits of `evolution_control()` itself hold with or
 without `trophic`: `mutation_var` and `loci` are not available with several traits.
+
+**E4, met on 2026-12-25.** Three published models with consumers are registered in the
+technical appendix, each with criteria fixed before running and all of them passed: [Haegeman &
+Loreau (2014) and Guariento et al. (2026)](replication-appendix.html#consumers), run on
+2026-11-29 and registered now, and [McPeek et al. (2024)](replication-appendix.html#mcpeek2024).
+Since the three have linear responses, a new validation compared the type II response and
+interference with the differential equations solved by independent software
+(`data-raw/validation_trophic_type2.R`), and its four criteria passed. The replication of the
+experiment of [Livingston et al. (2017)](replication-appendix.html#livingston2017), which also
+uses consumers, remains partial, and its difference was not traced to a single cause; E4 does
+not rest on it. The lottery with consumers and habitat selection with a lottery have no
+published model to reproduce, and were checked only against the calculations of E3.
+
+**E5, met on 2026-12-25.** A new section Conventions of the help page states the choices of the
+engine: rates taken at the start of the step, dispersal as a probability and how to obtain it
+from a rate, the order of events against that of the code of McPeek et al. (2024), interference
+that counts the consumer itself and how to count only the others, and the place of the
+efficiency. The rules of the lottery and of habitat selection that follow no published model
+are identified as choices of the package in their own sections.
+
+**E6, not completed.** E1 to E5 were met on 2026-12-25, in the version that removed the label.
 
 ### `adaptive_dynamics()`
 

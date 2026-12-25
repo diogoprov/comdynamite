@@ -48,8 +48,53 @@
 #' This mode is meant for comparison with differential equations, not for inference.
 #'
 #' Without `trophic`, or with an `attack` matrix of zeros, results are the same as before it
-#' existed, for the same seed. The interface will change when the engine gets a general
-#' description of food webs (block A of the roadmap).
+#' existed, for the same seed.
+#'
+#' @section Assumptions and limits:
+#' * Every population is well mixed within a site, and links, handling times, efficiencies and
+#'   interference are constant in time. Attack rates can differ among sites and, through
+#'   `trait_attack`, with an evolving trait; mortality can differ among sites and steps;
+#'   handling times and efficiencies are the same in every site.
+#' * Consumers do not choose their prey: there is no switching, and nothing but interference
+#'   and the shortage of prey limits the density of a consumer.
+#' * The environment does not act on the growth of consumers directly. They respond to it
+#'   through their prey, or through attack rates and mortality given by site.
+#' * Consumers of different species compete for prey but do not interfere with each other, and
+#'   no species eats itself.
+#' * With long steps the intake is not limited by the prey available: a consumer gains
+#'   \eqn{e f \Delta t}{e f dt}, whereas its prey lose the fraction
+#'   \eqn{1 - \exp(-p \Delta t)}{1 - exp(-p dt)}, which is smaller than
+#'   \eqn{p \Delta t}{p dt}. The two agree when \eqn{p \Delta t}{p dt} is small, so with rates
+#'   per unit of time `step_length` should be short enough that halving it does not change the
+#'   results of interest.
+#'
+#' @section Conventions:
+#' * **Discrete steps.** Every rate is taken at the abundances of the start of the step, for
+#'   all species at once, and dispersal comes after reproduction and consumption. The models of
+#'   Haegeman & Loreau (2014) and Guariento et al. (2026) are in continuous time, and the
+#'   engine approaches them with an error proportional to `step_length`. The growth rate
+#'   \eqn{r = \exp(b B \Delta t)}{r = exp(b B dt)} with \eqn{\alpha = (r - 1) / B}{alpha =
+#'   (r - 1) / B} gives the exact step of the logistic, and is more accurate than the short
+#'   form \eqn{r = 1 + b B \Delta t}{r = 1 + b B dt} of the description.
+#' * **Dispersal.** `dispersal` is the probability of leaving in a step, not a rate. Between two
+#'   sites, a rate \eqn{d} towards the mean of the sites, as in Haegeman & Loreau (2014), is the
+#'   probability \eqn{(1 - \exp(-d \Delta t)) / 2}{(1 - exp(-d dt)) / 2}.
+#' * **Order of events.** The code of McPeek et al. (2024) disperses and then regulates; here
+#'   reproduction comes first, so that only the point of the census differs.
+#' * **Interference** counts all the consumers of the species in the site, \eqn{N_i}, including
+#'   the one that eats. To count only the others, \eqn{N_i - 1}{N_i - 1}, with a coefficient
+#'   \eqn{c < 1}, give `interference` \eqn{c / (1 - c)} and divide the attack rates of that
+#'   consumer by \eqn{1 - c}: the response is the same.
+#' * **Efficiency** multiplies the intake, and not the attack rate, so that prey are lost at the
+#'   full rate. In a model with a single coefficient for the gain of the consumer, `efficiency`
+#'   is that coefficient divided by the attack rate.
+#'
+#' The engine was checked against the equations of Haegeman & Loreau (2014) and Guariento et
+#' al. (2026) and the code of McPeek et al. (2024), all with linear responses, and against the
+#' equations with a type II response and interference, including the loss of stability by
+#' enrichment (Rosenzweig 1971); see `data-raw/trophic_validation.R`,
+#' `data-raw/validation_guariento2026.R`, `data-raw/replication_mcpeek2024.R` and
+#' `data-raw/validation_trophic_type2.R` in the source of the package.
 #'
 #' @section Recruitment by lottery:
 #' With `recruitment = "lottery"` of [simulate_metacommunity()] or
@@ -245,8 +290,9 @@
 #'   with a positive value in its row is a consumer, one without is basal. A species cannot eat
 #'   itself. For rates that differ among sites, as in Haegeman & Loreau (2014), an array of
 #'   species x species x sites, with the sites named or in their order.
-#' @param handling Handling times, 0 or more: one value or a matrix like `attack`.
-#' @param efficiency Conversion efficiencies, 0 or more: one value or a matrix like `attack`.
+#' @param handling Handling times, 0 or more: one value or a matrix like `attack`, with the
+#'   species on named rows and columns, in any order, or without names, in the order of `attack`.
+#' @param efficiency Conversion efficiencies, 0 or more: one value or a matrix, as `handling`.
 #' @param mortality Mortality rate of consumers, 0 or more: one value or one per species, named
 #'   or in the order of `attack`; the values of basal species are not used. For rates that
 #'   differ among sites, a matrix of sites x species, with the species on named columns or in
@@ -313,6 +359,9 @@
 #'   metacommunities. *Philosophical Transactions of the Royal Society B*, 379, 20230126.
 #'   \doi{10.1098/rstb.2023.0126}
 #'
+#'   Rosenzweig, M. L. (1971). Paradox of enrichment: destabilization of exploitation ecosystems
+#'   in ecological time. *Science*, 171, 385--387. \doi{10.1126/science.171.3969.385}
+#'
 #'   Wright, S. (1937). The distribution of gene frequencies in populations. *Proceedings of
 #'   the National Academy of Sciences*, 23, 307--320. \doi{10.1073/pnas.23.6.307}
 #' @family simulate metacommunities
@@ -368,12 +417,21 @@ trophic_control <- function(attack, handling = 0, efficiency = 1, mortality = 0,
   if (any(self > 0)) stop("a species cannot eat itself: the diagonal of `attack` ",
                                   "must be 0", call. = FALSE)
   species <- dimnames(attack)[[1]]
+  if (anyDuplicated(species) || anyNA(species)) {
+    stop("each species must appear once in `attack`", call. = FALSE)
+  }
   as_pair <- function(x, name) {
     if (is.matrix(x)) {
       if (!identical(dim(x), d[1:2])) {
         stop("`", name, "` must be one value or a matrix like `attack`", call. = FALSE)
       }
-      if (!is.null(rownames(x))) x <- x[species, species]
+      if (!is.null(dimnames(x))) {
+        if (!setequal(rownames(x), species) || !setequal(colnames(x), species)) {
+          stop("the rows and columns of `", name, "` must be named by the species of ",
+               "`attack`, or have no names", call. = FALSE)
+        }
+        x <- x[species, species]
+      }
     } else if (length(x) == 1) {
       x <- matrix(x, d[1], d[1])
     } else {

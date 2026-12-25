@@ -44,6 +44,11 @@
 #     (eigenvalues of the analytic Jacobian), with dt = 0.01.
 # A criterion that fails is reported as failed; any other setting tried later is post hoc.
 #
+# Disclosure: in the first run F2 and F4 passed and F1 and F3 failed because of an error of this
+# script, not of the engine: engine_run() read the history of species x steps as steps x
+# species, so that the error in F1 did not change with dt. Only that reading was corrected; no
+# criterion or setting changed.
+#
 # Run from the root of the package: Rscript data-raw/validation_trophic_type2.R. OUTPUT changes
 # the file of results.
 suppressMessages(devtools::load_all(".", quiet = TRUE))
@@ -81,7 +86,8 @@ engine_run <- function(g, start, dt, time, every = NULL) {
                      seed_steps = numeric(0), species = g$sp, trophic = troph,
                      initial = matrix(start, 1, dimnames = list(NULL, g$sp)),
                      record_steps = rec)
-  matrix(out$history, ncol = k, dimnames = list(NULL, g$sp))
+  # one site: `history` is 1 x species x steps
+  t(matrix(out$history, nrow = k, dimnames = list(g$sp, NULL)))
 }
 
 ode_run <- function(g, start, times) {
