@@ -14,7 +14,8 @@ trait_change(
   species = "species",
   step = "step",
   abundance = "abundance",
-  cross = NULL
+  cross = NULL,
+  lineage = NULL
 )
 }
 \arguments{
@@ -46,6 +47,10 @@ character string each.}
 of each population raised in the environment of the other step (from a common garden or a
 reciprocal transplant), for the reaction-norm partition; \code{NULL} (the default) to derive it
 from \code{genetic} without evolution of plasticity. One character string or \code{NULL}.}
+
+\item{lineage}{For a data frame, the name of a column with the genetic lineage (clone,
+genotype) of each row within its species, for the Price-Reaction-Norm partition; it needs
+\code{genetic} or \code{cross}. \code{NULL} (the default) for none. One character string or \code{NULL}.}
 }
 \value{
 A list of class \code{trait_change} with \code{community}, a data frame with one row per
@@ -56,7 +61,11 @@ pair (\code{site}, \code{species}, \code{from}, \code{to}, \code{total}, \code{g
 \code{NULL}, and \code{reaction_norm}, a data frame with one row per site and pair of steps (\code{site},
 \code{from}, \code{to}, \code{total}, \code{gain}, \code{loss}, \code{plasticity}, \code{constitutive},
 \code{plasticity_evolution}, \code{sorting}, \code{sorting_constitutive}, \code{sorting_plasticity}), or \code{NULL}
-without genetic means or \code{cross}. \link[=summary.trait_change]{summary()} averages them over
+without genetic means or \code{cross}, and \code{prn}, the same for the Price-Reaction-Norm
+partition (\code{total}, \code{gain}, \code{loss}, \code{sorting}, \code{sorting_lineage}, \code{sorting_genetic},
+\code{sorting_plasticity}, \code{sorting_lineage_turnover}, \code{lineage_sorting}, \code{within_genetic},
+\code{plasticity_evolution}, \code{plasticity}, \code{lineage_turnover}), or \code{NULL} without \code{lineage}.
+\link[=summary.trait_change]{summary()} averages them over
 sites and populations, and
 \link[=plot.trait_change]{plot()} draws the averages.
 }
@@ -127,7 +136,8 @@ and, over the species gained or lost (their eqn 7), \code{gain}:
 whole community, so that the eight terms add up to \code{total} exactly; this is their eqn E.5
 (Supplementary Information E). Eqn 5 does not separate the sorting of genetic lineages
 within species, which their eqn 6 (the Price-Reaction-Norm equation) does and which the
-model of this package does not have. In a simulation, and in a data frame with \code{genetic} and without \code{cross}, the plastic
+model of this package does not have. In a simulation, and in a data frame with \code{genetic}
+and without \code{cross}, the plastic
 part of a population does not depend on its genetic state, so that
 \eqn{z_{12} = g_1 + (z_2 - g_2)}{z_12 = g_1 + (z_2 - g_2)} and
 \eqn{z_{21} = g_2 + (z_1 - g_1)}{z_21 = g_2 + (z_1 - g_1)}: plasticity does not evolve,
@@ -135,6 +145,52 @@ and \code{plasticity_evolution} and \code{sorting_plasticity} are 0. Compared wi
 \code{constitutive} is \code{genetic}, \code{sorting_constitutive} is \code{cov_genetic}, and \code{sorting} is
 \code{sorting} plus \code{cov_plastic}: Govaert et al. evaluate sorting at the phenotypes of the
 environment of step 2.
+
+\strong{Lineages: the Price-Reaction-Norm equation (Govaert et al. 2016).} With \code{lineage}, the
+column of the genetic lineage (clone, genotype) within each species, and \code{genetic} or
+\code{cross}, \code{prn} gives their eqn 6 over the species present at both steps, with the gain and
+loss of species (their eqn E.6). With \eqn{q^i_k}{q^i_k} and \eqn{q^{ij}_k}{q^ij_k} the
+relative abundances of species \eqn{i}{i} and of its lineage \eqn{j}{j} in the whole
+community, \eqn{p^{ij}_k = q^{ij}_k / q^i_k}{p^ij_k = q^ij_k / q^i_k} the frequency of the
+lineage within its species, \eqn{z^{ij}_{kl}}{z^ij_kl} the phenotype of the lineage with
+the genetic state of step \eqn{k}{k} in the environment of step \eqn{l}{l}, and
+\eqn{z^i_{kl} = \sum_j p^{ij}_k z^{ij}_{kl}}{z^i_kl = sum_j p^ij_k z^ij_kl}:
+\itemize{
+\item \code{sorting}: \eqn{\sum_i z^i_{12} (q^i_2 - q^i_1)}{sum_i z^i_12 (q^i_2 - q^i_1)}, species
+sorting;
+\item \code{lineage_sorting}: \eqn{\sum_i q^i_1 \sum_j z^{ij}_{22} (p^{ij}_2 - p^{ij}_1)}{sum_i q^i_1
+  sum_j z^ij_22 (p^ij_2 - p^ij_1)};
+\item \code{within_genetic}: \eqn{\sum_i q^i_1 \sum_j p^{ij}_1 (z^{ij}_{21} - z^{ij}_{11})}{sum_i
+  q^i_1 sum_j p^ij_1 (z^ij_21 - z^ij_11)}, genetic change within lineages;
+\item \code{plasticity_evolution}: the same with \eqn{[z^{ij}_{22} - z^{ij}_{21}] - [z^{ij}_{12} -
+  z^{ij}_{11}]}{(z^ij_22 - z^ij_21) - (z^ij_12 - z^ij_11)};
+\item \code{plasticity}: the same with \eqn{z^{ij}_{12} - z^{ij}_{11}}{z^ij_12 - z^ij_11};
+\item \code{sorting_lineage}, \code{sorting_genetic}, \code{sorting_plasticity}: the interactions of species
+sorting with lineage sorting, genetic change and the evolution of plasticity, the three
+terms above with \eqn{q^i_2 - q^i_1}{q^i_2 - q^i_1} in place of \eqn{q^i_1}{q^i_1};
+\item \code{gain}, \code{loss}: as in \code{reaction_norm}.
+}
+
+Their equations assume the same lineages at both steps. Lineages gained or lost within a
+species present at both steps are kept apart, as in their eqn E.3 for the Price-in-Price
+equation: the sums over lineages above run over the lineages present at both steps, and
+\code{lineage_turnover} is \eqn{\sum_i q^i_1 (\sum_{gained} p^{ij}_2 z^{ij}_{22} -
+\sum_{lost} p^{ij}_1 z^{ij}_{11})}{sum_i q^i_1 (sum_gained p^ij_2 z^ij_22 - sum_lost
+p^ij_1 z^ij_11)}, and \code{sorting_lineage_turnover} the same with
+\eqn{q^i_2 - q^i_1}{q^i_2 - q^i_1} in place of \eqn{q^i_1}{q^i_1} and
+\eqn{z^{ij}_{12}}{z^ij_12} in place of \eqn{z^{ij}_{11}}{z^ij_11}. These two terms are
+derived here, not taken from their paper; with them the thirteen terms add up to \code{total}
+exactly. The species means \eqn{z^i_{kl}}{z^i_kl} are those of their Supplementary
+Information A (eqn A.15). In their eqns A.17 and E.6, the genetic change within lineages is
+printed with \eqn{z^i_{21} - z^i_{11}}{z^i_21 - z^i_11} of the species; the derivation
+that leads to it (their eqns A.8 and A.16) and eqn 6 of their main text have those of the
+lineages, which are used here, and only with them do the terms add up to the change. With one
+lineage per species, \code{lineage_sorting}, \code{sorting_lineage} and the turnover of lineages are
+0, and the rest is \code{reaction_norm}. Without \code{cross}, the phenotype of a lineage in the
+environment of the other step is its genetic mean plus its own plastic part at that step,
+or, for a lineage absent at that step, the mean plastic part of its species there. In
+\code{community} and \code{reaction_norm}, the lineages of a species are pooled: their abundances
+summed and their phenotypes averaged, weighted by abundance.
 
 \strong{Individuals.} A data frame with several rows per population, such as the output of
 \code{\link[=sample_individuals]{sample_individuals()}} with several steps, is reduced to the mean of \code{trait}, \code{genetic} and
@@ -190,6 +246,14 @@ trait_change(d)$community
 # a common garden: the phenotype of each population in the environment of the other date
 d$cross <- c(1.4, 3.2, 1.2, 2.9)
 trait_change(d, cross = "cross")$reaction_norm
+
+# two clones of each species, in a common garden
+clones <- data.frame(site = "a", species = rep(c("x", "y"), each = 2, times = 2),
+                     clone = rep(c("x1", "x2", "y1", "y2"), 2), step = rep(1:2, each = 4),
+                     abundance = c(6, 4, 5, 5, 2, 6, 3, 9),
+                     trait = c(1, 1.4, 3, 3.6, 1.6, 2, 3.1, 4),
+                     cross = c(1.3, 1.7, 3.2, 3.8, 1.2, 1.7, 2.9, 3.7))
+trait_change(clones, cross = "cross", lineage = "clone")$prn
 
 # individuals sampled at two dates, reduced to the means of their populations
 ind <- sample_individuals(sim, n = 10, step = c(40, 60))

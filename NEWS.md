@@ -1,5 +1,11 @@
 # comdynamite (development version)
 
+- `trait_change()` adds `prn`, the Price-Reaction-Norm partition of Govaert et al. (2016, eqns
+  6, A.17 and E.6), for data frames with the new argument `lineage` (clones or genotypes within
+  species) and `genetic` or `cross`. It separates species sorting, lineage sorting, genetic
+  change within lineages, evolution of plasticity and plasticity, and the interactions of
+  species sorting with each. Lineages gained or lost within a species are kept apart
+  (`lineage_turnover`, `sorting_lineage_turnover`), and the terms add up to the change exactly.
 - New `function_change()`: the extended Price equation partition of Fox & Kerr (2012) for the
   change in a summed function between steps, such as total abundance. It splits the change
   into the richness and composition effects of species loss and gain and the context

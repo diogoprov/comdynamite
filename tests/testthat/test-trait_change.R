@@ -245,3 +245,110 @@ test_that("individuals are reduced to the means of their populations", {
                     abundance = c(10, 5, 8, 6), trait = c(2, 4, 2.5, 6))
   expect_equal(trait_change(ind)$community, trait_change(pop)$community)
 })
+
+prn_parts <- c("gain", "loss", "sorting", "sorting_lineage", "sorting_genetic",
+               "sorting_plasticity", "sorting_lineage_turnover", "lineage_sorting",
+               "within_genetic", "plasticity_evolution", "plasticity", "lineage_turnover")
+
+test_that("the Price-Reaction-Norm partition (eqn 6) by hand, with two clones per species", {
+  d <- data.frame(site = "a", species = rep(c("x", "y"), each = 2, times = 2),
+                  clone = rep(c("x1", "x2", "y1", "y2"), 2), step = rep(1:2, each = 4),
+                  abundance = c(6, 4, 5, 5, 2, 6, 3, 9),
+                  trait = c(1, 1.4, 3, 3.6, 1.6, 2, 3.1, 4),
+                  cross = c(1.3, 1.7, 3.2, 3.8, 1.2, 1.7, 2.9, 3.7))
+  res <- trait_change(d, cross = "cross", lineage = "clone")
+  prn <- res$prn
+  q1 <- c(6, 4, 5, 5) / 20
+  q2 <- c(2, 6, 3, 9) / 20
+  sp <- c(1, 1, 2, 2)
+  qi1 <- c(0.5, 0.5)
+  qi2 <- c(0.4, 0.6)
+  p1 <- q1 / qi1[sp]
+  p2 <- q2 / qi2[sp]
+  z11 <- c(1, 1.4, 3, 3.6)
+  z22 <- c(1.6, 2, 3.1, 4)
+  z12 <- c(1.3, 1.7, 3.2, 3.8)
+  z21 <- c(1.2, 1.7, 2.9, 3.7)
+  by_sp <- function(v) c(sum(v[1:2]), sum(v[3:4]))
+  dq <- qi2 - qi1
+  ep <- (z22 - z21) - (z12 - z11)
+  expect_equal(prn$sorting, sum(by_sp(p1 * z12) * dq))
+  expect_equal(prn$sorting_lineage, sum(dq * by_sp(z22 * (p2 - p1))))
+  expect_equal(prn$sorting_genetic, sum(dq * by_sp(p1 * (z21 - z11))))
+  expect_equal(prn$sorting_plasticity, sum(dq * by_sp(p1 * ep)))
+  expect_equal(prn$lineage_sorting, sum(qi1 * by_sp(z22 * (p2 - p1))))
+  expect_equal(prn$within_genetic, sum(qi1 * by_sp(p1 * (z21 - z11))))
+  expect_equal(prn$plasticity_evolution, sum(qi1 * by_sp(p1 * ep)))
+  expect_equal(prn$plasticity, sum(qi1 * by_sp(p1 * (z12 - z11))))
+  expect_identical(c(prn$gain, prn$loss, prn$lineage_turnover, prn$sorting_lineage_turnover),
+                   c(0, 0, 0, 0))
+  expect_equal(prn$total, sum(q2 * z22) - sum(q1 * z11))
+  expect_equal(prn$total, sum(prn[prn_parts]))
+  # with the species means in the genetic change within lineages, as printed in eqns A.17 and
+  # E.6 of Govaert et al. (2016), the terms would not add up
+  species_form <- sum(qi1 * (by_sp(p2 * z21) - by_sp(p1 * z11)))
+  expect_false(isTRUE(all.equal(prn$total - prn$within_genetic + species_form, prn$total)))
+  # the pooled species agree with the community and reaction-norm tables
+  expect_equal(res$community$total, prn$total)
+  expect_equal(res$reaction_norm$total, prn$total)
+  expect_equal(res$reaction_norm$sorting, prn$sorting)
+  s <- summary(res)
+  expect_equal(s$prn$lineage_sorting, prn$lineage_sorting)
+  expect_output(print(res), "Price-Reaction-Norm")
+})
+
+test_that("gain and loss of species and lineages add up", {
+  d <- data.frame(site = rep(c("a", "b"), each = 9),
+                  species = rep(c("x", "x", "x", "y", "y", "w", "x", "y", "v"), 2),
+                  clone = rep(c("x1", "x2", "x1", "y1", "y1", "w1", "x3", "y2", "v1"), 2),
+                  step = rep(c(1, 1, 2, 1, 2, 1, 2, 2, 2), 2),
+                  abundance = c(3, 2, 4, 5, 1, 2, 1, 3, 2, 3, 2, 4, 5, 1, 2, 1, 3, 0),
+                  trait = rep(c(1, 2, 1.5, 4, 4.5, 7, 2.5, 5, 9), 2),
+                  genetic = rep(c(0.8, 1.9, 1.2, 3.8, 4.1, 6.5, 2.2, 4.6, 8.4), 2))
+  res <- trait_change(d, genetic = "genetic", lineage = "clone")
+  prn <- res$prn
+  expect_equal(prn$total, unname(rowSums(prn[prn_parts])))
+  expect_equal(prn$total, res$community$total)
+  expect_true(all(prn$lineage_turnover != 0))
+  expect_true(prn$gain[1] > 0 && prn$gain[2] == 0)
+  expect_true(all(prn$loss < 0))
+})
+
+test_that("with one lineage per species the PRN partition is the reaction-norm partition", {
+  d <- data.frame(site = "a", species = c("x", "y", "u", "x", "y", "v"),
+                  step = rep(1:2, each = 3), abundance = c(2, 1, 1, 1, 2, 1),
+                  trait = c(1, 3, 5, 2, 4, 7), cross = c(1.5, 3.5, 0, 1.2, 3.8, 0))
+  d$clone <- d$species
+  res <- trait_change(d, cross = "cross", lineage = "clone")
+  rn <- res$reaction_norm
+  prn <- res$prn
+  for (part in c("total", "gain", "loss", "sorting", "plasticity", "plasticity_evolution")) {
+    expect_equal(prn[[part]], rn[[part]])
+  }
+  expect_equal(prn$within_genetic, rn$constitutive)
+  expect_equal(prn$sorting_genetic, rn$sorting_constitutive)
+  expect_equal(prn$sorting_plasticity, rn$sorting_plasticity)
+  expect_equal(c(prn$lineage_sorting, prn$sorting_lineage, prn$lineage_turnover,
+                 prn$sorting_lineage_turnover), c(0, 0, 0, 0))
+  expect_identical(trait_change(d, cross = "cross")$community, res$community)
+})
+
+test_that("lineages: individuals, empty sites and checks", {
+  ind <- data.frame(site = "a", species = "x", clone = c("x1", "x1", "x2", "x1", "x2", "x2"),
+                    step = c(1, 1, 1, 2, 2, 2), abundance = c(4, 4, 2, 3, 5, 5),
+                    trait = c(1, 3, 4, 2, 5, 6), genetic = c(1, 2, 3, 2, 4, 5))
+  pop <- data.frame(site = "a", species = "x", clone = c("x1", "x2", "x1", "x2"),
+                    step = c(1, 1, 2, 2), abundance = c(4, 2, 3, 5),
+                    trait = c(2, 4, 2, 5.5), genetic = c(1.5, 3, 2, 4.5))
+  expect_equal(trait_change(ind, genetic = "genetic", lineage = "clone")$prn,
+               trait_change(pop, genetic = "genetic", lineage = "clone")$prn)
+  empty <- rbind(pop, data.frame(site = "b", species = "x", clone = "x1", step = 1:2,
+                                 abundance = c(0, 2), trait = 1, genetic = 1))
+  prn <- trait_change(empty, genetic = "genetic", lineage = "clone")$prn
+  expect_true(all(is.na(prn[prn$site == "b", prn_parts])))
+  # without `lineage`, the clones of a species are rows of one population
+  expect_error(trait_change(pop, genetic = "genetic"), "share")
+  expect_null(trait_change(pop[pop$clone == "x1", ], genetic = "genetic")$prn)
+  expect_error(trait_change(pop, lineage = "clone"), "needs `genetic` or `cross`")
+  expect_error(trait_change(pop, genetic = "genetic", lineage = "nope"), "nope")
+})
