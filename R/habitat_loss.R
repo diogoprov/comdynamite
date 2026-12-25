@@ -82,3 +82,11 @@ mc_habitat_losses <- function(st) {
   }), st)
   invisible(st)
 }
+
+#' the destinations open to emigrants with habitat selection: those open so far (`open_to`, all
+#' when `NULL`) that are not lost at this step
+#' @noRd
+habitat_open <- function(open_to, hab_lost, k) {
+  if (is.null(open_to)) open_to <- matrix(TRUE, length(hab_lost), k)
+  open_to & !hab_lost
+}

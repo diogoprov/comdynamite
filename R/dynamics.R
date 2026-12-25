@@ -1685,9 +1685,7 @@ mc_step_emigrate <- function(st) {
     # sites not yet open through `pool_from` are not destinations
     open_to <- if (!is.null(pool_from)) pool_from[, alive, drop = FALSE] <= step
     # with habitat selection, emigrants do not choose the sites lost at this step
-    if (habitat && !is.null(hab_lost)) {
-      open_to <- (if (is.null(open_to)) matrix(TRUE, m, k) else open_to) & !hab_lost
-    }
+    if (habitat && !is.null(hab_lost)) open_to <- habitat_open(open_to, hab_lost, k)
     if (is.null(pool_from) || habitat) {
       # with habitat selection, the emigrants that would go to a closed site are held back
       # by habitat_flow()

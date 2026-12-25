@@ -70,6 +70,14 @@ test_that("the flows to the other sites do not change and arrivals in a lost sit
   expect_gte(sum(sel[1:2]), sum(g[1:2]) - 1e-9)
 })
 
+test_that("habitat selection closes lost sites on top of the sites not yet open", {
+  hab_lost <- c(FALSE, TRUE, FALSE)
+  expect_identical(habitat_open(NULL, hab_lost, 2), matrix(!hab_lost, 3, 2))
+  open_to <- matrix(c(TRUE, TRUE, FALSE, TRUE, TRUE, TRUE), 3, 2)
+  expect_identical(habitat_open(open_to, hab_lost, 2),
+                   matrix(c(TRUE, FALSE, FALSE, TRUE, FALSE, TRUE), 3, 2))
+})
+
 test_that("seeds do not reach lost sites, and with evolution their populations are gone", {
   h <- matrix(TRUE, 9, 5)
   h[1, ] <- FALSE
