@@ -39,7 +39,8 @@ mc_dynamics(
   dormancy = NULL,
   dispersal_rule = c("passive", "habitat_selection"),
   disperser_survival = 1,
-  counterfactual = NULL
+  counterfactual = NULL,
+  habitat_time = NULL
 )
 ```
 
@@ -342,6 +343,25 @@ mc_dynamics(
   [`rescue_partition()`](https://provetelab.org/comdynamite/reference/rescue_partition.md).
   `NULL` (the default) changes nothing. The output then holds them as
   `counterfactual`, with the cells occupied at that step.
+
+- habitat_time:
+
+  Optional loss (and restoration) of habitat through time: a logical
+  matrix with one row per site and one column per step, `TRUE` where the
+  site is habitat, or a function of the step that returns one such value
+  per site (as `env` may be). At a step where a site is not habitat, its
+  populations (and its dormant bank) are gone at the end of the step,
+  after they have sent out their emigrants, and the seeds and immigrants
+  that would reach it die on the way, so the flows to the other sites do
+  not change and the loss of habitat also costs dispersers. With
+  `dispersal_rule = "habitat_selection"`, emigrants do not choose a site
+  that is not habitat. A site that becomes habitat again is open to
+  colonisation. For example, deforestation during the run, whose effect
+  on rescue
+  [`rescue_partition()`](https://provetelab.org/comdynamite/reference/rescue_partition.md)
+  can measure. Routes between sites are changed through time with
+  `kernels` and `kernel_step`. `NULL` (the default) keeps every site as
+  habitat.
 
 ## Value
 

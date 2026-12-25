@@ -107,7 +107,8 @@ given: it grows out of the dynamics. The community starts from the species of <c
 <span>  kernel_step <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  dispersal_site <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  disturbance_sensitivity <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>  kernel_group <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  kernel_group <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  habitat_time <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -263,6 +264,20 @@ index of a matrix <code>kernel_step</code> (steps x groups). New species stay in
 mother. The gene flow that keeps the populations of a species together follows the routes
 of its group. <code>NULL</code> (the default) for one route for all species.</p></dd>
 
+
+<dt id="arg-habitat-time">habitat_time<a class="anchor" aria-label="anchor" href="#arg-habitat-time"></a></dt>
+<dd><p>Optional loss (and restoration) of habitat through time: a logical
+matrix with one row per site and one column per step, <code>TRUE</code> where the site is habitat,
+or a function of the step that returns one such value per site (as <code>env</code> may be). At a
+step where a site is not habitat, its populations (and its dormant bank) are gone at the
+end of the step, after they have sent out their emigrants, and the seeds and immigrants
+that would reach it die on the way, so the flows to the other sites do not change and
+the loss of habitat also costs dispersers. With <code>dispersal_rule = "habitat_selection"</code>,
+emigrants do not choose a site that is not habitat. A site that becomes habitat again
+is open to colonisation. For example, deforestation during the run, whose effect on
+rescue <code><a href="rescue_partition.html">rescue_partition()</a></code> can measure. Routes between sites are changed through time
+with <code>kernels</code> and <code>kernel_step</code>. <code>NULL</code> (the default) keeps every site as habitat.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -320,8 +335,8 @@ steps as a fourth dimension in the histories), <code>genetic_var</code> and <cod
 matrix per species and <code>plasticity</code> is a matrix of species x traits.</p></li>
 <li><p>The <code>landscape</code>, <code>dispersal</code>, <code>extirpation</code>, <code>speciation</code> and <code>n_steps</code> used, and
 <code>dispersal_time</code>, <code>kernels</code> (rescaled), <code>kernel_step</code>, <code>dispersal_site</code>,
-<code>disturbance_sensitivity</code> and <code>kernel_group</code> (one per species; <code>NULL</code> without groups).
-New species take the emigration through time, the sensitivity to disturbance and the
+<code>habitat_time</code>, <code>disturbance_sensitivity</code> and <code>kernel_group</code> (one per species; <code>NULL</code>
+without groups). New species take the emigration through time, the sensitivity to disturbance and the
 group of routes of their mother. The gene flow that keeps populations together follows
 the kernel of each step (that of the group of the species, with <code>kernel_group</code>);
 fission by distance uses the kernel of <code>landscape</code>.</p></li>

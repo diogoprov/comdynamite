@@ -2,6 +2,19 @@
 
 ## comdynamite (development version)
 
+- [`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md),
+  [`mc_dynamics()`](https://provetelab.org/comdynamite/reference/mc_dynamics.md)
+  and
+  [`simulate_evolving_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_evolving_metacommunity.md)
+  have a new argument `habitat_time`, for the loss (and restoration) of
+  habitat during a run: a logical matrix of sites x steps, or a function
+  of the step that returns one value per site. Populations of a site
+  that is not habitat are gone at the end of the step, and the seeds and
+  immigrants that would reach it die on the way, so habitat loss also
+  costs dispersers; with `dispersal_rule = "habitat_selection"`
+  emigrants avoid it. A restored site is open to colonisation
+  ([\#329](https://github.com/diogoprov/comdynamite/issues/329)).
+
 - The names replaced in earlier versions were removed. Functions:
   `traits_ou()` (use
   [`trait_ou()`](https://provetelab.org/comdynamite/reference/trait_ou.md))

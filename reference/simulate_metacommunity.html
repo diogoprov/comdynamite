@@ -115,7 +115,8 @@ probability <code>dispersal</code>, and emigrants are redistributed among sites:
 <span>  dormancy <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  dispersal_rule <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"passive"</span>, <span class="st">"habitat_selection"</span><span class="op">)</span>,</span>
 <span>  disperser_survival <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>  counterfactual <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  counterfactual <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  habitat_time <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -377,6 +378,20 @@ local adaptation, immigration, gene flow or colonisation from one step on, for
 <code><a href="rescue_partition.html">rescue_partition()</a></code>. <code>NULL</code> (the default) changes nothing. The output then holds them as
 <code>counterfactual</code>, with the cells occupied at that step.</p></dd>
 
+
+<dt id="arg-habitat-time">habitat_time<a class="anchor" aria-label="anchor" href="#arg-habitat-time"></a></dt>
+<dd><p>Optional loss (and restoration) of habitat through time: a logical
+matrix with one row per site and one column per step, <code>TRUE</code> where the site is habitat,
+or a function of the step that returns one such value per site (as <code>env</code> may be). At a
+step where a site is not habitat, its populations (and its dormant bank) are gone at the
+end of the step, after they have sent out their emigrants, and the seeds and immigrants
+that would reach it die on the way, so the flows to the other sites do not change and
+the loss of habitat also costs dispersers. With <code>dispersal_rule = "habitat_selection"</code>,
+emigrants do not choose a site that is not habitat. A site that becomes habitat again
+is open to colonisation. For example, deforestation during the run, whose effect on
+rescue <code><a href="rescue_partition.html">rescue_partition()</a></code> can measure. Routes between sites are changed through time
+with <code>kernels</code> and <code>kernel_step</code>. <code>NULL</code> (the default) keeps every site as habitat.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -386,7 +401,7 @@ at the last step), <code>history</code> (sites x species x recorded steps array,
 used, <code>env</code> when given, and <code>tree</code> when the traits came from <code><a href="species_traits.html">species_traits()</a></code> with a
 tree, the colonisation history (<code>arrival</code>, <code>propagule</code>, <code>immigrants</code>, <code>migrant_load</code>;
 see the section Colonisation history), <code>n_steps</code>, and the settings <code>dispersal_time</code>,
-<code>kernels</code> (rescaled), <code>kernel_step</code>, <code>kernel_group</code>, <code>dispersal_site</code>,
+<code>kernels</code> (rescaled), <code>kernel_step</code>, <code>kernel_group</code>, <code>dispersal_site</code>, <code>habitat_time</code>,
 <code>disturbance_sensitivity</code> (one per species), <code>disturbance</code>, <code>recruitment</code>, <code>microsites</code>,
 <code>mortality</code>, <code>dispersal_rule</code> and <code>disperser_survival</code>. With <code>dormancy</code>, also the dormant
 individuals at the last step (<code>bank</code>, sites

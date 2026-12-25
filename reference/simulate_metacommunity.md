@@ -44,7 +44,8 @@ simulate_metacommunity(
   dormancy = NULL,
   dispersal_rule = c("passive", "habitat_selection"),
   disperser_survival = 1,
-  counterfactual = NULL
+  counterfactual = NULL,
+  habitat_time = NULL
 )
 ```
 
@@ -365,6 +366,25 @@ simulate_metacommunity(
   `NULL` (the default) changes nothing. The output then holds them as
   `counterfactual`, with the cells occupied at that step.
 
+- habitat_time:
+
+  Optional loss (and restoration) of habitat through time: a logical
+  matrix with one row per site and one column per step, `TRUE` where the
+  site is habitat, or a function of the step that returns one such value
+  per site (as `env` may be). At a step where a site is not habitat, its
+  populations (and its dormant bank) are gone at the end of the step,
+  after they have sent out their emigrants, and the seeds and immigrants
+  that would reach it die on the way, so the flows to the other sites do
+  not change and the loss of habitat also costs dispersers. With
+  `dispersal_rule = "habitat_selection"`, emigrants do not choose a site
+  that is not habitat. A site that becomes habitat again is open to
+  colonisation. For example, deforestation during the run, whose effect
+  on rescue
+  [`rescue_partition()`](https://provetelab.org/comdynamite/reference/rescue_partition.md)
+  can measure. Routes between sites are changed through time with
+  `kernels` and `kernel_step`. `NULL` (the default) keeps every site as
+  habitat.
+
 ## Value
 
 An `mc_sim` object: a list with `abundance` (sites x species matrix at
@@ -376,7 +396,7 @@ traits came from
 with a tree, the colonisation history (`arrival`, `propagule`,
 `immigrants`, `migrant_load`; see the section Colonisation history),
 `n_steps`, and the settings `dispersal_time`, `kernels` (rescaled),
-`kernel_step`, `kernel_group`, `dispersal_site`,
+`kernel_step`, `kernel_group`, `dispersal_site`, `habitat_time`,
 `disturbance_sensitivity` (one per species), `disturbance`,
 `recruitment`, `microsites`, `mortality`, `dispersal_rule` and
 `disperser_survival`. With `dormancy`, also the dormant individuals at

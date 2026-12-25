@@ -41,7 +41,8 @@ simulate_evolving_metacommunity(
   kernel_step = NULL,
   dispersal_site = NULL,
   disturbance_sensitivity = 1,
-  kernel_group = NULL
+  kernel_group = NULL,
+  habitat_time = NULL
 )
 ```
 
@@ -220,6 +221,25 @@ simulate_evolving_metacommunity(
   together follows the routes of its group. `NULL` (the default) for one
   route for all species.
 
+- habitat_time:
+
+  Optional loss (and restoration) of habitat through time: a logical
+  matrix with one row per site and one column per step, `TRUE` where the
+  site is habitat, or a function of the step that returns one such value
+  per site (as `env` may be). At a step where a site is not habitat, its
+  populations (and its dormant bank) are gone at the end of the step,
+  after they have sent out their emigrants, and the seeds and immigrants
+  that would reach it die on the way, so the flows to the other sites do
+  not change and the loss of habitat also costs dispersers. With
+  `dispersal_rule = "habitat_selection"`, emigrants do not choose a site
+  that is not habitat. A site that becomes habitat again is open to
+  colonisation. For example, deforestation during the run, whose effect
+  on rescue
+  [`rescue_partition()`](https://provetelab.org/comdynamite/reference/rescue_partition.md)
+  can measure. Routes between sites are changed through time with
+  `kernels` and `kernel_step`. `NULL` (the default) keeps every site as
+  habitat.
+
 ## Value
 
 An `mc_evolving` object, a list with:
@@ -309,13 +329,13 @@ An `mc_evolving` object, a list with:
 
 - The `landscape`, `dispersal`, `extirpation`, `speciation` and
   `n_steps` used, and `dispersal_time`, `kernels` (rescaled),
-  `kernel_step`, `dispersal_site`, `disturbance_sensitivity` and
-  `kernel_group` (one per species; `NULL` without groups). New species
-  take the emigration through time, the sensitivity to disturbance and
-  the group of routes of their mother. The gene flow that keeps
-  populations together follows the kernel of each step (that of the
-  group of the species, with `kernel_group`); fission by distance uses
-  the kernel of `landscape`.
+  `kernel_step`, `dispersal_site`, `habitat_time`,
+  `disturbance_sensitivity` and `kernel_group` (one per species; `NULL`
+  without groups). New species take the emigration through time, the
+  sensitivity to disturbance and the group of routes of their mother.
+  The gene flow that keeps populations together follows the kernel of
+  each step (that of the group of the species, with `kernel_group`);
+  fission by distance uses the kernel of `landscape`.
 
 [`as_metacommunity()`](https://provetelab.org/comdynamite/reference/as_metacommunity.md)
 turns it into an `mc_sim` for the other functions of the package.
