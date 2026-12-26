@@ -203,7 +203,8 @@ Conferido no código em 2026-12-24.
      com uma opção nova, como `trend =`.
   4. **Estimadores observáveis**, para a fase 3. O pacote tem `trait_flex()` (Lepš) e
      `trait_partition()` (Peres-Neto), mas não as partições de Govaert et al. (2016) nem a de
-     Fox & Kerr (2012).
+     Fox & Kerr (2012). *Feito depois:* `trait_change()` (Govaert et al. 2016) e
+     `function_change()` (Fox & Kerr 2012).
 
 **Pareamento.** Com a mesma semente e os interruptores ligados só em t₀, as 12 corridas são
 idênticas até t₀. Depois de t₀ elas se separam, porque cada mecanismo gasta números aleatórios
@@ -445,6 +446,47 @@ fixado antes de rodar.
 
 É a ponte com Pantel & Hermann (2026) e com a pergunta 7: se a detecção cai com a dispersão,
 isso deve aparecer aqui como perda de recuperação de φ_A quando φ_D cresce.
+
+*Montada em 2026-12-26, com os critérios fixados antes de rodar o fatorial.* Os critérios foram
+escritos no script de análise antes de um teste de fumaça com 20 células e 8 réplicas, que
+serviu só para conferir o código e o tempo, e não foram mudados depois dele.
+
+- **Scripts:** `data-raw/rescue_observed.R` refaz, com a mesma semente, o mundo real (os quatro
+  mecanismos ligados) de cada réplica das 360 células da fase 2. É a corrida cujos desfechos a
+  fase 2 registrou: conferi que o desfecho da população é idêntico. Ele observa esse mundo
+  e guarda os estimadores. `data-raw/rescue_observed_analysis.R` compara com os φ verdadeiros.
+- **Desenhos de observação**, todos do mesmo mundo:
+  - `census`: abundâncias verdadeiras, 30 indivíduos medidos por população, 6 levantamentos
+    (do passo 100, o início de t₀, ao 150, de 10 em 10);
+  - `good`: detecção individual 0,5, disponibilidade 0,5 e 3 visitas; 10 indivíduos; 6
+    levantamentos;
+  - `short`: como `good`, mas só 2 levantamentos, no início e no fim;
+  - `poor`: detecção 0,3, disponibilidade 0,3 e 2 visitas; 5 indivíduos; 2 levantamentos.
+  Só se medem indivíduos das populações registradas. A disponibilidade entra porque, com
+  detecção individual apenas, populações de dezenas de indivíduos quase nunca escapam.
+- **Alvo:** o φ da célula, a média das 40 réplicas. O φ de uma réplica carrega também o ruído
+  das suas corridas contrafactuais, que nenhum levantamento do mundo real enxerga.
+- **Partições:** a correlação de Spearman, entre as 360 células, da média de um componente com o φ
+  que ele deveria acompanhar. O intervalo de 95% vem de 2000 reamostragens das células. Os pares
+  fixados são:
+  - `within` de `trait_change()` com φ_A na população;
+  - `sorting` com φ_D na população;
+  - `turnover` com φ_T na comunidade;
+  - `cde` de `function_change()` com φ_A + φ_D na população;
+  - `sre_gain + sce_gain` com φ_T na comunidade.
+  Um componente **recupera** se ρ ≥ 0,7 e o limite inferior for ≥ 0,5.
+- **Regressão ABC:** `abc_fit()` prevê o φ da célula a partir das estatísticas de um único mundo
+  observado. As estatísticas são os desfechos observados, os componentes das duas partições e
+  `summary_stats()` no início e no fim. Os alvos são φ_A, φ_D e φ_F na população e φ_T na
+  comunidade. As previsões são fora da amostra, em 5 dobras de células inteiras, com 300 árvores.
+  R² = 1 − SQE/SQT sobre os mundos, com intervalo por reamostragem das células. **Recupera** se
+  R² ≥ 0,5 e o limite inferior for ≥ 0,3.
+- **H5** (a ponte com Pantel & Hermann 2026): no desenho `good`, o R² de φ_A na população é
+  menor nas células com dispersão 0,1 e 0,3 do que nas células com 0,001 e 0,005. É sustentada se
+  o intervalo da diferença (baixa − alta) excluir 0 e for positivo.
+- **Descrito, sem critério:** a fração das populações verdadeiras que foi registrada, por
+  desenho e por dispersão.
+- Não há estimador observável previsto para φ_F. Ele entra só como alvo da regressão ABC.
 
 ### Fase 4: escrita
 
