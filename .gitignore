@@ -37,3 +37,6 @@ data-raw/benicio2021_clads.Rdata
 data-raw/benicio2021_clads.log
 data-raw/s8_jobs/
 data-raw/s8b_jobs/
+
+# cells of the factorial of question 27, kept while it runs
+data-raw/rescue_factorial_cells/

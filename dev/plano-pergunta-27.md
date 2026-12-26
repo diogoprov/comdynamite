@@ -359,6 +359,77 @@ As respostas são φ e as frações nos três níveis, mais as interações A ×
 usa modelos mistos ou GAMs das frações em função dos fatores, com a réplica de paisagem como
 efeito aleatório.
 
+*Montada em 2026-12-25, com os critérios fixados antes de rodar:*
+
+- **Scripts:** `data-raw/rescue_scenario.R` tem o cenário do piloto com a taxa fixa de 0,45;
+  `data-raw/rescue_factorial.R` roda as 360 células com 40 réplicas e guarda cada célula ao
+  terminar, para poder retomar; `data-raw/rescue_factorial_analysis.R` faz a análise.
+- **Desenho:** todas as células usam a mesma semente. Assim, a réplica r de uma topologia tem a
+  mesma paisagem em todas as células, e a paisagem entra como efeito aleatório cruzado com os
+  outros fatores.
+- **Resposta:** o φ de cada réplica. A partição é linear em v, então o φ da célula é a média
+  dos φ das réplicas.
+- **Modelo:** lme4, `phi ~ topologia + log10(dispersão) + G + mudança + log(pool) + competição +
+  (1 | paisagem)`, com intervalos de Wald de 95%.
+- **Médias por nível:** intervalos por 2000 reamostragens das paisagens.
+- **H1** é sustentada se, no nível da população, a inclinação de log10(dispersão) for negativa
+  para φ_A e positiva para φ_D, com os dois intervalos excluindo 0.
+- **H2** é sustentada se, no nível da população, a média de φ_F for positiva com dispersão
+  0,001 e negativa com 0,3, com os dois intervalos excluindo 0. O desenho não controla quanto
+  as fontes estão adaptadas, então a dispersão faz esse papel: poucos imigrantes contra muitos.
+- **H3** é sustentada se, no nível da comunidade, as inclinações de log10(dispersão) e de
+  log(pool) forem positivas para φ_T, e se, no nível da população, a média de φ_T for negativa,
+  com todos os intervalos excluindo 0. A fração de células com φ_A negativo na comunidade
+  (monopolização) é só descrita.
+- **Pergunta aberta:** o contraste rio − grade para φ_A e φ_D na população é reportado, sem
+  hipótese.
+- **Sensibilidade:** H3 refeita com log(espécies presentes em t₀) no lugar do pool.
+- H4 fica fora deste fatorial.
+
+*Resultados, 2026-12-26.* As 360 células × 40 réplicas levaram 3,4 h de CPU somadas, em 4 núcleos.
+Os arquivos são `data-raw/rescue_factorial.rds` (valores das 12 combinações por réplica) e
+`data-raw/rescue_factorial_analysis.rds` (φ por réplica, coeficientes, médias e os testes).
+
+φ médio por nível de dispersão (média sobre as outras condições; intervalos por reamostragem
+das paisagens em `by_dispersal`):
+
+| Nível | φ | 0,001 | 0,005 | 0,02 | 0,1 | 0,3 |
+|---|---|---|---|---|---|---|
+| população | A | 0,192 | 0,199 | 0,185 | 0,135 | 0,104 |
+| população | D | 0,009 | 0,041 | 0,116 | 0,258 | 0,366 |
+| população | F | 0,001 | −0,004 | −0,018 | −0,020 | −0,013 |
+| população | T | −0,028 | −0,037 | −0,027 | −0,014 | −0,009 |
+| espécie | A | 0,128 | 0,106 | 0,077 | 0,054 | 0,052 |
+| espécie | D | 0,001 | −0,005 | −0,007 | −0,012 | −0,020 |
+| espécie | F | 0,000 | 0,003 | 0,006 | 0,010 | 0,019 |
+| espécie | T | −0,021 | −0,016 | −0,003 | 0,007 | 0,013 |
+| comunidade | A | 0,204 | 0,210 | 0,192 | 0,142 | 0,111 |
+| comunidade | D | 0,009 | 0,043 | 0,119 | 0,266 | 0,376 |
+| comunidade | F | 0,001 | −0,004 | −0,019 | −0,025 | −0,020 |
+| comunidade | T | 0,107 | 0,162 | 0,171 | 0,161 | 0,138 |
+
+Veredito pelos critérios fixados antes:
+
+- **H1, sustentada.** Inclinação de log10(dispersão) na população: φ_A −0,038 (IC −0,039 a
+  −0,037); φ_D +0,147 (0,146 a 0,148). A troca de adaptação por demografia com a dispersão é a
+  maior tendência do fatorial.
+- **H2, sustentada.** φ_F na população: +0,0013 (0,0004 a 0,0021) com dispersão 0,001 e
+  −0,013 (−0,016 a −0,011) com 0,3. O efeito positivo é pequeno; a carga de migração domina a
+  partir de 0,005.
+- **H3, sustentada.** Na comunidade, φ_T cresce com log10(dispersão) (+0,011; 0,009 a 0,012) e
+  com log(pool) (+0,014; 0,013 a 0,015). Na população, φ_T médio é −0,023 (−0,024 a −0,022).
+  A sensibilidade com log(espécies em t₀) dá +0,031 (0,028 a 0,033). Nenhuma célula teve φ_A
+  negativo na comunidade, então não houve sinal de monopolização.
+- **Ressalva para H3:** a média de φ_T na comunidade não é monotônica: sobe até 0,02 e cai
+  depois (0,171 → 0,138). O modelo é linear em log10(dispersão), e a inclinação positiva
+  resume uma curva em sino. Isso não muda o veredito, mas o texto deve mostrar a curva.
+- **Pergunta aberta (rio − grade, população):** φ_A +0,012 (0,002 a 0,022), φ_D −0,055
+  (−0,062 a −0,048). A rede de rio dá mais peso à adaptação e menos à demografia que a grade,
+  com a mesma conectividade média.
+- **Achado não previsto:** no nível da espécie, φ_D fica negativo e φ_F positivo com dispersão
+  alta, ao contrário da população. Não examinei o mecanismo; fica como pergunta para olhar
+  nas séries de uma célula antes de virar afirmação.
+
 ### Fase 3: dá para ver isso nos dados?
 
 Em cada cenário, observar como um ecólogo observaria:
