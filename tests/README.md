@@ -4,12 +4,13 @@ The tests use testthat (edition 3) and run with `devtools::test()` or `R CMD che
 
 ## Regular tests
 
-Every file `tests/testthat/test-*.R` except `test-extended-*.R` runs on every check, on CRAN
-and in continuous integration. They cover the expected output of each function on small data,
-the errors that invalid inputs raise (`test-validation-*.R`), and quick checks that the results
-do not depend on trivial noise in the inputs or on the random seed beyond Monte Carlo error
-(`test-noise-*.R`). Tests that need Suggested packages (treeshapesim, cmdstanr, ggplot2 and
-others) are skipped when those packages are missing, and slow ones are skipped on CRAN.
+Every file `tests/testthat/test-*.R` except `test-extended-*.R` runs on every check in
+continuous integration. On CRAN, whose checks should take at most 10 minutes, only the files
+listed in `tests/testthat.R` run. The tests cover the expected output of each function on small
+data, the errors that invalid inputs raise (`test-validation-*.R`), and quick checks that the
+results do not depend on trivial noise in the inputs or on the random seed beyond Monte Carlo
+error (`test-noise-*.R`). Tests that need Suggested packages (treeshapesim, cmdstanr, ggplot2
+and others) are skipped when those packages are missing, and slow ones are skipped on CRAN.
 
 ## Extended tests
 

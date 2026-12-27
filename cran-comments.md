@@ -26,7 +26,8 @@ marked UTF-8 string in the data.
 
 ## Check time
 
-Slow tests are skipped on CRAN. Two local checks with `--as-cran` took 9.3 and 11.5 minutes on
-the same machine: 1.7 and 2.1 for the examples, 2.1 and 2.7 for the examples with `\donttest`,
-2.9 and 3.8 for the tests, and under 15 seconds for the vignettes. The check with only the strong
-dependencies, without vignettes, took 4 minutes.
+The whole test suite takes about 6 minutes on win-builder, so on CRAN only a selection of the
+test files runs (`tests/testthat.R`): the engine, its options, the analyses and the checks of
+the input. All of them run on the five platforms of GitHub Actions. With the selection, the
+local check with `--as-cran` took 6.4 minutes: 1.6 for the examples, 2.1 for the examples with
+`\donttest` and 0.6 for the tests.

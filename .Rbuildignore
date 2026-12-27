@@ -14,3 +14,4 @@
 ^\.git$
 ^\.claude$
 ^cran-comments\.md$
+^Rplots\.pdf$
