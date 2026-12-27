@@ -544,6 +544,39 @@ dispersão.
 - φ_T na comunidade tem forma de corcova com a dispersão (fase 2). Isso limita qualquer
   estimador monotônico avaliado por Spearman.
 
+#### Ressalva da regressão ABC: cenário ou mecanismo?
+
+*Critérios fixados em 2026-12-27, antes de rodar.* O script é
+`data-raw/rescue_observed_robustness.R` e roda só o desenho `good`, com o mesmo modelo, as
+mesmas estatísticas e as mesmas 300 árvores da fase 3.
+
+- **Teste 1: deixar um nível de fora.** O alvo é o mesmo da fase 3: o φ da célula. Para cada
+  um destes fatores, a regressão é treinada sem um nível e prevê as células desse nível:
+  - dispersão: os níveis internos 0,005, 0,02 e 0,1 têm critério; os extremos 0,001 e 0,3 pedem
+    extrapolação, que uma floresta aleatória não faz, e só são descritos;
+  - tamanho do pool: o nível interno 15 tem critério; os extremos 5 e 30 só são descritos;
+  - topologia: grade, pontos e rio, todos com critério.
+  O R² é calculado sobre as previsões juntadas dos níveis de fora de cada fator. **Recupera**
+  com o mesmo limiar da fase 3: R² ≥ 0,5 e limite inferior ≥ 0,3.
+- **Teste 2: dentro da célula.** O alvo é o φ de cada réplica menos a média da célula. A
+  pergunta é se a regressão ordena as réplicas de um mesmo cenário. São duas versões:
+  - (a) um modelo treinado com o φ da réplica, em 5 dobras de células inteiras;
+  - (b) as previsões da fase 3, treinadas com o φ da célula, sem novo ajuste.
+  A medida é a correlação dentro das células, r_w, entre o φ e a previsão, ambos centrados na
+  média da célula. O R² dentro das células também é reportado. O intervalo vem de 2000
+  reamostragens das células. Há **sinal** se o limite inferior de r_w for > 0. **Recupera** se
+  r_w ≥ 0,5 e o limite inferior for ≥ 0,3. Também é reportada a fração da variância do φ das
+  réplicas que fica entre as células.
+- **Limite do teste 2.** O φ de uma réplica inclui o ruído das suas corridas contrafactuais
+  depois de t₀, que nenhum levantamento do mundo real vê. O teto de r_w é, portanto, menor que
+  1, e não sei quanto menor. Medir esse teto exigiria repetir os contrafactuais com outras
+  sementes depois de t₀.
+- **Leitura combinada, fixada antes:**
+  - se os dois testes passam, a regressão lê o mecanismo;
+  - se só o teste 1 passa, ela reconhece cenários, inclusive cenários não vistos, mas não lê o
+    mecanismo dentro de um cenário;
+  - se nenhum passa, o R² da fase 3 é reconhecimento dos cenários do fatorial.
+
 ### Fase 4: escrita
 
 Dois produtos possíveis, a decidir depois da fase 2:
