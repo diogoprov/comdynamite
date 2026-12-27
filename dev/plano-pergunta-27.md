@@ -662,6 +662,79 @@ simulados aqui.
     o mundo contrafactual persiste mais, e φ_D e φ_T devem encolher em módulo.
   - Não tenho base para prever se algum veredito muda.
 
+#### Resultados da sensibilidade
+
+A rodada completa terminou em 2026-12-27, com as 90 células nas duas alternativas e 40
+réplicas cada. Antes dela, rodei um teste de fumaça com 3 células e 3 réplicas, fora do
+repositório, só para conferir o pareamento. Nele, as combinações que a alternativa não toca
+saíram idênticas às da fase 2: todas as com A sob `no_variance` (270 de 270) e todas as com D e
+T sob `stay` (180 de 180). Saídas: `data-raw/rescue_sensitivity.rds` e
+`data-raw/rescue_sensitivity_analysis.rds`.
+
+**φ médio nas 90 células:**
+
+| definição | nível | φ_A | φ_D | φ_F | φ_T |
+|---|---|---|---|---|---|
+| fase 2 | população | 0,186 | 0,158 | −0,018 | −0,009 |
+| `no_variance` | população | 0,192 | 0,158 | −0,017 | −0,009 |
+| `stay` | população | 0,186 | 0,142 | −0,018 | −0,010 |
+| fase 2 | comunidade | 0,196 | 0,167 | −0,023 | 0,133 |
+| `no_variance` | comunidade | 0,202 | 0,168 | −0,022 | 0,133 |
+| `stay` | comunidade | 0,195 | 0,154 | −0,023 | 0,129 |
+
+**Teste 1, os vereditos: robustos.** Nas 90 células, os vereditos da definição da fase 2 são H1
+apoiada, H2 não apoiada e H3 apoiada. As duas alternativas dão os mesmos três vereditos. As
+estimativas, com intervalo de 95%, são estas:
+
+| estatística | fase 2 | `no_variance` | `stay` |
+|---|---|---|---|
+| H1: A ~ log10 dispersão | −0,042 [−0,045; −0,039] | −0,045 [−0,047; −0,042] | −0,041 [−0,044; −0,039] |
+| H1: D ~ log10 dispersão | 0,158 [0,156; 0,161] | 0,158 [0,156; 0,161] | 0,138 [0,135; 0,140] |
+| H2: F médio, dispersão 0,001 | −0,002 [−0,004; −0,001] | −0,003 [−0,004; −0,001] | −0,002 [−0,004; −0,001] |
+| H2: F médio, dispersão 0,3 | −0,018 [−0,020; −0,015] | −0,017 [−0,020; −0,014] | −0,018 [−0,020; −0,015] |
+| H3: T comunidade ~ log10 dispersão | 0,0067 [0,0045; 0,0088] | 0,0061 [0,0039; 0,0082] | 0,0042 [0,0021; 0,0063] |
+| H3: T comunidade ~ log pool | 0,0087 [0,0062; 0,0113] | 0,0091 [0,0065; 0,0116] | 0,0060 [0,0034; 0,0085] |
+| H3: T médio na população | −0,0091 [−0,0099; −0,0083] | −0,0092 [−0,0100; −0,0084] | −0,0102 [−0,0109; −0,0095] |
+
+H2 falha nas três definições pelo mesmo motivo: φ_F é negativo também com dispersão baixa,
+então não muda de sinal.
+
+**Teste 2, a ordem das células: estável.** Nas 16 comparações (2 alternativas × 4 mecanismos ×
+2 níveis), ρ fica entre 0,876 e 0,997. O menor valor é φ_T na população sob `stay`, com
+ρ = 0,876 [0,746; 0,859]. Nesse caso, o limite inferior fica abaixo de 0,8.
+
+Em várias linhas, o ρ calculado nos dados fica acima do intervalo bootstrap; um exemplo é φ_F na
+população sob `no_variance`, com 0,975 [0,936; 0,969]. Minha leitura, que não testei, é esta:
+reamostrar paisagens com reposição repete algumas delas. Assim, as médias por célula ficam mais
+ruidosas, e o ρ cai. Se for isso, o intervalo é conservador.
+
+As diferenças médias entre as alternativas e a fase 2 são:
+- φ_A: +0,006 sob `no_variance`, nos dois níveis;
+- φ_D: −0,016 na população e −0,013 na comunidade, sob `stay`;
+- φ_T: −0,001 na população e −0,004 na comunidade, sob `stay`.
+
+Nos outros casos, o intervalo da diferença inclui zero.
+
+**Contra as expectativas escritas antes:**
+- **`no_variance` baixa φ_A: errei o sinal.** φ_A subiu cerca de 0,006, e a inclinação de A com
+  a dispersão ficou um pouco mais negativa. Uma leitura possível, tirada da fórmula de
+  `evolution_growth()` e não testada, é que o termo de variância tem dois efeitos.
+  - Um custo: a variância encolhe r_max pelo fator √(σ²/(σ² + v)).
+  - Um amortecimento: a variância alarga o denominador da penalidade do atraso,
+    exp(−(e − p)²/(2(σ² + v))).
+  - Com as médias congeladas sob mudança, o atraso cresce, e o amortecimento passa a pesar mais
+    que o custo. Tirar G deixa então o mundo sem adaptação pior, e φ_A sobe.
+- **`stay` encolhe φ_D: confirmado.** A inclinação de D com a dispersão caiu de 0,158 para 0,138
+  sem mudar o veredito de H1.
+- **`stay` encolhe φ_T: em parte.** Na comunidade, φ_T caiu pouco, e as inclinações de H3
+  caíram cerca de um terço. Na população, φ_T ficou um pouco mais negativo, ao contrário do
+  esperado.
+- **Vereditos.** Nenhum mudou.
+
+**Conclusão.** Nas células testadas, as conclusões da fase 2 sobre H1, H2 e H3 não dependem
+destas duas escolhas de definição. As escolhas mudam as magnitudes em até 0,016, e mais em φ_D
+sob `stay`. O teste não cobre mudança abrupta nem inter 1.
+
 ### Fase 4: escrita
 
 Dois produtos possíveis, a decidir depois da fase 2:
