@@ -630,6 +630,38 @@ mesma topologia, podem ser estimados de levantamentos comuns. Para φ_D, o que s
 cenário de conectividade, não o mecanismo. φ_F fica fora do alcance dos levantamentos
 simulados aqui.
 
+#### Sensibilidade às definições
+
+*Critérios fixados em 2026-12-27, antes de rodar.* É a mitigação do primeiro risco da seção 7.
+
+- **Opções novas** de `counterfactual_control()`, que `rescue_partition()` repassa:
+  - `without_adaptation = "no_variance"`: desligar a adaptação também tira G de P, e a carga
+    da variância some. O padrão, `"freeze"`, congela as médias e mantém G em P.
+  - `blocked = "stay"`: quem iria para uma célula fechada fica em casa. O padrão, `"die"`,
+    faz o emigrante morrer no caminho.
+- **Scripts:** `data-raw/rescue_sensitivity.R` roda cada alternativa, uma de cada vez, e
+  `data-raw/rescue_sensitivity_analysis.R` compara as duas com a fase 2.
+- **Células:** 90 das 360 da fase 2, com mudança gradual e inter 0,5. Elas cobrem todas as
+  topologias, dispersões, G e pools. As 40 réplicas usam a mesma semente da fase 2; assim, os
+  mundos reais e os contrafactuais que a alternativa não toca são os mesmos. Estimativa: 0,8 h
+  por alternativa com 4 núcleos, tirada dos tempos da fase 2.
+- **Teste 1, os vereditos.** H1, H2 e H3 são reavaliados com as regras da fase 2, nessas
+  células, para cada definição, com o modelo
+  φ ~ topologia + log10(dispersão) + G + log(pool) + (1 | paisagem). Mudança e inter são fixas
+  nessas células. Uma alternativa é **robusta** para uma hipótese se o seu veredito for o
+  mesmo da definição da fase 2 nas mesmas células.
+- **Teste 2, a ordem das células.** Para cada mecanismo, na população e na comunidade, compara
+  as médias de φ por célula de cada alternativa com as da fase 2. Calcula o ρ de Spearman entre
+  as 90 células e a diferença média; os intervalos vêm de 2000 reamostragens das paisagens. A
+  ordem é **estável** se ρ ≥ 0,8.
+- **O que espero, escrito antes:**
+  - `no_variance` só muda as combinações sem A. Sem a carga, o mundo sem adaptação persiste
+    mais, então φ_A deve cair. Os outros φ mudam pela metade das interações com A que a
+    partição atribui a cada um.
+  - `stay` só muda as combinações sem D ou sem T. As fontes deixam de perder emigrantes, então
+    o mundo contrafactual persiste mais, e φ_D e φ_T devem encolher em módulo.
+  - Não tenho base para prever se algum veredito muda.
+
 ### Fase 4: escrita
 
 Dois produtos possíveis, a decidir depois da fase 2:
