@@ -87,7 +87,9 @@ divides the persistence among the mechanisms.</p>
 <span>  adaptation <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  immigration <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  gene_flow <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  colonisation <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  colonisation <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  without_adaptation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"freeze"</span>, <span class="st">"no_variance"</span><span class="op">)</span>,</span>
+<span>  blocked <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"die"</span>, <span class="st">"stay"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -102,6 +104,17 @@ whole number, 1 or more, at most the <code>n_steps</code> of the simulation.</p>
 
 <dt id="arg-adaptation-immigration-gene-flow-colonisation">adaptation, immigration, gene_flow, colonisation<a class="anchor" aria-label="anchor" href="#arg-adaptation-immigration-gene-flow-colonisation"></a></dt>
 <dd><p>Keep each mechanism: <code>TRUE</code> or <code>FALSE</code>.</p></dd>
+
+
+<dt id="arg-without-adaptation">without_adaptation<a class="anchor" aria-label="anchor" href="#arg-without-adaptation"></a></dt>
+<dd><p>What <code>adaptation = FALSE</code> does: <code>"freeze"</code> the genetic means and
+keep the genetic variance in the phenotypic variance, or also remove that variance,
+<code>"no_variance"</code>.</p></dd>
+
+
+<dt id="arg-blocked">blocked<a class="anchor" aria-label="anchor" href="#arg-blocked"></a></dt>
+<dd><p>What happens to the individuals that would reach a closed cell: they <code>"die"</code>
+on the way, or <code>"stay"</code> in their site.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -129,9 +142,18 @@ is gone, with those it had at <code>step</code>. Their number does not change. I
 <code>immigration = FALSE</code>.</p></li>
 <li><p><code>colonisation = FALSE</code> (<strong>T</strong>) stops the arrival of a species in the cells that it did not
 occupy at <code>step</code>: both the shift of its range and the turnover of species in each site.</p></li>
-</ul><p>Blocked individuals emigrate and die on the way, so the sources lose the same emigrants in
-every scenario. With all four switches <code>TRUE</code>, the simulation is the same as without
-<code>counterfactual</code>, for the same seed.</p>
+</ul><p>By default (<code>blocked = "die"</code>), blocked individuals emigrate and die on the way, so the
+sources lose the same emigrants in every scenario. With <code>blocked = "stay"</code>, those that would
+go to a closed cell stay home instead, as with <code>pool_from</code> of <code><a href="simulate_metacommunity.html">simulate_metacommunity()</a></code>: the
+flows into open cells are unchanged, and the sources keep the rest. With all four switches
+<code>TRUE</code>, the simulation is the same as without <code>counterfactual</code>, for the same seed, whatever
+<code>without_adaptation</code> and <code>blocked</code>.</p>
+<p><code>without_adaptation</code> sets what <code>adaptation = FALSE</code> means. <code>"freeze"</code> (the default) is the
+description above: the means stop, and \(G\) stays in \(P\), with its load.
+<code>"no_variance"</code> also takes \(G\) out of \(P\) from <code>step</code> on, as if the populations
+had no genetic variance: the means stop, and the load of \(G\) on growth goes too. The
+two give the bounds of the effect of adaptation: with the load (a population that cannot
+adapt but pays for its variance) or without it (one with no variance at all).</p>
 <p><code>adaptation = FALSE</code> and <code>gene_flow = FALSE</code> work with one trait (not with a niche of several
 axes, <code>loci</code> or <code>immigrant_selection = "two_class"</code>). <code>adaptation = FALSE</code> also excludes
 <code>immigrant_selection = TRUE</code>, which selects immigrants, and <code>dormancy</code>, whose banks keep their

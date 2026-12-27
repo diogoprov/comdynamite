@@ -20,7 +20,9 @@ rescue_partition(
   outcome = c("population", "species", "community"),
   seed = 1,
   n_boot = 999,
-  level = 0.95
+  level = 0.95,
+  without_adaptation = c("freeze", "no_variance"),
+  blocked = c("die", "stay")
 )
 ```
 
@@ -69,6 +71,16 @@ rescue_partition(
 - level:
 
   Level of the intervals. One number between 0 and 1.
+
+- without_adaptation, blocked:
+
+  What switching a mechanism off means, passed to
+  [`counterfactual_control()`](https://provetelab.org/comdynamite/reference/counterfactual_control.md):
+  `"freeze"` or `"no_variance"` for adaptation, and `"die"` or `"stay"`
+  for the individuals that would reach a closed cell. The defaults are
+  those of
+  [`counterfactual_control()`](https://provetelab.org/comdynamite/reference/counterfactual_control.md);
+  the others measure how much the partition depends on these choices.
 
 ## Value
 

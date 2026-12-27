@@ -19,7 +19,9 @@ counterfactual_control(
   adaptation = TRUE,
   immigration = TRUE,
   gene_flow = TRUE,
-  colonisation = TRUE
+  colonisation = TRUE,
+  without_adaptation = c("freeze", "no_variance"),
+  blocked = c("die", "stay")
 )
 ```
 
@@ -34,6 +36,17 @@ counterfactual_control(
 - adaptation, immigration, gene_flow, colonisation:
 
   Keep each mechanism: `TRUE` or `FALSE`.
+
+- without_adaptation:
+
+  What `adaptation = FALSE` does: `"freeze"` the genetic means and keep
+  the genetic variance in the phenotypic variance, or also remove that
+  variance, `"no_variance"`.
+
+- blocked:
+
+  What happens to the individuals that would reach a closed cell: they
+  `"die"` on the way, or `"stay"` in their site.
 
 ## Value
 
@@ -73,9 +86,24 @@ recorded. From then on:
   cells that it did not occupy at `step`: both the shift of its range
   and the turnover of species in each site.
 
-Blocked individuals emigrate and die on the way, so the sources lose the
-same emigrants in every scenario. With all four switches `TRUE`, the
-simulation is the same as without `counterfactual`, for the same seed.
+By default (`blocked = "die"`), blocked individuals emigrate and die on
+the way, so the sources lose the same emigrants in every scenario. With
+`blocked = "stay"`, those that would go to a closed cell stay home
+instead, as with `pool_from` of
+[`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md):
+the flows into open cells are unchanged, and the sources keep the rest.
+With all four switches `TRUE`, the simulation is the same as without
+`counterfactual`, for the same seed, whatever `without_adaptation` and
+`blocked`.
+
+`without_adaptation` sets what `adaptation = FALSE` means. `"freeze"`
+(the default) is the description above: the means stop, and \\G\\ stays
+in \\P\\, with its load. `"no_variance"` also takes \\G\\ out of \\P\\
+from `step` on, as if the populations had no genetic variance: the means
+stop, and the load of \\G\\ on growth goes too. The two give the bounds
+of the effect of adaptation: with the load (a population that cannot
+adapt but pays for its variance) or without it (one with no variance at
+all).
 
 `adaptation = FALSE` and `gene_flow = FALSE` work with one trait (not
 with a niche of several axes, `loci` or
