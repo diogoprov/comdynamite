@@ -189,6 +189,37 @@ test_that("blocked = \"stay\" keeps at home the emigrants that would reach a clo
   expect_true(all(open_occ$history[4:5, , ] == 0))
 })
 
+test_that("the options work with habitat selection and with pool_from", {
+  # habitat selection: the fitness of destinations also loses the load with "no_variance"
+  hs_run <- function(how) {
+    set.seed(3)
+    ls <- landscape_implicit(6)
+    tr <- species_traits(2)
+    zero <- matrix(0, 2, 2, dimnames = list(rownames(tr), rownames(tr)))
+    troph <- trophic_control(zero, basal = "ricker", deterministic = TRUE, threshold = 0)
+    env <- env_over_time(ls$env, 30, sd = 0, trend = 3, start = 11)
+    simulate_metacommunity(ls, tr, competition_matrix(2, "none"), dispersal = 0.2,
+                           n_steps = 30, seed_steps = 1:3, env_time = env, trophic = troph,
+                           dispersal_rule = "habitat_selection",
+                           evolution = evolution_control(genetic_var = 10),
+                           record_steps = 1:30,
+                           counterfactual = counterfactual_control(
+                             11, adaptation = FALSE, without_adaptation = how))
+  }
+  freeze <- hs_run("freeze")
+  bare <- hs_run("no_variance")
+  expect_identical(bare$history[, , 10], freeze$history[, , 10])
+  expect_false(isTRUE(all.equal(bare$history[, , 30], freeze$history[, , 30])))
+  # pool_from and "stay": a cell closed by either is not a destination
+  from <- matrix(1, 6, 4, dimnames = list(NULL, rownames(species_traits(4))))
+  from[6, ] <- 30
+  stay <- cf_run(counterfactual_control(21, colonisation = FALSE, blocked = "stay"),
+                 pool_from = from)
+  die <- cf_run(counterfactual_control(21, colonisation = FALSE), pool_from = from)
+  expect_identical(stay$history[, , 20], die$history[, , 20])
+  expect_gt(sum(stay$history[, , 40]), sum(die$history[, , 40]))
+})
+
 test_that("gene_flow = FALSE keeps the number of immigrants and takes away their genes", {
   flow <- cf_run(counterfactual_control(21, adaptation = FALSE))
   none <- cf_run(counterfactual_control(21, adaptation = FALSE, gene_flow = FALSE))
