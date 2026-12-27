@@ -577,6 +577,59 @@ mesmas estatísticas e as mesmas 300 árvores da fase 3.
     mecanismo dentro de um cenário;
   - se nenhum passa, o R² da fase 3 é reconhecimento dos cenários do fatorial.
 
+*Resultados, rodados em 2026-12-27 (0,9 h com 4 núcleos; saída em
+`data-raw/rescue_observed_robustness.rds`).* Antes dessa rodada, um teste com 10 árvores
+conferiu o código; os critérios acima já estavam escritos e não mudaram.
+
+**Teste 1** (R² do φ da célula; em negrito, o que passa):
+
+| alvo | dispersão, internos | pool, interno | topologia | dispersão, extremos | pool, extremos |
+|---|---|---|---|---|---|
+| φ_A pop. | **0,86** (0,83–0,88) | **0,89** (0,87–0,92) | **0,89** (0,87–0,91) | 0,82 | 0,79 |
+| φ_D pop. | 0,30 (0,18–0,39) | **0,90** (0,86–0,92) | **0,84** (0,82–0,86) | 0,78 | 0,83 |
+| φ_F pop. | 0,31 (0,16–0,42) | 0,37 (0,16–0,50) | **0,53** (0,45–0,60) | 0,05 | 0,41 |
+| φ_T com. | **0,55** (0,47–0,62) | **0,67** (0,59–0,73) | 0,40 (0,31–0,47) | −1,11 | 0,62 |
+
+**Teste 2** (r_w, correlação dentro das células; em negrito, o que recupera):
+
+| alvo | fração entre células | (a) treinado na réplica | (b) previsões da fase 3 |
+|---|---|---|---|
+| φ_A pop. | 0,62 | **0,58** (0,57–0,60) | 0,24 (0,21–0,26) |
+| φ_D pop. | 0,92 | 0,43 (0,40–0,45) | 0,29 (0,26–0,32) |
+| φ_F pop. | 0,21 | 0,22 (0,20–0,24) | 0,00 (−0,02–0,03) |
+| φ_T com. | 0,38 | **0,69** (0,68–0,70) | 0,25 (0,24–0,27) |
+
+Há sinal dentro das células em todos os casos, menos φ_F na versão (b).
+
+**Veredito por alvo:**
+
+- **φ_A: a regressão lê o mecanismo.** Passa nos três fatores do teste 1 e recupera dentro das
+  células (r_w 0,58). É o resultado mais robusto da fase 3 e concorda com o componente `within`
+  de Govaert, que também recupera φ_A.
+- **φ_T na comunidade: lê o mecanismo dentro de um cenário, mas não transfere entre
+  topologias.** Recupera dentro das células (r_w 0,69) e generaliza para níveis de dispersão e
+  pool não vistos. Falha ao prever uma topologia que ficou fora do treino (R² 0,40). Nas
+  extremas da dispersão o R² é −1,1. Isso é o esperado para uma floresta que não extrapola uma
+  resposta em corcova.
+- **φ_D: em boa parte, reconhecimento de cenário.** 92% da variância de φ_D está entre as
+  células, e o que a regressão acerta é principalmente essa parte. Ela falha ao interpolar
+  níveis de dispersão não vistos (R² 0,30), embora a dispersão seja o fator que mais move φ_D.
+  Dentro das células há sinal (r_w 0,43), mas abaixo do critério. O R² dentro das células é
+  negativo: as previsões variam mais que o φ real entre as réplicas.
+- **φ_F: não é recuperado.** Só passa na topologia. Dentro das células, o sinal é fraco (r_w
+  0,22).
+- **As previsões da fase 3 quase não ordenam réplicas** (r_w ≤ 0,29). Isso era esperado,
+  porque elas foram treinadas com médias de células. Para ler o mecanismo réplica a réplica, o
+  modelo tem de ser treinado no φ da réplica.
+
+**Não explicado:** no teste 1, φ_D é previsto melhor quando saem as dispersões extremas (R²
+0,78) do que quando saem as internas (0,30). Não examinei por quê.
+
+**Consequência para a escrita:** a afirmação que se sustenta é que φ_A, e φ_T dentro de uma
+mesma topologia, podem ser estimados de levantamentos comuns. Para φ_D, o que se estima é o
+cenário de conectividade, não o mecanismo. φ_F fica fora do alcance dos levantamentos
+simulados aqui.
+
 ### Fase 4: escrita
 
 Dois produtos possíveis, a decidir depois da fase 2:
