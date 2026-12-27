@@ -9,7 +9,9 @@ counterfactual_control(
   adaptation = TRUE,
   immigration = TRUE,
   gene_flow = TRUE,
-  colonisation = TRUE
+  colonisation = TRUE,
+  without_adaptation = c("freeze", "no_variance"),
+  blocked = c("die", "stay")
 )
 }
 \arguments{
@@ -17,6 +19,13 @@ counterfactual_control(
 whole number, 1 or more, at most the \code{n_steps} of the simulation.}
 
 \item{adaptation, immigration, gene_flow, colonisation}{Keep each mechanism: \code{TRUE} or \code{FALSE}.}
+
+\item{without_adaptation}{What \code{adaptation = FALSE} does: \code{"freeze"} the genetic means and
+keep the genetic variance in the phenotypic variance, or also remove that variance,
+\code{"no_variance"}.}
+
+\item{blocked}{What happens to the individuals that would reach a closed cell: they \code{"die"}
+on the way, or \code{"stay"} in their site.}
 }
 \value{
 An \code{mc_counterfactual} object, to pass as \code{counterfactual}. The \code{mc_sim} that the
@@ -53,9 +62,19 @@ is gone, with those it had at \code{step}. Their number does not change. It has 
 occupy at \code{step}: both the shift of its range and the turnover of species in each site.
 }
 
-Blocked individuals emigrate and die on the way, so the sources lose the same emigrants in
-every scenario. With all four switches \code{TRUE}, the simulation is the same as without
-\code{counterfactual}, for the same seed.
+By default (\code{blocked = "die"}), blocked individuals emigrate and die on the way, so the
+sources lose the same emigrants in every scenario. With \code{blocked = "stay"}, those that would
+go to a closed cell stay home instead, as with \code{pool_from} of \code{\link[=simulate_metacommunity]{simulate_metacommunity()}}: the
+flows into open cells are unchanged, and the sources keep the rest. With all four switches
+\code{TRUE}, the simulation is the same as without \code{counterfactual}, for the same seed, whatever
+\code{without_adaptation} and \code{blocked}.
+
+\code{without_adaptation} sets what \code{adaptation = FALSE} means. \code{"freeze"} (the default) is the
+description above: the means stop, and \eqn{G}{G} stays in \eqn{P}{P}, with its load.
+\code{"no_variance"} also takes \eqn{G}{G} out of \eqn{P}{P} from \code{step} on, as if the populations
+had no genetic variance: the means stop, and the load of \eqn{G}{G} on growth goes too. The
+two give the bounds of the effect of adaptation: with the load (a population that cannot
+adapt but pays for its variance) or without it (one with no variance at all).
 
 \code{adaptation = FALSE} and \code{gene_flow = FALSE} work with one trait (not with a niche of several
 axes, \code{loci} or \code{immigrant_selection = "two_class"}). \code{adaptation = FALSE} also excludes

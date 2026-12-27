@@ -65,6 +65,11 @@
 #' @param n_boot Number of bootstrap resamples of the replicates for the intervals; 0 for none.
 #'   One whole number.
 #' @param level Level of the intervals. One number between 0 and 1.
+#' @param without_adaptation,blocked What switching a mechanism off means, passed to
+#'   [counterfactual_control()]: `"freeze"` or `"no_variance"` for adaptation, and `"die"` or
+#'   `"stay"` for the individuals that would reach a closed cell. The defaults are those of
+#'   [counterfactual_control()]; the others measure how much the partition depends on these
+#'   choices.
 #' @return A `rescue_partition` object, a list with:
 #'   * `shapley`: one row per outcome and mechanism, with `phi`, `share` and the interval
 #'     (`lower`, `upper`);
@@ -107,8 +112,12 @@
 #' @export
 rescue_partition <- function(simulate, step, horizon, n_rep = 10,
                              outcome = c("population", "species", "community"), seed = 1,
-                             n_boot = 999, level = 0.95) {
+                             n_boot = 999, level = 0.95,
+                             without_adaptation = c("freeze", "no_variance"),
+                             blocked = c("die", "stay")) {
   check_function_arg(simulate, "simulate")
+  without_adaptation <- match.arg(without_adaptation)
+  blocked <- match.arg(blocked)
   check_count(step, "step")
   check_count(horizon, "horizon")
   check_count(n_rep, "n_rep")
@@ -125,7 +134,8 @@ rescue_partition <- function(simulate, step, horizon, n_rep = 10,
   runs <- progress_map(seq_len(nrow(cells)), function(i) {
     s <- sets[cells$set[i], ]
     cf <- counterfactual_control(step, adaptation = s$A, immigration = s$D,
-                                 gene_flow = s$F || !s$D, colonisation = s$T)
+                                 gene_flow = s$F || !s$D, colonisation = s$T,
+                                 without_adaptation = without_adaptation, blocked = blocked)
     cell_seed(seed + cells$replicate[i] - 1)
     sim <- simulate(cf)
     start <- rescue_start(sim, step)
@@ -146,7 +156,8 @@ rescue_partition <- function(simulate, step, horizon, n_rep = 10,
   }
   rescue_result(vals, sets, n_boot, level,
                 list(step = step, horizon = horizon, n_rep = n_rep, seed = seed,
-                     n_boot = n_boot, level = level))
+                     n_boot = n_boot, level = level,
+                     without_adaptation = without_adaptation, blocked = blocked))
 }
 
 #' the outcomes that rescue_partition() knows by name
@@ -378,7 +389,11 @@ print.rescue_partition <- function(x, digits = 3, ...) {
   s <- x$settings
   cat("<rescue_partition> mechanisms off from step ", s$step, ", outcomes after ", s$horizon,
       " steps, ", s$n_rep, " replicates\n", sep = "")
-  cat("A adaptation, D immigration, F gene flow, T colonisation\n\n")
+  cat("A adaptation, D immigration, F gene flow, T colonisation\n")
+  how <- c(if (identical(s$without_adaptation, "no_variance")) "adaptation off without variance",
+           if (identical(s$blocked, "stay")) "blocked individuals stay home")
+  if (length(how) > 0) cat(paste(how, collapse = "; "), "\n")
+  cat("\n")
   for (o in unique(x$total$outcome)) {
     tt <- x$total[x$total$outcome == o, ]
     cat(o, ": v(ADFT) = ", format(tt$all, digits = digits), ", v(none) = ",

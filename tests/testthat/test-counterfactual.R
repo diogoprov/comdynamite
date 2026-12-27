@@ -119,6 +119,107 @@ test_that("adaptation = FALSE freezes the genetic means and keeps G", {
                                 rep(10, sum(there2)))))
 })
 
+test_that("without_adaptation and blocked are checked, printed and kept by default", {
+  expect_error(counterfactual_control(5, without_adaptation = "zero"), "should be one of")
+  expect_error(counterfactual_control(5, blocked = "home"), "should be one of")
+  cf <- counterfactual_control(5, adaptation = FALSE, without_adaptation = "no_variance",
+                               blocked = "stay")
+  expect_identical(cf$without_adaptation, "no_variance")
+  expect_identical(cf$blocked, "stay")
+  expect_output(print(cf), "without adaptation: no variance \\| blocked: stay")
+  expect_false(any(grepl("blocked", capture.output(print(counterfactual_control(5))))))
+  # with every switch on, the options change nothing
+  expect_identical(without_cf(cf_run(counterfactual_control(21, without_adaptation =
+                                                              "no_variance",
+                                                            blocked = "stay"))),
+                   cf_run(NULL))
+})
+
+test_that("without_adaptation = \"no_variance\" freezes the means and removes the load", {
+  # one species at its optimum everywhere: the load of G is the only difference
+  ev <- evolution_control(genetic_var = 200)
+  tr <- data.frame(optimum = 50, sigma = 15, r_max = 3, row.names = "sp1")
+  init <- matrix(20L, 5, 1, dimnames = list(NULL, "sp1"))
+  run <- function(how, seed) {
+    set.seed(seed)
+    ls <- landscape_implicit(5)
+    ls$env <- rep(50, 5)
+    simulate_metacommunity(ls, tr, competition_matrix(1, "none"), dispersal = 0.1,
+                           n_steps = 30, seed_steps = integer(0), initial = init,
+                           evolution = ev, record_steps = 1:30,
+                           counterfactual = counterfactual_control(
+                             1, adaptation = FALSE, immigration = FALSE,
+                             colonisation = FALSE, without_adaptation = how))
+  }
+  bare <- run("no_variance", 1)
+  z <- bare$evolution$history
+  there <- bare$abundance > 0
+  expect_true(any(there))
+  for (s in 2:30) expect_equal(z[, , s][there], z[, , 1][there])
+  # without the load, growth is higher at the optimum, so abundances are higher
+  mean_n <- function(how) {
+    mean(vapply(1:5, function(seed) mean(run(how, seed)$history[, , 10:30]), numeric(1)))
+  }
+  expect_gt(mean_n("no_variance"), 1.2 * mean_n("freeze"))
+})
+
+test_that("blocked = \"stay\" keeps at home the emigrants that would reach a closed cell", {
+  tr <- data.frame(optimum = 50, sigma = 15, r_max = 3, row.names = "sp1")
+  init <- matrix(c(30L, 30L, 30L, 0L, 0L), 5, 1, dimnames = list(NULL, "sp1"))
+  run <- function(dispersal, cf) {
+    set.seed(2)
+    ls <- landscape_implicit(5)
+    ls$env <- rep(50, 5)
+    simulate_metacommunity(ls, tr, competition_matrix(1, "none"), dispersal = dispersal,
+                           n_steps = 20, seed_steps = integer(0), initial = init,
+                           record_steps = 1:20, counterfactual = cf)
+  }
+  closed <- function(blocked) {
+    counterfactual_control(1, immigration = FALSE, colonisation = FALSE, blocked = blocked)
+  }
+  # every cell closed: with "stay" nobody leaves, as without dispersal
+  stay <- run(0.3, closed("stay"))
+  still <- run(0, closed("die"))
+  expect_identical(stay$history, still$history)
+  # with "die" the sources lose their emigrants
+  die <- run(0.3, closed("die"))
+  expect_lt(sum(die$history[, , 20]), sum(stay$history[, , 20]))
+  # only empty cells closed: the occupied ones still exchange immigrants
+  open_occ <- run(0.3, counterfactual_control(1, colonisation = FALSE, blocked = "stay"))
+  expect_true(all(open_occ$history[4:5, , ] == 0))
+})
+
+test_that("the options work with habitat selection and with pool_from", {
+  # habitat selection: the fitness of destinations also loses the load with "no_variance"
+  hs_run <- function(how) {
+    set.seed(3)
+    ls <- landscape_implicit(6)
+    tr <- species_traits(2)
+    zero <- matrix(0, 2, 2, dimnames = list(rownames(tr), rownames(tr)))
+    troph <- trophic_control(zero, basal = "ricker", deterministic = TRUE, threshold = 0)
+    env <- env_over_time(ls$env, 30, sd = 0, trend = 3, start = 11)
+    simulate_metacommunity(ls, tr, competition_matrix(2, "none"), dispersal = 0.2,
+                           n_steps = 30, seed_steps = 1:3, env_time = env, trophic = troph,
+                           dispersal_rule = "habitat_selection",
+                           evolution = evolution_control(genetic_var = 10),
+                           record_steps = 1:30,
+                           counterfactual = counterfactual_control(
+                             11, adaptation = FALSE, without_adaptation = how))
+  }
+  freeze <- hs_run("freeze")
+  bare <- hs_run("no_variance")
+  expect_identical(bare$history[, , 10], freeze$history[, , 10])
+  expect_false(isTRUE(all.equal(bare$history[, , 30], freeze$history[, , 30])))
+  # pool_from and "stay": a cell closed by either is not a destination
+  from <- matrix(1, 6, 4, dimnames = list(NULL, rownames(species_traits(4))))
+  from[6, ] <- 30
+  stay <- cf_run(counterfactual_control(21, colonisation = FALSE, blocked = "stay"),
+                 pool_from = from)
+  die <- cf_run(counterfactual_control(21, colonisation = FALSE), pool_from = from)
+  expect_identical(stay$history[, , 20], die$history[, , 20])
+  expect_gt(sum(stay$history[, , 40]), sum(die$history[, , 40]))
+})
+
 test_that("gene_flow = FALSE keeps the number of immigrants and takes away their genes", {
   flow <- cf_run(counterfactual_control(21, adaptation = FALSE))
   none <- cf_run(counterfactual_control(21, adaptation = FALSE, gene_flow = FALSE))
@@ -476,6 +577,17 @@ test_that("rescue_partition() helpers handle empty starts, records and bad input
   loci <- evolution_control(loci = list(n = 4, effect = 1, mutation = 1e-4))
   expect_error(critical_rate(loci, species_traits(2)),
                "one trait")
+})
+
+test_that("rescue_partition() passes on and reports what switching off means", {
+  rp <- rescue_partition(function(cf) cf_run(cf, n_steps = 30), step = 21, horizon = 10,
+                         n_rep = 1, n_boot = 0, outcome = "population",
+                         without_adaptation = "no_variance", blocked = "stay")
+  expect_identical(rp$settings$without_adaptation, "no_variance")
+  expect_identical(rp$settings$blocked, "stay")
+  expect_output(print(rp), "adaptation off without variance; blocked individuals stay home")
+  expect_error(rescue_partition(function(cf) cf_run(cf), step = 21, horizon = 10,
+                                blocked = "home"), "should be one of")
 })
 
 test_that("print shows no switch off or on, and the generator is left as it was", {

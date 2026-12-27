@@ -80,6 +80,10 @@ renamed later will keep working for some time with a deprecation warning.
   arrival of species in cells where they were absent (range shifts and turnover). Blocked
   individuals emigrate and die, so the sources are the same in every scenario. With every
   switch on, results for a seed are unchanged (#329).
+  Two arguments change those definitions, to measure how much a partition depends on them;
+  `rescue_partition()` passes them on. `without_adaptation = "no_variance"` also takes the
+  genetic variance out of the phenotypic variance, so the load goes too. `blocked = "stay"`
+  keeps at home the emigrants that would reach a closed cell.
 
 - New `rescue_partition()`: runs the 12 admissible combinations of those switches with
   paired seeds and divides persistence after the onset of a change among adaptation,
