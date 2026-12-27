@@ -28,6 +28,28 @@ a deprecation warning.
   equations, including the loss of stability by enrichment (Rosenzweig
   1971).
 
+- [`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md):
+  a consumer whose prey were all extinct stopped paying its mortality
+  and grew by the growth rate given for it, as a basal species that
+  nothing crowds. It now declines by its mortality, as the help page
+  states. Only runs in which every prey of the consumers that remain
+  went extinct change. The function also stops for an empty species
+  name, for sites with the same name in an array `attack` or in a matrix
+  `mortality`, for a `threshold` that is not finite and for a repeated
+  name inside an element of `trait_attack`. The help page states more
+  limits (a consumer without food, what `step_length` scales, what stays
+  random with `deterministic = TRUE`) and more conventions (the form of
+  the functional response, the exponential step, competition among basal
+  species only, the order of events).
+
+- [`mc_dynamics()`](https://provetelab.org/comdynamite/reference/mc_dynamics.md)
+  stops when `disp_matrix` (in
+  [`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md),
+  the `dispersal` of the landscape) holds values that are missing,
+  negative or not numbers, or a row that sums to more than 1, which
+  created individuals in transit. The help page says what a row that
+  sums to less than 1 does.
+
 - [`summary_stats()`](https://provetelab.org/comdynamite/reference/summary_stats.md)
   has a new argument `internal`: with `TRUE`, it adds 12 statistics of
   the internal structure of the metacommunity (Leibold et al. 2022),

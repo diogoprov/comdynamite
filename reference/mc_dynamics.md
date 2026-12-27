@@ -86,7 +86,17 @@ mc_dynamics(
 - disp_matrix:
 
   Row-stochastic dispersal matrix (sites x sites), or `NULL` for uniform
-  dispersal.
+  dispersal: row s holds the probabilities, 0 or more, with which an
+  emigrant of site s reaches each site, and sums to 1, as in the
+  landscapes of the package. A row cannot sum to more than 1. A row that
+  sums to less than 1 is accepted but is not one consistent model of
+  emigrants that leave the landscape: the rest of the emigrants is lost
+  with Poisson immigration, with the expected flows of `deterministic`
+  in
+  [`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md)
+  and with `dispersal_rule = "habitat_selection"`; with
+  `immigration = "multinomial"` all of them land, in the proportions of
+  the row; and with `pool_from` they do not leave.
 
 - record_steps:
 

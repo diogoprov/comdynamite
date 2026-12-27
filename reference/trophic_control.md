@@ -58,11 +58,13 @@ logistic growth with intrinsic rate \\bB\\ and carrying capacity \\B\\.
 With `deterministic = TRUE`, abundances are expected values instead of
 draws: emigrants are the expected fraction of each population,
 immigrants the expected flow, seeds their mean, and populations below
-`threshold` are lost. This mode is meant for comparison with
-differential equations, not for inference.
+`threshold` are lost. The losses of populations by `extirpation` and
+`disturbance` of the engines are still random draws. This mode is meant
+for comparison with differential equations, not for inference.
 
-Without `trophic`, or with an `attack` matrix of zeros, results are the
-same as before it existed, for the same seed.
+Without `trophic`, or with an `attack` matrix of zeros and the defaults
+of `deterministic` and `basal`, results are those of the engine without
+consumers, for the same seed.
 
 ## Usage
 
@@ -90,29 +92,33 @@ trophic_control(
   simulation, in any order. A species with a positive value in its row
   is a consumer, one without is basal. A species cannot eat itself. For
   rates that differ among sites, as in Haegeman & Loreau (2014), an
-  array of species x species x sites, with the sites named or in their
-  order.
+  array of species x species x sites, with the sites named, each once,
+  or in their order; a species with prey in any site is a consumer in
+  all of them. Values must be finite.
 
 - handling:
 
-  Handling times, 0 or more: one value or a matrix like `attack`, with
-  the species on named rows and columns, in any order, or without names,
-  in the order of `attack`.
+  Handling times, finite and 0 or more, in the unit of time of the
+  rates: one value or a matrix like `attack`, with the species on named
+  rows and columns, in any order, or without names, in the order of
+  `attack`. The same in every site.
 
 - efficiency:
 
-  Conversion efficiencies, 0 or more: one value or a matrix, as
-  `handling`.
+  Conversion efficiencies, finite and 0 or more: one value or a matrix,
+  as `handling`. The number of consumers made per prey eaten, which is
+  not limited to 1 (prey and consumers may be counted in different
+  units).
 
 - mortality:
 
-  Mortality rate of consumers, 0 or more: one value or one per species,
-  named or in the order of `attack`; the values of basal species are not
-  used. For rates that differ among sites, a matrix of sites x species,
-  with the species on named columns or in the order of `attack`, and the
-  sites on named rows or in their order. For rates that also change in
-  time, a function of the time step that returns such a matrix, as `r`
-  of
+  Mortality rate of consumers per unit of time, finite and 0 or more:
+  one value or one per species, named or in the order of `attack`; the
+  values of basal species are not used. For rates that differ among
+  sites, a matrix of sites x species, with the species on named columns
+  or in the order of `attack`, and the sites on named rows, each once,
+  or in their order. For rates that also change in time, a function of
+  the time step that returns such a matrix, as `r` of
   [`mc_dynamics()`](https://provetelab.org/comdynamite/reference/mc_dynamics.md);
   with `dispersal_rule = "habitat_selection"`, the emigrants compare the
   sites with the mortality of the next step, as they do with the growth
@@ -120,16 +126,19 @@ trophic_control(
 
 - step_length:
 
-  Length of a step in the units of the rates, a positive number.
+  Length of a step in the units of the rates, a finite number above 0.
 
 - deterministic:
 
-  Whether abundances are expected values instead of random draws.
+  `TRUE` or `FALSE` (the default): whether abundances are expected
+  values instead of random draws; see the description for what stays
+  random.
 
 - threshold:
 
   With `deterministic = TRUE`, the abundance below which a population is
-  lost, 0 or more. With lineages from
+  lost at the end of a step, a finite number, 0 or more (with 0, none is
+  lost); not used with random draws. With lineages from
   [`dispersal_lineages()`](https://provetelab.org/comdynamite/reference/dispersal_lineages.md),
   the abundance compared is that of the species in the site, summed over
   its lineages.
@@ -141,10 +150,12 @@ trophic_control(
   return multipliers, 0 or more, of the attack rates of the species on
   its prey and of its consumers on it, and optionally `range`, the two
   limits of the trait (0 and 1 by default). The functions take a vector
-  of traits and return one value for each. With several traits in
-  `evolution`, an optional `trait` gives the trait that the functions
-  read: the name or the number of one axis of the niche (the first by
-  default), or one for each function, as in
+  of traits and return one value for each, finite and 0 or more, at
+  every trait inside `range`. A `consumption` of a species without prey
+  and a `vulnerability` of a species that nothing eats have no effect.
+  With several traits in `evolution`, an optional `trait` gives the
+  trait that the functions read: the name or the number of one axis of
+  the niche (the first by default), or one for each function, as in
   `trait = c(consumption = "forage", vulnerability = "defence")`;
   `range` may then be a list with the limits of each, named in the same
   way. Needs `evolution`; see the section on rates that depend on an
@@ -153,10 +164,10 @@ trophic_control(
 - interference:
 
   Interference among consumers of the same species (the coefficient
-  \\c\\ of a Beddington-DeAngelis functional response), 0 or more: one
-  value or one per species, as `mortality`; the values of basal species
-  are not used. With 0, the default, the response is the type II one
-  above. With lineages from
+  \\c\\ of a Beddington-DeAngelis functional response), finite and 0 or
+  more, per individual of the species: one value or one per species, as
+  `mortality`; the values of basal species are not used. With 0, the
+  default, the response is the type II one above. With lineages from
   [`dispersal_lineages()`](https://provetelab.org/comdynamite/reference/dispersal_lineages.md),
   the consumers that interfere are those of the whole species, not of
   the lineage.
@@ -191,6 +202,21 @@ A list of class `trophic_control` with the settings.
 - Consumers of different species compete for prey but do not interfere
   with each other, and no species eats itself.
 
+- A consumer without food only pays its mortality and what its own
+  consumers eat: where its prey are absent, and once they are all
+  extinct, its expected abundance is \\N_i \exp\\-(m_i + p_i) \Delta
+  t\\\\. With the default `mortality` of 0 it does not decline, so
+  consumers need a positive `mortality` to starve.
+
+- `step_length` scales the trophic rates only (attack rates and
+  mortality; handling times are in the same unit of time). The growth
+  rates and the competition coefficients of basal species are per step:
+  with another `step_length`, they must be given for a step of that
+  length, as in the Conventions below.
+
+- `threshold` acts only with `deterministic = TRUE`. With random draws a
+  population is lost when its draw is 0, and `threshold` is not used.
+
 - With long steps the intake is not limited by the prey available: a
   consumer gains \\e f \Delta t\\, whereas its prey lose the fraction
   \\1 - \exp(-p \Delta t)\\, which is smaller than \\p \Delta t\\. The
@@ -199,6 +225,16 @@ A list of class `trophic_control` with the settings.
   the results of interest.
 
 ## Conventions
+
+The sources leave these choices open, or differ in them. The engine
+follows one of each; where an argument or a change of the inputs gives
+the alternative, the item says how.
+
+- **Functional response.** The type II response is the disc equation of
+  Holling (1959) with several prey, in which the handling of every prey
+  adds to one denominator per consumer; `handling = 0` gives the linear
+  response of Haegeman & Loreau (2014), Guariento et al. (2026) and
+  McPeek et al. (2024). There is no type III response.
 
 - **Discrete steps.** Every rate is taken at the abundances of the start
   of the step, for all species at once, and dispersal comes after
@@ -209,20 +245,55 @@ A list of class `trophic_control` with the settings.
   gives the exact step of the logistic, and is more accurate than the
   short form \\r = 1 + b B \Delta t\\ of the description.
 
+- **Exponential step.** With the rates held at their values of the start
+  of the step, each population is multiplied by the exponential of its
+  per capita rate times \\\Delta t\\, the exact solution for constant
+  rates, and not increased by the rate times \\\Delta t\\ (an Euler
+  step). The two agree to the first order of \\\Delta t\\; the
+  exponential keeps abundances positive with steps of any length and,
+  with `step_length = 1`, is the model in discrete time of McPeek et al.
+  (2024). The engine does not offer the Euler step.
+
+- **Competition among basal species only.** The competition coefficients
+  (`alpha` of the engines) act among basal species: consumers do not
+  crowd basal species or each other through them, and the coefficients
+  and growth rates given for consumers are ignored. The density of a
+  consumer is limited by its food, its mortality, its own consumers and,
+  with `interference`, its own density. Direct competition among
+  consumers other than interference within a species is not available.
+
+- **Which species are consumers.** A species with a positive attack rate
+  on any prey is a consumer, and with attack rates by site, in any site:
+  it is then a consumer in every site, and declines where it has no
+  prey.
+
+- **Random draws.** One Poisson draw per population takes reproduction,
+  consumption and mortality together, with the expected abundance above
+  as its mean, as the engine does for basal species without consumers.
+  Deaths are not drawn apart from births.
+
+- **Order of events.** Seeds from the regional pool, if any, arrive
+  first and count in the abundances of the start of the step; then
+  germination, with `dormancy`; reproduction and consumption; selection,
+  with `evolution`; dispersal; recruitment, with a lottery; the losses
+  by `extirpation` and `disturbance`; and, with `deterministic = TRUE`,
+  the loss of the populations below `threshold`. The abundances recorded
+  are those of the end of the step. The code of McPeek et al. (2024)
+  disperses and then regulates; here reproduction comes first, so that
+  only the point of the census differs.
+
 - **Dispersal.** `dispersal` is the probability of leaving in a step,
   not a rate. Between two sites, a rate \\d\\ towards the mean of the
   sites, as in Haegeman & Loreau (2014), is the probability \\(1 -
   \exp(-d \Delta t)) / 2\\.
 
-- **Order of events.** The code of McPeek et al. (2024) disperses and
-  then regulates; here reproduction comes first, so that only the point
-  of the census differs.
-
-- **Interference** counts all the consumers of the species in the site,
-  \\N_i\\, including the one that eats. To count only the others,
-  \\N_i - 1\\, with a coefficient \\c \< 1\\, give `interference` \\c /
-  (1 - c)\\ and divide the attack rates of that consumer by \\1 - c\\:
-  the response is the same.
+- **Interference** adds to the denominator of the response, beside the
+  handling of prey (Beddington 1975; DeAngelis et al. 1975), and acts
+  within a species only. It counts all the consumers of the species in
+  the site, \\N_i\\, including the one that eats. To count only the
+  others, \\N_i - 1\\, with a coefficient \\c \< 1\\, give
+  `interference` \\c / (1 - c)\\ and divide the attack rates of that
+  consumer by \\1 - c\\: the response is the same.
 
 - **Efficiency** multiplies the intake, and not the attack rate, so that
   prey are lost at the full rate. In a model with a single coefficient
@@ -476,16 +547,20 @@ DeAngelis, D. L., Goldstein, R. A., & O'Neill, R. V. (1975). A model for
 trophic interaction. *Ecology*, 56, 881–892.
 [doi:10.2307/1936298](https://doi.org/10.2307/1936298)
 
-Haegeman, B., & Loreau, M. (2014). General relationships between
-consumer dispersal, resource dispersal and metacommunity diversity.
-*Ecology Letters*, 17, 175–184.
-[doi:10.1111/ele.12214](https://doi.org/10.1111/ele.12214)
-
 Guariento, R. D., Meirelles-Pereira, F., da Rocha Gripp, A., Santangelo,
 J. M., Carneiro, L. S., & Caliman, A. (2026). Defense-competition
 trade-offs shape prey eco-evolutionary dynamics across environmental
 gradients. *Ecology*, 107(9), e70518.
 [doi:10.1002/ecy.70518](https://doi.org/10.1002/ecy.70518)
+
+Haegeman, B., & Loreau, M. (2014). General relationships between
+consumer dispersal, resource dispersal and metacommunity diversity.
+*Ecology Letters*, 17, 175–184.
+[doi:10.1111/ele.12214](https://doi.org/10.1111/ele.12214)
+
+Holling, C. S. (1959). Some characteristics of simple types of predation
+and parasitism. *The Canadian Entomologist*, 91, 385–398.
+[doi:10.4039/Ent91385-7](https://doi.org/10.4039/Ent91385-7)
 
 Iwasa, Y., Pomiankowski, A., & Nee, S. (1991). The evolution of costly
 mate preferences II. The "handicap" principle. *Evolution*, 45,
