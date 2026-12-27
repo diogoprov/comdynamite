@@ -148,6 +148,51 @@ test_that("inputs are checked", {
     expect_error(trophic_control(a, efficiency = h), "rows and columns of `efficiency`")
   }
   expect_error(trophic_control(tr_zero(c("a", "a"))), "appear once")
+  expect_error(trophic_control(tr_zero(c("a", ""))), "a name that is not empty")
+  expect_error(trophic_control(tr_zero(c("a", NA))), "appear once")
+  # what is not a square numeric matrix named by species on rows and columns
+  bad_attack <- list(replace(a, 3, NA), replace(a, 3, Inf), a > 0, as.data.frame(a), NULL, 1:4,
+                     unname(a), matrix(0, 2, 2, dimnames = list(sp, NULL)),
+                     matrix(0, 2, 2, dimnames = list(sp, rev(sp))),
+                     matrix("0", 2, 2, dimnames = list(sp, sp)),
+                     matrix(0, 2, 3, dimnames = list(sp, c(sp, "c"))),
+                     array(0, c(2, 2, 2, 2), list(sp, sp, NULL, NULL)),
+                     array(0, c(2, 2, 0), list(sp, sp, NULL)))
+  for (x in bad_attack) expect_error(trophic_control(x), "square numeric matrix")
+  expect_error(trophic_control(array(c(0, 0, 0, 0, 1, 0, 0, 0), c(2, 2, 2), list(sp, sp, NULL))),
+               "cannot eat itself")
+  expect_error(trophic_control(array(0, c(2, 2, 2), list(sp, sp, c("s", "s")))),
+               "sites of an array in `attack` must have different names")
+  expect_error(trophic_control(a, mortality = matrix(0, 2, 2, dimnames = list(c("s", "s"), sp))),
+               "sites of a matrix `mortality` must have different names")
+  expect_error(trophic_control(a, mortality = matrix(0, 0, 2)), "matrix `mortality`")
+  # values that are missing, infinite, negative or of another kind
+  for (x in list(NA, NA_real_, Inf, -1, "1", TRUE, NULL, array(0, c(2, 2, 2)),
+                 as.data.frame(a))) {
+    expect_error(trophic_control(a, handling = x), "`handling` must")
+    expect_error(trophic_control(a, efficiency = x), "`efficiency` must")
+  }
+  for (x in list(NA, NA_real_, Inf, -1, "1", NULL, list(1, 2), c(1, NA), array(0, c(2, 2, 2)))) {
+    expect_error(trophic_control(a, mortality = x), "`mortality` must be one rate")
+    expect_error(trophic_control(a, interference = x), "`interference` must be one rate")
+  }
+  expect_error(trophic_control(a, interference = matrix(0, 2, 2)), "`interference` must")
+  expect_error(trophic_control(a, interference = function(step) 0), "`interference` must")
+  expect_error(trophic_control(a, mortality = c(a = 1, a = 2)), "names of `mortality`")
+  for (x in list(NA, Inf, -1, c(1, 2), "1", NULL)) {
+    expect_error(trophic_control(a, step_length = x), "`step_length` must be one finite number")
+  }
+  for (x in list(NA, Inf, NaN, c(1, 2), "1", NULL)) {
+    expect_error(trophic_control(a, threshold = x), "`threshold` must be one finite number")
+  }
+  for (x in list("yes", 1, c(TRUE, FALSE), NULL)) {
+    expect_error(trophic_control(a, deterministic = x), "`deterministic` must be TRUE or FALSE")
+  }
+  expect_error(trophic_control(a, basal = "logistic"))
+  # the default of `basal`, and what the settings hold
+  expect_null(trophic_control(a)$basal)
+  expect_identical(trophic_control(a, basal = "ricker")$basal, "ricker")
+  expect_output(print(trophic_control(a, basal = "ricker")), "Basal growth: Ricker")
   expect_error(trophic_control(a, mortality = c(1, 2, 3)), "one rate")
   expect_error(trophic_control(a, mortality = c(x = 1, y = 2)), "names of `mortality`")
   expect_identical(unname(trophic_control(a, mortality = c(b = 2, a = 1))$mortality), c(1, 2))

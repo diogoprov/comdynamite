@@ -1435,6 +1435,44 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    et al. (2024) já registrada no apêndice (R0–R3 passam; R0 inalterado depois do E3), E5
    (Conventions). Começa o E6. Pendente no bloco das experimentais: E1, E2, E4 e E5 de
    `trophic_control()` (o E4 precisa de referência escolhida pelo usuário) e o E6 de todas.
+2zzzf. **Segunda auditoria de E1, E2 e E5 de `trophic_control()`, em 2026-12-27.** O artigo
+   já dava E1, E2, E4 e E5 por cumpridos em 2026-12-25 (PR #340); esta auditoria refaz a
+   conferência equação por equação e não mexe no artigo. **Defeito do motor, corrigido:**
+   `trophic_lambda()` e `trophic_lambda_trait()` devolviam a expectativa basal intacta quando
+   não restava ligação entre as espécies vivas, de modo que um consumidor com todas as presas
+   extintas deixava de pagar a mortalidade e crescia pela taxa de crescimento do seu nicho
+   (sem loteria: 10, 20, 40, 80 com r = 2; com loteria ficava constante). Agora decai por
+   exp(-m dt), como o help dizia. Resultados registrados que mudam: (i)
+   `data-raw/validation_trophic_e3.R`, T1 (b) post hoc: os 12 avisos que as notas não
+   mencionavam eram deste defeito (consumidor a 4e19 indivíduos, estouro de inteiro em
+   `propagule`), e as "25 sítios com consumidor" eram o defeito; rodado de novo, o consumidor
+   se extingue com mortalidade 0,2 e resta em 3 sítios, sem presas, com 0,1; a parte passa
+   pela regra fixada, mas não cobre um consumidor que persiste (nota datada no script;
+   desenho novo é critério novo, a decidir). (ii) `data-raw/validation_lineages_e3.R`, L6
+   (loteria, N de A-B-N) e L7 (a) (N de R-N com perturbação): z e razões mudam, todos os
+   critérios seguem passando (nota datada no script). Rodados com a correção e inalterados:
+   `validation_trophic_type2`, `replication_livingston2017`, `validation_mcpeek2024`,
+   `replication_haegeman2014` (só deSolve); em `livingston_scale` e `livingston_predictive`
+   só mudam as inclinações P5, cujo bootstrap não tem semente (não reprodutível, sem relação
+   com a correção: o ramo corrigido não foi usado). Não terminaram em 15 minutos com a
+   máquina ocupada, sem uso do ramo corrigido até ali: `trophic_validation`,
+   `spatial_guariento2026` (e `_d5`), `validation_guariento2026`, `livingston_disturbance`;
+   `validation_adaptive_dynamics` usa o ramo só quando o residente se extingue, caso em que
+   a aptidão já era NA. Não rodados: `spatial_guariento2026_scale` e
+   `replication_mcpeek2024` (4,7 h). **E1:** cada
+   equação do help escrita à parte em R e comparada com um passo do motor
+   (`tests/testthat/test-trophic-equations.R`): nenhuma equação errada; o help ganhou
+   faixas admissíveis, limites (consumidor sem alimento, o que `step_length` escala, o que
+   segue aleatório com `deterministic = TRUE`, `threshold` só no modo determinístico) e a
+   referência de Holling (1959); os 12 DOIs conferidos no Crossref. **E2:** erros novos para
+   nome de espécie vazio, sítios repetidos em `attack` ou `mortality`, `threshold` não
+   finito, nome repetido dentro de `trait_attack`; `mc_dynamics()` passa a recusar
+   `disp_matrix` com NA, negativos, não numérica ou linha que soma mais de 1 (linha que soma
+   menos de 1 continua aceita e está descrita no help: decisão em aberto se deve virar
+   erro). **E5:** Conventions ampliada (forma da resposta funcional, passo exponencial,
+   competição só entre basais, quem é consumidor, sorteios, ordem dos eventos). **E4:** não
+   reavaliado; candidatos e ressalvas no relatório. Pendente: atualizar o texto do artigo
+   das experimentais sobre T1 (b) post hoc, e o E6.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.

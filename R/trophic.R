@@ -45,10 +45,12 @@
 #' \eqn{bB} and carrying capacity \eqn{B}. With `deterministic = TRUE`, abundances are
 #' expected values instead of draws: emigrants are the expected fraction of each population,
 #' immigrants the expected flow, seeds their mean, and populations below `threshold` are lost.
-#' This mode is meant for comparison with differential equations, not for inference.
+#' The losses of populations by `extirpation` and `disturbance` of the engines are still
+#' random draws. This mode is meant for comparison with differential equations, not for
+#' inference.
 #'
-#' Without `trophic`, or with an `attack` matrix of zeros, results are the same as before it
-#' existed, for the same seed.
+#' Without `trophic`, or with an `attack` matrix of zeros and the defaults of `deterministic`
+#' and `basal`, results are those of the engine without consumers, for the same seed.
 #'
 #' @section Assumptions and limits:
 #' * Every population is well mixed within a site, and links, handling times, efficiencies and
@@ -61,6 +63,16 @@
 #'   through their prey, or through attack rates and mortality given by site.
 #' * Consumers of different species compete for prey but do not interfere with each other, and
 #'   no species eats itself.
+#' * A consumer without food only pays its mortality and what its own consumers eat: where its
+#'   prey are absent, and once they are all extinct, its expected abundance is
+#'   \eqn{N_i \exp\{-(m_i + p_i) \Delta t\}}{N_i exp(-(m_i + p_i) dt)}. With the default
+#'   `mortality` of 0 it does not decline, so consumers need a positive `mortality` to starve.
+#' * `step_length` scales the trophic rates only (attack rates and mortality; handling times
+#'   are in the same unit of time). The growth rates and the competition coefficients of basal
+#'   species are per step: with another `step_length`, they must be given for a step of that
+#'   length, as in the Conventions below.
+#' * `threshold` acts only with `deterministic = TRUE`. With random draws a population is lost
+#'   when its draw is 0, and `threshold` is not used.
 #' * With long steps the intake is not limited by the prey available: a consumer gains
 #'   \eqn{e f \Delta t}{e f dt}, whereas its prey lose the fraction
 #'   \eqn{1 - \exp(-p \Delta t)}{1 - exp(-p dt)}, which is smaller than
@@ -69,6 +81,13 @@
 #'   results of interest.
 #'
 #' @section Conventions:
+#' The sources leave these choices open, or differ in them. The engine follows one of each;
+#' where an argument or a change of the inputs gives the alternative, the item says how.
+#'
+#' * **Functional response.** The type II response is the disc equation of Holling (1959)
+#'   with several prey, in which the handling of every prey adds to one denominator per
+#'   consumer; `handling = 0` gives the linear response of Haegeman & Loreau (2014),
+#'   Guariento et al. (2026) and McPeek et al. (2024). There is no type III response.
 #' * **Discrete steps.** Every rate is taken at the abundances of the start of the step, for
 #'   all species at once, and dispersal comes after reproduction and consumption. The models of
 #'   Haegeman & Loreau (2014) and Guariento et al. (2026) are in continuous time, and the
@@ -76,12 +95,38 @@
 #'   \eqn{r = \exp(b B \Delta t)}{r = exp(b B dt)} with \eqn{\alpha = (r - 1) / B}{alpha =
 #'   (r - 1) / B} gives the exact step of the logistic, and is more accurate than the short
 #'   form \eqn{r = 1 + b B \Delta t}{r = 1 + b B dt} of the description.
+#' * **Exponential step.** With the rates held at their values of the start of the step, each
+#'   population is multiplied by the exponential of its per capita rate times
+#'   \eqn{\Delta t}{dt}, the exact solution for constant rates, and not increased by the rate
+#'   times \eqn{\Delta t}{dt} (an Euler step). The two agree to the first order of
+#'   \eqn{\Delta t}{dt}; the exponential keeps abundances positive with steps of any length
+#'   and, with `step_length = 1`, is the model in discrete time of McPeek et al. (2024). The
+#'   engine does not offer the Euler step.
+#' * **Competition among basal species only.** The competition coefficients (`alpha` of the
+#'   engines) act among basal species: consumers do not crowd basal species or each other
+#'   through them, and the coefficients and growth rates given for consumers are ignored.
+#'   The density of a consumer is limited by its food, its mortality, its own consumers and,
+#'   with `interference`, its own density. Direct competition among consumers other than
+#'   interference within a species is not available.
+#' * **Which species are consumers.** A species with a positive attack rate on any prey is a
+#'   consumer, and with attack rates by site, in any site: it is then a consumer in every
+#'   site, and declines where it has no prey.
+#' * **Random draws.** One Poisson draw per population takes reproduction, consumption and
+#'   mortality together, with the expected abundance above as its mean, as the engine does
+#'   for basal species without consumers. Deaths are not drawn apart from births.
+#' * **Order of events.** Seeds from the regional pool, if any, arrive first and count in the
+#'   abundances of the start of the step; then germination, with `dormancy`; reproduction
+#'   and consumption; selection, with `evolution`; dispersal; recruitment, with a lottery;
+#'   the losses by `extirpation` and `disturbance`; and, with `deterministic = TRUE`, the
+#'   loss of the populations below `threshold`. The abundances recorded are those of the end
+#'   of the step. The code of McPeek et al. (2024) disperses and then regulates; here
+#'   reproduction comes first, so that only the point of the census differs.
 #' * **Dispersal.** `dispersal` is the probability of leaving in a step, not a rate. Between two
 #'   sites, a rate \eqn{d} towards the mean of the sites, as in Haegeman & Loreau (2014), is the
 #'   probability \eqn{(1 - \exp(-d \Delta t)) / 2}{(1 - exp(-d dt)) / 2}.
-#' * **Order of events.** The code of McPeek et al. (2024) disperses and then regulates; here
-#'   reproduction comes first, so that only the point of the census differs.
-#' * **Interference** counts all the consumers of the species in the site, \eqn{N_i}, including
+#' * **Interference** adds to the denominator of the response, beside the handling of prey
+#'   (Beddington 1975; DeAngelis et al. 1975), and acts within a species only. It
+#'   counts all the consumers of the species in the site, \eqn{N_i}, including
 #'   the one that eats. To count only the others, \eqn{N_i - 1}{N_i - 1}, with a coefficient
 #'   \eqn{c < 1}, give `interference` \eqn{c / (1 - c)} and divide the attack rates of that
 #'   consumer by \eqn{1 - c}: the response is the same.
@@ -289,32 +334,43 @@
 #'   0 or more, named by species: all the species of the simulation, in any order. A species
 #'   with a positive value in its row is a consumer, one without is basal. A species cannot eat
 #'   itself. For rates that differ among sites, as in Haegeman & Loreau (2014), an array of
-#'   species x species x sites, with the sites named or in their order.
-#' @param handling Handling times, 0 or more: one value or a matrix like `attack`, with the
-#'   species on named rows and columns, in any order, or without names, in the order of `attack`.
-#' @param efficiency Conversion efficiencies, 0 or more: one value or a matrix, as `handling`.
-#' @param mortality Mortality rate of consumers, 0 or more: one value or one per species, named
+#'   species x species x sites, with the sites named, each once, or in their order; a species
+#'   with prey in any site is a consumer in all of them. Values must be finite.
+#' @param handling Handling times, finite and 0 or more, in the unit of time of the rates: one
+#'   value or a matrix like `attack`, with the species on named rows and columns, in any
+#'   order, or without names, in the order of `attack`. The same in every site.
+#' @param efficiency Conversion efficiencies, finite and 0 or more: one value or a matrix, as
+#'   `handling`. The number of consumers made per prey eaten, which is not limited to 1 (prey
+#'   and consumers may be counted in different units).
+#' @param mortality Mortality rate of consumers per unit of time, finite and 0 or more: one
+#'   value or one per species, named
 #'   or in the order of `attack`; the values of basal species are not used. For rates that
 #'   differ among sites, a matrix of sites x species, with the species on named columns or in
-#'   the order of `attack`, and the sites on named rows or in their order. For rates that
+#'   the order of `attack`, and the sites on named rows, each once, or in their order. For
+#'   rates that
 #'   also change in time, a function of the time step that returns such a matrix, as `r` of
 #'   [mc_dynamics()]; with `dispersal_rule = "habitat_selection"`, the emigrants compare the
 #'   sites with the mortality of the next step, as they do with the growth rates.
 #' @param interference Interference among consumers of the same species (the coefficient
-#'   \eqn{c} of a Beddington-DeAngelis functional response), 0 or more: one value or one per
+#'   \eqn{c} of a Beddington-DeAngelis functional response), finite and 0 or more, per
+#'   individual of the species: one value or one per
 #'   species, as `mortality`; the values of basal species are not used. With 0, the default,
 #'   the response is the type II one above. With lineages from [dispersal_lineages()], the
 #'   consumers that interfere are those of the whole species, not of the lineage.
-#' @param step_length Length of a step in the units of the rates, a positive number.
-#' @param deterministic Whether abundances are expected values instead of random draws.
-#' @param threshold With `deterministic = TRUE`, the abundance below which a population is lost,
-#'   0 or more. With lineages from [dispersal_lineages()], the abundance compared is that of
+#' @param step_length Length of a step in the units of the rates, a finite number above 0.
+#' @param deterministic `TRUE` or `FALSE` (the default): whether abundances are expected
+#'   values instead of random draws; see the description for what stays random.
+#' @param threshold With `deterministic = TRUE`, the abundance below which a population is lost
+#'   at the end of a step, a finite number, 0 or more (with 0, none is lost); not used with
+#'   random draws. With lineages from [dispersal_lineages()], the abundance compared is that of
 #'   the species in the site, summed over its lineages.
 #' @param trait_attack Optional: a list named by species, each element a list
 #'   with `consumption`, `vulnerability` or both, functions of the trait that return
 #'   multipliers, 0 or more, of the attack rates of the species on its prey and of its
 #'   consumers on it, and optionally `range`, the two limits of the trait (0 and 1 by
-#'   default). The functions take a vector of traits and return one value for each. With
+#'   default). The functions take a vector of traits and return one value for each, finite
+#'   and 0 or more, at every trait inside `range`. A `consumption` of a species without prey
+#'   and a `vulnerability` of a species that nothing eats have no effect. With
 #'   several traits in `evolution`, an optional `trait` gives the trait that the functions
 #'   read: the name or the number of one axis of the niche (the first by default), or one
 #'   for each function, as in `trait = c(consumption = "forage", vulnerability =
@@ -332,13 +388,16 @@
 #'   DeAngelis, D. L., Goldstein, R. A., & O'Neill, R. V. (1975). A model for trophic
 #'   interaction. *Ecology*, 56, 881--892. \doi{10.2307/1936298}
 #'
+#'   Guariento, R. D., Meirelles-Pereira, F., da Rocha Gripp, A., Santangelo, J. M., Carneiro,
+#'   L. S., & Caliman, A. (2026). Defense-competition trade-offs shape prey eco-evolutionary
+#'   dynamics across environmental gradients. *Ecology*, 107(9), e70518. \doi{10.1002/ecy.70518}
+#'
 #'   Haegeman, B., & Loreau, M. (2014). General relationships between consumer
 #'   dispersal, resource dispersal and metacommunity diversity. *Ecology Letters*, 17,
 #'   175--184. \doi{10.1111/ele.12214}
 #'
-#'   Guariento, R. D., Meirelles-Pereira, F., da Rocha Gripp, A., Santangelo, J. M., Carneiro,
-#'   L. S., & Caliman, A. (2026). Defense-competition trade-offs shape prey eco-evolutionary
-#'   dynamics across environmental gradients. *Ecology*, 107(9), e70518. \doi{10.1002/ecy.70518}
+#'   Holling, C. S. (1959). Some characteristics of simple types of predation and parasitism.
+#'   *The Canadian Entomologist*, 91, 385--398. \doi{10.4039/Ent91385-7}
 #'
 #'   Iwasa, Y., Pomiankowski, A., & Nee, S. (1991). The evolution of costly mate preferences
 #'   II. The "handicap" principle. *Evolution*, 45, 1431--1442.
@@ -405,7 +464,7 @@ trophic_control <- function(attack, handling = 0, efficiency = 1, mortality = 0,
   cite_method("trophic_control")
   basal <- match.arg(basal)
   d <- dim(attack)
-  ok <- is.numeric(attack) && length(d) %in% 2:3 && d[1] == d[2]
+  ok <- is.numeric(attack) && length(d) %in% 2:3 && d[1] == d[2] && all(d > 0)
   ok <- ok && !is.null(dimnames(attack)[[1]]) &&
     identical(dimnames(attack)[[1]], dimnames(attack)[[2]])
   if (!ok || anyNA(attack) || any(!is.finite(attack)) || any(attack < 0)) {
@@ -417,9 +476,11 @@ trophic_control <- function(attack, handling = 0, efficiency = 1, mortality = 0,
   if (any(self > 0)) stop("a species cannot eat itself: the diagonal of `attack` ",
                                   "must be 0", call. = FALSE)
   species <- dimnames(attack)[[1]]
-  if (anyDuplicated(species) || anyNA(species)) {
-    stop("each species must appear once in `attack`", call. = FALSE)
+  if (anyDuplicated(species) || anyNA(species) || !all(nzchar(species))) {
+    stop("each species must appear once in `attack`, under a name that is not empty",
+         call. = FALSE)
   }
+  if (length(d) == 3) check_site_names(dimnames(attack)[[3]], "an array in `attack`")
   as_pair <- function(x, name) {
     if (is.matrix(x)) {
       if (!identical(dim(x), d[1:2])) {
@@ -466,9 +527,7 @@ trophic_control <- function(attack, handling = 0, efficiency = 1, mortality = 0,
   interference <- per_species(interference, "interference")
   check_number(step_length, "step_length", lower = 0, open = c(TRUE, FALSE))
   check_flag(deterministic, "deterministic")
-  if (!is.numeric(threshold) || length(threshold) != 1 || is.na(threshold) || threshold < 0) {
-    stop("`threshold` must be one number, 0 or more", call. = FALSE)
-  }
+  check_number(threshold, "threshold", lower = 0)
   out <- list(attack = attack, handling = handling, efficiency = efficiency,
               mortality = mortality, consumer = apply(attack > 0, 1, any),
               step_length = step_length, deterministic = deterministic,
@@ -480,12 +539,23 @@ trophic_control <- function(attack, handling = 0, efficiency = 1, mortality = 0,
   structure(out, class = "trophic_control")
 }
 
+#' stops when the names of the sites of `what` (an array in `attack` or a matrix `mortality`
+#' of trophic_control()) are repeated or missing: the engine matches them to its sites, and
+#' would use the first of two sites with one name for both. No names is fine
+#' @noRd
+check_site_names <- function(sites, what) {
+  if (!is.null(sites) && (anyDuplicated(sites) || anyNA(sites))) {
+    stop("the sites of ", what, " must have different names, or none", call. = FALSE)
+  }
+  invisible(sites)
+}
+
 #' checks a matrix `mortality` (sites x species) of trophic_control() and returns it with the
 #' species of `attack` on its columns, in their order
 #' @noRd
 check_site_mortality <- function(mortality, species) {
   bad <- !is.numeric(mortality) || anyNA(mortality) || any(!is.finite(mortality))
-  if (bad || any(mortality < 0) || ncol(mortality) != length(species)) {
+  if (bad || any(mortality < 0) || ncol(mortality) != length(species) || nrow(mortality) < 1) {
     stop("a matrix `mortality` must hold rates, 0 or more, with one row per site and one ",
          "column per species", call. = FALSE)
   }
@@ -496,6 +566,7 @@ check_site_mortality <- function(mortality, species) {
     mortality <- mortality[, species, drop = FALSE]
   }
   colnames(mortality) <- species
+  check_site_names(rownames(mortality), "a matrix `mortality`")
   mortality
 }
 
@@ -568,7 +639,7 @@ check_trait_attack <- function(trait_attack, species) {
     x <- trait_attack[[sp]]
     parts <- intersect(names(x), c("consumption", "vulnerability"))
     if (!is.list(x) || !length(parts) || !all(names(x) %in% c(parts, "range", "trait")) ||
-          !all(vapply(x[parts], is.function, logical(1)))) {
+          anyDuplicated(names(x)) || !all(vapply(x[parts], is.function, logical(1)))) {
       stop("each element of `trait_attack` must be a list with the functions `consumption`, ",
            "`vulnerability` or both, and optionally `range` and `trait`", call. = FALSE)
     }
@@ -708,7 +779,7 @@ trophic_lambda <- function(n, lam, troph, alive, per_capita = FALSE) {
   dt <- troph$dt
   if (length(dim(troph$attack)) == 3) {
     a <- troph$attack[alive, alive, , drop = FALSE]
-    if (!any(a > 0)) return(lam)
+    if (!any(a > 0)) return(trophic_unfed(n, lam, troph, alive, per_capita))
     gain <- eaten <- matrix(0, nrow(n), ncol(n))
     for (s in seq_len(nrow(n))) {
       as <- a[, , s]
@@ -719,7 +790,7 @@ trophic_lambda <- function(n, lam, troph, alive, per_capita = FALSE) {
     }
   } else {
     a <- troph$attack[alive, alive, drop = FALSE]
-    if (!any(a > 0)) return(lam)
+    if (!any(a > 0)) return(trophic_unfed(n, lam, troph, alive, per_capita))
     # denominators of the functional responses: sites x consumers
     denom <- 1 + n %*% t(a * h) + crowd
     # per capita intake rate of each consumer, sum_j e_ij a_ij N_j / denom_i
@@ -732,6 +803,19 @@ trophic_lambda <- function(n, lam, troph, alive, per_capita = FALSE) {
   out <- lam
   out[, cons] <- if (per_capita) exp(rate[, cons] * dt) else n[, cons] * exp(rate[, cons] * dt)
   out * exp(-eaten * dt)
+}
+
+#' trophic_lambda() when no link is left among the alive species (every prey of the
+#' consumers that remain is extinct): nothing is eaten, so basal species keep `lam` and the
+#' consumers, without food, only pay their mortality, n exp(-m dt). Without consumers among
+#' the alive species, `lam` as it came
+#' @noRd
+trophic_unfed <- function(n, lam, troph, alive, per_capita = FALSE) {
+  cons <- troph$consumer[alive]
+  if (!any(cons)) return(lam)
+  left <- exp(-trophic_mortality(troph, alive, cons, nrow(n)) * troph$dt)
+  lam[, cons] <- if (per_capita) left else n[, cons] * left
+  lam
 }
 
 #' reproduction with a lottery and consumers, from the abundances at the start `n` and the
@@ -940,7 +1024,9 @@ trophic_lambda_trait <- function(n, lam, troph, alive, x) {
   by_site <- length(dim(troph$attack)) == 3
   a <- if (by_site) troph$attack[alive, alive, , drop = FALSE] else
     troph$attack[alive, alive, drop = FALSE]
-  if (!any(a > 0)) return(list(lambda = lam, gradient = zero))
+  if (!any(a > 0)) {
+    return(list(lambda = trophic_unfed(n, lam, troph, alive), gradient = zero))
+  }
   mult <- trophic_trait_multipliers(x, troph$trait, alive)
   # prey weighted by their vulnerability
   vn <- mult$vulnerability * n

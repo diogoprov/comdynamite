@@ -155,7 +155,14 @@ errors. The exact results are one step calculated by hand with handling and with
 and results identical to those without `trophic` when no species is a consumer. The assessment
 found and fixed two errors in the checks: a matrix in `handling` or `efficiency` named by other
 species stopped with an uninformative message, or, with names on the columns only, was used
-with those names ignored; and a species repeated in `attack` was accepted.
+with those names ignored; and a species repeated in `attack` was accepted. A second audit, on
+2026-12-27, compared every equation of the help page with one step of the engine and found an
+error in the engine: a consumer whose prey were all extinct stopped paying its mortality and
+grew as a basal species. It was corrected, and the validations of E3 of `trophic_control()` and
+`dispersal_lineages()` were run again, with the same verdicts. The consumer that remained in
+the post hoc version of T1 (b), registered below, had done so because of this error; with the
+correction the comparison still passes, but its prey go extinct before the end, so no run of
+T1 (b) covers a consumer that persists on its prey with two traits.
 
 **E3, met on 2026-12-20.** Until then `trophic` stopped with "does not yet work" for the
 lottery (`recruitment = "lottery"`), for several traits, `loci`, `immigrant_selection` (`TRUE`
@@ -186,7 +193,7 @@ in the site of the predator instead, because the predator leaves fewer survivors
 there, so that a larger share of the offspring recruits into the microsites. The engine and a
 calculation by hand agree on the rates. Four departures from the design, all recorded in the
 script, were accepted before registration: a wrapper error in the first run of T2, corrected
-without changing the criterion; a post hoc version of T1 (b) with a consumer that persists;
+without changing the criterion; a post hoc version of T1 (b) with a lower mortality of the consumer;
 T1 (b) with a lottery formed only with evolution, since `trait_attack` requires it; and, in
 T6 (d) and T10 (f), runs set up differently from the design where the design could not be
 formed. The script also declares where the coverage is weak, as in T8 (f), where habitat
@@ -354,7 +361,7 @@ the separation times of the tree. All twelve criteria passed in the first run: w
 propensities the summed lineages equal the whole species within a relative difference of
 \(1.6 \times 10^{-14}\) (tolerance \(10^{-10}\)) across the options of the engines, habitat
 selection and the mean-field lottery, and in distribution with random draws (largest
-\(|z|\) 2.91, limit 3); the lineages of a species in a site are lost together in every
+\(|z|\) 2.87, limit 3); the lineages of a species in a site are lost together in every
 event; and the frequencies of the lineages stay constant when nothing favours one of them.
 The design of the lottery in one criterion was chosen from probes before the criteria were
 fixed, because sites with the same number of microsites, all taken, make habitat selection

@@ -778,3 +778,25 @@ stamp("saved data-raw/validation_lineages_e3.rds")
 # |z| 2.31; L9 6.9e-16 (before the fix 1.0 at one step); L10 largest |z| 0.83, ratios 0.91
 # to 1.18 and 0.78 for the degenerate one, frequencies of summary() sum to 1 exactly in 8
 # cells; L11 9 of 9 stop and are in the help; L12 2.3e-15 at 500 steps.
+#
+# Rerun after a correction of the engine ----
+# =================================================================================================
+# Recorded 2026-12-27 America/Campo_Grande. No criterion and no tolerance was changed; the
+# notes above are left as they were written.
+# Until this date a consumer whose prey were all extinct stopped paying its mortality and
+# grew by its growth rate as a basal species (trophic_lambda() returned the basal
+# expectation untouched when no link was left among the species alive); it now declines by
+# exp(-m dt), as the help of trophic_control() says. The replicates with random draws in
+# which the prey of N went extinct met that defect (in L6 with whole species and with
+# lineages, in L7 (a) with lineages only). Rerun with the correction, two rows of the saved
+# results change and every other element is identical() to that of the second run (apart from the
+# date and the version); L1 to L12 pass as before:
+#   L6, N of A-B-N under the lottery: means 9828.6 (whole) and 9965.9 (split) instead of
+#       9973.8 and 10082.5, z 0.75 instead of 0.63, ratio 0.913 instead of 0.924.
+#   L7 (a), N of R-N with disturbance: mean of the split runs 205.794 instead of 205.914,
+#       z 2.87 instead of 2.91, ratio 1.074 instead of 1.067. It is still the largest |z|
+#       of the 51 tests, below 3.
+#
+# RUN LOG 2026-12-27 13:58 America/Campo_Grande (third run, after the correction; a
+# snapshot, the saved results are the record): L1 to L12 pass; largest |z| 2.80 (L6) and
+# 2.87 (L7 a).
