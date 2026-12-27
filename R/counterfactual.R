@@ -27,9 +27,19 @@
 #' * `colonisation = FALSE` (**T**) stops the arrival of a species in the cells that it did not
 #'   occupy at `step`: both the shift of its range and the turnover of species in each site.
 #'
-#' Blocked individuals emigrate and die on the way, so the sources lose the same emigrants in
-#' every scenario. With all four switches `TRUE`, the simulation is the same as without
-#' `counterfactual`, for the same seed.
+#' By default (`blocked = "die"`), blocked individuals emigrate and die on the way, so the
+#' sources lose the same emigrants in every scenario. With `blocked = "stay"`, those that would
+#' go to a closed cell stay home instead, as with `pool_from` of [simulate_metacommunity()]: the
+#' flows into open cells are unchanged, and the sources keep the rest. With all four switches
+#' `TRUE`, the simulation is the same as without `counterfactual`, for the same seed, whatever
+#' `without_adaptation` and `blocked`.
+#'
+#' `without_adaptation` sets what `adaptation = FALSE` means. `"freeze"` (the default) is the
+#' description above: the means stop, and \eqn{G}{G} stays in \eqn{P}{P}, with its load.
+#' `"no_variance"` also takes \eqn{G}{G} out of \eqn{P}{P} from `step` on, as if the populations
+#' had no genetic variance: the means stop, and the load of \eqn{G}{G} on growth goes too. The
+#' two give the bounds of the effect of adaptation: with the load (a population that cannot
+#' adapt but pays for its variance) or without it (one with no variance at all).
 #'
 #' `adaptation = FALSE` and `gene_flow = FALSE` work with one trait (not with a niche of several
 #' axes, `loci` or `immigrant_selection = "two_class"`). `adaptation = FALSE` also excludes
@@ -39,6 +49,11 @@
 #' @param step The step from which the switches act, the onset of the change (\eqn{t_0}): one
 #'   whole number, 1 or more, at most the `n_steps` of the simulation.
 #' @param adaptation,immigration,gene_flow,colonisation Keep each mechanism: `TRUE` or `FALSE`.
+#' @param without_adaptation What `adaptation = FALSE` does: `"freeze"` the genetic means and
+#'   keep the genetic variance in the phenotypic variance, or also remove that variance,
+#'   `"no_variance"`.
+#' @param blocked What happens to the individuals that would reach a closed cell: they `"die"`
+#'   on the way, or `"stay"` in their site.
 #' @return An `mc_counterfactual` object, to pass as `counterfactual`. The `mc_sim` that the
 #'   simulation returns holds it as `counterfactual`, with `occupied`, the cells (sites x
 #'   species) occupied at the start of `step`.
@@ -58,14 +73,19 @@
 #' sim$counterfactual
 #' @export
 counterfactual_control <- function(step, adaptation = TRUE, immigration = TRUE,
-                                   gene_flow = TRUE, colonisation = TRUE) {
+                                   gene_flow = TRUE, colonisation = TRUE,
+                                   without_adaptation = c("freeze", "no_variance"),
+                                   blocked = c("die", "stay")) {
   check_count(step, "step")
   check_flag(adaptation, "adaptation")
   check_flag(immigration, "immigration")
   check_flag(gene_flow, "gene_flow")
   check_flag(colonisation, "colonisation")
+  without_adaptation <- match.arg(without_adaptation)
+  blocked <- match.arg(blocked)
   structure(list(step = as.integer(step), adaptation = adaptation, immigration = immigration,
-                 gene_flow = gene_flow, colonisation = colonisation),
+                 gene_flow = gene_flow, colonisation = colonisation,
+                 without_adaptation = without_adaptation, blocked = blocked),
             class = "mc_counterfactual")
 }
 
@@ -75,6 +95,9 @@ print.mc_counterfactual <- function(x, ...) {
   cat("<mc_counterfactual> from step", x$step, "| on:",
       if (any(on)) paste(names(on)[on], collapse = " ") else "none",
       "| off:", if (any(!on)) paste(names(on)[!on], collapse = " ") else "none", "\n")
+  how <- c(if (identical(x$without_adaptation, "no_variance")) "without adaptation: no variance",
+           if (identical(x$blocked, "stay")) "blocked: stay")
+  if (length(how) > 0) cat(paste(how, collapse = " | "), "\n")
   if (!is.null(x$occupied)) {
     cat("cells occupied at step ", x$step, ": ", sum(x$occupied), " of ",
         length(x$occupied), "\n", sep = "")
@@ -140,7 +163,8 @@ check_counterfactual_evolution <- function(cf, st) {
 
 #' at the start of the step of `counterfactual`, in the state `st`: records the cells occupied
 #' (`cf_occupied`), those closed to arrivals (`cf_block`) and those whose immigrants carry no
-#' genes (`cf_neutral`, with the genetic state of that step), and freezes the genetic means
+#' genes (`cf_neutral`, with the genetic state of that step), and freezes the genetic means;
+#' sets `cf_no_g` (G out of P) and `cf_stay` (blocked emigrants stay home) by its options
 #' @noRd
 mc_counterfactual_start <- function(st) {
   eval(quote({
@@ -156,6 +180,9 @@ mc_counterfactual_start <- function(st) {
       vd0 <- vd
     }
     frozen <- !cf$adaptation && !is.null(ev)
+    # objects from older versions have neither field: their defaults
+    cf_no_g <- frozen && identical(cf$without_adaptation, "no_variance")
+    cf_stay <- !is.null(cf_block) && identical(cf$blocked, "stay")
   }), st)
   invisible(st)
 }

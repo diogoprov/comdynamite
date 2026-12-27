@@ -611,6 +611,8 @@ mc_dynamics <- function(r, alpha, dispersal, n_steps = 1000,
 mc_setup <- function(st) {
   # adaptation = FALSE of `counterfactual` sets it from its step on
   assign("frozen", FALSE, envir = st)
+  assign("cf_no_g", FALSE, envir = st)
+  assign("cf_stay", FALSE, envir = st)
   mc_setup_arguments(st)
   mc_setup_dispersal(st)
   mc_setup_trophic(st)
@@ -721,6 +723,7 @@ mc_habitat_rates <- function(st) {
     if (!several) {
       g <- if (isTRUE(ev$dyn)) st$ga else matrix(ev$g[alive], m, k, byrow = TRUE)
       g[is.na(g)] <- st$pool_g[, alive, drop = FALSE][is.na(g)]
+      if (isTRUE(st$cf_no_g)) g[] <- 0
     }
     # the phenotype that genetic means `z` (rows: sites of destination) express there, and
     # the growth rate of that phenotype there
@@ -1468,6 +1471,10 @@ mc_step_growth <- function(st) {
         r_now <- evolution_growth(pa, e_now, ev$sigma[alive], ev$r_max[alive],
                                   ev$g[alive] + ev$ve[alive])
       }
+      # without_adaptation = "no_variance" of `counterfactual`: no load of G from its step on
+      if (cf_no_g) {
+        r_now <- evolution_growth(pa, e_now, ev$sigma[alive], ev$r_max[alive], ev$ve[alive])
+      }
       if (isTRUE(ev$two_class)) mc_classes_growth(environment())
     }
   }), st)
@@ -1686,7 +1693,12 @@ mc_step_emigrate <- function(st) {
     open_to <- if (!is.null(pool_from)) pool_from[, alive, drop = FALSE] <= step
     # with habitat selection, emigrants do not choose the sites lost at this step
     if (habitat && !is.null(hab_lost)) open_to <- habitat_open(open_to, hab_lost, k)
-    if (is.null(pool_from) || habitat) {
+    # with blocked = "stay" of `counterfactual`, the cells it closes are not destinations
+    if (cf_stay) {
+      shut <- cf_block[, alive, drop = FALSE]
+      open_to <- if (is.null(open_to)) !shut else open_to & !shut
+    }
+    if (is.null(open_to) || habitat) {
       # with habitat selection, the emigrants that would go to a closed site are held back
       # by habitat_flow()
       em <- em_to <- if (isTRUE(troph$deterministic)) n * p_go else

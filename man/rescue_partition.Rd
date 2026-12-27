@@ -12,7 +12,9 @@ rescue_partition(
   outcome = c("population", "species", "community"),
   seed = 1,
   n_boot = 999,
-  level = 0.95
+  level = 0.95,
+  without_adaptation = c("freeze", "no_variance"),
+  blocked = c("die", "stay")
 )
 }
 \arguments{
@@ -39,6 +41,12 @@ abundances at the end, that each give one number.}
 One whole number.}
 
 \item{level}{Level of the intervals. One number between 0 and 1.}
+
+\item{without_adaptation, blocked}{What switching a mechanism off means, passed to
+\code{\link[=counterfactual_control]{counterfactual_control()}}: \code{"freeze"} or \code{"no_variance"} for adaptation, and \code{"die"} or
+\code{"stay"} for the individuals that would reach a closed cell. The defaults are those of
+\code{\link[=counterfactual_control]{counterfactual_control()}}; the others measure how much the partition depends on these
+choices.}
 }
 \value{
 A \code{rescue_partition} object, a list with:
