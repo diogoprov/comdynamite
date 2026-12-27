@@ -203,7 +203,8 @@ Conferido no código em 2026-12-24.
      com uma opção nova, como `trend =`.
   4. **Estimadores observáveis**, para a fase 3. O pacote tem `trait_flex()` (Lepš) e
      `trait_partition()` (Peres-Neto), mas não as partições de Govaert et al. (2016) nem a de
-     Fox & Kerr (2012).
+     Fox & Kerr (2012). *Feito depois:* `trait_change()` (Govaert et al. 2016) e
+     `function_change()` (Fox & Kerr 2012).
 
 **Pareamento.** Com a mesma semente e os interruptores ligados só em t₀, as 12 corridas são
 idênticas até t₀. Depois de t₀ elas se separam, porque cada mecanismo gasta números aleatórios
@@ -445,6 +446,103 @@ fixado antes de rodar.
 
 É a ponte com Pantel & Hermann (2026) e com a pergunta 7: se a detecção cai com a dispersão,
 isso deve aparecer aqui como perda de recuperação de φ_A quando φ_D cresce.
+
+*Montada em 2026-12-26, com os critérios fixados antes de rodar o fatorial.* Os critérios foram
+escritos no script de análise antes de um teste de fumaça com 20 células e 8 réplicas, que
+serviu só para conferir o código e o tempo, e não foram mudados depois dele.
+
+- **Scripts:** `data-raw/rescue_observed.R` refaz, com a mesma semente, o mundo real (os quatro
+  mecanismos ligados) de cada réplica das 360 células da fase 2. É a corrida cujos desfechos a
+  fase 2 registrou: conferi que o desfecho da população é idêntico. Ele observa esse mundo
+  e guarda os estimadores. `data-raw/rescue_observed_analysis.R` compara com os φ verdadeiros.
+- **Desenhos de observação**, todos do mesmo mundo:
+  - `census`: abundâncias verdadeiras, 30 indivíduos medidos por população, 6 levantamentos
+    (do passo 100, o início de t₀, ao 150, de 10 em 10);
+  - `good`: detecção individual 0,5, disponibilidade 0,5 e 3 visitas; 10 indivíduos; 6
+    levantamentos;
+  - `short`: como `good`, mas só 2 levantamentos, no início e no fim;
+  - `poor`: detecção 0,3, disponibilidade 0,3 e 2 visitas; 5 indivíduos; 2 levantamentos.
+  Só se medem indivíduos das populações registradas. A disponibilidade entra porque, com
+  detecção individual apenas, populações de dezenas de indivíduos quase nunca escapam.
+- **Alvo:** o φ da célula, a média das 40 réplicas. O φ de uma réplica carrega também o ruído
+  das suas corridas contrafactuais, que nenhum levantamento do mundo real enxerga.
+- **Partições:** a correlação de Spearman, entre as 360 células, da média de um componente com o φ
+  que ele deveria acompanhar. O intervalo de 95% vem de 2000 reamostragens das células. Os pares
+  fixados são:
+  - `within` de `trait_change()` com φ_A na população;
+  - `sorting` com φ_D na população;
+  - `turnover` com φ_T na comunidade;
+  - `cde` de `function_change()` com φ_A + φ_D na população;
+  - `sre_gain + sce_gain` com φ_T na comunidade.
+  Um componente **recupera** se ρ ≥ 0,7 e o limite inferior for ≥ 0,5.
+- **Regressão ABC:** `abc_fit()` prevê o φ da célula a partir das estatísticas de um único mundo
+  observado. As estatísticas são os desfechos observados, os componentes das duas partições e
+  `summary_stats()` no início e no fim. Os alvos são φ_A, φ_D e φ_F na população e φ_T na
+  comunidade. As previsões são fora da amostra, em 5 dobras de células inteiras, com 300 árvores.
+  R² = 1 − SQE/SQT sobre os mundos, com intervalo por reamostragem das células. **Recupera** se
+  R² ≥ 0,5 e o limite inferior for ≥ 0,3.
+- **H5** (a ponte com Pantel & Hermann 2026): no desenho `good`, o R² de φ_A na população é
+  menor nas células com dispersão 0,1 e 0,3 do que nas células com 0,001 e 0,005. É sustentada se
+  o intervalo da diferença (baixa − alta) excluir 0 e for positivo.
+- **Descrito, sem critério:** a fração das populações verdadeiras que foi registrada, por
+  desenho e por dispersão.
+- Não há estimador observável previsto para φ_F. Ele entra só como alvo da regressão ABC.
+
+#### Resultados da fase 3
+
+*Rodada em 2026-12-26: 360 células × 40 réplicas × 4 desenhos, cerca de 30 min de levantamento
+com 4 núcleos. Saídas em `data-raw/rescue_observed.rds` e
+`data-raw/rescue_observed_analysis.rds`.*
+
+**Partições** (ρ de Spearman entre células, com IC 95%):
+
+| componente → alvo | census | good | short | poor |
+|---|---|---|---|---|
+| `within` → φ_A pop. | **0,90** (0,88–0,92) | **0,90** (0,87–0,92) | **0,90** (0,87–0,92) | **0,87** (0,84–0,89) |
+| `sorting` → φ_D pop. | 0,64 (0,57–0,70) | 0,64 (0,57–0,70) | 0,64 (0,57–0,70) | 0,58 (0,51–0,65) |
+| `turnover` → φ_T com. | 0,28 (0,18–0,38) | 0,55 (0,47–0,63) | 0,55 (0,46–0,64) | 0,66 (0,60–0,71) |
+| `cde` → φ_A + φ_D pop. | 0,46 (0,39–0,52) | 0,47 (0,40–0,53) | 0,47 (0,40–0,53) | 0,47 (0,41–0,53) |
+| ganhos → φ_T com. | 0,34 (0,25–0,43) | −0,01 (−0,11–0,09) | −0,01 (−0,11–0,09) | −0,26 (−0,35 a −0,16) |
+
+Em negrito, o que passa no critério. Só o componente `within` de Govaert et al. (2016)
+recupera, e recupera φ_A em todos os desenhos, inclusive o pior. `sorting` acompanha φ_D, mas
+fica abaixo de 0,7. Nenhum componente de Fox & Kerr (2012) recupera.
+
+**Regressão ABC** (R² fora da amostra, com IC 95%):
+
+| alvo | census | good | short | poor |
+|---|---|---|---|---|
+| φ_A pop. | **0,91** (0,90–0,92) | **0,90** (0,89–0,92) | **0,90** (0,88–0,91) | **0,85** (0,83–0,87) |
+| φ_D pop. | **0,90** (0,89–0,92) | **0,88** (0,86–0,90) | **0,88** (0,86–0,89) | **0,82** (0,80–0,84) |
+| φ_F pop. | **0,57** (0,50–0,63) | **0,54** (0,46–0,60) | **0,53** (0,45–0,59) | 0,44 (0,37–0,51) |
+| φ_T com. | **0,73** (0,69–0,76) | **0,68** (0,64–0,72) | **0,68** (0,64–0,72) | **0,57** (0,51–0,61) |
+
+A regressão recupera os quatro alvos em `census`, `good` e `short`, e três em `poor`. φ_F
+falha em `poor`: R² 0,44, abaixo de 0,5, embora o limite inferior, 0,37, passe de 0,3.
+
+**H5: sustentada.** No desenho `good`, o R² de φ_A é 0,911 com dispersão baixa e 0,846 com
+dispersão alta. A diferença é 0,065 (IC 0,032–0,100). O efeito é pequeno: φ_A continua bem
+recuperado com dispersão alta.
+
+**Fração registrada** das populações verdadeiras: 1 em `census`; de 0,87 a 0,83 em `good` e
+`short`; de 0,50 a 0,45 em `poor`. Nos três desenhos com erro, ela cai um pouco com a
+dispersão.
+
+**Leitura e ressalvas:**
+
+- Dois levantamentos rendem quase o mesmo que seis: `short` ≈ `good` em tudo. O que pesa é a
+  qualidade da detecção e do tamanho da amostra (`poor`), não o número de anos.
+- O R² da regressão ABC mede recuperação ao longo da amplitude do fatorial. As dobras deixam
+  células inteiras de fora, mas os níveis dos fatores dessas células aparecem no treino. Parte
+  do sucesso pode vir de a regressão reconhecer o cenário (dispersão, riqueza do pool) a partir
+  das estatísticas, e não de ler o mecanismo dentro de um cenário. A fase 3 não separa essas
+  duas coisas.
+- O ρ de `turnover` com φ_T *sobe* quando a detecção piora (0,28 → 0,66). Já o ρ dos ganhos de
+  Fox & Kerr *cai* e fica negativo em `poor`. Não examinei o mecanismo. Uma explicação possível,
+  não testada, é que a perda de detecção cria colonizações e extinções aparentes que covariam
+  com o cenário. Por isso, eu não usaria nenhum dos dois como estimador de φ_T.
+- φ_T na comunidade tem forma de corcova com a dispersão (fase 2). Isso limita qualquer
+  estimador monotônico avaliado por Spearman.
 
 ### Fase 4: escrita
 
