@@ -1889,3 +1889,39 @@ cat("\u23f1\ufe0f", stamp(), "saved data-raw/validation_trophic_e3.rds\n")
 # identical(); (d) 0 and identical when the microsites are doubled; (e) fails: immigrants
 # 4.56 and 3.42 in site 1 and 0 in site 2; (f) 3.5e-14 (abundances) and 4.2e-15 (means).
 # Every result of T1 to T6 is identical() to that of the third run.
+#
+# Rerun after a correction of the engine ----
+# =================================================================================================
+# Recorded 2026-12-27 America/Campo_Grande. No criterion and no tolerance was changed; the
+# notes above are left as they were written.
+# The defect. Until this date trophic_lambda() returned the basal expectation untouched when
+# no link was left among the species alive, so a consumer whose prey were all extinct (and,
+# after the last seeds, dropped from the state) stopped paying its mortality and grew by the
+# growth rate of its niche, as a basal species that nothing crowds. It now declines by
+# exp(-m dt), as the help of trophic_control() says (tests/testthat/test-trophic-equations.R).
+# The 12 warnings. The runs above gave 12 warnings that the notes did not mention, "NAs
+# introduced by coercion to integer range", all of them in T1 (b) post hoc with mortality
+# 0.2 (6 in each of its two runs). They came from this defect: the two prey of the consumer
+# are extinct from step 101, the consumer then grew to 4e19 individuals at step 150, and the
+# founders of its new populations no longer fitted in an integer of the colonisation
+# history (`propagule`). With the correction the script gives no warning.
+# What changes in the results, and nothing else does (every other element of the saved
+# results is identical() to that of the fourth run, apart from the date and the version):
+#   T1 (b) post hoc. With mortality 0.2 the consumer is now extinct at step 150, so by the
+#       rule fixed before that run the next value, 0.1, is used: the consumer is left in 3
+#       sites (42 individuals), abundance and history are identical() and the evolution gap
+#       is 0, so the part still passes. The 25 sites of the run recorded above were those
+#       of the defect, not of a consumer that persists on its prey. Nor does the new run
+#       show one: with mortality 0.1 both prey are extinct well before step 150 and the
+#       consumer that is left is starving. What the post hoc part set out to cover, the
+#       evolution of a consumer that persists with two traits, is therefore covered by
+#       neither run; a design that does it would be a new criterion, for the author to fix.
+#   T1 (b), two traits, in the table of coverage: 35 populations at step 150 instead of 24
+#       (the consumer is extinct in both). The consumer met the defect in this run too
+#       (steps 109 to 111, without prey), and its draws changed those of the other
+#       species. The comparisons of
+#       T1 (b) are identical() as before.
+#
+# RUN LOG 2026-12-27 13:46 America/Campo_Grande (fifth run, after the correction; 41 of 42
+# parts pass, T10 (e) fails as before; a snapshot, the saved results are the record): no
+# warning; T1 (b) post hoc with mortality 0.1, 3 sites, identical() and gap 0.
