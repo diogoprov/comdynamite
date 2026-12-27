@@ -572,7 +572,14 @@ check_env_time <- function(env_time, env, n_steps) {
 #' @param r Sites x species matrix of density-independent growth rates, or a
 #'   function of the time step that returns such a matrix.
 #' @param disp_matrix Row-stochastic dispersal matrix (sites x sites), or
-#'   `NULL` for uniform dispersal.
+#'   `NULL` for uniform dispersal: row s holds the probabilities, 0 or more, with which an
+#'   emigrant of site s reaches each site, and sums to 1, as in the landscapes of the
+#'   package. A row cannot sum to more than 1. A row that sums to less than 1 is accepted
+#'   but is not one consistent model of emigrants that leave the landscape: the rest of the
+#'   emigrants is lost with Poisson immigration, with the expected flows of `deterministic`
+#'   in [trophic_control()] and with `dispersal_rule = "habitat_selection"`; with
+#'   `immigration = "multinomial"` all of them land, in the proportions of the row; and
+#'   with `pool_from` they do not leave.
 #' @param sites,species Optional names of sites and species.
 #' @return List with `abundance`, `history`, the colonisation history (`arrival`,
 #'   `propagule`, `immigrants`, `migrant_load`) and `n_steps`, as in
@@ -922,7 +929,8 @@ mc_check_steps <- function(seed_steps, record_steps) {
 }
 
 #' stops unless `alpha` has one row and one column per species (`k_all`) and `disp_matrix`,
-#' when given, one row and one column per site (`m`)
+#' when given, one row and one column per site (`m`), with finite values, 0 or more, and no
+#' row that sums to more than 1 (which would create individuals in transit)
 #' @noRd
 mc_check_matrices <- function(alpha, disp_matrix, m, k_all) {
   # one species may come with a single number, as `alpha[sp, sp]` gives
@@ -935,6 +943,12 @@ mc_check_matrices <- function(alpha, disp_matrix, m, k_all) {
   if (!is.null(disp_matrix) && !identical(as.integer(dim(disp_matrix)), c(m, m))) {
     stop("`disp_matrix` must be a matrix with one row and one column per site (", m, ")",
          call. = FALSE)
+  }
+  if (!is.null(disp_matrix) &&
+        (!is.numeric(disp_matrix) || any(!is.finite(disp_matrix)) || any(disp_matrix < 0) ||
+           any(rowSums(disp_matrix) > 1 + 1e-8))) {
+    stop("`disp_matrix` must hold finite probabilities, 0 or more: row s gives where the ",
+         "emigrants of site s go, and cannot sum to more than 1", call. = FALSE)
   }
   invisible(alpha)
 }

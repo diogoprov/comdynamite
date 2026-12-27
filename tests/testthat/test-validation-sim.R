@@ -37,6 +37,16 @@ test_that("mc_dynamics() checks its arguments", {
   expect_error(mc_dynamics(r, a, 0, n_steps = 2, extirpation = -0.1), "`extirpation`")
   expect_error(mc_dynamics(r, diag(3), 0, n_steps = 2), "`alpha`")
   expect_error(mc_dynamics(r, a, 0, n_steps = 2, disp_matrix = diag(2)), "`disp_matrix`")
+  # the values of `disp_matrix`: finite probabilities, and no row above 1
+  ring <- (1 - diag(3)) / 2
+  for (x in list(replace(ring, 2, NA), replace(ring, 2, Inf), replace(ring, 2, -0.5), 2 * ring,
+                 as.data.frame(ring), matrix("a", 3, 3), ring > 0)) {
+    expect_error(mc_dynamics(r, a, 0.1, n_steps = 2, disp_matrix = x),
+                 "`disp_matrix` must hold finite probabilities")
+  }
+  # rows that sum to 1 within rounding, or to less than 1, are taken
+  expect_no_error(mc_dynamics(r, a, 0.1, n_steps = 2, disp_matrix = ring * (1 + 1e-12)))
+  expect_no_error(mc_dynamics(r, a, 0.1, n_steps = 2, disp_matrix = ring / 2))
   expect_error(mc_dynamics("a", a, 0, n_steps = 2), "`r`")
 })
 
