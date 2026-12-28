@@ -145,3 +145,34 @@ parte iguais param, outros rótulos são ignorados.
 modelo. **Não conferido pelos leitores:** `variance_selection`, `immigrant_selection` e variância dos
 fundadores com um trait; `cue_half`; seleção de habitat com banco; `kernel_group`, `dispersal_time` e
 `habitat_time` no motor evolutivo.
+
+## Frente 8: teste dos testes (2026-12-28)
+
+`data-raw/bughunt_mutants.R` trocou um operador ou uma constante por vez nos três arquivos do motor
+de populações, na versão da `main` `eac52c7f`, e rodou os testes que passam pela linha trocada.
+
+| Arquivo | Mutações | Detectadas | Sem teste | Sobreviventes |
+|---|---|---|---|---|
+| `evolution.R` | 189 | 147 | 8 | 34 |
+| `trophic.R` | 325 | 269 | 9 | 47 |
+| `dynamics.R` | 1.045 | 699 | 22 | 324 |
+
+As "sem teste" são valores padrão de argumentos. Em 66 das 324 de `dynamics.R` só os 40 arquivos de
+teste mais rápidos foram tentados. As sobreviventes foram lidas uma a uma; a classificação é minha,
+não de um segundo leitor.
+
+**Lacunas reais**, agora com teste calculado à mão em `test-mutants.R`: mistura de sementes com
+residentes (médias, variância, desequilíbrio, classes); as duas classes de `immigrant_selection`
+com plasticidade e com campo trófico; fluxo gênico e fundadores com variância dinâmica e
+reprodução sexuada; sobreviventes e recrutas da loteria; taxas que a seleção de habitat compara
+(sem evolução, com banco, com loteria e evolução); evolução com mais de um passo por geração;
+carga de migrantes; espécie só no banco, com uma semente; momentos dos imigrantes selecionados; recursão de Bulmer. Em `dynamics.R`,
+131 das 324
+agora são detectadas: 124 por esse arquivo sozinho e as outras por testes que ficaram fora do
+limite de 40. **Nenhum teste novo achou erro no código.**
+
+As 193 que restam são, pela minha leitura, de três tipos: equivalentes (`>` por `>=` onde o peso é zero, preenchimentos
+sobrescritos, `drop`), textos de erro de entrada inválida, e a impressão de `print()`.
+
+**Não coberto:** os outros arquivos de `R/`, inclusive `evolution_mv.R`, `loci.R`, `evolving.R` e
+`simulate_individuals.R`; e trocas que não são de um só operador, como um índice ou um nome.
