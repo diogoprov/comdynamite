@@ -119,4 +119,60 @@ Ficam para depois (C, erro interno em entrada inválida ou ordem que a ajuda já
 **Não coberto:** `abc_*()`, `run_scenarios()`, `rescue_partition()`, `trait_gradient_bayes()`,
 `as_herodotools()`, `critical_rate()`, `animate_food_web()` e a maior parte dos métodos S3; nos
 motores, a correção estatística (só foram cobradas identidades), corridas longas e árvores grandes.
-As frentes 7 e 8 não começaram.
+
+## Frente 7: ajuda contra código (2026-12-28)
+
+Três leitores independentes (subagentes Fable), sem ver as validações nem estas notas, recalcularam
+por fora o que a ajuda afirma: atributos e DAMOCLES; indivíduos, evolução com vários traits,
+loci, especiação e dormência; funções de análise e ABC. Nenhuma equação saiu errada nos caminhos
+padrão. Os defeitos, todos com teste em `test-help-audit.R` que falha no código antigo:
+
+| Achado | Gravidade |
+|---|---|
+| Vetor por espécie ou por sítio com nomes em outra ordem usado pela posição nos três motores (`dispersal`, `genetic_var`, `omega`, `microsites`, `env_time` etc.), enquanto `trait_change()` e `sample_individuals()` liam os mesmos valores pelo nome | A |
+| `summary_stats()` de array com um sítio trocava espécies por sítios | A |
+| `run_scenarios()` (e `abc_table()`, `abc_ppc()`, `abc_sequential()`) empilhava estatísticas pela posição | A, só com `summarise` de ordem variável |
+| `trait_flex()` e `population_shifts()` com abundância ou ambiente inválidos; `start` de `damocles_fit()` fora de ordem | A |
+| Erros internos: fator ausente em `nested_variance()`, árvore sem raiz nos regimes, `spatial_folds()` com um bloco por sítio, nomes de `prior` com espaço | B |
+| `record_steps` fracionário gravava zeros; `NA` em `env_time`; `extinctions` depois da extinção total; textos de ajuda | C |
+
+O padrão é o mesmo das frentes 1 a 6: posição em vez de nome. O auxiliar `by_reference()`
+(`R/checks.R`) concentra agora a regra: nomes iguais em outra ordem são seguidos, nomes só em
+parte iguais param, outros rótulos são ignorados.
+
+**Fica para decidir:** com `evolution`, a germinação de `env_cue` segue o ótimo da espécie em
+`traits`, e não a média genética da população. A ajuda agora diz isso; mudar o código mudaria o
+modelo. **Não conferido pelos leitores:** `variance_selection`, `immigrant_selection` e variância dos
+fundadores com um trait; `cue_half`; seleção de habitat com banco; `kernel_group`, `dispersal_time` e
+`habitat_time` no motor evolutivo.
+
+## Frente 8: teste dos testes (2026-12-28)
+
+`data-raw/bughunt_mutants.R` trocou um operador ou uma constante por vez nos três arquivos do motor
+de populações, na versão da `main` `eac52c7f`, e rodou os testes que passam pela linha trocada.
+
+| Arquivo | Mutações | Detectadas | Sem teste | Sobreviventes |
+|---|---|---|---|---|
+| `evolution.R` | 189 | 147 | 8 | 34 |
+| `trophic.R` | 325 | 269 | 9 | 47 |
+| `dynamics.R` | 1.045 | 699 | 22 | 324 |
+
+As "sem teste" são valores padrão de argumentos. Em 66 das 324 de `dynamics.R` só os 40 arquivos de
+teste mais rápidos foram tentados. As sobreviventes foram lidas uma a uma; a classificação é minha,
+não de um segundo leitor.
+
+**Lacunas reais**, agora com teste calculado à mão em `test-mutants.R`: mistura de sementes com
+residentes (médias, variância, desequilíbrio, classes); as duas classes de `immigrant_selection`
+com plasticidade e com campo trófico; fluxo gênico e fundadores com variância dinâmica e
+reprodução sexuada; sobreviventes e recrutas da loteria; taxas que a seleção de habitat compara
+(sem evolução, com banco, com loteria e evolução); evolução com mais de um passo por geração;
+carga de migrantes; espécie só no banco, com uma semente; momentos dos imigrantes selecionados; recursão de Bulmer. Em `dynamics.R`,
+131 das 324
+agora são detectadas: 124 por esse arquivo sozinho e as outras por testes que ficaram fora do
+limite de 40. **Nenhum teste novo achou erro no código.**
+
+As 193 que restam são, pela minha leitura, de três tipos: equivalentes (`>` por `>=` onde o peso é zero, preenchimentos
+sobrescritos, `drop`), textos de erro de entrada inválida, e a impressão de `print()`.
+
+**Não coberto:** os outros arquivos de `R/`, inclusive `evolution_mv.R`, `loci.R`, `evolving.R` e
+`simulate_individuals.R`; e trocas que não são de um só operador, como um índice ou um nome.

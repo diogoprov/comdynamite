@@ -103,7 +103,7 @@
 #' p^ij_1 z^ij_11)}, and `sorting_lineage_turnover` the same with
 #' \eqn{q^i_2 - q^i_1}{q^i_2 - q^i_1} in place of \eqn{q^i_1}{q^i_1} and
 #' \eqn{z^{ij}_{12}}{z^ij_12} in place of \eqn{z^{ij}_{11}}{z^ij_11}. These two terms are
-#' derived here, not taken from their paper; with them the thirteen terms add up to `total`
+#' derived here, not taken from their paper; with them the twelve terms add up to `total`
 #' exactly. The species means \eqn{z^i_{kl}}{z^i_kl} are those of their Supplementary
 #' Information A (eqn A.15). In their eqns A.17 and E.6, the genetic change within lineages is
 #' printed with \eqn{z^i_{21} - z^i_{11}}{z^i_21 - z^i_11} of the species; the derivation
@@ -322,7 +322,8 @@ change_sim_state <- function(x, trait) {
   if (!univariate) {
     axes <- dimnames(ev$genetic)[[3]]
     axis <- if (is.numeric(trait)) trait else match(trait, axes)
-    if (length(axis) != 1 || is.na(axis) || axis < 1 || axis > length(axes)) {
+    if (length(axis) != 1 || is.na(axis) || axis != round(axis) || axis < 1 ||
+          axis > length(axes)) {
       stop("`trait` must name one of the traits of the simulation (",
            paste(axes, collapse = ", "), ") or give its number", call. = FALSE)
     }
@@ -368,7 +369,7 @@ change_sim_state <- function(x, trait) {
 change_data_state <- function(x, trait, genetic, site, species, step, abundance,
                               cross = NULL, lineage = NULL) {
   check_change_data(x, trait, genetic, site, species, step, abundance, cross, lineage)
-  check_row_ids(x, c(site, species))
+  check_row_ids(x, c(site, species, lineage))
   a <- x[[abundance]]
   means <- c(trait, genetic, cross)
   keys <- do.call(paste, c(unname(as.list(x[c(site, species, lineage, step)])), sep = "\r"))
@@ -729,7 +730,7 @@ change_niche <- function(x, state) {
          call. = FALSE)
   }
   per <- function(value) {
-    if (!is.null(names(value))) return(unname(value[species]))
+    if (any(species %in% names(value))) return(unname(value[species]))
     evolution_each(value, length(species))
   }
   # `[[`: `$genetic_var` would also match `genetic_variance`, the variance of each population
@@ -844,6 +845,8 @@ summary.trait_change <- function(object, ...) {
     data.frame(from = d$from[1], to = d$to[1], sites = nrow(d),
                t(colMeans(d[comp])), check.names = FALSE)
   }))
+  # a pair of steps with no site occupied at both has no row, instead of one of missing values
+  community <- community[community$sites > 0, , drop = FALSE]
   rownames(community) <- NULL
   growth <- NULL
   if (!is.null(object$growth) && nrow(object$growth)) {
@@ -875,6 +878,7 @@ change_site_means <- function(tab) {
                t(colMeans(d[setdiff(names(d), c("site", "from", "to"))])),
                check.names = FALSE)
   }))
+  out <- out[out$sites > 0, , drop = FALSE]
   rownames(out) <- NULL
   out
 }

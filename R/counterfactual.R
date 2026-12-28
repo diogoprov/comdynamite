@@ -303,10 +303,10 @@ critical_rate <- function(evolution, traits, size = Inf) {
   }
   traits <- as_traits(traits)
   k <- nrow(traits)
-  each <- function(x) evolution_each(x, k)
-  g_var <- each(evolution$genetic_var)
-  p_var <- g_var + each(evolution$env_var)
-  b <- each(evolution$plasticity)
+  each <- function(name) evolution_each(evolution[[name]], k, rownames(traits), name)
+  g_var <- each("genetic_var")
+  p_var <- g_var + each("env_var")
+  b <- each("plasticity")
   check_number(size, "size", lower = 0, open = c(TRUE, FALSE), finite = FALSE)
   sigma2 <- traits$sigma^2
   width <- sigma2 + p_var

@@ -66,7 +66,7 @@ Fits one regression random forest per parameter, with the statistics as predicto
 Raynal et al. (2019) and the package abcrf. Random forests need no tolerance and no choice of
 statistics, cope with many correlated statistics and rank their importance. \code{\link[=predict]{predict()}} gives
 the posterior median and a credible interval from quantile regression forests (Meinshausen
-2006). Statistics with more than 5\% of missing or infinite values and constant statistics are
+2006). Statistics with 5\% or more of missing or infinite values and constant statistics are
 dropped, and then simulations with any missing statistic.
 }
 \details{

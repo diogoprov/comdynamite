@@ -7,7 +7,9 @@
 nested_variance(data, traits, factors, crossed = NULL, interaction = TRUE)
 }
 \arguments{
-\item{data}{Data frame with the traits and the factors.}
+\item{data}{Data frame with the traits and the factors. Rows with a missing value in
+\code{factors} or \code{crossed} are left out, with a message giving their number; those with a
+missing trait value are left out of the model of that trait.}
 
 \item{traits}{Names of the columns with trait values (a character vector).}
 

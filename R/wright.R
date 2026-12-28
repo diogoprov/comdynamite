@@ -36,7 +36,7 @@
 #' @param x Numeric vector with the trait of each individual, without missing values.
 #' @param group Population of each individual, a vector of the same length as `x` (converted
 #'   to character), in the same order or with the same names. Each population needs a row and a column of `dist` with its name.
-#' @param dist Distances among populations: a square matrix with row and column names, or a
+#' @param dist Distances among populations: a square symmetric matrix with row and column names, or a
 #'   `dist` object with labels, in the units of `sigma`.
 #' @param sigma Axial standard deviation of dispersal distances, one or more positive numbers.
 #'   With several, the result has one row per pair and value.
@@ -54,7 +54,8 @@
 #'   (the absolute difference of means), `s_p`, `difference_sd` (the difference in units of
 #'   `s_p`), `sigma`, `d` (distance in neighbourhood radii), `w` (the wright), `p`,
 #'   `p_adjusted` and `microgeographic`. The test needs two or more individuals in each
-#'   population of the pair, and gives `NA` otherwise or with `test = "none"`; `w` is `Inf`
+#'   population of the pair, with some variance in at least one, and gives `NA` otherwise or
+#'   with `test = "none"`; `w` is `Inf`
 #'   for populations at the same place that differ.
 #' @references Richardson, J. L., Urban, M. C., Bolnick, D. I., & Skelly, D. K. (2014).
 #'   Microgeographic adaptation and the spatial scale of evolution. *Trends in Ecology &
@@ -108,6 +109,7 @@ wright <- function(x, group, dist, sigma, k = 4, pooling = c("pair", "all"),
   if (anyNA(dist) || any(dist < 0)) {
     stop("`dist` must have no missing or negative distances", call. = FALSE)
   }
+  if (!isSymmetric(dist)) stop("`dist` must be symmetric", call. = FALSE)
   values <- split(x, factor(group, pops))
   n <- lengths(values)
   means <- vapply(values, mean, numeric(1))

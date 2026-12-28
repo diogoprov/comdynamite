@@ -46,7 +46,10 @@ function of the time step that returns such a matrix.}
 \item{alpha}{Competition matrix from \code{\link[=competition_matrix]{competition_matrix()}}. Species are matched to the
 rows of \code{traits} by name, or by position if \code{alpha} has no names.}
 
-\item{dispersal}{Emigration probability, between 0 and 1: one value or one per species.}
+\item{dispersal}{Emigration probability, between 0 and 1: one value or one per species, in
+the order of \code{traits} or named with the species, as in every argument with one value per
+species; arguments with one value or row per site may be named with the sites (\code{site1},
+\code{site2}, ...).}
 
 \item{n_steps}{Number of time steps, one whole number, 1 or more.}
 

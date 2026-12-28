@@ -12,6 +12,7 @@
 #' @noRd
 individuals_niche <- function(landscape, traits, env, env_time, n_steps, several) {
   m <- length(landscape$env)
+  env_time <- env_time_by_site(env_time, paste0("site", seq_len(m)))
   if (!several && is.null(env)) {
     traits <- individuals_traits(traits)
     site_env <- landscape$env
@@ -128,7 +129,7 @@ individuals_genetics_mv <- function(evolution, control, niche) {
   r_max <- Reduce(`*`, lapply(trait_list, function(t) t$r_max))
   G <- evolution_matrices(evolution$genetic_var, q, species, "genetic_var")
   E <- evolution_matrices(evolution$env_var, q, species, "env_var")
-  b <- mv_state_plasticity(evolution$plasticity, species, k, q)
+  b <- mv_state_plasticity(evolution$plasticity, species, k, q, niche$axes)
   # selection on the individuals: the Gaussian of the niche alone, since the variance of the
   # phenotypes is in the individuals; Omega is diagonal or, with niche_correlation(), D R D
   cor <- niche_cor_species(niche$niche_cor, species, q)
@@ -284,6 +285,7 @@ individuals_omega_scale <- function(omega_scale, niche, m, n_steps, name = "omeg
 #' stops unless it is a numeric matrix of sites x steps of finite numbers greater than 0
 #' @noRd
 individuals_scale_matrix <- function(x, name, m, n_steps) {
+  if (is.matrix(x)) x <- by_reference(x, paste0("site", seq_len(m)), name, "sites")
   if (!is.matrix(x) || !is.numeric(x) || nrow(x) != m || ncol(x) < n_steps) {
     stop("`", name, "` needs numeric matrices with one row per site (", m, ") and at least ",
          "`n_steps` (", n_steps, ") columns", call. = FALSE)
@@ -344,6 +346,7 @@ individuals_env_var_scale <- function(env_var_scale, m, n_steps) {
 individuals_microsites <- function(microsites, m, n_steps, name = "microsites",
                                    whole = TRUE) {
   as_values <- if (whole) as.integer else as.numeric
+  microsites <- by_reference(microsites, paste0("site", seq_len(m)), name, "sites")
   if (is.matrix(microsites)) {
     if (nrow(microsites) != m || ncol(microsites) < n_steps) {
       stop("a matrix of `", name, "` needs one row per site (", m, ") and at least ",
@@ -424,8 +427,8 @@ individuals_loci_mv <- function(gen, loci, species) {
     stop("with several traits, `loci` needs `frequency`: the allele frequencies of the ",
          "founders", call. = FALSE)
   }
-  gen$start <- loci_frequency(loci, k)
-  gen$mu <- loci_mutation(loci, k)
+  gen$start <- loci_frequency(loci, k, species)
+  gen$mu <- loci_mutation(loci, k, species)
   gen$effect <- unname(effect)
   gen$origin <- gen$optimum - 2 * gen$start %*% gen$effect
   # G = 2 sum_l p_l (1 - p_l) e_l e_l', under Hardy-Weinberg and linkage equilibrium

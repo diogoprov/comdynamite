@@ -43,6 +43,7 @@
 #' species in columns, with names as in `individuals`), every species present at a site pushes,
 #' with its share of the abundance of the site. A species not measured at a site enters with
 #' the mean of its populations measured elsewhere, moved along the gradient by the fitted slopes
+#' (with `species_slopes`, their mean over species)
 #' times the difference between the environment of the site and the mean environment of the
 #' sites where the species was measured (the model is fitted once with the plain means, then
 #' again with the moved ones). Species never measured have no trait value and are left out,
@@ -109,8 +110,8 @@
 #'   fit carry its error into the residuals, inflate the variance of populations and with it
 #'   the bias of `c` under the null), which gives `p_displacement`, the two-sided p-value of
 #'   `c` with the width chosen anew in each simulation, so that the choice of the width is
-#'   accounted for. The p-value is the share of simulations at least as far from the mean of
-#'   the simulations as the estimate, since that mean is not zero when sampling error or
+#'   accounted for. The p-value is \eqn{(1 + r) / (1 + n)}{(1 + r) / (1 + n)}, with `r` of `n`
+#'   simulations at least as far from the mean of the simulations as the estimate, since that mean is not zero when sampling error or
 #'   deviations of populations bias `c`;
 #' * from the full fit, with its push removed from the means before they are displaced again,
 #'   at \eqn{c_0 = \max(\hat c, 0)}{c_0 = max(c_hat, 0)} (the model of [sample_individuals()]
@@ -139,9 +140,10 @@
 #' @param trait,site,species Names of the columns with the trait value, the site and the
 #'   species. One character string each.
 #' @param env Names of one or more columns with the environment of the site (a character
-#'   vector without repeats).
+#'   vector without repeats): one value for all individuals of a site.
 #' @param abundance Name of the column with the abundance of the population (one character
-#'   string); not used with `community`, and may then be `NULL`.
+#'   string), the same for all its individuals, 0 or more, and not 0 for every population of
+#'   a site; not used with `community`, and may then be `NULL`.
 #' @param width Width `w` of the competition kernel (one or more finite numbers greater than 0);
 #'   `NULL` (the default) chooses it from the
 #'   grid described in the section on the width. `c` is estimated at that width, and the two
@@ -207,6 +209,10 @@ population_shifts <- function(individuals, trait = "trait", site = "site", speci
   fit <- shifts_fit_full(prep, width, species_slopes, slope_names)
   prep <- fit$prep
   if (is.null(width)) warn_weak_width(fit)
+  if (anyNA(fit$table[slope_names])) {
+    warning("`env` does not vary among the sites of any species: its slope is NA",
+            call. = FALSE)
+  }
   out <- fit$table
   if (n_boot > 0) out <- shifts_bootstrap(out, fit, prep, d, env_cols, community, width,
                                          species_slopes, slope_names, n_boot, level)
@@ -276,12 +282,33 @@ shifts_data <- function(individuals, columns, env, env_cols, with_abundance, na_
   }
   d$site <- as.character(d$site)
   d$species <- as.character(d$species)
+  check_one_value(d, env_cols, d$site, "`env`", "site")
+  if (with_abundance) {
+    if (any(d$abundance < 0) || any(is.infinite(d$abundance))) {
+      stop("`abundance` must hold non-negative numbers", call. = FALSE)
+    }
+    check_one_value(d, "abundance", paste(d$site, d$species, sep = "\r"), "`abundance`",
+                    "population")
+    check_site_abundance(d$abundance, d$site)
+  }
   if (length(env) > 1) {
     site_env <- d[!duplicated(d$site), env_cols, drop = FALSE]
     names(site_env) <- env
     check_collinear(cbind(`(Intercept)` = 1, as.matrix(site_env)), "`env`")
   }
   d
+}
+
+#' stops unless each of the `columns` of `d` has a single value in each `group`
+#' @noRd
+check_one_value <- function(d, columns, group, name, unit) {
+  first <- match(group, group)
+  for (column in columns) {
+    if (any(d[[column]] != d[[column]][first])) {
+      stop(name, " must be the same for all individuals of a ", unit, call. = FALSE)
+    }
+  }
+  invisible(NULL)
 }
 
 #' checks the community matrix and returns it as a numeric matrix
@@ -449,14 +476,23 @@ shifts_follow <- function(prep, slopes) {
   prep
 }
 
+#' the slopes of the table of a fit, with 0 for those that the data cannot give (NA), so that
+#' no mean moves along that variable
+#' @noRd
+known_slopes <- function(table, slope_names) {
+  slopes <- unlist(table[slope_names])
+  slopes[!is.finite(slopes)] <- 0
+  slopes
+}
+
 #' fits the model; with unmeasured competitors, fits again after moving their means along the
 #' gradient with the slopes of the first fit
 #' @noRd
 shifts_fit_full <- function(prep, width, species_slopes, slope_names) {
   fit <- shifts_fit(prep, width, species_slopes, slope_names)
   external <- any(vapply(prep$members, function(m) length(m$ext_base), integer(1)) > 0)
-  slopes <- unlist(fit$table[slope_names])
-  if (external && all(is.finite(slopes))) {
+  slopes <- known_slopes(fit$table, slope_names)
+  if (external) {
     prep <- shifts_follow(prep, slopes)
     fit <- shifts_fit(prep, width, species_slopes, slope_names)
   }
@@ -654,7 +690,7 @@ shifts_bootstrap <- function(out, fit, prep, d, env_cols, community, width, spec
 shifts_generator <- function(model, strength, fit, prep, w_hat, species_slopes, slope_names) {
   pops <- prep$pops
   sampling <- if (is.finite(prep$within_sd)) prep$within_sd^2 / pops$n[prep$use] else 0
-  slopes <- unlist(model$table[slope_names])
+  slopes <- known_slopes(model$table, slope_names)
   # slopes of each population's species (the mean slope for species without their own)
   slope_matrix <- matrix(slopes, nrow(pops), length(slope_names), byrow = TRUE)
   if (species_slopes) {

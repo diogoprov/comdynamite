@@ -22,7 +22,7 @@ wright(
 \item{group}{Population of each individual, a vector of the same length as \code{x} (converted
 to character), in the same order or with the same names. Each population needs a row and a column of \code{dist} with its name.}
 
-\item{dist}{Distances among populations: a square matrix with row and column names, or a
+\item{dist}{Distances among populations: a square symmetric matrix with row and column names, or a
 \code{dist} object with labels, in the units of \code{sigma}.}
 
 \item{sigma}{Axial standard deviation of dispersal distances, one or more positive numbers.
@@ -48,7 +48,8 @@ A data frame with one row per pair of populations (and value of \code{sigma}):
 (the absolute difference of means), \code{s_p}, \code{difference_sd} (the difference in units of
 \code{s_p}), \code{sigma}, \code{d} (distance in neighbourhood radii), \code{w} (the wright), \code{p},
 \code{p_adjusted} and \code{microgeographic}. The test needs two or more individuals in each
-population of the pair, and gives \code{NA} otherwise or with \code{test = "none"}; \code{w} is \code{Inf}
+population of the pair, with some variance in at least one, and gives \code{NA} otherwise or
+with \code{test = "none"}; \code{w} is \code{Inf}
 for populations at the same place that differ.
 }
 \description{

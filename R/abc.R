@@ -47,7 +47,10 @@ abc_table <- function(prior, simulate, n, setup = NULL,
   on.exit(if (is.null(old)) rm(".Random.seed", envir = globalenv()) else
     assign(".Random.seed", old, envir = globalenv()), add = TRUE)
   cell_seed(seed)
-  parameters <- as.data.frame(lapply(prior, function(limits) stats::runif(n, limits[1], limits[2])))
+  # `optional` keeps the names of the prior as they are given
+  parameters <- as.data.frame(lapply(prior, function(limits) {
+    stats::runif(n, limits[1], limits[2])
+  }), optional = TRUE)
   table <- run_scenarios(parameters, simulate, setup, summarise, n_rep = 1, seed = seed + 1)
   table$replicate <- NULL
   structure(table, class = c("mc_abc_table", "data.frame"), prior = prior,
@@ -125,7 +128,7 @@ check_prior <- function(prior) {
 #' Raynal et al. (2019) and the package abcrf. Random forests need no tolerance and no choice of
 #' statistics, cope with many correlated statistics and rank their importance. [predict()] gives
 #' the posterior median and a credible interval from quantile regression forests (Meinshausen
-#' 2006). Statistics with more than 5% of missing or infinite values and constant statistics are
+#' 2006). Statistics with 5% or more of missing or infinite values and constant statistics are
 #' dropped, and then simulations with any missing statistic.
 #'
 #' Check with [abc_recovery()] that a parameter can be recovered from simulated data before
@@ -561,7 +564,10 @@ abc_recovery <- function(table, parameters = NULL, statistics = NULL, n_test = 2
 #' @param tables Named list of reference tables, one per model, as from [abc_table()], or a data
 #'   frame with a column `model`. Only the statistics shared by all models are used.
 #' @param statistics Names of the statistics. By default all statistics shared by the models.
-#' @param ntree Number of trees. One whole number, 1 or more.
+#'   Give them when the tables are plain data frames with columns of parameters: only a table
+#'   from [abc_table()] says which columns are parameters.
+#' @param ntree Number of trees. One whole number, 1 or more. In `predict()`, those of the
+#'   regression forest that gives the posterior probability.
 #' @param lda Add the linear discriminant axes as predictors? `TRUE` or `FALSE`.
 #' @param cores Number of threads. One whole number, 1 or more.
 #' @return An `mc_abc_choice`, a list with `forest`, `training`, `statistics`, `models`,
@@ -767,14 +773,15 @@ observed_statistics <- function(newdata, statistics) {
 #' @param table The reference table `fit` was fitted on, needed without `simulate` and to draw
 #'   the parameters.
 #' @param statistics Names of the statistics to check. By default those of `table` that did not
-#'   enter `fit`, or all if every statistic did.
+#'   enter `fit`, or all if every statistic did. Give them when `table` is a plain data frame
+#'   with parameters that `fit` does not estimate, which would be taken for statistics.
 #' @param n Number of draws from the posterior. One whole number, 2 or more.
 #' @param simulate,setup,summarise Optional functions to simulate new data, as in
 #'   [abc_table()].
 #' @param seed Integer that sets all the seeds. One finite whole number.
 #' @return A data frame with one row per statistic: `observed`, the median and the 5% and 95%
 #'   quantiles of the predicted statistic, and `p`, the two-sided posterior predictive p-value
-#'   (twice the smaller tail). Small p-values point to statistics the model does not reproduce.
+#'   (twice the smaller tail), and `n`, the number of draws with a finite value. Small p-values point to statistics the model does not reproduce.
 #'   The attribute `draws` holds the drawn parameters and predicted statistics, and `seed`
 #'   the seed.
 #' @references

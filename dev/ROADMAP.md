@@ -1522,6 +1522,15 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    abundância e histórico `identical()` e diferença de evolução 0. Uma configuração, uma
    semente. Os demais resultados de `data-raw/validation_trophic_e3.R` são `identical()` aos da
    quinta corrida; T10 (e) segue falhando, como registrado. (2zzzj é o item do PR #362.)
+2zzzl. **Busca de bugs, frentes 7 e 8, em 2026-12-28.** Resultados em `dev/estrategia-bugs.md`.
+   Frente 7 (ajuda contra código, três leitores independentes): nenhuma equação errada nos
+   caminhos padrão; corrigidos, com teste, argumentos por espécie e por sítio lidos pela posição
+   nos três motores, `summary_stats()` com um sítio, `run_scenarios()` com estatísticas fora de
+   ordem e erros internos. Frente 8 (mutação, `data-raw/bughunt_mutants.R`): 1.559 trocas em
+   `dynamics.R`, `trophic.R` e `evolution.R`; as lacunas reais ganharam teste calculado à mão e
+   nenhuma revelou erro. Nenhuma validação foi refeita: a busca em `data-raw/` e nos artigos não
+   achou vetor com nomes fora de ordem. Em aberto, por decisão do usuário: se `env_cue` com
+   `evolution` deve seguir a média genética da população em vez do ótimo da espécie.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.

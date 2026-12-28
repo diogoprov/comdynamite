@@ -37,7 +37,7 @@
 #'   and `pev_brown`; `p_site`, `p_species` and `p_max` of the global test; `selected`, the
 #'   columns of `eigenvectors` retained; `pev` and `pev_brown`, named vectors or `NULL`
 #'   when the global test is not significant or no eigenvector is retained;
-#'   `eigenvectors`, each with its largest absolute value positive (the sign of an
+#'   `eigenvectors`, with one row per species, each with its largest absolute value positive (the sign of an
 #'   eigenvector is arbitrary, and this fixes it across platforms); `eigenvalues`;
 #'   `eigenvector_correlation`, whose signs follow those of `eigenvectors`; and
 #'   `permutations`. Check
@@ -132,6 +132,7 @@ phylo_vector <- function(comm, tree, env = NULL, n_perm = 999, level = 0.05, n_s
   species <- colnames(comm)
   half_path <- ape::cophenetic.phylo(tree)[species, species] / 2
   axes <- weighted_pcoa(half_path, colSums(comm))
+  rownames(axes$vectors) <- species
   observed <- as.vector(corner_correlation(comm, axes$vectors, env))
   nulls <- corner_nulls(comm, axes$vectors, env, landscape_env, draws$rows, n_perm)
 

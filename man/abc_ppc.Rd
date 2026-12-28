@@ -26,7 +26,8 @@ check.}
 the parameters.}
 
 \item{statistics}{Names of the statistics to check. By default those of \code{table} that did not
-enter \code{fit}, or all if every statistic did.}
+enter \code{fit}, or all if every statistic did. Give them when \code{table} is a plain data frame
+with parameters that \code{fit} does not estimate, which would be taken for statistics.}
 
 \item{n}{Number of draws from the posterior. One whole number, 2 or more.}
 
@@ -38,7 +39,7 @@ enter \code{fit}, or all if every statistic did.}
 \value{
 A data frame with one row per statistic: \code{observed}, the median and the 5\% and 95\%
 quantiles of the predicted statistic, and \code{p}, the two-sided posterior predictive p-value
-(twice the smaller tail). Small p-values point to statistics the model does not reproduce.
+(twice the smaller tail), and \code{n}, the number of draws with a finite value. Small p-values point to statistics the model does not reproduce.
 The attribute \code{draws} holds the drawn parameters and predicted statistics, and \code{seed}
 the seed.
 }

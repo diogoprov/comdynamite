@@ -7,12 +7,14 @@
 #' parallel under a plan of the future package, if you choose one. The random number generator
 #' of the session is left as it was.
 #'
-#' @param scenarios Data frame with one scenario per row and one parameter per column.
+#' @param scenarios Data frame with one scenario per row and one parameter per column, none
+#'   of them called `replicate`.
 #' @param simulate Function of `scenario`, a list with one row of `scenarios`, and `shared`, what
 #'   `setup` returned, which gives a simulation.
 #' @param setup Optional function without arguments that draws what the scenarios of one
 #'   replicate share, such as a list with `tree` and `landscape`.
-#' @param summarise Function of `sim` and `shared` that gives a named numeric vector. The default
+#' @param summarise Function of `sim` and `shared` that gives a named numeric vector, with the
+#'   same names in every cell and none of the names of `scenarios`. The default
 #'   is [summary_stats()], with `shared$tree` if there is one.
 #' @param n_rep Number of replicates. One whole number, 1 or more.
 #' @param seed Integer that sets all the seeds. One finite whole number.
@@ -37,6 +39,9 @@ run_scenarios <- function(scenarios, simulate, setup = NULL,
   if (!is.data.frame(scenarios) || nrow(scenarios) < 1) {
     stop("`scenarios` must be a data frame with at least one row", call. = FALSE)
   }
+  if ("replicate" %in% names(scenarios)) {
+    stop("`scenarios` cannot have a column `replicate`: the result has one", call. = FALSE)
+  }
   check_function_arg(simulate, "simulate")
   check_function_arg(setup, "setup", null_ok = TRUE)
   check_function_arg(summarise, "summarise")
@@ -58,9 +63,30 @@ run_scenarios <- function(scenarios, simulate, setup = NULL,
     summarise(simulate(as.list(scenarios[row, , drop = FALSE]), shared[[replicate]]),
               shared[[replicate]])
   }, "Scenarios")
-  statistics <- as.data.frame(do.call(rbind, rows))
+  statistics <- as.data.frame(do.call(rbind, same_statistics(rows)))
+  clash <- intersect(names(statistics), names(scenarios))
+  if (length(clash)) {
+    stop("`summarise` gives statistics with the name of a column of `scenarios`: ",
+         toString(clash), call. = FALSE)
+  }
   cbind(scenarios[cells$row, , drop = FALSE], replicate = cells$replicate, statistics,
         row.names = NULL)
+}
+
+#' the results of `summarise` (`rows`, one per cell) with the statistics in the order of the
+#' first; stops when the cells do not give the same statistics
+#' @noRd
+same_statistics <- function(rows) {
+  first <- names(rows[[1]])
+  lapply(rows, function(row) {
+    if (identical(names(row), first) && length(row) == length(rows[[1]])) return(row)
+    if (is.null(first) || !setequal(names(row), first) || length(row) != length(first) ||
+          anyDuplicated(first)) {
+      stop("`summarise` must give the same statistics, with the same names, in every cell",
+           call. = FALSE)
+    }
+    row[first]
+  })
 }
 
 #' with its generator named, since workers of the future package use another one
