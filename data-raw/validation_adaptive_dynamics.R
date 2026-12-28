@@ -46,6 +46,9 @@
 # limit. adaptive_dynamics() warned in 11 of 12 runs that W(x, x) was not zero (largest
 # 1e-4 to 0.058), recorded as the criteria require.
 #
+# Run again on 2026-12-27 with the code of 1.0.0 after the fix for a consumer without prey
+# (PR #354): both rounds identical() to the saved results.
+#
 # Run from the root of the package: Rscript data-raw/validation_adaptive_dynamics.R, or with
 # the argument round2 for the second round only.
 library(comdynamite)

@@ -37,6 +37,10 @@
 # 10, 20 and 50, the same from both x0, i.e. 0.002 to 0.003 above x*, a difference not
 # investigated (possibly the finite step); with alpha = 0.5 and 1, x ends at 1.
 #
+# Run again on 2026-12-27 with the code of 1.0.0 after the fix for a consumer without prey
+# (PR #354): results equal to the saved ones, 24 of 24 runs meet the criterion; the .rds was
+# not replaced.
+#
 # Run from the root of the package: Rscript data-raw/validation_guariento2026.R. CORES and
 # OUTPUT change the run.
 suppressMessages(devtools::load_all(".", quiet = TRUE))

@@ -32,6 +32,9 @@
 # at d_N = 2 fell to 0.0035 from 0.0081 when the predator dispersed and stayed at 0.0087 when it
 # did not (D5b).
 #
+# Run again on 2026-12-27 with the code of 1.0.0 after the fix for a consumer without prey
+# (PR #354): results equal to the saved ones; the .rds was not replaced.
+#
 # Run from the root of the package: Rscript data-raw/spatial_guariento2026_d5.R
 source("data-raw/spatial_guariento2026.R")
 
