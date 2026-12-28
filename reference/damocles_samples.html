@@ -140,7 +140,7 @@ daughters present (see <code><a href="simulate_damocles.html">simulate_damocles(
 <dt id="arg-integrate">integrate<a class="anchor" aria-label="anchor" href="#arg-integrate"></a></dt>
 <dd><p><code>TRUE</code> or <code>FALSE</code> (the default). <code>TRUE</code> also fits the parameters that
 maximise the likelihood averaged over the configurations and tests them against constant
-rates (see Details).</p></dd>
+rates (see Details, also for when its p-value is too small).</p></dd>
 
 
 <dt id="arg-cores">cores<a class="anchor" aria-label="anchor" href="#arg-cores"></a></dt>
@@ -205,6 +205,20 @@ parameters must mean the same in every configuration: always true for <code>edge
 and true for <code>regimes</code> only when every configuration has the same regimes with the same
 meaning (for example, <code>"0"</code> for the background and <code>"1"</code> for the clade below a shift), not
 for the arbitrary labels of the regimes of each BAMM sample.</p>
+<p>The communities in those simulations of ClaDS posteriors came from the model itself. When
+occupancy varies among species more than the model allows (a few species almost everywhere
+and many rare ones), the chi-squared p-values of <code>samples</code> and <code>integrated</code> are too small,
+because every rate that varies among edges can absorb part of that variation. The integrated
+test is the most affected: a few configurations that happen to fit best dominate the
+average, so it behaves like a search for the best configuration. With 59 species of frogs in
+seven areas and 99 posterior samples from ClaDS, it rejected constant rates in 99% of data
+sets simulated with the occupancy of the data and no effect of the rates
+(<code>data-raw/benicio2021_clads_posterior.R</code>). Before reading these p-values, compare the
+variance among species in the number of occupied communities with that of data simulated by
+<code><a href="simulate_damocles.html">simulate_damocles()</a></code> from the fit with constant rates. If the observed variance is larger,
+take the p-value from refitting the same models to data sets that keep the variation in
+occupancy but not its link with the rates, for example with the species shuffled among the
+tips of the tree.</p>
 <p><code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> reports, across configurations, how often the varying rates fit better than
 constant rates (p-value below 0.05, and AIC lower by more than 2), quantiles of the
 parameters that mean the same in every fit (such as <code>mu</code> when only <code>gamma</code> varies, or

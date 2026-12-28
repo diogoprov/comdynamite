@@ -42,6 +42,13 @@ a deprecation warning.
   the functional response, the exponential step, competition among basal
   species only, the order of events).
 
+- The help page of
+  [`damocles_samples()`](https://provetelab.org/comdynamite/reference/damocles_samples.md)
+  warns that its chi-squared p-values, above all that of
+  `integrate = TRUE`, are too small when occupancy varies among species
+  more than the model allows, and says how to check for this and what to
+  do instead.
+
 - [`mc_dynamics()`](https://provetelab.org/comdynamite/reference/mc_dynamics.md)
   stops when `disp_matrix` (in
   [`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md),
