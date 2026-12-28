@@ -126,8 +126,8 @@ renamed later will keep working for some time with a deprecation warning.
 
 - New `rescue_partition()`: runs the 12 admissible combinations of those switches with
   paired seeds and divides persistence after the onset of a change among adaptation,
-  immigration, gene flow and colonisation. Immigrants and their genes form one union (Owen
-  1977) in which immigration comes first, so the contributions are averaged over the 6 orders
+  immigration, gene flow and colonisation. Immigrants and their genes form one union (Owen 1977)
+  in which immigration comes first, so the contributions are averaged over the 6 orders
   in which gene flow comes right after immigration: an interaction of immigration with
   adaptation or colonisation is split in halves, and an effect that needs the genes of the
   immigrants goes to gene flow. The contributions add up to the whole effect of the
@@ -954,8 +954,8 @@ renamed later will keep working for some time with a deprecation warning.
   which the article had reported as unexplained. Prototypes of an individual-based engine,
   with its validation against the population engine, explicit loci and selection on
   survival, are in `data-raw/ibm_*.R`.
-- The population engine, with a constant G, reproduces the local dominance of Leibold et al.
-  (2019) at their realised dispersal (Nm = 0.5): 45.5% to 47.2% switched and 5.3% to 7.0%
+- The population engine, with a constant G, reproduces the local dominance of Leibold et al. (2019)
+  at their realised dispersal (Nm = 0.5): 45.5% to 47.2% switched and 5.3% to 7.0%
   shared patches with G of 100 to 400 (`data-raw/leibold_realised_dispersal.R`, 50 replicates,
   criteria fixed before running). The faster regional drift did not depend on dispersal: both
   species persisted to generation 10,000 in 18% to 38% of runs, against 9 of 10 in the
@@ -1086,8 +1086,8 @@ renamed later will keep working for some time with a deprecation warning.
   probability through `dispersal`. Rates are per unit of time, with the length of a step set in
   `step_length`, and `deterministic = TRUE` uses expected values instead of random draws, for
   comparison with differential equations. Without consumers, results are unchanged for the
-  same seed. In `data-raw/replication_haegeman2014.R`, the equations of Haegeman & Loreau
-  (2014) reproduced the four limiting cases and the panels of their Fig. 2, and in
+  same seed. In `data-raw/replication_haegeman2014.R`, the equations of Haegeman & Loreau (2014)
+  reproduced the four limiting cases and the panels of their Fig. 2, and in
   `data-raw/trophic_validation.R` the engine in its deterministic mode had the same persisting
   consumers as the equations in 98% to 99.5% of the combinations of consumer and resource
   dispersal of each panel. It does not yet work with `evolution` or a lottery.
@@ -1442,8 +1442,8 @@ renamed later will keep working for some time with a deprecation warning.
   that with one step and `session = "step"` the error is a constant that vanishes from
   centred statistics. Repeated steps in `step` are an error pointing to `visits`.
 - `anurans`: counts, one identification (*Scinax tymbamirim*, formerly *S. imbegue*), the
-  depth of one pond, coordinates and urban cover as corrected by the collector in November
-  2026. Urban cover is the share of MapBiomas Collection 9 urban pixels within 500 m, not 1 km
+  depth of one pond, coordinates and urban cover as corrected by the collector in November 2026.
+  Urban cover is the share of MapBiomas Collection 9 urban pixels within 500 m, not 1 km
   as documented before.
 - New `env_surrogates()`: predictors with the same spatial autocorrelation as the observed
   ones, by variogram matching (Viladomat et al. 2014) or a parametric Gaussian field matched
