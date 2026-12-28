@@ -33,5 +33,5 @@ marked UTF-8 string in the data.
 The whole test suite takes about 6 minutes on win-builder, so on CRAN only a selection of the
 test files runs (`tests/testthat.R`): the engine, its options, the analyses and the checks of
 the input. All of them run on the five platforms of GitHub Actions. With the selection,
-win-builder took 9.5 minutes, installation and manual included, and the local check with
-`--as-cran` took 5.9 minutes.
+win-builder took 9.9 minutes, installation and manual included, and the local check with
+`--as-cran` took 7.2 minutes.
