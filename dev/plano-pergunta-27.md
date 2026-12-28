@@ -385,7 +385,7 @@ efeito aleatório.
 - **Pergunta aberta:** o contraste rio − grade para φ_A e φ_D na população é reportado, sem
   hipótese.
 - **Sensibilidade:** H3 refeita com log(espécies presentes em t₀) no lugar do pool.
-- H4 fica fora deste fatorial.
+- H4 fica fora deste fatorial; tem um bloco próprio, "Bloco da H4: perda de habitat", abaixo.
 
 *Resultados, 2026-12-26.* As 360 células × 40 réplicas levaram 3,4 h de CPU somadas, em 4 núcleos.
 Os arquivos são `data-raw/rescue_factorial.rds` (valores das 12 combinações por réplica) e
@@ -734,6 +734,59 @@ Nos outros casos, o intervalo da diferença inclui zero.
 **Conclusão.** Nas células testadas, as conclusões da fase 2 sobre H1, H2 e H3 não dependem
 destas duas escolhas de definição. As escolhas mudam as magnitudes em até 0,016, e mais em φ_D
 sob `stay`. O teste não cobre mudança abrupta nem inter 1.
+
+#### Bloco da H4: perda de habitat
+
+*Critérios fixados em 2026-12-28, antes da rodada completa.*
+
+- **Cenário** (`data-raw/rescue_habitat_scenario.R`): é o da fase 2, com uma fração dos 25
+  sítios perdida de vez no passo 61, 40 passos antes do início da mudança (t₀ = 101).
+  - Os emigrantes que vão para um sítio perdido morrem no caminho, e as populações ali
+    acabam.
+  - Em t₀ esses sítios já estão vazios. Como os desfechos são relativos às células ocupadas em
+    t₀, eles medem o resgate no habitat que sobra.
+  - Os sítios perdidos saem de uma ordem aleatória sorteada uma vez por réplica. Assim, os
+    perdidos com 20% estão entre os perdidos com 40%.
+  - A ordem vem de um gerador separado, e o estado do gerador da sessão é restaurado. Por
+    isso, as células com perda 0 são as células da fase 2 com os mesmos fatores.
+- **Desenho** (`data-raw/rescue_habitat.R`): 120 células, com 40 réplicas e a semente da
+  fase 2.
+  - Fatores: topologia × dispersão (5 níveis) × G (2, 10) × perda (0; 0,2; 0,4; 0,6).
+  - Fixos: mudança gradual, pool de 15 espécies e inter 0,5.
+  - Estimativa: até 1,2 h com 4 núcleos, tirada dos tempos das mesmas células na fase 2. Com
+    menos habitat, a rodada deve ser mais curta.
+- **Análise** (`data-raw/rescue_habitat_analysis.R`): φ por réplica, no nível da população,
+  com o modelo φ ~ topologia + log10(dispersão) + G + perda + (1 | paisagem) e intervalos de
+  Wald de 95%.
+  - **H4a:** a inclinação da perda é negativa para φ_D + φ_F e também para
+    (φ_D + φ_F) − φ_A, com os dois intervalos excluindo 0. Isto é, a perda reduz a
+    contribuição da imigração e do fluxo gênico, e a reduz mais do que a da adaptação.
+  - **H4b:** o resgate que sobra é adaptação no lugar. A fração da adaptação,
+    φ_A / (φ_A + φ_D + φ_F) calculada das médias das células, é maior com perda 0,6 que com
+    perda 0. O intervalo da diferença vem de 2000 reamostragens das paisagens, as mesmas em
+    todas as perdas, e precisa excluir 0.
+  - **H4 é sustentada** se H4a e H4b forem.
+- **Descrito, sem critério:**
+  - os mesmos modelos no nível da comunidade;
+  - φ por perda e por dispersão;
+  - a interação perda × log10(dispersão) para φ_A e φ_D + φ_F;
+  - o resgate total, v(ADFT) − v(∅), por perda;
+  - a conectividade do habitat que sobra, isto é, a fração dos emigrantes de um sítio
+    restante que cai em habitat;
+  - a conferência de que as células com perda 0 dão os mesmos valores da fase 2.
+- **Limite do desenho:** G é fixo. O caminho de Diniz-Filho & Bini (2019), em que a
+  fragmentação reduz o resgate por perda de variância, não entra aqui. O teste é, portanto,
+  conservador para φ_A: nada no modelo faz a adaptação cair com a fragmentação, a não ser as
+  populações menores.
+- **Teste de fumaça feito antes de fixar os critérios,** relatado aqui por transparência:
+  16 células (grade e pontos; dispersão 0,001 e 0,3; G 2 e 10; as quatro perdas) com 3
+  réplicas.
+  - Nele, H4a e H4b saíram sustentadas. A fração da adaptação passou de 0,50 com perda 0 para
+    0,65 com perda 0,6.
+  - As células com perda 0 deram os mesmos valores da fase 2 (720 de 720).
+  - Os critérios acima são os que eu tinha escrito na análise antes de ver esse resultado. Não
+    os mudei depois dele, mas o leitor deve saber que eu vi a tendência antes da rodada
+    completa.
 
 ### Fase 4: escrita
 
