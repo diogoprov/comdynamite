@@ -1514,8 +1514,8 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    Decidido pelo usuário: não repetir o que o `treeshapesim` já faz. Por isso a `tree_shape()`
    pedida na issue não foi criada, nem o `treestats` entrou em Suggests: γ e Colless vêm de
    `treeshapesim::tree_shape()` (iguais aos do `treestats` nas árvores do motor, em seis
-   corridas) e o β de `treeshapesim::fit_shape()`. Função nova, fora da API congelada: o PR
-   espera a 1.0.0 sair no CRAN.
+   corridas) e o β de `treeshapesim::fit_shape()`. Função nova, que não altera
+   nenhuma existente: por decisão do usuário, entra na 1.0.0 apesar da API congelada (PR #362).
 2zzzk. **T1 (b') de `trophic_control()` cumprido, em 2026-12-28.** O critério de 2zzzh, aprovado
    pelo usuário antes de rodar. Cobertura: consumidor em 24 dos 25 sítios no passo 150, 21 com
    presa, e presente em todos os passos registrados. Com `trait_attack` constante em 1,
