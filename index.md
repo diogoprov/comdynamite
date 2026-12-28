@@ -184,27 +184,23 @@ the function reference. To read the vignettes in R, install with
   abundances recorded over time.
 
 - **[gen3sis](https://github.com/project-gen3sis/R-package)** (Hagen et
-  al.
-
-  2021. is a general engine for eco-evolutionary simulations on
-        landscapes that change over geological time. Speciation,
-        extinction, dispersal and trait evolution are simulated, so the
-        **phylogeny is an outcome** of the simulation, and the
-        ecological rules are functions that the user writes. comdynamite
-        works in ecological time, at the level of populations and their
-        quantitative genetics. In
-        [`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md)
-        the **phylogeny is an input**: the tree is fixed and traits are
-        placed on it with a chosen phylogenetic signal, which is what
-        simulation studies of methods need, because tree shape and
-        phylogenetic signal can be set independently and replicates can
-        be paired by tree across scenarios. In
-        [`simulate_evolving_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_evolving_metacommunity.md)
-        lineages also split inside the metacommunity, but over
-        ecological rather than geological time and on a static set of
-        sites. The two engines are complementary, and a phylogeny
-        produced by gen3sis can be used as the regional pool of a
-        comdynamite simulation.
+  al. 2021) is a general engine for eco-evolutionary simulations on
+  landscapes that change over geological time. Speciation, extinction,
+  dispersal and trait evolution are simulated, so the **phylogeny is an
+  outcome** of the simulation, and the ecological rules are functions
+  that the user writes. comdynamite works in ecological time, at the
+  level of populations and their quantitative genetics. In
+  [`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md)
+  the **phylogeny is an input**: the tree is fixed and traits are placed
+  on it with a chosen phylogenetic signal, which is what simulation
+  studies of methods need, because tree shape and phylogenetic signal
+  can be set independently and replicates can be paired by tree across
+  scenarios. In
+  [`simulate_evolving_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_evolving_metacommunity.md)
+  lineages also split inside the metacommunity, but over ecological
+  rather than geological time and on a static set of sites. The two
+  engines are complementary, and a phylogeny produced by gen3sis can be
+  used as the regional pool of a comdynamite simulation.
 
 - **[treeshapesim](https://github.com/diogoprov/treeshapesim)**
   simulates trees with separately controlled imbalance and branching

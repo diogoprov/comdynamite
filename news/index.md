@@ -261,22 +261,20 @@ a deprecation warning.
   runs the 12 admissible combinations of those switches with paired
   seeds and divides persistence after the onset of a change among
   adaptation, immigration, gene flow and colonisation. Immigrants and
-  their genes form one union (Owen
-
-  1977. in which immigration comes first, so the contributions are
-        averaged over the 6 orders in which gene flow comes right after
-        immigration: an interaction of immigration with adaptation or
-        colonisation is split in halves, and an effect that needs the
-        genes of the immigrants goes to gene flow. The contributions add
-        up to the whole effect of the mechanisms. It reports them for
-        populations, species and local richness (or outcomes of your
-        own), with the interactions of pairs of mechanisms, bootstrap
-        intervals over replicates and the value of every combination.
-        Replicates with nothing to rescue (no occupied cell at the
-        onset) are left out with a warning, and `total` gives how many
-        were used. The new article “Partitioning rescue” states the
-        definition and checks it on cases with known answers
-        ([\#329](https://github.com/diogoprov/comdynamite/issues/329)).
+  their genes form one union (Owen 1977) in which immigration comes
+  first, so the contributions are averaged over the 6 orders in which
+  gene flow comes right after immigration: an interaction of immigration
+  with adaptation or colonisation is split in halves, and an effect that
+  needs the genes of the immigrants goes to gene flow. The contributions
+  add up to the whole effect of the mechanisms. It reports them for
+  populations, species and local richness (or outcomes of your own),
+  with the interactions of pairs of mechanisms, bootstrap intervals over
+  replicates and the value of every combination. Replicates with nothing
+  to rescue (no occupied cell at the onset) are left out with a warning,
+  and `total` gives how many were used. The new article “Partitioning
+  rescue” states the definition and checks it on cases with known
+  answers
+  ([\#329](https://github.com/diogoprov/comdynamite/issues/329)).
 
 - New
   [`critical_rate()`](https://provetelab.org/comdynamite/reference/critical_rate.md):
@@ -1569,15 +1567,13 @@ a deprecation warning.
   the population engine, explicit loci and selection on survival, are in
   `data-raw/ibm_*.R`.
 - The population engine, with a constant G, reproduces the local
-  dominance of Leibold et al.
-  2019. at their realised dispersal (Nm = 0.5): 45.5% to 47.2% switched
-        and 5.3% to 7.0% shared patches with G of 100 to 400
-        (`data-raw/leibold_realised_dispersal.R`, 50 replicates,
-        criteria fixed before running). The faster regional drift did
-        not depend on dispersal: both species persisted to generation
-        10,000 in 18% to 38% of runs, against 9 of 10 in the
-        individual-based prototype. The article “Replicating Leibold et
-        al. (2019)” reports both.
+  dominance of Leibold et al. (2019) at their realised dispersal (Nm =
+  0.5): 45.5% to 47.2% switched and 5.3% to 7.0% shared patches with G
+  of 100 to 400 (`data-raw/leibold_realised_dispersal.R`, 50 replicates,
+  criteria fixed before running). The faster regional drift did not
+  depend on dispersal: both species persisted to generation 10,000 in
+  18% to 38% of runs, against 9 of 10 in the individual-based prototype.
+  The article “Replicating Leibold et al. (2019)” reports both.
 
 ## comdynamite 0.14.0
 
@@ -1774,14 +1770,11 @@ a deprecation warning.
   instead of random draws, for comparison with differential equations.
   Without consumers, results are unchanged for the same seed. In
   `data-raw/replication_haegeman2014.R`, the equations of Haegeman &
-  Loreau
-
-  2014. reproduced the four limiting cases and the panels of their Fig.
-        2, and in `data-raw/trophic_validation.R` the engine in its
-        deterministic mode had the same persisting consumers as the
-        equations in 98% to 99.5% of the combinations of consumer and
-        resource dispersal of each panel. It does not yet work with
-        `evolution` or a lottery.
+  Loreau (2014) reproduced the four limiting cases and the panels of
+  their Fig. 2, and in `data-raw/trophic_validation.R` the engine in its
+  deterministic mode had the same persisting consumers as the equations
+  in 98% to 99.5% of the combinations of consumer and resource dispersal
+  of each panel. It does not yet work with `evolution` or a lottery.
 
 - New
   [`trait_change()`](https://provetelab.org/comdynamite/reference/trait_change.md)
@@ -2443,9 +2436,9 @@ a deprecation warning.
   `visits`.
 - `anurans`: counts, one identification (*Scinax tymbamirim*, formerly
   *S. imbegue*), the depth of one pond, coordinates and urban cover as
-  corrected by the collector in November
-  2026. Urban cover is the share of MapBiomas Collection 9 urban pixels
-        within 500 m, not 1 km as documented before.
+  corrected by the collector in November 2026. Urban cover is the share
+  of MapBiomas Collection 9 urban pixels within 500 m, not 1 km as
+  documented before.
 - New
   [`env_surrogates()`](https://provetelab.org/comdynamite/reference/env_surrogates.md):
   predictors with the same spatial autocorrelation as the observed ones,
