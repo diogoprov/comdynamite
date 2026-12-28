@@ -87,12 +87,12 @@ dropped, and then simulations with any missing statistic.</p>
 <span>  parameters <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  statistics <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  ntree <span class="op">=</span> <span class="fl">500</span>,</span>
-<span>  ncores <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  cores <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  min_node_size <span class="op">=</span> <span class="fl">5</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'mc_abc_fit'</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">object</span>, <span class="va">newdata</span>, level <span class="op">=</span> <span class="fl">0.9</span>, ncores <span class="op">=</span> <span class="fl">1</span>, calibration <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">object</span>, <span class="va">newdata</span>, level <span class="op">=</span> <span class="fl">0.9</span>, cores <span class="op">=</span> <span class="fl">1</span>, calibration <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">abc_importance</span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -118,7 +118,7 @@ the statistics.</p></dd>
 <dd><p>Number of trees per forest. One whole number, 1 or more.</p></dd>
 
 
-<dt id="arg-ncores">ncores<a class="anchor" aria-label="anchor" href="#arg-ncores"></a></dt>
+<dt id="arg-cores">cores<a class="anchor" aria-label="anchor" href="#arg-cores"></a></dt>
 <dd><p>Number of threads for the forests. One whole number, 1 or more.</p></dd>
 
 

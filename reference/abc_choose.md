@@ -13,10 +13,10 @@ proportion of votes.
 ## Usage
 
 ``` r
-abc_choose(tables, statistics = NULL, ntree = 500, lda = TRUE, ncores = 1)
+abc_choose(tables, statistics = NULL, ntree = 500, lda = TRUE, cores = 1)
 
 # S3 method for class 'mc_abc_choice'
-predict(object, newdata, ntree = 500, ncores = 1, ...)
+predict(object, newdata, ntree = 500, cores = 1, ...)
 ```
 
 ## Arguments
@@ -41,7 +41,7 @@ predict(object, newdata, ntree = 500, ncores = 1, ...)
 
   Add the linear discriminant axes as predictors? `TRUE` or `FALSE`.
 
-- ncores:
+- cores:
 
   Number of threads. One whole number, 1 or more.
 

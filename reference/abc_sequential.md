@@ -32,7 +32,7 @@ abc_sequential(
   table = NULL,
   ntree = 500,
   min_node_size = 5,
-  ncores = 1,
+  cores = 1,
   seed = 1
 )
 
@@ -82,7 +82,7 @@ plot(x, bins = 30, ...)
   the first round instead of new simulations. Its rows need not number
   `n`.
 
-- ntree, min_node_size, ncores:
+- ntree, min_node_size, cores:
 
   Passed to
   [`abc_fit()`](https://provetelab.org/comdynamite/reference/abc_fit.md).

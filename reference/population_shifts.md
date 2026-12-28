@@ -19,7 +19,7 @@ population_shifts(
   width = NULL,
   species_slopes = FALSE,
   community = NULL,
-  nboot = 0,
+  n_boot = 0,
   level = 0.95,
   na_action = c("omit", "fail")
 )
@@ -65,7 +65,7 @@ population_shifts(
   in columns, so that species present but not measured also push (see
   the section on competitors).
 
-- nboot:
+- n_boot:
 
   Number of parametric bootstrap simulations (0, the default, for none).
   One whole number, 0 or more.
@@ -88,7 +88,7 @@ An object of class `population_shifts`: a data frame with one row and
 the columns `local_adaptation` (`h`; with several variables,
 `local_adaptation_<variable>`), `displacement` (`c`), `width` (`w`),
 `r_squared` (of the fit within species), `n_populations` and `n_species`
-(that entered as responses). With `nboot > 0` it also has
+(that entered as responses). With `n_boot > 0` it also has
 `displacement_corrected`, `displacement_low`, `displacement_high`,
 `p_displacement` and, for each slope, `_low` and `_high` columns. The
 attribute `profile` holds, for each width tried, the residual sum of
@@ -99,7 +99,7 @@ values and the `residual`, all centred within species. Methods:
 [coef()](https://provetelab.org/comdynamite/reference/coef.population_shifts.md),
 [`confint()`](https://rdrr.io/r/stats/confint.html) and
 [`vcov()`](https://rdrr.io/r/stats/vcov.html) (from the bootstrap, with
-`nboot > 0`), [`nobs()`](https://rdrr.io/r/stats/nobs.html),
+`n_boot > 0`), [`nobs()`](https://rdrr.io/r/stats/nobs.html),
 [`fitted()`](https://rdrr.io/r/stats/fitted.values.html) and
 [`residuals()`](https://rdrr.io/r/stats/residuals.html).
 
@@ -213,7 +213,7 @@ identified.
 
 ## Bootstrap
 
-With `nboot > 0`, new data are simulated with the design of the data
+With `n_boot > 0`, new data are simulated with the design of the data
 (the same sites, species, environment, abundances and numbers of
 individuals per population), with the within-population standard
 deviation of the data, and refitted as the data were (with the same
@@ -328,7 +328,7 @@ sim <- simulate_metacommunity(landscape_implicit(15), species_traits(tree),
                               competition_matrix(tree, "none"), n_steps = 100,
                               seed_steps = 1:5)
 ind <- sample_individuals(sim, n = 20, local_adaptation = 0.5, displacement = 2)
-fit <- population_shifts(ind, nboot = 19)
+fit <- population_shifts(ind, n_boot = 19)
 fit
 #>   local_adaptation displacement    width r_squared n_populations n_species
 #> 1        0.4914459     1.990583 12.13176 0.9960785            91        14

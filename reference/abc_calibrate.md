@@ -19,7 +19,7 @@ values, so that 90% of the calibration simulations would fall inside.
 ## Usage
 
 ``` r
-abc_calibrate(fit, pseudo, ncores = 1)
+abc_calibrate(fit, pseudo, cores = 1)
 ```
 
 ## Arguments
@@ -39,7 +39,7 @@ abc_calibrate(fit, pseudo, ncores = 1)
   at least 20 must remain. A few hundred give quantiles of the PIT
   precise enough for a 90% interval.
 
-- ncores:
+- cores:
 
   Number of threads for the forests. One whole number, 1 or more.
 

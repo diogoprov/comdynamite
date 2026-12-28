@@ -86,6 +86,7 @@ trait_partition(
   missing or infinite values, for `shared_null = "msr"`. The spatial
   weights are those of
   [`adespatial::dbmem()`](http://adeverse.github.io/adespatial/reference/dbmem.md).
+  Sites are matched by name when `comm` and `coords` have names.
 
 - level:
 

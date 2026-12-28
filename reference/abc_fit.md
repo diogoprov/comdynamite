@@ -18,12 +18,12 @@ abc_fit(
   parameters = NULL,
   statistics = NULL,
   ntree = 500,
-  ncores = 1,
+  cores = 1,
   min_node_size = 5
 )
 
 # S3 method for class 'mc_abc_fit'
-predict(object, newdata, level = 0.9, ncores = 1, calibration = NULL, ...)
+predict(object, newdata, level = 0.9, cores = 1, calibration = NULL, ...)
 
 abc_importance(x)
 ```
@@ -48,7 +48,7 @@ abc_importance(x)
 
   Number of trees per forest. One whole number, 1 or more.
 
-- ncores:
+- cores:
 
   Number of threads for the forests. One whole number, 1 or more.
 

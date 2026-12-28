@@ -84,7 +84,8 @@ pcps_test(
   infinite values, for `null = "variogram"` or `"parametric"`. Taken
   from an
   [`mc_data()`](https://provetelab.org/comdynamite/reference/mc_data.md)
-  object when it has them.
+  object when it has them. Sites are matched by name when `comm` and
+  `coords` have names.
 
 ## Value
 

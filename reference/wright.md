@@ -21,7 +21,7 @@ wright(
   pooling = c("pair", "all"),
   test = c("welch", "none"),
   p_adjust = "BH",
-  alpha = 0.05
+  level = 0.05
 )
 ```
 
@@ -70,7 +70,7 @@ wright(
   Method of [`stats::p.adjust()`](https://rdrr.io/r/stats/p.adjust.html)
   for the p-values of all pairs, one string.
 
-- alpha:
+- level:
 
   Level at which an adjusted p-value counts as significant for
   `microgeographic`, one number between 0 and 1.

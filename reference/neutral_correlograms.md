@@ -33,7 +33,8 @@ neutral_correlograms(
 - coords:
 
   A matrix or data frame of site coordinates, one row per site, in a
-  projected system: distances are Euclidean.
+  projected system: distances are Euclidean. Sites are matched by name
+  when `comm` and `coords` have names.
 
 - env:
 

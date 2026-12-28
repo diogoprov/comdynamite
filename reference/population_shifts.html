@@ -83,7 +83,7 @@ how far co-occurring species push them apart, by fitting both terms of the model
 <span>  width <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  species_slopes <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  community <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  nboot <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  n_boot <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  level <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  na_action <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"omit"</span>, <span class="st">"fail"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -131,7 +131,7 @@ columns, so that species present but not measured also push (see the section on
 competitors).</p></dd>
 
 
-<dt id="arg-nboot">nboot<a class="anchor" aria-label="anchor" href="#arg-nboot"></a></dt>
+<dt id="arg-n-boot">n_boot<a class="anchor" aria-label="anchor" href="#arg-n-boot"></a></dt>
 <dd><p>Number of parametric bootstrap simulations (0, the default, for none). One whole
 number, 0 or more.</p></dd>
 
@@ -152,14 +152,14 @@ number (<code>"omit"</code>, the default), or the function stops (<code>"fail"</
     <p>An object of class <code>population_shifts</code>: a data frame with one row and the columns
 <code>local_adaptation</code> (<code>h</code>; with several variables, <code>local_adaptation_&lt;variable&gt;</code>),
 <code>displacement</code> (<code>c</code>), <code>width</code> (<code>w</code>), <code>r_squared</code> (of the fit within species),
-<code>n_populations</code> and <code>n_species</code> (that entered as responses). With <code>nboot &gt; 0</code> it also has
+<code>n_populations</code> and <code>n_species</code> (that entered as responses). With <code>n_boot &gt; 0</code> it also has
 <code>displacement_corrected</code>, <code>displacement_low</code>, <code>displacement_high</code>, <code>p_displacement</code> and,
 for each slope, <code>_low</code> and <code>_high</code> columns. The attribute <code>profile</code> holds, for each width
 tried, the residual sum of squares, \(R^2\) and the estimates; the attribute <code>model</code>
 holds the regression at the chosen width, one row per half-sample mean of a population
 (<code>site</code>, <code>species</code>, <code>half</code>), with the <code>response</code> and <code>fitted</code> values and the <code>residual</code>,
 all centred within species. Methods: <a href="coef.population_shifts.html">coef()</a>, <code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code> and
-<code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code> (from the bootstrap, with <code>nboot &gt; 0</code>), <code><a href="https://rdrr.io/r/stats/nobs.html" class="external-link">nobs()</a></code>, <code><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted()</a></code> and <code><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals()</a></code>.</p>
+<code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code> (from the bootstrap, with <code>n_boot &gt; 0</code>), <code><a href="https://rdrr.io/r/stats/nobs.html" class="external-link">nobs()</a></code>, <code><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted()</a></code> and <code><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals()</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -254,7 +254,7 @@ niche widths when it is not identified.</p>
     <h2 id="bootstrap">Bootstrap<a class="anchor" aria-label="anchor" href="#bootstrap"></a></h2>
 
 
-<p>With <code>nboot &gt; 0</code>, new data are simulated with the design of the data (the same sites,
+<p>With <code>n_boot &gt; 0</code>, new data are simulated with the design of the data (the same sites,
 species, environment, abundances and numbers of individuals per population), with the
 within-population standard deviation of the data, and refitted as the data were (with the
 same <code>width</code>, estimated or fixed). The species constants, slopes and population-level
@@ -350,7 +350,7 @@ an environmental gradient. <em>Evolution</em>, 60, 1344–1357. <a href="https:/
 <span class="r-in"><span>                              <span class="fu"><a href="competition_matrix.html">competition_matrix</a></span><span class="op">(</span><span class="va">tree</span>, <span class="st">"none"</span><span class="op">)</span>, n_steps <span class="op">=</span> <span class="fl">100</span>,</span></span>
 <span class="r-in"><span>                              seed_steps <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">ind</span> <span class="op">&lt;-</span> <span class="fu"><a href="sample_individuals.html">sample_individuals</a></span><span class="op">(</span><span class="va">sim</span>, n <span class="op">=</span> <span class="fl">20</span>, local_adaptation <span class="op">=</span> <span class="fl">0.5</span>, displacement <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">population_shifts</span><span class="op">(</span><span class="va">ind</span>, nboot <span class="op">=</span> <span class="fl">19</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">population_shifts</span><span class="op">(</span><span class="va">ind</span>, n_boot <span class="op">=</span> <span class="fl">19</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fit</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   local_adaptation displacement    width r_squared n_populations n_species</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1        0.4914459     1.990583 12.13176 0.9960785            91        14</span>

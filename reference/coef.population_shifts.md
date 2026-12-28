@@ -54,10 +54,10 @@ residuals(object, ...)
 slopes on each environmental variable and the strength of displacement
 `c`. [`confint()`](https://rdrr.io/r/stats/confint.html): a matrix with
 one row per coefficient and the lower and upper limits of the basic
-bootstrap intervals (needs `nboot > 0`).
+bootstrap intervals (needs `n_boot > 0`).
 [`vcov()`](https://rdrr.io/r/stats/vcov.html): the covariance of the
 coefficients among the bootstrap simulations from the fitted model
-(needs `nboot > 0`). [`nobs()`](https://rdrr.io/r/stats/nobs.html): the
+(needs `n_boot > 0`). [`nobs()`](https://rdrr.io/r/stats/nobs.html): the
 number of populations that entered as responses.
 [`fitted()`](https://rdrr.io/r/stats/fitted.values.html) and
 [`residuals()`](https://rdrr.io/r/stats/residuals.html): one value per
@@ -113,7 +113,7 @@ sim <- simulate_metacommunity(landscape_implicit(15), species_traits(tree),
                               competition_matrix(tree, "none"), n_steps = 100,
                               seed_steps = 1:5)
 ind <- sample_individuals(sim, n = 20, local_adaptation = 0.5, displacement = 2)
-fit <- population_shifts(ind, width = 0.5, nboot = 19)
+fit <- population_shifts(ind, width = 0.5, n_boot = 19)
 #> population_shifts() implements the method of:
 #>   Goldberg, E. E., & Lande, R. (2006). Ecological and reproductive character displacement on an environmental gradient. Evolution, 60, 1344-1357. https://doi.org/10.1554/05-696.1
 #>   Adams, D. C., & Collyer, M. L. (2007). Analysis of character divergence along environmental gradients and other covariates. Evolution, 61, 510-515. https://doi.org/10.1111/j.1558-5646.2007.00063.x

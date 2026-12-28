@@ -113,9 +113,9 @@ again.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p><code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code>: a named vector with the slopes on each environmental variable and the
 strength of displacement <code>c</code>. <code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code>: a matrix with one row per coefficient and the
-lower and upper limits of the basic bootstrap intervals (needs <code>nboot &gt; 0</code>). <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code>:
+lower and upper limits of the basic bootstrap intervals (needs <code>n_boot &gt; 0</code>). <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code>:
 the covariance of the coefficients among the bootstrap simulations from the fitted model
-(needs <code>nboot &gt; 0</code>). <code><a href="https://rdrr.io/r/stats/nobs.html" class="external-link">nobs()</a></code>: the number of populations that entered as responses.
+(needs <code>n_boot &gt; 0</code>). <code><a href="https://rdrr.io/r/stats/nobs.html" class="external-link">nobs()</a></code>: the number of populations that entered as responses.
 <code><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted()</a></code> and <code><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals()</a></code>: one value per half-sample mean of a population, centred
 within species, in the order of the attribute <code>model</code> of <code>object</code>, at the chosen width.</p>
     </div>
@@ -167,7 +167,7 @@ within species, in the order of the attribute <code>model</code> of <code>object
 <span class="r-in"><span>                              <span class="fu"><a href="competition_matrix.html">competition_matrix</a></span><span class="op">(</span><span class="va">tree</span>, <span class="st">"none"</span><span class="op">)</span>, n_steps <span class="op">=</span> <span class="fl">100</span>,</span></span>
 <span class="r-in"><span>                              seed_steps <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">ind</span> <span class="op">&lt;-</span> <span class="fu"><a href="sample_individuals.html">sample_individuals</a></span><span class="op">(</span><span class="va">sim</span>, n <span class="op">=</span> <span class="fl">20</span>, local_adaptation <span class="op">=</span> <span class="fl">0.5</span>, displacement <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="population_shifts.html">population_shifts</a></span><span class="op">(</span><span class="va">ind</span>, width <span class="op">=</span> <span class="fl">0.5</span>, nboot <span class="op">=</span> <span class="fl">19</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="population_shifts.html">population_shifts</a></span><span class="op">(</span><span class="va">ind</span>, width <span class="op">=</span> <span class="fl">0.5</span>, n_boot <span class="op">=</span> <span class="fl">19</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> population_shifts() implements the method of:</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   Goldberg, E. E., &amp; Lande, R. (2006). Ecological and reproductive character displacement on an environmental gradient. Evolution, 60, 1344-1357. https://doi.org/10.1554/05-696.1</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   Adams, D. C., &amp; Collyer, M. L. (2007). Analysis of character divergence along environmental gradients and other covariates. Evolution, 61, 510-515. https://doi.org/10.1111/j.1558-5646.2007.00063.x</span>

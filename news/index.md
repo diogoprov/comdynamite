@@ -113,6 +113,50 @@ a deprecation warning.
   stops when it gets an unknown argument with `method = "base"`, which
   it ignored.
 
+- Three arguments now have the name used in the rest of the package:
+  `cores` instead of `ncores` in the `abc_*()` functions and their
+  [`predict()`](https://rdrr.io/r/stats/predict.html) methods, `n_boot`
+  instead of `nboot` in
+  [`population_shifts()`](https://provetelab.org/comdynamite/reference/population_shifts.md),
+  and `level` instead of `alpha` in
+  [`wright()`](https://provetelab.org/comdynamite/reference/wright.md).
+  The old names stop with an error (a warning in
+  [`predict()`](https://rdrr.io/r/stats/predict.html)).
+
+- The methods of [`predict()`](https://rdrr.io/r/stats/predict.html) and
+  [`confint()`](https://rdrr.io/r/stats/confint.html), and the
+  [`summary()`](https://rdrr.io/r/base/summary.html) of
+  [`dispersal_lineages()`](https://provetelab.org/comdynamite/reference/dispersal_lineages.md),
+  [`damocles_samples()`](https://provetelab.org/comdynamite/reference/damocles_samples.md)
+  and
+  [`neutral_correlograms()`](https://provetelab.org/comdynamite/reference/neutral_correlograms.md),
+  give a warning for an argument they do not have, such as a misspelt
+  `level`, which they ignored before.
+
+- Bug fix: `coords` with site names in another order than those of
+  `comm` was taken by position, without a warning, by
+  [`node_test()`](https://provetelab.org/comdynamite/reference/node_test.md),
+  [`pcps_test()`](https://provetelab.org/comdynamite/reference/pcps_test.md)
+  and
+  [`phylo_beta_test()`](https://provetelab.org/comdynamite/reference/phylo_beta_test.md)
+  with `null = "variogram"` or `"parametric"`, by
+  [`trait_partition()`](https://provetelab.org/comdynamite/reference/trait_partition.md)
+  with `shared_null = "msr"` and by
+  [`neutral_correlograms()`](https://provetelab.org/comdynamite/reference/neutral_correlograms.md);
+  [`summary_stats()`](https://provetelab.org/comdynamite/reference/summary_stats.md)
+  did the same with `env` and `coords`. Sites are now matched by name,
+  as `env` was already in the tests, and names that differ stop with an
+  error. Results change only where the order of the names differed.
+
+- Bug fix:
+  [`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md)
+  and
+  [`mc_dynamics()`](https://provetelab.org/comdynamite/reference/mc_dynamics.md)
+  with `evolution` stopped with an internal error in a run that starts
+  without individuals, gets no seeds and records steps. The output of
+  [`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md)
+  no longer has the component `pool` twice.
+
 - [`node_contrasts()`](https://provetelab.org/comdynamite/reference/node_contrasts.md),
   [`node_test()`](https://provetelab.org/comdynamite/reference/node_test.md),
   [`phylo_vector()`](https://provetelab.org/comdynamite/reference/phylo_vector.md)

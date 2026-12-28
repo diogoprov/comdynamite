@@ -51,14 +51,15 @@ summary_stats(
 
 - env:
 
-  Optional numeric vector with one value per site. For a simulation, the
-  environment that set growth by default; with a niche of several axes,
-  the first axis.
+  Optional numeric vector with one value per site, matched to the sites
+  of `x` by name when both have names. For a simulation, the environment
+  that set growth by default; with a niche of several axes, the first
+  axis.
 
 - coords:
 
   Optional matrix or data frame with one row per site and the
-  coordinates in columns.
+  coordinates in columns, matched by name in the same way.
 
 - n_null:
 

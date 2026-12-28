@@ -17,7 +17,7 @@ abc_recovery(
   n_test = 200,
   level = 0.9,
   ntree = 500,
-  ncores = 1,
+  cores = 1,
   seed = 1,
   min_node_size = 5
 )
@@ -53,7 +53,7 @@ abc_recovery(
 
   Number of trees per forest. One whole number, 1 or more.
 
-- ncores:
+- cores:
 
   Number of threads for the forests. One whole number, 1 or more.
 
