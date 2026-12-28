@@ -98,3 +98,18 @@ test_that("the order of the sites does not matter when they have names", {
   same(function(xy) trait_partition(abundance, trait, env, stats::runif(15), n_perm = 5,
                                     shared_null = "msr", coords = xy)$fractions)
 })
+
+test_that("coordinates are matched to a data frame, and a wrong number of rows still stops", {
+  comm_df <- data.frame(a = c(3, 1, 2, 4, 1), b = c(1, 2, 5, 1, 2), row.names = paste0("s", 1:5))
+  coords <- matrix(c(1, 2, 3, 4, 5, 2, 1, 4, 3, 5), 5, dimnames = list(paste0("s", 1:5), NULL))
+  o <- c(4, 2, 5, 1, 3)
+  expect_identical(match_coords(coords[o, ], comm_df), coords)
+  # a data frame without row names is taken by position; one that was filtered or reordered
+  # keeps the numbers of its rows, which are names and do not agree with those of `comm`
+  plain <- as.data.frame(unname(coords))
+  expect_equal(unname(match_coords(plain, comm_df)), unname(coords))
+  expect_error(match_coords(plain[o, ], comm_df), "different names")
+  expect_error(check_env(plain[o, ], as.matrix(comm_df)), "different names")
+  expect_error(neutral_correlograms(comm_df, coords[-1, ], n_perm = 1),
+               "`coords` has 4 rows and `comm` has 5 sites")
+})
