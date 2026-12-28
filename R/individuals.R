@@ -1296,7 +1296,7 @@ evolved_populations <- function(x, sites, species, step = NULL) {
   within <- if (is.null(ev$within_var)) 0 else pick(ev$within_var)
   each <- function(v) {
     v <- v %||% 0
-    if (!is.null(names(v))) return(unname(v[species]))
+    if (any(species %in% names(v))) return(unname(v[species]))
     rep_len(v, ncol(ev$genetic))[match(species, colnames(ev$genetic))]
   }
   # `[[`: `$genetic_var` would also match `genetic_variance`, the variance of each population
@@ -1346,7 +1346,7 @@ evolved_at <- function(ev, step) {
   z <- ev$history[, , label]
   z <- matrix(z, dim(ev$history)[1], dimnames = dimnames(ev$history)[1:2])
   b <- ev$plasticity %||% ev$settings$plasticity %||% 0
-  b <- if (!is.null(names(b))) b[colnames(z)] else rep_len(b, ncol(z))
+  b <- if (any(colnames(z) %in% names(b))) b[colnames(z)] else rep_len(b, ncol(z))
   plastic <- if (plastic_recorded(ev)) plastic_at(ev, label) else {
     outer(ev$environment_history[, label] - ev$reference, b)
   }

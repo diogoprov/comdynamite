@@ -22,7 +22,8 @@ evolution_control(
 }
 \arguments{
 \item{genetic_var}{Additive genetic variance of the optimum \eqn{G}{G}, in squared units of
-the environment, one value or one per species. For several traits (see the section
+the environment, one value or one per species (here and below, in the order of the
+species or named with them). For several traits (see the section
 Several traits), a covariance matrix with one row and column per trait, or a list with
 one per species, such as from \code{\link[=genetic_matrices]{genetic_matrices()}}. With \code{loci}, leave it out: the
 variance comes from the allele frequencies.}

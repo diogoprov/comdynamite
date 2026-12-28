@@ -169,3 +169,102 @@ test_that("wright() needs symmetric distances", {
   d <- matrix(c(0, 1, 9, 0), 2, dimnames = list(c("A", "B"), c("A", "B")))
   expect_error(wright(rnorm(8), rep(c("A", "B"), each = 4), d, sigma = 1), "symmetric")
 })
+
+# four sites, two species whose names and values are given in the reverse order below
+audit_land <- function() {
+  kernel <- matrix(c(0, 3, 1, 0, 1, 0, 2, 1, 0, 1, 0, 3, 2, 2, 1, 0), 4, byrow = TRUE)
+  landscape_matrix(kernel, env = c(38, 44, 57, 63))
+}
+audit_traits <- data.frame(optimum = c(40, 60), sigma = c(15, 25), r_max = c(4, 3),
+                           row.names = c("a", "b"))
+audit_alpha <- matrix(c(.02, .01, .01, .02), 2, dimnames = list(c("a", "b"), c("a", "b")))
+audit_initial <- cbind(a = c(300, 300, 0, 0), b = c(0, 0, 300, 300))
+
+test_that("by_reference() follows names, keeps other labels and stops at a partial match", {
+  expect_identical(by_reference(c(b = 2, a = 1), c("a", "b"), "x"), c(a = 1, b = 2))
+  expect_identical(by_reference(c(u = 2, v = 1), c("a", "b"), "x"), c(u = 2, v = 1))
+  expect_identical(by_reference(c(2, 1), c("a", "b"), "x"), c(2, 1))
+  expect_identical(by_reference(c(b = 2), c("a", "b"), "x"), c(b = 2))
+  expect_error(by_reference(c(a = 2, w = 1), c("a", "b"), "x"), "names of `x` must be the species")
+  m <- matrix(1:4, 2, dimnames = list(c("b", "a"), NULL))
+  expect_identical(by_reference(m, c("a", "b"), "x"), m[2:1, ])
+})
+
+test_that("simulate_metacommunity() matches per-species and per-site arguments by name", {
+  run <- function(...) {
+    set.seed(11)
+    simulate_metacommunity(audit_land(), audit_traits, audit_alpha, n_steps = 6,
+                           initial = audit_initial, record_steps = 1:6, ...)
+  }
+  sites <- paste0("site", 1:4)
+  steps <- matrix(seq(0, 0.6, length.out = 24), 4, 6, dimnames = list(sites, NULL))
+  env <- matrix(c(38, 44, 57, 63) + rep(0:5, each = 4), 4, 6, dimnames = list(sites, NULL))
+  forward <- list(
+    dispersal = c(a = 0, b = 0.3), extirpation = c(a = 0, b = 0.5), seed_mean = c(a = 0, b = 9),
+    disturbance = steps, dispersal_site = 1 + steps, env_time = env,
+    disperser_survival = c(a = 0.2, b = 1),
+    dispersal_time = matrix(c(0, 0.4), 6, 2, byrow = TRUE, dimnames = list(NULL, c("a", "b"))),
+    evolution = c(a = 0, b = 9))
+  turned <- lapply(forward, function(x) {
+    if (!is.matrix(x)) rev(x) else if (is.null(rownames(x))) x[, 2:1] else x[4:1, ]
+  })
+  other <- list(disperser_survival = list(dispersal = 0.4),
+                dispersal_site = list(dispersal = 0.4), seed_mean = list(seed_steps = 1:6))
+  for (name in names(forward)) {
+    one <- function(x) {
+      if (name == "evolution") x <- evolution_control(genetic_var = x)
+      out <- do.call(run, c(stats::setNames(list(x), name), other[[name]]))
+      list(out$history, out$evolution$history)
+    }
+    expect_identical(one(turned[[name]]), one(forward[[name]]), info = name)
+    expect_false(identical(one(unname(turned[[name]])), one(forward[[name]])), info = name)
+  }
+  expect_error(run(dispersal = c(a = 0.1, z = 0.2)), "names of `dispersal`")
+})
+
+test_that("simulate_individuals() matches per-species and per-site arguments by name", {
+  run <- function(evolution = NULL, dispersal = 0.1, microsites = 300, omega = NULL) {
+    set.seed(12)
+    simulate_individuals(audit_land(), audit_traits, audit_initial, n_steps = 3,
+                         record_steps = 3, dispersal = dispersal, evolution = evolution,
+                         control = individual_control(selection = "fecundity",
+                                                      microsites = microsites, omega = omega,
+                                                      snapshots = TRUE))$individuals
+  }
+  loci <- function(mutation) list(n = 4, effect = 10, mutation = mutation)
+  expect_identical(run(evolution_control(c(b = 0, a = 9), env_var = c(b = 1, a = 2))),
+                   run(evolution_control(c(0 + 9, 0), env_var = c(2, 1))))
+  expect_identical(run(evolution_control(loci = loci(c(b = 0, a = 0.3)))),
+                   run(evolution_control(loci = loci(c(0.3, 0)))))
+  expect_identical(run(dispersal = c(b = 0, a = 0.5)), run(dispersal = c(0.5, 0)))
+  expect_identical(run(omega = c(b = 3, a = 9)), run(omega = c(9, 3)))
+  expect_identical(run(microsites = c(site4 = 301, site3 = 302, site2 = 303, site1 = 304)),
+                   run(microsites = 304:301))
+})
+
+test_that("steps to record are whole numbers and `env_time` has no missing values", {
+  control <- individual_control(microsites = 300)
+  expect_error(simulate_individuals(audit_land(), audit_traits, audit_initial, n_steps = 3,
+                                    record_steps = c(2.5, 3), control = control), "whole")
+  expect_error(simulate_metacommunity(audit_land(), audit_traits, audit_alpha, n_steps = 3,
+                                      record_steps = 2.5), "whole")
+  env <- matrix(50, 4, 3)
+  env[2, 2] <- NA
+  expect_error(simulate_individuals(audit_land(), audit_traits, audit_initial, n_steps = 3,
+                                    env_time = env, control = control), "finite")
+  expect_error(simulate_metacommunity(audit_land(), audit_traits, audit_alpha, n_steps = 3,
+                                      env_time = env), "finite")
+})
+
+test_that("disturbed sites count as extinctions after the last individual is gone", {
+  hit <- cbind(0, matrix(1, 4, 3))
+  sim <- simulate_individuals(audit_land(), audit_traits, audit_initial / 10, n_steps = 4,
+                              record_steps = 1:4, disturbance = hit,
+                              control = individual_control(selection = "fecundity",
+                                                           microsites = 30))
+  expect_equal(unname(sim$demography[, "extinctions"]), c(0, 4, 4, 4))
+})
+
+test_that("loci_effects_for_G() gives one number for one trait, as a number or a matrix", {
+  expect_identical(loci_effects_for_G(matrix(3, 1, 1), 4, 0.2), loci_effects_for_G(3, 4, 0.2))
+})

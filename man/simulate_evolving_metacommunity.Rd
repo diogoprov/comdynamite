@@ -50,7 +50,10 @@ stops with lineages from \code{\link[=dispersal_lineages]{dispersal_lineages()}}
 here comes from the separation times of the species, so the lineages of a species would
 not compete as one species, and they would speciate.}
 
-\item{dispersal}{Emigration probability, between 0 and 1: one value or one per species.}
+\item{dispersal}{Emigration probability, between 0 and 1: one value or one per species, in
+the order of \code{traits} or named with the species, as in every argument with one value per
+species; arguments with one value or row per site may be named with the sites (\code{site1},
+\code{site2}, ...).}
 
 \item{extirpation}{Probability that a population is lost at each time step, between 0 and
 1: one value or one per species. With lineages from \code{\link[=dispersal_lineages]{dispersal_lineages()}}, the lineages
@@ -248,7 +251,8 @@ genetic mean. Several species at the start need a tree in \code{traits} (from \c
 with branch lengths in generations, so that their distances are known.
 
 Without a split, the simulation is the same as \code{\link[=simulate_metacommunity]{simulate_metacommunity()}} with the same
-\code{evolution} and the same seed (with one species, or several with \code{competition = "none"}). In
+\code{evolution}, the same seed, \code{seed_steps = numeric(0)} and an \code{alpha} with the value of
+\code{scale} (with one species, or several with \code{competition = "none"}). In
 the modes \code{"point"} and \code{"fission"} with \code{rate} above 0, new species are drawn at every
 generation, so the two runs differ in their random numbers even when no species appears.
 

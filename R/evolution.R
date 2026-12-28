@@ -118,7 +118,8 @@
 #' D)^{-1}}{(D R D)^-1} of the other axes.
 #'
 #' @param genetic_var Additive genetic variance of the optimum \eqn{G}{G}, in squared units of
-#'   the environment, one value or one per species. For several traits (see the section
+#'   the environment, one value or one per species (here and below, in the order of the
+#'   species or named with them). For several traits (see the section
 #'   Several traits), a covariance matrix with one row and column per trait, or a list with
 #'   one per species, such as from [genetic_matrices()]. With `loci`, leave it out: the
 #'   variance comes from the allele frequencies.
@@ -492,29 +493,32 @@ evolution_state <- function(evolution, m, k_all, species) {
   e1 <- env_fun(1)
   if (length(e1) != m) stop("`env` of `evolution` needs one value per site (", m, ")",
                             call. = FALSE)
-  each <- function(x) evolution_each(x, k_all)
+  each <- function(name) evolution_each(evolution[[name]], k_all, rownames(traits), name)
   list(env = function(step) unname(as.numeric(env_fun(step))), ref = mean(e1),
        optimum = traits$optimum, sigma = traits$sigma, r_max = traits$r_max,
-       g = each(evolution$genetic_var), b = each(evolution$plasticity),
-       ve = each(evolution$env_var), nu = evolution$ne_ratio,
+       g = each("genetic_var"), b = each("plasticity"),
+       ve = each("env_var"), nu = evolution$ne_ratio,
        per = evolution$steps_per_generation, founder = evolution$founder,
        imm_sel = isTRUE(evolution$immigrant_selection),
        two_class = identical(evolution$immigrant_selection, "two_class"),
        dyn = !is.null(evolution$mutation_var) || !is.null(evolution$loci),
        loci_on = !is.null(evolution$loci), loci = evolution$loci,
-       loci_pool = if (!is.null(evolution$loci)) loci_pool(traits$optimum, evolution$loci),
-       loci_mu = if (!is.null(evolution$loci)) loci_mutation(evolution$loci, k_all),
-       vm = if (is.null(evolution$mutation_var)) NULL else each(evolution$mutation_var),
+       loci_pool = if (!is.null(evolution$loci)) loci_pool(traits$optimum, evolution$loci,
+                                                              rownames(traits)),
+       loci_mu = if (!is.null(evolution$loci)) loci_mutation(evolution$loci, k_all,
+                                                              rownames(traits)),
+       vm = if (is.null(evolution$mutation_var)) NULL else each("mutation_var"),
        vsel = !isFALSE(evolution$variance_selection %||% FALSE),
        sexual = identical(evolution$variance_selection, "sexual"))
 }
 
-#' a setting of `evolution` for every species, from one value or one per species (`k_all`)
+#' a setting of `evolution` (`name`) for every species, from one value or one per species
+#' (`k_all`), in the order of `species` when it is named with them
 #' @noRd
-evolution_each <- function(x, k_all) {
+evolution_each <- function(x, k_all, species = NULL, name = "evolution") {
   if (!length(x) %in% c(1, k_all)) stop("settings of `evolution` take one value or one per ",
                                         "species (", k_all, ")", call. = FALSE)
-  rep_len(x, k_all)
+  rep_len(unname(by_reference(x, species, name)), k_all)
 }
 
 #' checks the settings of `evolution` for one trait and returns its table of traits, with one

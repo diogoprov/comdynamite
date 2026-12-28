@@ -42,7 +42,7 @@ species absent from
 
 \item{dispersal}{Probability that an offspring is born or settles in a site other than
 that of its mother (\eqn{m}{m} above): one number between 0 and 1, or one per species in
-the order of \code{traits}. Not used for the offspring with an \code{offspring} kernel in
+the order of \code{traits} or named with the species. Not used for the offspring with an \code{offspring} kernel in
 \code{stage_kernels}.}
 
 \item{n_steps}{Number of time steps, one whole number, 1 or more.}
@@ -139,8 +139,8 @@ absent;
 the previous record, of the number of \code{steps}, the \code{individuals} and the \code{occupied}
 sites at the end of each step, the \code{adults} that could reproduce, the \code{recruits}, the
 \code{immigrants} (recruits whose mother was in another site) and the \code{extinctions} (sites
-disturbed); with selection on survival, also \code{occupied_adults} (sites with survivors)
-and \code{deaths}; with selection on fecundity, also \code{offspring}, with an \code{adult} kernel
+disturbed, occupied or not); with selection on survival, also \code{occupied_adults} (sites with survivors)
+and \code{deaths} (without those of disturbance); with selection on fecundity, also \code{offspring}, with an \code{adult} kernel
 in \code{stage_kernels} \code{adults_moved}, and with survival after recruitment
 \code{recruit_deaths}. \code{NULL} without \code{record_steps};
 \item \code{individuals}: with \code{snapshots = TRUE}, a list with one data frame per recorded step,

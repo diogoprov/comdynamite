@@ -730,7 +730,7 @@ change_niche <- function(x, state) {
          call. = FALSE)
   }
   per <- function(value) {
-    if (!is.null(names(value))) return(unname(value[species]))
+    if (any(species %in% names(value))) return(unname(value[species]))
     evolution_each(value, length(species))
   }
   # `[[`: `$genetic_var` would also match `genetic_variance`, the variance of each population

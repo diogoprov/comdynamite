@@ -93,8 +93,9 @@ loci_initial <- function(optimum, loci) {
 #' the allele frequencies of the regional pool of each of `k` species (species x loci) from
 #' `frequency` of `loci`: one value, one per locus or a matrix of species x loci
 #' @noRd
-loci_frequency <- function(loci, k) {
+loci_frequency <- function(loci, k, species = NULL) {
   f <- loci$frequency
+  if (is.matrix(f)) f <- by_reference(f, species, "loci$frequency")
   if (is.matrix(f)) {
     if (nrow(f) != k) {
       stop("`loci$frequency` has ", nrow(f), " rows and there are ", k, " species",
@@ -108,16 +109,16 @@ loci_frequency <- function(loci, k) {
 #' the allele frequencies of the regional pool of each species (species x loci): `frequency`
 #' of `loci` when given, otherwise those that give its `optimum`
 #' @noRd
-loci_pool <- function(optimum, loci) {
+loci_pool <- function(optimum, loci, species = NULL) {
   if (is.null(loci$frequency)) loci_initial(optimum, loci) else
-    loci_frequency(loci, length(optimum))
+    loci_frequency(loci, length(optimum), species)
 }
 
 #' the mutation probability of each of `k` species from `mutation` of `loci`: one value (kept
 #' as one) or one per species
 #' @noRd
-loci_mutation <- function(loci, k) {
-  mu <- as.numeric(loci$mutation)
+loci_mutation <- function(loci, k, species = NULL) {
+  mu <- as.numeric(by_reference(loci$mutation, species, "loci$mutation"))
   if (!length(mu) %in% c(1L, k)) {
     stop("`loci$mutation` needs one value or one per species (", k, ")", call. = FALSE)
   }
@@ -428,8 +429,9 @@ loci_output <- function(lp, absent, sites, species) {
 #' @export
 loci_effects_for_G <- function(G0, n_loci, frequency = 0.5) {
   check_number(frequency, "frequency", lower = 0, upper = 1, open = TRUE)
-  one <- !is.matrix(G0)
+  one <- !is.matrix(G0) || length(G0) == 1
   if (one) {
+    G0 <- as.vector(G0)
     check_number(G0, "G0", lower = 0, open = c(TRUE, FALSE))
     G0 <- matrix(G0, 1, 1)
   }

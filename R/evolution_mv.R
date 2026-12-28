@@ -90,7 +90,7 @@ evolution_state_mv <- function(evolution, m, k_all, species) {
   sp <- rownames(traits[[1]])
   G <- evolution_matrices(evolution$genetic_var, q, sp, "genetic_var")
   E <- evolution_matrices(evolution$env_var, q, sp, "env_var")
-  b <- mv_state_plasticity(evolution$plasticity, sp, k_all, q)
+  b <- mv_state_plasticity(evolution$plasticity, sp, k_all, q, names(traits))
   # the correlation between the axes of the niche of each species (niche_correlation()); a
   # species whose matrix is the identity follows the code of independent axes, to the last bit
   cor <- niche_cor_species(niche_cor, sp, q)
@@ -164,7 +164,13 @@ mv_state_env <- function(evolution, m, q) {
 #' the plasticity of every species on every trait (species x traits, without names) from one
 #' value, one per trait or a matrix, whose rows follow the species `sp` when they are named
 #' @noRd
-mv_state_plasticity <- function(b, sp, k_all, q) {
+mv_state_plasticity <- function(b, sp, k_all, q, axes = NULL) {
+  # one value per trait, or the columns of the matrix, in the order of the axes
+  if (is.matrix(b)) {
+    b <- t(by_reference(t(b), axes, "plasticity", "traits"))
+  } else {
+    b <- by_reference(b, axes, "plasticity", "traits")
+  }
   named <- is.matrix(b) && !is.null(rownames(b))
   if (named && all(sp %in% rownames(b))) b <- b[sp, , drop = FALSE]
   b <- if (is.matrix(b)) b else if (length(b) == 1) matrix(b, k_all, q) else

@@ -214,6 +214,38 @@ square_by_site <- function(x, reference, name, reference_name) {
   x[rows, cols, drop = FALSE]
 }
 
+#' a vector `x` with one value per species or site, or a matrix with one row per species or
+#' site, in the order of `reference`, the names of the species or sites. Names in another
+#' order are followed; names that are not those of `reference` at all are labels of something
+#' else, and the order given is kept; names that are only partly those of `reference` stop
+#' @noRd
+by_reference <- function(x, reference, name, what = "species") {
+  rows <- length(dim(x)) >= 2
+  given <- if (rows) rownames(x) else names(x)
+  size <- if (rows) nrow(x) else length(x)
+  if (is.null(given) || size == 1 || size != length(reference) ||
+        identical(given, reference) || !any(given %in% reference)) {
+    return(x)
+  }
+  if (anyDuplicated(given) || !setequal(given, reference)) {
+    stop("the names of `", name, "` must be the ", what, ": ", toString(utils::head(reference, 5)),
+         if (length(reference) > 5) ", ...", call. = FALSE)
+  }
+  order <- match(reference, given)
+  if (!rows) return(x[order])
+  if (length(dim(x)) == 3) x[order, , , drop = FALSE] else x[order, , drop = FALSE]
+}
+
+#' the environment through time (a matrix of sites x steps, a list of them or an array of
+#' sites x steps x axes) with the sites in the order of `sites`
+#' @noRd
+env_time_by_site <- function(env_time, sites) {
+  if (is.list(env_time) && !is.data.frame(env_time)) {
+    return(lapply(env_time, by_reference, sites, "env_time", "sites"))
+  }
+  by_reference(env_time, sites, "env_time", "sites")
+}
+
 #' stops when the columns `columns` of `data`, which say the site and species of each row, have
 #' missing values
 #' @noRd

@@ -39,7 +39,7 @@ test_that("individual_control() checks its settings", {
   expect_error(individual_control(microsite_sd = -1), "`microsite_sd`")
   expect_error(individual_control(snapshots = "yes"), "`snapshots` must be TRUE or FALSE")
   expect_null(ctl$omega)
-  expect_identical(individual_control(omega = c(a = 5, b = 10))$omega, c(5, 10))
+  expect_identical(individual_control(omega = c(a = 5, b = 10))$omega, c(a = 5, b = 10))
   expect_output(print(individual_control(omega = 20)), "omega = 20")
   for (bad in list(0, -1, NA_real_, Inf, "20", numeric(0))) {
     expect_error(individual_control(omega = bad), "`omega` must be `NULL` or finite numbers")

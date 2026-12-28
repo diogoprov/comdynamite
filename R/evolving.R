@@ -226,7 +226,8 @@ print.mc_speciation <- function(x, ...) {
 #' with branch lengths in generations, so that their distances are known.
 #'
 #' Without a split, the simulation is the same as [simulate_metacommunity()] with the same
-#' `evolution` and the same seed (with one species, or several with `competition = "none"`). In
+#' `evolution`, the same seed, `seed_steps = numeric(0)` and an `alpha` with the value of
+#' `scale` (with one species, or several with `competition = "none"`). In
 #' the modes `"point"` and `"fission"` with `rate` above 0, new species are drawn at every
 #' generation, so the two runs differ in their random numbers even when no species appears.
 #'

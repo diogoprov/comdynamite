@@ -100,7 +100,10 @@
 #'   ...
 #' @param alpha Competition matrix from [competition_matrix()]. Species are matched to the
 #'   rows of `traits` by name, or by position if `alpha` has no names.
-#' @param dispersal Emigration probability, between 0 and 1: one value or one per species.
+#' @param dispersal Emigration probability, between 0 and 1: one value or one per species, in
+#'   the order of `traits` or named with the species, as in every argument with one value per
+#'   species; arguments with one value or row per site may be named with the sites (`site1`,
+#'   `site2`, ...).
 #' @param extirpation Probability that a population is lost at each time step, between 0 and
 #'   1: one value or one per species. With lineages from [dispersal_lineages()], the lineages
 #'   of a species in a site are lost together, here and with `disturbance_sensitivity`.
@@ -417,6 +420,7 @@ simulate_metacommunity <- function(landscape, traits, alpha, dispersal = 0.01,
 mc_sim_inputs <- function(landscape, traits, alpha, env, env_time, evolution, n_steps) {
   several <- is.list(traits) && !is.data.frame(traits)
   niche <- traits
+  env_time <- env_time_by_site(env_time, paste0("site", seq_along(landscape$env)))
   if (several || !is.null(env)) {
     axes <- mc_niche_axes(traits, env, landscape, env_time, n_steps, several)
     env <- axes$env
@@ -447,7 +451,8 @@ mc_niche_axes <- function(traits, env, landscape, env_time, n_steps, several,
   if (is.null(env)) stop(fn, "(): a list of traits needs `env`, one ",
                          "column per element", call. = FALSE)
   unnamed <- is.null(colnames(env)) && !is.data.frame(env)
-  env <- as.data.frame(env)
+  env <- as.data.frame(by_reference(env, paste0("site", seq_along(landscape$env)), "env",
+                                    "sites"))
   if (unnamed) {
     names(env) <- (if (several) names(traits)) %||% paste0("axis", seq_len(ncol(env)))
   }
@@ -502,6 +507,9 @@ check_env_time_matrix <- function(env_time, n_sites, n_steps) {
     stop("`env_time` must be a numeric matrix with one row per site (",
          n_sites, ") and at least `n_steps` (", n_steps, ") columns",
          call. = FALSE)
+  }
+  if (!all(is.finite(env_time[, seq_len(n_steps)]))) {
+    stop("`env_time` must hold finite numbers, without NA", call. = FALSE)
   }
   invisible(env_time)
 }
@@ -877,6 +885,33 @@ seed_rates <- function(seed_mean, alive, m) {
   rep(rate, each = m)
 }
 
+#' the arguments of mc_dynamics() with one value per species or per site, or one row per site,
+#' in the order of the species and sites of the run when they are named, in the frame `st`;
+#' `lin_map` keeps the lineages of `dispersal` (see dispersal_lineages()), an attribute that
+#' does not survive a change of order
+#' @noRd
+mc_order_arguments <- function(st) {
+  eval(quote({
+    lin_map <- lineage_map(dispersal, alpha)
+    of_species <- species %||% colnames(r1) %||% paste0("sp", seq_len(k_all))
+    of_sites <- sites %||% rownames(r1) %||% paste0("site", seq_len(m))
+    dispersal <- by_reference(dispersal, of_species, "dispersal")
+    extirpation <- by_reference(extirpation, of_species, "extirpation")
+    seed_mean <- by_reference(seed_mean, of_species, "seed_mean")
+    disturbance_sensitivity <- by_reference(disturbance_sensitivity, of_species,
+                                            "disturbance_sensitivity")
+    disperser_survival <- by_reference(disperser_survival, of_species, "disperser_survival")
+    kernel_group <- by_reference(kernel_group, of_species, "kernel_group")
+    if (is.matrix(dispersal_time)) {
+      dispersal_time <- t(by_reference(t(dispersal_time), of_species, "dispersal_time"))
+    }
+    microsites <- by_reference(microsites, of_sites, "microsites", "sites")
+    disturbance <- by_reference(disturbance, of_sites, "disturbance", "sites")
+    dispersal_site <- by_reference(dispersal_site, of_sites, "dispersal_site", "sites")
+  }), st)
+  invisible(st)
+}
+
 #' checks the arguments of mc_dynamics() on steps, growth rates, competition, dispersal,
 #' extirpation, disturbance and recruitment, in the frame `st`, and sets the numbers of sites
 #' (`m`) and species (`k_all`)
@@ -895,9 +930,9 @@ mc_setup_arguments <- function(st) {
     m <- nrow(r1)
     k_all <- ncol(r1)
     mc_check_matrices(alpha, disp_matrix, m, k_all)
+    mc_order_arguments(environment())
     probabilities_per_species(dispersal, "dispersal", k_all)
     probabilities_per_species(extirpation, "extirpation", k_all)
-    lin_map <- lineage_map(dispersal, alpha)
     dispersal <- rep_len(dispersal, k_all)
     extirpation <- rep_len(extirpation, k_all)
     mc_check_seed_mean(seed_mean, k_all)
@@ -928,6 +963,10 @@ mc_check_steps <- function(seed_steps, record_steps) {
   }
   if (!is.null(record_steps) && (!is.numeric(record_steps) || anyNA(record_steps))) {
     stop("`record_steps` must be `NULL` or numbers of steps without NA", call. = FALSE)
+  }
+  # a step such as 2.5 is never reached, and its record would stay at zero
+  if (!is.null(record_steps) && any(record_steps != round(record_steps))) {
+    stop("`record_steps` must hold whole numbers", call. = FALSE)
   }
   invisible(seed_steps)
 }

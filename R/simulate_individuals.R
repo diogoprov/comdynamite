@@ -517,7 +517,7 @@
 #'   `initial` never appear.
 #' @param dispersal Probability that an offspring is born or settles in a site other than
 #'   that of its mother (\eqn{m}{m} above): one number between 0 and 1, or one per species in
-#'   the order of `traits`. Not used for the offspring with an `offspring` kernel in
+#'   the order of `traits` or named with the species. Not used for the offspring with an `offspring` kernel in
 #'   `stage_kernels`.
 #' @param n_steps Number of time steps, one whole number, 1 or more.
 #' @param record_steps Optional steps at which the populations are recorded, a numeric vector
@@ -599,8 +599,8 @@
 #'     the previous record, of the number of `steps`, the `individuals` and the `occupied`
 #'     sites at the end of each step, the `adults` that could reproduce, the `recruits`, the
 #'     `immigrants` (recruits whose mother was in another site) and the `extinctions` (sites
-#'     disturbed); with selection on survival, also `occupied_adults` (sites with survivors)
-#'     and `deaths`; with selection on fecundity, also `offspring`, with an `adult` kernel
+#'     disturbed, occupied or not); with selection on survival, also `occupied_adults` (sites with survivors)
+#'     and `deaths` (without those of disturbance); with selection on fecundity, also `offspring`, with an `adult` kernel
 #'     in `stage_kernels` `adults_moved`, and with survival after recruitment
 #'     `recruit_deaths`. `NULL` without `record_steps`;
 #'   * `individuals`: with `snapshots = TRUE`, a list with one data frame per recorded step,
@@ -773,7 +773,8 @@ simulate_individuals <- function(landscape, traits, initial, dispersal = 0.01, n
 #'   every axis, with independent deviations.
 #' @param omega Optional width \eqn{\omega}{omega} of the Gaussian fitness function, in the
 #'   units of the environment: `NULL` (the default) to use `sigma` of `traits`, or finite
-#'   numbers greater than 0, one value or one per species in the order of `traits`. In
+#'   numbers greater than 0, one value or one per species in the order of `traits` or named
+#'   with the species. In
 #'   Leibold et al. (2019) \eqn{\omega}{omega} = 0.2 on an environment from 0 to 1, that is 20
 #'   on the scale of 0 to 100 used in the examples. For a niche of one axis only: with
 #'   several, the function stops, and the widths are the `sigma` of each axis.
@@ -894,9 +895,8 @@ individual_control <- function(selection = c("survival", "fecundity"),
          "steps", call. = FALSE)
   }
   # whole numbers as integers, a matrix of sites x steps keeping its shape
-  shape <- if (is.matrix(microsites)) dim(microsites)
-  microsites <- as.integer(microsites)
-  dim(microsites) <- shape
+  # and the names of the sites
+  storage.mode(microsites) <- "integer"
   if (is.numeric(capacity) && length(capacity) > 1) {
     # one per site or a matrix of sites x steps, as `microsites`; `Inf` is allowed
     if (anyNA(capacity) || any(capacity <= 0)) {
@@ -907,10 +907,8 @@ individual_control <- function(selection = c("survival", "fecundity"),
       stop("`capacity` must be one value, a vector with one per site or a matrix of sites x ",
            "steps", call. = FALSE)
     }
-    # numbers without names, a matrix of sites x steps keeping its shape
-    shape <- if (is.matrix(capacity)) dim(capacity)
-    capacity <- as.numeric(capacity)
-    dim(capacity) <- shape
+    # as numbers, with the shape and the names of the sites
+    storage.mode(capacity) <- "double"
   } else {
     check_number(capacity, "capacity", lower = 0, open = c(TRUE, FALSE), finite = FALSE)
   }
@@ -925,7 +923,7 @@ individual_control <- function(selection = c("survival", "fecundity"),
   check_flag(snapshots, "snapshots")
   structure(list(selection = selection, inheritance = inheritance,
                  microsites = microsites, capacity = capacity, birth = birth,
-                 mortality = mortality, microsite_sd = microsite_sd, omega = if (!is.null(omega)) unname(omega),
+                 mortality = mortality, microsite_sd = microsite_sd, omega = omega,
                  snapshots = snapshots, plasticity = plasticity, recruitment = recruitment,
                  recruit_survival = recruit_survival, recruit_mortality = recruit_mortality,
                  fecundity_draw = fecundity_draw, microsite_draw = microsite_draw),
@@ -1000,7 +998,8 @@ individuals_inputs <- function(landscape, traits, initial, dispersal, n_steps, r
       stop("`omega` of `control` needs one value or one per species (", nrow(traits), ")",
            call. = FALSE)
     }
-    traits$sigma <- rep_len(control$omega, nrow(traits))
+    traits$sigma <- rep_len(unname(by_reference(control$omega, rownames(traits), "omega")),
+                            nrow(traits))
   }
   mc_check_steps(numeric(0), record_steps)
   m <- length(landscape$env)
@@ -1013,6 +1012,8 @@ individuals_inputs <- function(landscape, traits, initial, dispersal, n_steps, r
   mc_check_disturbance(disturbance, m, n_steps)
   sites <- paste0("site", seq_len(m))
   species <- rownames(traits)
+  dispersal <- by_reference(dispersal, species, "dispersal")
+  disturbance <- by_reference(disturbance, sites, "disturbance", "sites")
   if (missing(initial) || is.null(initial)) {
     stop("`initial` is needed: a matrix of sites x species with the individuals at the start",
          call. = FALSE)
@@ -1159,7 +1160,7 @@ individuals_genetics <- function(evolution, control, traits, niche) {
       stop("`", name, "` of `evolution` must be one value or one per species (", k, ")",
            call. = FALSE)
     }
-    rep_len(as.numeric(v), k)
+    rep_len(as.numeric(by_reference(v, rownames(traits), name)), k)
   }
   loci <- evolution$loci
   g <- each(evolution$genetic_var, "genetic_var")
@@ -1172,8 +1173,8 @@ individuals_genetics <- function(evolution, control, traits, niche) {
                 sqrt(each(evolution$mutation_var, "mutation_var"))
               })
   if (!is.null(loci)) {
-    out$start <- loci_pool(traits$optimum, loci)
-    out$mu <- loci_mutation(loci, k)
+    out$start <- loci_pool(traits$optimum, loci, rownames(traits))
+    out$mu <- loci_mutation(loci, k, rownames(traits))
   }
   individuals_kit(out, traits, niche, control)
 }
@@ -1895,6 +1896,9 @@ individuals_fecundity <- function(st) {
     }
     fit_recruits <- integer(n)
     if (n_off == 0L) {
+      # the sites are disturbed as in the steps with offspring, and counted
+      acc[["extinctions"]] <- acc[["extinctions"]] +
+        sum(stats::runif(m) < (if (by_step) st$disturbance[, step] else st$disturbance))
       patch <- sp <- none
       a <- z <- gen$blank(0L)
       if (plastic_on) pl <- gen$blank(0L)
