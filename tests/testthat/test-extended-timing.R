@@ -38,9 +38,9 @@ test_that("time of abc_fit() grows no faster than about n log n with the referen
     table
   }
   tables <- lapply(sizes, make_table)
-  invisible(abc_fit(tables[[1]], parameters = "a", ntree = 10, ncores = 1))
+  invisible(abc_fit(tables[[1]], parameters = "a", ntree = 10, cores = 1))
   seconds <- vapply(tables, function(table) {
-    fastest(function() abc_fit(table, parameters = "a", ntree = 50, ncores = 1))
+    fastest(function() abc_fit(table, parameters = "a", ntree = 50, cores = 1))
   }, numeric(1))
   slope <- unname(stats::coef(stats::lm(log(seconds) ~ log(sizes)))[2])
   timing_report("abc_fit: seconds ", toString(signif(seconds, 3)),

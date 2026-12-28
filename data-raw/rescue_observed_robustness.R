@@ -69,8 +69,8 @@ s$topology <- design$topology[match(s$cell, design$cell)]
 
 fit_predict <- function(train, test, targets) {
   fit <- abc_fit(train[c(targets, stat_names)], parameters = targets,
-                 statistics = stat_names, ntree = ntree, ncores = cores)
-  p <- stats::predict(fit, test[stat_names], ncores = cores)
+                 statistics = stat_names, ntree = ntree, cores = cores)
+  p <- stats::predict(fit, test[stat_names], cores = cores)
   w <- stats::reshape(p[c("observation", "parameter", "estimate")], idvar = "observation",
                       timevar = "parameter", direction = "wide")
   w <- w[order(w$observation), ]

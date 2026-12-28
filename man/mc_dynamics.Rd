@@ -62,7 +62,14 @@ the seeds of each species among its lineages; seeds with another \code{seed_mean
 error.}
 
 \item{disp_matrix}{Row-stochastic dispersal matrix (sites x sites), or
-\code{NULL} for uniform dispersal.}
+\code{NULL} for uniform dispersal: row s holds the probabilities, 0 or more, with which an
+emigrant of site s reaches each site, and sums to 1, as in the landscapes of the
+package. A row cannot sum to more than 1. A row that sums to less than 1 is accepted
+but is not one consistent model of emigrants that leave the landscape: the rest of the
+emigrants is lost with Poisson immigration, with the expected flows of \code{deterministic}
+in \code{\link[=trophic_control]{trophic_control()}} and with \code{dispersal_rule = "habitat_selection"}; with
+\code{immigration = "multinomial"} all of them land, in the proportions of the row; and
+with \code{pool_from} they do not leave.}
 
 \item{record_steps}{Optional steps at which abundances are recorded, a numeric vector
 without \code{NA}; steps outside 1 to \code{n_steps} are dropped.}
@@ -158,7 +165,8 @@ given as a column name or index of \code{kernel_step}, which is then a matrix wi
 step and one column per group, holding the index or name of the matrix of \code{kernels} used
 by that group at that step. For example, long-distance migrants and sedentary fish of the
 same river, each with a matrix for high and one for low water. A run in which every group
-uses the same matrix gives the same results as a vector \code{kernel_step}. With \code{evolution}
+uses the same matrix gives the same results as a vector \code{kernel_step}, except that with
+\code{immigration = "multinomial"} the random numbers may be drawn in another order. With \code{evolution}
 (one or several traits, with or without immigrant selection), gene flow follows the
 routes of each species. \code{NULL} (the default) for one route for all species.}
 
@@ -265,6 +273,7 @@ Other simulate metacommunities:
 \code{\link[=evolution_control]{evolution_control()}},
 \code{\link[=genetic_matrices]{genetic_matrices()}},
 \code{\link[=growth_rates]{growth_rates()}},
+\code{\link[=incipient_rates]{incipient_rates()}},
 \code{\link[=individual_control]{individual_control()}},
 \code{\link[=loci_effects_for_G]{loci_effects_for_G()}},
 \code{\link[=logistic_gradients]{logistic_gradients()}},

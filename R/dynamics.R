@@ -175,7 +175,8 @@
 #'   step and one column per group, holding the index or name of the matrix of `kernels` used
 #'   by that group at that step. For example, long-distance migrants and sedentary fish of the
 #'   same river, each with a matrix for high and one for low water. A run in which every group
-#'   uses the same matrix gives the same results as a vector `kernel_step`. With `evolution`
+#'   uses the same matrix gives the same results as a vector `kernel_step`, except that with
+#'   `immigration = "multinomial"` the random numbers may be drawn in another order. With `evolution`
 #'   (one or several traits, with or without immigrant selection), gene flow follows the
 #'   routes of each species. `NULL` (the default) for one route for all species.
 #' @param dispersal_site Optional change of emigration among sites: a matrix with one row per
@@ -398,7 +399,7 @@ simulate_metacommunity <- function(landscape, traits, alpha, dispersal = 0.01,
                         kernel_step = kernel_step, kernel_group = kernel_group,
                         dispersal_site = dispersal_site, habitat_time = habitat_time,
                         disturbance_sensitivity = disturbance_sensitivity,
-                        extirpation = extirpation, disturbance = disturbance, pool = out$pool,
+                        extirpation = extirpation, disturbance = disturbance,
                         tree = attr(inp$traits, "tree"), recruitment = recruitment,
                         microsites = if (recruitment == "lottery") microsites,
                         mortality = if (recruitment == "lottery") mortality,
@@ -535,7 +536,10 @@ mc_evolution_inputs <- function(evolution, several, traits, niche, env, env_time
 #' @noRd
 env_time_axes <- function(env_time, env, n_steps) {
   if (is.array(env_time) && length(dim(env_time)) == 3) {
-    env_time <- lapply(seq_len(dim(env_time)[3]), function(a) env_time[, , a])
+    env_time <- lapply(seq_len(dim(env_time)[3]), function(a) {
+      # kept as a matrix with a single site or step
+      array(env_time[, , a], dim(env_time)[1:2], dimnames(env_time)[1:2])
+    })
   } else if (is.matrix(env_time) && ncol(env) == 1) {
     env_time <- list(env_time)
   }
@@ -572,7 +576,14 @@ check_env_time <- function(env_time, env, n_steps) {
 #' @param r Sites x species matrix of density-independent growth rates, or a
 #'   function of the time step that returns such a matrix.
 #' @param disp_matrix Row-stochastic dispersal matrix (sites x sites), or
-#'   `NULL` for uniform dispersal.
+#'   `NULL` for uniform dispersal: row s holds the probabilities, 0 or more, with which an
+#'   emigrant of site s reaches each site, and sums to 1, as in the landscapes of the
+#'   package. A row cannot sum to more than 1. A row that sums to less than 1 is accepted
+#'   but is not one consistent model of emigrants that leave the landscape: the rest of the
+#'   emigrants is lost with Poisson immigration, with the expected flows of `deterministic`
+#'   in [trophic_control()] and with `dispersal_rule = "habitat_selection"`; with
+#'   `immigration = "multinomial"` all of them land, in the proportions of the row; and
+#'   with `pool_from` they do not leave.
 #' @param sites,species Optional names of sites and species.
 #' @return List with `abundance`, `history`, the colonisation history (`arrival`,
 #'   `propagule`, `immigrants`, `migrant_load`) and `n_steps`, as in
@@ -922,7 +933,8 @@ mc_check_steps <- function(seed_steps, record_steps) {
 }
 
 #' stops unless `alpha` has one row and one column per species (`k_all`) and `disp_matrix`,
-#' when given, one row and one column per site (`m`)
+#' when given, one row and one column per site (`m`), with finite values, 0 or more, and no
+#' row that sums to more than 1 (which would create individuals in transit)
 #' @noRd
 mc_check_matrices <- function(alpha, disp_matrix, m, k_all) {
   # one species may come with a single number, as `alpha[sp, sp]` gives
@@ -935,6 +947,12 @@ mc_check_matrices <- function(alpha, disp_matrix, m, k_all) {
   if (!is.null(disp_matrix) && !identical(as.integer(dim(disp_matrix)), c(m, m))) {
     stop("`disp_matrix` must be a matrix with one row and one column per site (", m, ")",
          call. = FALSE)
+  }
+  if (!is.null(disp_matrix) &&
+        (!is.numeric(disp_matrix) || any(!is.finite(disp_matrix)) || any(disp_matrix < 0) ||
+           any(rowSums(disp_matrix) > 1 + 1e-8))) {
+    stop("`disp_matrix` must hold finite probabilities, 0 or more: row s gives where the ",
+         "emigrants of site s go, and cannot sum to more than 1", call. = FALSE)
   }
   invisible(alpha)
 }
@@ -1490,7 +1508,8 @@ mc_step_growth <- function(st) {
 mc_classes_growth <- function(st) {
   eval(quote({
     q_cl <- imm_share[, alive, drop = FALSE]
-    cl <- q_cl > 0 & n > 0
+    # a share that rounds to 1 (expected values with `deterministic`) leaves no residents
+    cl <- q_cl > 0 & q_cl < 1 & n > 0
     # species without genetic variance keep the mean of the pool: one class
     cl[, fixed_z[alive]] <- FALSE
     if (any(cl)) {
@@ -1698,6 +1717,8 @@ mc_step_emigrate <- function(st) {
       shut <- cf_block[, alive, drop = FALSE]
       open_to <- if (is.null(open_to)) !shut else open_to & !shut
     }
+    # with every site open, the same steps as without `pool_from`
+    if (!is.null(open_to) && all(open_to)) open_to <- NULL
     if (is.null(open_to) || habitat) {
       # with habitat selection, the emigrants that would go to a closed site are held back
       # by habitat_flow()
@@ -1708,7 +1729,7 @@ mc_step_emigrate <- function(st) {
       # sites are unchanged
       share <- if (is.null(disp_matrix)) {
         (matrix(colSums(open_to), m, k, byrow = TRUE) - open_to) / (m - 1)
-      } else kernel_product(disp_matrix, open_to)
+      } else pmin(kernel_product(disp_matrix, open_to), 1) # rows can sum to 1 + 2e-16
       em <- if (isTRUE(troph$deterministic)) n * p_go * share else
         matrix(stats::rbinom(m * k, n, p_go * share), m, k)
       em_to <- ifelse(share > 0, em / share, 0)
@@ -2211,7 +2232,10 @@ mc_step_record <- function(st) {
       } else if (!is.null(ev)) {
         z_history[, alive, match(step, record_steps)] <- z[, alive]
       }
-      if (!is.null(growth_history)) growth_history[, alive, match(step, record_steps)] <- r_now
+      # a run that starts empty and gets no seeds never has a growth rate
+      if (!is.null(growth_history) && length(alive) > 0) {
+        growth_history[, alive, match(step, record_steps)] <- r_now
+      }
     }
   }), st)
   invisible(st)

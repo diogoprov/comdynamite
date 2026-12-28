@@ -35,7 +35,7 @@
 #'
 #' @param x Numeric vector with the trait of each individual, without missing values.
 #' @param group Population of each individual, a vector of the same length as `x` (converted
-#'   to character). Each population needs a row and a column of `dist` with its name.
+#'   to character), in the same order or with the same names. Each population needs a row and a column of `dist` with its name.
 #' @param dist Distances among populations: a square matrix with row and column names, or a
 #'   `dist` object with labels, in the units of `sigma`.
 #' @param sigma Axial standard deviation of dispersal distances, one or more positive numbers.
@@ -47,7 +47,7 @@
 #' @param test `"welch"` (the default) for a Welch two-sample t test of the difference of means
 #'   of each pair, or `"none"`.
 #' @param p_adjust Method of [stats::p.adjust()] for the p-values of all pairs, one string.
-#' @param alpha Level at which an adjusted p-value counts as significant for
+#' @param level Level at which an adjusted p-value counts as significant for
 #'   `microgeographic`, one number between 0 and 1.
 #' @return A data frame with one row per pair of populations (and value of `sigma`):
 #'   `population_1`, `population_2`, `n_1` and `n_2` (individuals), `distance`, `difference`
@@ -70,7 +70,7 @@
 #' wright(trait, pond, stats::dist(coords), sigma = c(0.25, 1))
 #' @export
 wright <- function(x, group, dist, sigma, k = 4, pooling = c("pair", "all"),
-                   test = c("welch", "none"), p_adjust = "BH", alpha = 0.05) {
+                   test = c("welch", "none"), p_adjust = "BH", level = 0.05) {
   cite_method("wright")
   pooling <- match.arg(pooling)
   test <- match.arg(test)
@@ -86,7 +86,7 @@ wright <- function(x, group, dist, sigma, k = 4, pooling = c("pair", "all"),
     stop("`sigma` must be one or more positive numbers", call. = FALSE)
   }
   check_number(k, "k", lower = 0, open = TRUE)
-  check_number(alpha, "alpha", lower = 0, upper = 1, open = TRUE)
+  check_number(level, "level", lower = 0, upper = 1, open = TRUE)
   if (!is.character(p_adjust) || length(p_adjust) != 1 ||
       !p_adjust %in% stats::p.adjust.methods) {
     stop("`p_adjust` must be one of: ", toString(stats::p.adjust.methods), call. = FALSE)
@@ -97,7 +97,7 @@ wright <- function(x, group, dist, sigma, k = 4, pooling = c("pair", "all"),
     stop("`dist` must be a square numeric matrix, or a `dist` object, with the names of the ",
          "populations", call. = FALSE)
   }
-  group <- as.character(group)
+  group <- as.character(group)[same_names_order(names(group), names(x))]
   pops <- unique(group)
   if (length(pops) < 2) stop("`group` needs two or more populations", call. = FALSE)
   if (!all(pops %in% rownames(dist))) {
@@ -141,7 +141,7 @@ wright <- function(x, group, dist, sigma, k = 4, pooling = c("pair", "all"),
     b$w <- ifelse(b$difference_sd == 0, 0, b$difference_sd / b$d)
     b
   }))
-  out$microgeographic <- out$d < 1 & !is.na(out$p_adjusted) & out$p_adjusted < alpha
+  out$microgeographic <- out$d < 1 & !is.na(out$p_adjusted) & out$p_adjusted < level
   cols <- c("population_1", "population_2", "n_1", "n_2", "distance", "difference", "s_p",
             "difference_sd", "sigma", "d", "w", "p", "p_adjusted", "microgeographic")
   out <- out[, cols]
@@ -170,7 +170,8 @@ wright <- function(x, group, dist, sigma, k = 4, pooling = c("pair", "all"),
 #' @param kernel Square matrix of dispersal probabilities with source sites on rows, such as
 #'   the result of [dispersal_kernel()]; rows are rescaled to sum to 1 and the diagonal is
 #'   ignored, since emigrants leave their site.
-#' @param dist Square matrix of distances among the same sites, or a `dist` object.
+#' @param dist Square matrix of distances among the same sites, or a `dist` object. Sites are
+#'   matched by name when `kernel` and `dist` have names.
 #' @param dimensions Number of dimensions of the landscape, 1 or 2.
 #' @return A numeric vector with \eqn{\sigma}{sigma} for emigrants from each site, named as the
 #'   rows of `kernel`.
@@ -199,6 +200,8 @@ kernel_sigma <- function(kernel, dist, dimensions = 2) {
       !identical(dimensions, 1L) && !identical(dimensions, 2L)) {
     stop("`dimensions` must be 1 or 2", call. = FALSE)
   }
+  kernel <- square_by_site(kernel, rownames(kernel), "`kernel`", "the rows of `kernel`")
+  dist <- square_by_site(dist, rownames(kernel), "`dist`", "`kernel`")
   diag(kernel) <- 0
   total <- rowSums(kernel)
   if (any(total == 0)) stop("every row of `kernel` needs a positive probability",

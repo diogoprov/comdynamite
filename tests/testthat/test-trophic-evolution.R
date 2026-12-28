@@ -182,6 +182,24 @@ test_that("the inputs of trait_attack and of evolution with trophic are checked"
                "`vulnerability` of `N`")
   expect_error(trophic_control(a, trait_attack = list(N = list(consumption = function(x) 1))),
                "`consumption` of `N`")
+  # repeated names, limits that are not two finite numbers, and values that are not numbers
+  expect_error(trophic_control(a, trait_attack = list()), "named by species")
+  expect_error(trophic_control(a, trait_attack = list(N = list(consumption = f),
+                                                      N = list(vulnerability = f))),
+               "named by species")
+  expect_error(trophic_control(a, trait_attack = list(N = list(consumption = f,
+                                                               consumption = f))),
+               "`consumption`, `vulnerability` or both")
+  for (limits in list(c(NA, 1), c(0, Inf), c(0, 1, 2), c("a", "b"), 1, c(1, 1))) {
+    expect_error(trophic_control(a, trait_attack = list(N = list(consumption = f,
+                                                                 range = limits))),
+                 "two finite numbers")
+  }
+  for (g in list(function(x) x * NA, function(x) as.character(x), function(x) 1 / x,
+                 function(x) x[1:2])) {
+    expect_error(trophic_control(a, trait_attack = list(N = list(consumption = g))),
+                 "`consumption` of `N`")
+  }
   ok <- trophic_control(a, trait_attack = list(N = list(vulnerability = f, range = c(0, 2))))
   expect_identical(ok$trait_attack$N$range, c(0, 2))
   expect_error(mc_dynamics(matrix(1, 1, 3), diag(3), 0, n_steps = 1, species = te_species,

@@ -103,7 +103,7 @@ if (sys.nframe() == 0) {
   control_rows <- complete(tables$random_competition)
   # (a) the model of the vignette against pseudo-observations of each truth
   fit_rest <- abc_fit(train$random_competition, statistics = setdiff(city_stats, phylogenetic),
-                      ntree = ntree, ncores = cores)
+                      ntree = ntree, cores = cores)
   ppc_limited <- check_rows(fit_rest, tables$limited_none, test_rows,
                               train$random_competition)
   ppc_limited[c("log_seed", "sigma_region", "lambda_region")] <-
@@ -111,28 +111,28 @@ if (sys.nframe() == 0) {
   ppc_control <- check_rows(fit_rest, tables$random_competition, control_rows,
                             train$random_competition)
   choice2 <- abc_choose(train[c("random_competition", "random_none")], statistics = city_stats,
-                        ntree = ntree, ncores = cores)
-  choice4 <- abc_choose(train, statistics = city_stats, ntree = ntree, ncores = cores)
+                        ntree = ntree, cores = cores)
+  choice4 <- abc_choose(train, statistics = city_stats, ntree = ntree, cores = cores)
   pseudo <- as.data.frame(tables$limited_none)[test_rows, city_stats]
-  chosen2_pseudo <- predict(choice2, pseudo, ntree = ntree, ncores = cores)
-  chosen4_pseudo <- predict(choice4, pseudo, ntree = ntree, ncores = cores)
+  chosen2_pseudo <- predict(choice2, pseudo, ntree = ntree, cores = cores)
+  chosen4_pseudo <- predict(choice4, pseudo, ntree = ntree, cores = cores)
   truth <- as.data.frame(tables$limited_none)[test_rows, c("log_seed", "sigma_region",
                                                           "lambda_region", "q_tol")]
   chosen2_pseudo <- cbind(chosen2_pseudo, truth)
   chosen4_pseudo <- cbind(chosen4_pseudo, truth)
   # (b) the observed anurans
-  chosen4 <- predict(choice4, observed, ntree = ntree, ncores = cores)
+  chosen4 <- predict(choice4, observed, ntree = ntree, cores = cores)
   posterior <- lapply(train[c("limited_competition", "limited_none")], function(t) {
-    fit <- abc_fit(t, statistics = city_stats, ntree = ntree, ncores = cores)
+    fit <- abc_fit(t, statistics = city_stats, ntree = ntree, cores = cores)
     rest <- abc_fit(t, statistics = setdiff(city_stats, phylogenetic), ntree = ntree,
-                    ncores = cores)
+                    cores = cores)
     list(posterior = predict(fit, observed), diagnose = abc_diagnose(fit, observed),
          importance = abc_importance(fit),
          ppc_phylo = abc_ppc(rest, observed, t, statistics = phylogenetic, n = n_ppc,
                              seed = 2043))
   })
   recovery <- lapply(tables[c("limited_competition", "limited_none")], abc_recovery,
-                     statistics = city_stats, n_test = n_test, ntree = ntree, ncores = cores,
+                     statistics = city_stats, n_test = n_test, ntree = ntree, cores = cores,
                      seed = 2042)
   minutes_fit <- as.numeric(difftime(Sys.time(), started, units = "mins"))
 

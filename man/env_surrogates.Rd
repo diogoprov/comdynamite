@@ -19,7 +19,7 @@ as an \code{env_time} matrix with one column per step. Or an \code{mc_landscape}
 environment (or \code{env_axes}) is replaced, with the distances of the landscape.}
 
 \item{coords}{Matrix or data frame of coordinates with one row per site. Not needed for a
-landscape.}
+landscape. Sites are matched by name when \code{env} and \code{coords} have names.}
 
 \item{n}{Number of surrogates, one whole number, 1 or more.}
 
@@ -28,7 +28,8 @@ landscape.}
 \item{lonlat}{Are \code{coords} longitude and latitude in decimal degrees (\code{TRUE} or \code{FALSE})?
 Distances are then great-circle distances in kilometres.}
 
-\item{strata}{Optional group of each site, such as the city or the basin where it lies.
+\item{strata}{Optional group of each site, such as the city or the basin where it lies, in the
+order of the sites or named by site.
 Surrogates are drawn within each group on its own, so values never move between groups,
 which have their own autocorrelation. Each group needs at least 5 sites; a group where
 the predictors do not vary keeps them.}

@@ -85,7 +85,7 @@ results <- do.call(rbind, lapply(names(folds), function(kind) {
   do.call(rbind, lapply(names(observed), function(truth) {
     o <- observed[[truth]]
     names(o) <- sub(paste0("^", kind), "", names(o))
-    cv <- abc_cv(t, o, parameters = names(prior), ntree = ntree, ncores = cores, seed = 2034)
+    cv <- abc_cv(t, o, parameters = names(prior), ntree = ntree, cores = cores, seed = 2034)
     cbind(folds = c(B = "blocks", R = "random")[[kind]], truth = truth,
           as.data.frame(unclass(cv)))
   }))

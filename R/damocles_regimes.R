@@ -162,6 +162,7 @@ damocles_lrt <- function(null, alternative) {
 #' confint(fit)
 #' @exportS3Method stats::confint
 confint.mc_damocles_fit <- function(object, parm = NULL, level = 0.95, ...) {
+  chkDots(...)
   check_number(level, "level", 0, 1, open = TRUE)
   info <- attr(object, "damocles")
   design <- info$design

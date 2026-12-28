@@ -134,34 +134,34 @@ if (sys.nframe() == 0) {
   started <- Sys.time()
   # (i) recovery, with the pseudo-observations left out of the reference table
   recovery <- abc_recovery(competition, statistics = city_stats, n_test = n_test, ntree = ntree,
-                           ncores = cores, seed = 2042)
+                           cores = cores, seed = 2042)
   # (ii) model choice
   choice <- abc_choose(list(phylogenetic = reference, none = none), statistics = city_stats,
-                       ntree = ntree, ncores = cores)
-  chosen <- predict(choice, observed, ntree = ntree, ncores = cores)
+                       ntree = ntree, cores = cores)
+  chosen <- predict(choice, observed, ntree = ntree, cores = cores)
   # (iii) posterior and diagnostics
-  fit <- abc_fit(reference, statistics = city_stats, ntree = ntree, ncores = cores)
+  fit <- abc_fit(reference, statistics = city_stats, ntree = ntree, cores = cores)
   posterior <- predict(fit, observed)
   importance <- abc_importance(fit)
   diagnose <- abc_diagnose(fit, observed)
   # (iv) posterior predictive check of the phylogenetic statistics
   fit_rest <- abc_fit(reference, statistics = setdiff(city_stats, phylogenetic), ntree = ntree,
-                      ncores = cores)
+                      cores = cores)
   ppc_phylo <- abc_ppc(fit_rest, observed, reference, statistics = phylogenetic, n = 500,
                        seed = 2043)
   ppc_all <- abc_ppc(fit, observed, reference, statistics = city_stats, n = 500, seed = 2044)
   # (v) cross-validation with spatial blocks
   cv <- abc_cv(as.data.frame(reference), observed, parameters = names(prior), ntree = ntree,
-               ncores = cores, seed = 2045)
+               cores = cores, seed = 2045)
   # (vi) sensitivity to the statistics bound by the pool
   reduced <- grep("_(gamma|beta)$", city_stats, value = TRUE, invert = TRUE)
   choice_reduced <- abc_choose(list(phylogenetic = reference, none = none), statistics = reduced,
-                               ntree = ntree, ncores = cores)
-  chosen_reduced <- predict(choice_reduced, observed, ntree = ntree, ncores = cores)
-  fit_reduced <- abc_fit(reference, statistics = reduced, ntree = ntree, ncores = cores)
+                               ntree = ntree, cores = cores)
+  chosen_reduced <- predict(choice_reduced, observed, ntree = ntree, cores = cores)
+  fit_reduced <- abc_fit(reference, statistics = reduced, ntree = ntree, cores = cores)
   posterior_reduced <- predict(fit_reduced, observed)
   recovery_reduced <- abc_recovery(competition, statistics = reduced, n_test = n_test,
-                                   ntree = ntree, ncores = cores, seed = 2042)
+                                   ntree = ntree, cores = cores, seed = 2042)
   minutes_fit <- as.numeric(difftime(Sys.time(), started, units = "mins"))
 
   saveRDS(list(observed = observed, folds = folds, prior = prior, recovery = recovery,

@@ -47,7 +47,7 @@
 #' @param table Optional reference table from the prior, as from [abc_table()] with the same
 #'   `prior`, `simulate`, `setup` and `summarise`, used as the first round instead of new
 #'   simulations. Its rows need not number `n`.
-#' @param ntree,min_node_size,ncores Passed to [abc_fit()].
+#' @param ntree,min_node_size,cores Passed to [abc_fit()].
 #' @param seed Integer that sets all the seeds. One finite whole number.
 #' @return An `mc_abc_sequential`: a list with `rounds`, one element per round with its `table`
 #'   (an `mc_abc_table`), `fit` (an `mc_abc_fit`) and `weights` (a data frame with the
@@ -73,7 +73,7 @@
 #' @export
 abc_sequential <- function(prior, simulate, observed, n, rounds = 4, setup = NULL,
                            summarise = function(sim, shared) summary_stats(sim, shared$tree),
-                           table = NULL, ntree = 500, min_node_size = 5, ncores = 1, seed = 1) {
+                           table = NULL, ntree = 500, min_node_size = 5, cores = 1, seed = 1) {
   cite_method("abc_sequential")
   if (!requireNamespace("abcrf", quietly = TRUE)) {
     stop("abc_sequential() needs the package abcrf.", call. = FALSE) # nocov
@@ -118,7 +118,7 @@ abc_sequential <- function(prior, simulate, observed, n, rounds = 4, setup = NUL
                          seed = seed + r * 1e7)
     }
     fit <- abc_fit(table, parameters = parameters, statistics = statistics, ntree = ntree,
-                   ncores = ncores, min_node_size = min_node_size)
+                   cores = cores, min_node_size = min_node_size)
     obs <- observed_statistics(observed, fit$statistics)
     weights <- fit$training[parameters]
     for (p in parameters) {
@@ -225,6 +225,7 @@ weighted_quantile <- function(x, w, probs) {
 #' @rdname abc_sequential
 #' @export
 predict.mc_abc_sequential <- function(object, level = 0.9, round = length(object$rounds), ...) {
+  chkDots(...)
   check_number(level, "level", 0, 1, open = TRUE)
   check_count(round, "round")
   if (round > length(object$rounds)) {

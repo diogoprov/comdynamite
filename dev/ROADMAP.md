@@ -49,9 +49,7 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    #318); E2 e checagens S6, S8 e S8b do DAMOCLES (PRs #306, #307, #309, #310, #312, #313,
    #315 e #319).
    **Abertos, em ordem sugerida:** rodar `abc_internal.R` e `abc_visits.R` em tamanho cheio
-   no Mac (pacote B); `rhub`, `win-builder`, submissão ao CRAN e tag `v1.0.0`; issue #341
-   (`treestats`: forma da árvore e taxas de linhagens incipientes e boas, pergunta 32, como no
-   `pcps-sim`); pergunta 27: fase 0 (vinheta curta), piloto de tempo e o fatorial; o E6 das
+   no Mac (pacote B); `rhub`, `win-builder`, submissão ao CRAN e tag `v1.0.0`; pergunta 27: fase 0 (vinheta curta), piloto de tempo e o fatorial; o E6 das
    funções que perderam o rótulo conta a partir da 1.0.0.
 
 00. **Motores individual e de populações depois da 0.16.0 (levantamento de 2026-12-07).**
@@ -1435,6 +1433,95 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    et al. (2024) já registrada no apêndice (R0–R3 passam; R0 inalterado depois do E3), E5
    (Conventions). Começa o E6. Pendente no bloco das experimentais: E1, E2, E4 e E5 de
    `trophic_control()` (o E4 precisa de referência escolhida pelo usuário) e o E6 de todas.
+2zzzf. **Segunda auditoria de E1, E2 e E5 de `trophic_control()`, em 2026-12-27.** O artigo
+   já dava E1, E2, E4 e E5 por cumpridos em 2026-12-25 (PR #340); esta auditoria refaz a
+   conferência equação por equação e não mexe no artigo. **Defeito do motor, corrigido:**
+   `trophic_lambda()` e `trophic_lambda_trait()` devolviam a expectativa basal intacta quando
+   não restava ligação entre as espécies vivas, de modo que um consumidor com todas as presas
+   extintas deixava de pagar a mortalidade e crescia pela taxa de crescimento do seu nicho
+   (sem loteria: 10, 20, 40, 80 com r = 2; com loteria ficava constante). Agora decai por
+   exp(-m dt), como o help dizia. Resultados registrados que mudam: (i)
+   `data-raw/validation_trophic_e3.R`, T1 (b) post hoc: os 12 avisos que as notas não
+   mencionavam eram deste defeito (consumidor a 4e19 indivíduos, estouro de inteiro em
+   `propagule`), e as "25 sítios com consumidor" eram o defeito; rodado de novo, o consumidor
+   se extingue com mortalidade 0,2 e resta em 3 sítios, sem presas, com 0,1; a parte passa
+   pela regra fixada, mas não cobre um consumidor que persiste (nota datada no script;
+   desenho novo é critério novo, a decidir). (ii) `data-raw/validation_lineages_e3.R`, L6
+   (loteria, N de A-B-N) e L7 (a) (N de R-N com perturbação): z e razões mudam, todos os
+   critérios seguem passando (nota datada no script). Rodados com a correção e inalterados:
+   `validation_trophic_type2`, `replication_livingston2017`, `validation_mcpeek2024`,
+   `replication_haegeman2014` (só deSolve); em `livingston_scale` e `livingston_predictive`
+   só mudam as inclinações P5, cujo bootstrap não tem semente (não reprodutível, sem relação
+   com a correção: o ramo corrigido não foi usado). Não terminaram em 15 minutos com a
+   máquina ocupada, sem uso do ramo corrigido até ali: `trophic_validation`,
+   `spatial_guariento2026` (e `_d5`), `validation_guariento2026`, `livingston_disturbance`;
+   `validation_adaptive_dynamics` usa o ramo só quando o residente se extingue, caso em que
+   a aptidão já era NA. Não rodados: `spatial_guariento2026_scale` e
+   `replication_mcpeek2024` (4,7 h). **E1:** cada
+   equação do help escrita à parte em R e comparada com um passo do motor
+   (`tests/testthat/test-trophic-equations.R`): nenhuma equação errada; o help ganhou
+   faixas admissíveis, limites (consumidor sem alimento, o que `step_length` escala, o que
+   segue aleatório com `deterministic = TRUE`, `threshold` só no modo determinístico) e a
+   referência de Holling (1959); os 12 DOIs conferidos no Crossref. **E2:** erros novos para
+   nome de espécie vazio, sítios repetidos em `attack` ou `mortality`, `threshold` não
+   finito, nome repetido dentro de `trait_attack`; `mc_dynamics()` passa a recusar
+   `disp_matrix` com NA, negativos, não numérica ou linha que soma mais de 1 (linha que soma
+   menos de 1 continua aceita e está descrita no help: decisão em aberto se deve virar
+   erro). **E5:** Conventions ampliada (forma da resposta funcional, passo exponencial,
+   competição só entre basais, quem é consumidor, sorteios, ordem dos eventos). **E4:** não
+   reavaliado; candidatos e ressalvas no relatório. Pendente: atualizar o texto do artigo
+   das experimentais sobre T1 (b) post hoc, e o E6.
+2zzzg. **As validações lentas rodadas até o fim com a correção do consumidor sem presas, em
+   2026-12-27/28.** Fecha a pendência da 2zzzf (as oito que não tinham terminado ou não
+   tinham sido rodadas). Rodadas numa cópia isolada da `main` (ae4639a3, com o #354), só com
+   o número de núcleos mudado. **Nenhum critério mudou.** Resultados iguais aos salvos,
+   fora data e duração, em sete: `trophic_validation`, `validation_guariento2026` (24 de 24),
+   `spatial_guariento2026`, `spatial_guariento2026_d5`, `spatial_guariento2026_scale`,
+   `validation_adaptive_dynamics` (as duas rodadas, `identical()`) e
+   `replication_mcpeek2024` (R0 a R3). Em `livingston_disturbance`, T0, calibração, resumos
+   e critérios iguais; só mudam os quantis do P5, cujo bootstrap em `lp_p5()` não tem
+   semente, sem mudar nenhum veredito. Os `.rds` não foram trocados; cada script ganhou uma
+   nota datada. Continuam em aberto: semente em `lp_p5()` e o critério novo para T1 (b) com
+   um consumidor que persiste com dois atributos.
+2zzzh. **API congelada e primeira passada da busca de bugs, em 2026-12-28.** Decidido pelo
+   usuário: fechar a 1.0.0 agora e submeter quando o CRAN reabrir (fechado de 2026-12-22 a
+   2027-01-07); até lá só entram correções. Antes de congelar, três argumentos foram
+   uniformizados, sem depreciação: `ncores` → `cores` (`abc_*()`), `nboot` → `n_boot`
+   (`population_shifts()`) e `alpha` → `level` (`wright()`). `lp_p5()` ganhou semente própria;
+   os quantis salvos do P5 são de antes dela. Estratégia e achados do piloto em
+   `dev/estrategia-bugs.md`: alinhamento de `coords` e `env` por posição em seis funções, erro
+   em corrida vazia com `evolution`, argumentos inexistentes ignorados em métodos.
+   **Critério novo proposto para T1 (b), a aprovar antes de rodar:** T1 (b'), dois atributos,
+   consumidor que persiste. O desenho de T1 com a opção `two_traits`, o consumidor comendo as
+   cinco outras espécies com ataque 0,01, eficiência 0,5 e mortalidade 0,2. (i) Cobertura: no
+   passo 150, consumidor em 10 ou mais dos 25 sítios junto com ao menos uma presa, e presente em
+   todos os passos registrados; sem isso o critério não se avalia. (ii) Com `trait_attack`
+   constante em 1, abundância e histórico `identical()` aos da corrida sem `trait_attack`, e
+   evolução dentro de `tol_step`. Os valores saíram de uma busca que olhou só a persistência (24
+   sítios com consumidor, 21 com presa); a comparação de (ii) não foi calculada.
+2zzzi. **Busca de bugs, frentes 1 a 6, em 2026-12-28.** Resultados em
+   `dev/estrategia-bugs.md`; scripts em `data-raw/bughunt_*.R`. Corrigidos, com teste: sete
+   defeitos silenciosos (seis de alinhamento por posição em vez de nome; espécie inicial sem
+   indivíduos dada como viva em `simulate_evolving_metacommunity()`) e os erros internos em
+   uso válido. A última passada, com sementes novas, terminou sem A nem B. Nenhuma validação
+   precisou ser refeita: as da especiação partem de um só ancestral, que não começa vazio.
+   Restam as frentes 7 (ajuda contra código) e 8 (teste dos testes), e os casos C listados lá.
+2zzzj. **Taxas de linhagens incipientes e boas, em 2026-12-28 (issue #341, pergunta 32).**
+   `incipient_rates()` estima as taxas de iniciação e de extinção por estado, da tabela
+   `species` do motor evolutivo. A exposição conta gerações em risco, com a regra de
+   `richness_good` (boa na geração g se `completion <= g`), e não o tempo contínuo até
+   `completion`, que contaria uma geração incipiente a mais por linhagem completada.
+   Decidido pelo usuário: não repetir o que o `treeshapesim` já faz. Por isso a `tree_shape()`
+   pedida na issue não foi criada, nem o `treestats` entrou em Suggests: γ e Colless vêm de
+   `treeshapesim::tree_shape()` (iguais aos do `treestats` nas árvores do motor, em seis
+   corridas) e o β de `treeshapesim::fit_shape()`. Função nova, que não altera
+   nenhuma existente: por decisão do usuário, entra na 1.0.0 apesar da API congelada (PR #362).
+2zzzk. **T1 (b') de `trophic_control()` cumprido, em 2026-12-28.** O critério de 2zzzh, aprovado
+   pelo usuário antes de rodar. Cobertura: consumidor em 24 dos 25 sítios no passo 150, 21 com
+   presa, e presente em todos os passos registrados. Com `trait_attack` constante em 1,
+   abundância e histórico `identical()` e diferença de evolução 0. Uma configuração, uma
+   semente. Os demais resultados de `data-raw/validation_trophic_e3.R` são `identical()` aos da
+   quinta corrida; T10 (e) segue falhando, como registrado. (2zzzj é o item do PR #362.)
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.
@@ -3009,7 +3096,9 @@ Objetivo: API estável e pacote no CRAN.
 
 - [x] Nomes antigos removidos em 2026-12-25, antes da 1.0.0 e do CRAN, porque ninguém usava o
       pacote: `traits_ou()`, `fit_damocles()` e os argumentos renomeados (lista no `NEWS.md`).
-- [ ] Congelar a API.
+- [x] Congelar a API (2zzzh, 2026-12-28): `tests/testthat/test-api.R` compara as assinaturas
+      com `api.txt`.
+- [ ] Busca de bugs antes de submeter (`dev/estrategia-bugs.md`).
 - [x] Tirar `Remotes` do `DESCRIPTION` (2zzu, PR #300): `treeshapesim` e `cmdstanr` ficam
       em `Suggests` com `Additional_repositories`.
 - [x] `cran-comments.md` e `R CMD check --as-cran` local, com e sem os dois `Suggests` fora do

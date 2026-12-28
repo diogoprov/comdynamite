@@ -129,6 +129,11 @@
 # selection, e.g. with noise in f in N1-R, 0.61 at the propensity 0.15 and 0.37 at 1
 # (article: 0.60 at 0.15 and 0.40 at 1).
 #
+# Run again on 2026-12-27 with the code of 1.0.0 after the fix for a consumer without prey
+# (PR #354): R0, summary and criteria equal to the saved results (only the time differs);
+# the .rds was not replaced. The 26 scenarios were split between two processes, which does
+# not change them, because each replicate has its own seed.
+#
 # Usage, from the root of the package: Rscript data-raw/replication_mcpeek2024.R [dir]
 # [r0|main|eval ...]; `dir` receives one rds per scenario, so that a run can be resumed.
 

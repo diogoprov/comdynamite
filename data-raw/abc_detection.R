@@ -52,7 +52,7 @@ four <- setdiff(names(prior), "log_detection")
 score <- function(fit, pseudo, parameters, label) {
   ok <- rowSums(!is.finite(as.matrix(pseudo[fit$statistics]))) == 0
   d <- pseudo[ok, ]
-  est <- predict(fit, d, ncores = cores)
+  est <- predict(fit, d, cores = cores)
   est <- est[est$parameter %in% parameters, ]
   est$truth <- unlist(lapply(seq_len(nrow(d)), function(i) d[i, parameters]))
   do.call(rbind, lapply(parameters, function(p) {
@@ -69,9 +69,9 @@ score <- function(fit, pseudo, parameters, label) {
                conservative = mean(covered) > 0.95)
   }))
 }
-with_detection <- abc_fit(train, ntree = ntree, ncores = cores)
+with_detection <- abc_fit(train, ntree = ntree, cores = cores)
 perfect <- readRDS("data-raw/abc_recovery.rds")$table
-perfect_fit <- abc_fit(perfect, ntree = ntree, ncores = cores)
+perfect_fit <- abc_fit(perfect, ntree = ntree, cores = cores)
 results <- rbind(score(with_detection, pseudo, names(prior), "detection in the table"),
                  score(perfect_fit, pseudo, four, "detection ignored"))
 importance <- abc_importance(with_detection)

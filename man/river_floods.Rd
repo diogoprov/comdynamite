@@ -36,7 +36,8 @@ number between 0 and 1.}
 
 \item{size}{Size of each site: \code{"upstream_length"} (the default, a proxy for catchment
 area and discharge), \code{"magnitude"} (Shreve magnitude) or a positive numeric vector with
-one value per site.}
+one value per site, in the order of the
+sites or named by site.}
 
 \item{year_prob}{Probability that a flood happens in a year: one number between 0 and 1.}
 }

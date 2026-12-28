@@ -462,6 +462,7 @@ plot_phylo_beta <- function(x, comm, tree, axis = 1, colours = "#0072B2", text_s
   comm <- matched$comm[rowSums(matched$comm) > 0, , drop = FALSE]
   scores <- as.matrix(x$scores)
   check_beta_scores(scores, comm, axis)
+  comm <- check_sites(comm, scores, "`comm`")
   tree <- ape::ladderize(matched$tree)
   if (is.null(tree$edge.length)) tree$edge.length <- rep(1, nrow(tree$edge))
   layout <- tree_layout(tree)

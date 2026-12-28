@@ -141,6 +141,13 @@
 # fraction. The gap seems to lie less in the response to disturbance than in the strength of
 # the predator in undisturbed landscapes: every model that matches the occupancies of the prey
 # and of Didinium without disturbance gives Didinium a unique fraction of 0.4-0.5.
+#
+# Run again on 2026-12-27 with the code of 1.0.0 after the fix for a consumer without prey
+# (PR #354): T0, calibration, summaries and every criterion equal to the saved results. Only
+# the quantiles of P5 differ, because the bootstrap of lp_p5() has no seed (e.g. a median of
+# 0.143 against 0.119); no verdict of P5 changed. The .rds was not replaced.
+# On 2026-12-28 lp_p5() got a seed of its own; the saved quantiles are from before it, so the
+# next run will differ from them in the same way, and the runs after that will not.
 
 options(comdynamite.cite = FALSE)
 source("data-raw/livingston_predictive.R")  # lp_*() and liv_*(); main blocks are guarded

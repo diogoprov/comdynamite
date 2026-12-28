@@ -84,7 +84,7 @@ score <- function(fit, pseudo, parameters, label, v, bin = rep("all", nrow(pseud
   ok <- rowSums(!is.finite(as.matrix(pseudo[fit$statistics]))) == 0
   d <- pseudo[ok, ]
   bin <- bin[ok]
-  est <- predict(fit, d, ncores = cores)
+  est <- predict(fit, d, cores = cores)
   do.call(rbind, lapply(parameters, function(p) {
     e <- est[est$parameter == p, ]
     e$truth <- d[[p]]
@@ -103,14 +103,14 @@ score <- function(fit, pseudo, parameters, label, v, bin = rep("all", nrow(pseud
 }
 started <- Sys.time()
 perfect <- readRDS("data-raw/abc_recovery.rds")$table
-perfect_fit <- abc_fit(perfect, ntree = ntree, ncores = cores)
+perfect_fit <- abc_fit(perfect, ntree = ntree, cores = cores)
 results <- do.call(rbind, lapply(visits, function(v) {
   tv <- table_of(v)
   train <- tv[!is_test, ]
   attributes(train)[c("prior", "parameters", "statistics")] <-
     attributes(tv)[c("prior", "parameters", "statistics")]
   pseudo <- as.data.frame(tv)[is_test, ]
-  with_detection <- abc_fit(train, ntree = ntree, ncores = cores)
+  with_detection <- abc_fit(train, ntree = ntree, cores = cores)
   rbind(score(with_detection, pseudo, names(prior), "detection in the table", v),
         score(perfect_fit, pseudo, four, "detection ignored", v),
         score(perfect_fit, pseudo, four, "detection ignored", v, as.character(bins)))

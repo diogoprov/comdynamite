@@ -42,6 +42,10 @@
 # Post hoc, after seeing these results, and without value as a test: the grid is extended to
 # d_N in {0.5, 1, 2} (post_hoc in the .rds) to see whether the local variance peaks.
 #
+# Run again on 2026-12-27 with the code of 1.0.0 after the fix for a consumer without prey
+# (PR #354): results equal to the saved ones, with D1 to D4 and the post hoc part as above;
+# the .rds was not replaced.
+#
 # Run from the root of the package: Rscript data-raw/spatial_guariento2026.R
 suppressMessages(devtools::load_all(".", quiet = TRUE))
 options(comdynamite.cite = FALSE)

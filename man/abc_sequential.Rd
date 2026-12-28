@@ -17,7 +17,7 @@ abc_sequential(
   table = NULL,
   ntree = 500,
   min_node_size = 5,
-  ncores = 1,
+  cores = 1,
   seed = 1
 )
 
@@ -44,7 +44,7 @@ data frame with one row.}
 \code{prior}, \code{simulate}, \code{setup} and \code{summarise}, used as the first round instead of new
 simulations. Its rows need not number \code{n}.}
 
-\item{ntree, min_node_size, ncores}{Passed to \code{\link[=abc_fit]{abc_fit()}}.}
+\item{ntree, min_node_size, cores}{Passed to \code{\link[=abc_fit]{abc_fit()}}.}
 
 \item{seed}{Integer that sets all the seeds. One finite whole number.}
 

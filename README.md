@@ -155,8 +155,8 @@ reference. To read the vignettes in R, install with `build_vignettes = TRUE`.
   Thompson et al.; `alpha[j, k]` is the effect of species k on species j) and
   adds phylogenetic traits and competition, grid landscapes on a torus with
   their restricted permutations, and abundances recorded over time.
-- **[gen3sis](https://github.com/project-gen3sis/R-package)** (Hagen et al.
-  2021) is a general engine for eco-evolutionary simulations on landscapes
+- **[gen3sis](https://github.com/project-gen3sis/R-package)** (Hagen
+  et al. 2021) is a general engine for eco-evolutionary simulations on landscapes
   that change over geological time. Speciation, extinction, dispersal and trait
   evolution are simulated, so the **phylogeny is an outcome** of the
   simulation, and the ecological rules are functions that the user writes.

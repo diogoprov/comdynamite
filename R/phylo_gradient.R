@@ -363,7 +363,7 @@ plot.mc_phylo_vector <- function(x, colour = "#0072B2", ...) {
 #'   complete grid. `"msr"` needs the package adespatial.
 #' @param coords Matrix of site coordinates with one row per site of `comm`, without missing or
 #'   infinite values, for `shared_null = "msr"`. The spatial weights are those of
-#'   `adespatial::dbmem()`.
+#'   `adespatial::dbmem()`. Sites are matched by name when `comm` and `coords` have names.
 #' @param level Significance level of the test of `env` against `space` that decides whether
 #'   `b` is tested. One number between 0 and 1, both excluded.
 #' @seealso [plot_trait_partition()]
@@ -490,7 +490,7 @@ trait_partition <- function(comm, traits, env, space, component = c("mean", "var
   traits <- partition_traits(traits)
   check_count(n_perm, "n_perm")
   check_number(level, "level", lower = 0, upper = 1, open = TRUE)
-  if (!is.null(coords)) check_coords(coords)
+  if (!is.null(coords)) coords <- match_coords(coords, comm)
   restricted <- !is.null(site_permutations)
   present <- partition_species(comm, traits, restricted)
   env <- check_env(env, present$comm, collinear = TRUE)

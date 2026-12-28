@@ -35,7 +35,7 @@ one_cell <- function(i) {
                                population_sd = 1, intraspecific_sd = 5)
     for (d in seq_len(nrow(designs))) {
       ind <- subsample(full, designs$n_sites[d], designs$n_ind[d])
-      fit <- tryCatch(suppressWarnings(population_shifts(ind, nboot = 99)),
+      fit <- tryCatch(suppressWarnings(population_shifts(ind, n_boot = 99)),
                       error = function(e) NULL)
       if (is.null(fit)) next
       rows[[length(rows) + 1]] <- data.frame(i = i, cell, h = 0.5, c = cc, designs[d, ],

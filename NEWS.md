@@ -3,6 +3,10 @@
 First version prepared for CRAN. The interface is stable from now on: a function or argument
 renamed later will keep working for some time with a deprecation warning.
 
+- New `incipient_rates()`: from a run of `simulate_evolving_metacommunity()` with protracted
+  speciation, the rates of initiation and extinction of good and of incipient lineages, with
+  their exposure (Etienne & Rosindell 2012). The help page shows how to measure the shape of the
+  tree of species and of the tree of lineages with `treeshapesim::tree_shape()` (#341).
 - `dormancy_control()`, `trophic_control()` (with `trait_attack`), `trophic_levels()`,
   `trophic_stats()`, `adaptive_dynamics()` and `dispersal_lineages()` are no longer marked as
   experimental. The article "Assessment of the functions that were experimental" records how far
@@ -13,6 +17,22 @@ renamed later will keep working for some time with a deprecation warning.
   only were ignored before. Its help page has new sections on assumptions and limits and on
   conventions. The type II response and interference were validated against differential
   equations, including the loss of stability by enrichment (Rosenzweig 1971).
+- `trophic_control()`: a consumer whose prey were all extinct stopped paying its mortality and
+  grew by the growth rate given for it, as a basal species that nothing crowds. It now declines
+  by its mortality, as the help page states. Only runs in which every prey of the consumers
+  that remain went extinct change. The function also stops for an empty species name, for
+  sites with the same name in an array `attack` or in a matrix `mortality`, for a `threshold`
+  that is not finite and for a repeated name inside an element of `trait_attack`. The help
+  page states more limits (a consumer without food, what `step_length` scales, what stays
+  random with `deterministic = TRUE`) and more conventions (the form of the functional
+  response, the exponential step, competition among basal species only, the order of events).
+- The help page of `damocles_samples()` warns that its chi-squared p-values, above all that of
+  `integrate = TRUE`, are too small when occupancy varies among species more than the model
+  allows, and says how to check for this and what to do instead.
+- `mc_dynamics()` stops when `disp_matrix` (in `simulate_metacommunity()`, the `dispersal` of
+  the landscape) holds values that are missing, negative or not numbers, or a row that sums to
+  more than 1, which created individuals in transit. The help page says what a row that sums
+  to less than 1 does.
 - `summary_stats()` has a new argument `internal`: with `TRUE`, it adds 12 statistics of the
   internal structure of the metacommunity (Leibold et al. 2022), with the prefix `int_`. Among
   sites: the spread of richness and of the local contributions to beta diversity (LCBD,
@@ -40,6 +60,22 @@ renamed later will keep working for some time with a deprecation warning.
   `node_test()`, equal to `r2`, and `edge_rate` of `trait_rates()` (`edge_rates`). `legend` takes
   only `TRUE` or `FALSE`.
 - `tstats()` stops when it gets an unknown argument with `method = "base"`, which it ignored.
+- Three arguments now have the name used in the rest of the package: `cores` instead of
+  `ncores` in the `abc_*()` functions and their `predict()` methods, `n_boot` instead of `nboot`
+  in `population_shifts()`, and `level` instead of `alpha` in `wright()`. The old names stop with
+  an error (a warning in `predict()`).
+- The methods of `predict()` and `confint()`, and the `summary()` of `dispersal_lineages()`,
+  `damocles_samples()` and `neutral_correlograms()`, give a warning for an argument they do not
+  have, such as a misspelt `level`, which they ignored before.
+- Bug fix: `coords` with site names in another order than those of `comm` was taken by position,
+  without a warning, by `node_test()`, `pcps_test()` and `phylo_beta_test()` with
+  `null = "variogram"` or `"parametric"`, by `trait_partition()` with `shared_null = "msr"` and by
+  `neutral_correlograms()`; `summary_stats()` did the same with `env` and `coords`. Sites are now
+  matched by name, as `env` was already in the tests, and names that differ stop with an error.
+  Results change only where the order of the names differed.
+- Bug fix: `simulate_metacommunity()` and `mc_dynamics()` with `evolution` stopped with an
+  internal error in a run that starts without individuals, gets no seeds and records steps. The
+  output of `simulate_metacommunity()` no longer has the component `pool` twice.
 - `node_contrasts()`, `node_test()`, `phylo_vector()` and `trait_partition()` were rewritten from
   Appendices A and B of Peres-Neto et al. (2012) and from the descriptions of the methods in the
   help pages. They replace translations of the MATLAB code of Leibold et al. (2010) and Peres-Neto
@@ -87,8 +123,8 @@ renamed later will keep working for some time with a deprecation warning.
 
 - New `rescue_partition()`: runs the 12 admissible combinations of those switches with
   paired seeds and divides persistence after the onset of a change among adaptation,
-  immigration, gene flow and colonisation. Immigrants and their genes form one union (Owen
-  1977) in which immigration comes first, so the contributions are averaged over the 6 orders
+  immigration, gene flow and colonisation. Immigrants and their genes form one union (Owen 1977)
+  in which immigration comes first, so the contributions are averaged over the 6 orders
   in which gene flow comes right after immigration: an interaction of immigration with
   adaptation or colonisation is split in halves, and an effect that needs the genes of the
   immigrants goes to gene flow. The contributions add up to the whole effect of the
@@ -262,6 +298,34 @@ renamed later will keep working for some time with a deprecation warning.
   `Suggests` and install from r-universe through `Additional_repositories`. Every example and
   test that uses `treeshapesim` now runs only when it is installed, so the package checks
   without it.
+- `simulate_metacommunity()` with `pool_from` and `dispersal = 1` could stop with an error about
+  missing values: the rows of the dispersal matrix can sum to just above 1 by rounding. With
+  every site open, results are now identical to those without `pool_from`.
+- `evolution_control(immigrant_selection = "two_class")` with `deterministic = TRUE` of
+  `trophic_control()` stopped with an error in a site far outside the niche of a species, where
+  the share of immigrants rounds to 1.
+- Bug fix: arguments with names of sites in another order than those of their partner were taken
+  by position, without a warning. They are now matched by name: `coords` and `strata` in
+  `env_surrogates()`, and a list of surrogates given to the tests; `visits` in
+  `observe_detection()`; `env` in `sample_individuals()`; `dist` in `kernel_sigma()`; `env`,
+  `coords`, `dist` and the columns of `dispersal` in `landscape_points()` and
+  `landscape_matrix()`; `value` in `env_pulse()`; `weights`, `size` and `mean` in the functions of
+  rivers; a list of gradients in `growth_rates()` and `simulate_static()`; `baseline` in
+  `summary_stats()`; `folds` in `fold_summarise()`; `group` in `wright()`; `W` in `drift_test()`,
+  when only its rows or columns have names; and `comm` in `plot_phylo_beta()`. Results change only
+  where the order of the names differed. The matrices of `env_surrogates()` with
+  `method = "parametric"` keep the names of the sites in place, instead of the permuted ones.
+- Bug fix: in `simulate_evolving_metacommunity()`, a species of the start with no individual in any
+  site was reported as extant until the end, with a column of zeros in `abundance` and a tip in
+  `tree`. It is now extinct at generation 0, and `range_history()` no longer stops with an internal
+  error in these runs.
+- `env_time` as an array of sites x steps x axes was refused with a single step.
+- Internal errors replaced by results or clear messages: `trait_bm()` and `trait_rates()` with tips
+  at distance 0 (and `NA` for the K of `summary_stats()`), `pcps_test()` and `phylo_beta_test()`
+  when the sites do not differ in phylogenetic composition, missing sites or species in tables of
+  individuals, a tree without branch lengths or with missing, negative or only zero ones, a
+  community of characters, `trait_gradient_test()` with `null = "bm"` and one species, and
+  `population_stats()` when no site is in `coords`.
 
 # comdynamite 0.19.0
 
@@ -887,8 +951,8 @@ renamed later will keep working for some time with a deprecation warning.
   which the article had reported as unexplained. Prototypes of an individual-based engine,
   with its validation against the population engine, explicit loci and selection on
   survival, are in `data-raw/ibm_*.R`.
-- The population engine, with a constant G, reproduces the local dominance of Leibold et al.
-  (2019) at their realised dispersal (Nm = 0.5): 45.5% to 47.2% switched and 5.3% to 7.0%
+- The population engine, with a constant G, reproduces the local dominance of Leibold et al. (2019)
+  at their realised dispersal (Nm = 0.5): 45.5% to 47.2% switched and 5.3% to 7.0%
   shared patches with G of 100 to 400 (`data-raw/leibold_realised_dispersal.R`, 50 replicates,
   criteria fixed before running). The faster regional drift did not depend on dispersal: both
   species persisted to generation 10,000 in 18% to 38% of runs, against 9 of 10 in the
@@ -1019,8 +1083,8 @@ renamed later will keep working for some time with a deprecation warning.
   probability through `dispersal`. Rates are per unit of time, with the length of a step set in
   `step_length`, and `deterministic = TRUE` uses expected values instead of random draws, for
   comparison with differential equations. Without consumers, results are unchanged for the
-  same seed. In `data-raw/replication_haegeman2014.R`, the equations of Haegeman & Loreau
-  (2014) reproduced the four limiting cases and the panels of their Fig. 2, and in
+  same seed. In `data-raw/replication_haegeman2014.R`, the equations of Haegeman & Loreau (2014)
+  reproduced the four limiting cases and the panels of their Fig. 2, and in
   `data-raw/trophic_validation.R` the engine in its deterministic mode had the same persisting
   consumers as the equations in 98% to 99.5% of the combinations of consumer and resource
   dispersal of each panel. It does not yet work with `evolution` or a lottery.
@@ -1375,8 +1439,8 @@ renamed later will keep working for some time with a deprecation warning.
   that with one step and `session = "step"` the error is a constant that vanishes from
   centred statistics. Repeated steps in `step` are an error pointing to `visits`.
 - `anurans`: counts, one identification (*Scinax tymbamirim*, formerly *S. imbegue*), the
-  depth of one pond, coordinates and urban cover as corrected by the collector in November
-  2026. Urban cover is the share of MapBiomas Collection 9 urban pixels within 500 m, not 1 km
+  depth of one pond, coordinates and urban cover as corrected by the collector in November 2026.
+  Urban cover is the share of MapBiomas Collection 9 urban pixels within 500 m, not 1 km
   as documented before.
 - New `env_surrogates()`: predictors with the same spatial autocorrelation as the observed
   ones, by variogram matching (Viladomat et al. 2014) or a parametric Gaussian field matched

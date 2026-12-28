@@ -48,7 +48,7 @@ complete grid. \code{"msr"} needs the package adespatial.}
 
 \item{coords}{Matrix of site coordinates with one row per site of \code{comm}, without missing or
 infinite values, for \code{shared_null = "msr"}. The spatial weights are those of
-\code{adespatial::dbmem()}.}
+\code{adespatial::dbmem()}. Sites are matched by name when \code{comm} and \code{coords} have names.}
 
 \item{level}{Significance level of the test of \code{env} against \code{space} that decides whether
 \code{b} is tested. One number between 0 and 1, both excluded.}

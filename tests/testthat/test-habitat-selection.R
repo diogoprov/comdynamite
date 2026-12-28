@@ -124,7 +124,8 @@ test_that("mortality can differ among sites", {
                              deterministic = TRUE))
   expect_equal(unname(out$abundance[, "C"]), 2 * exp(0.1 * 0.5 * 3 - c(0.2, 0.6)))
   expect_error(run(troph, sites = c("s1", "other")), "sites of `mortality`")
-  expect_error(run(trophic_control(a, mortality = rbind(mort, mort))), "one row per site")
+  expect_error(run(trophic_control(a, mortality = rbind(mort, s3 = c(9, 0.4)))),
+               "one row per site")
   expect_error(trophic_control(a, mortality = matrix(-1, 2, 2)), "matrix `mortality`")
   expect_error(trophic_control(a, mortality = matrix(1, 2, 3)), "matrix `mortality`")
   expect_error(trophic_control(a, mortality = matrix(1, 2, 2, dimnames = list(NULL, 1:2))),

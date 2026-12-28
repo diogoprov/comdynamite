@@ -248,7 +248,11 @@ genetic mean. Several species at the start need a tree in \code{traits} (from \c
 with branch lengths in generations, so that their distances are known.
 
 Without a split, the simulation is the same as \code{\link[=simulate_metacommunity]{simulate_metacommunity()}} with the same
-\code{evolution} and the same seed (with one species, or several with \code{competition = "none"}).
+\code{evolution} and the same seed (with one species, or several with \code{competition = "none"}). In
+the modes \code{"point"} and \code{"fission"} with \code{rate} above 0, new species are drawn at every
+generation, so the two runs differ in their random numbers even when no species appears.
+
+A species of the start with no individual in any site is extinct at generation 0.
 }
 \examples{
 set.seed(1)
@@ -279,6 +283,7 @@ Other simulate metacommunities:
 \code{\link[=evolution_control]{evolution_control()}},
 \code{\link[=genetic_matrices]{genetic_matrices()}},
 \code{\link[=growth_rates]{growth_rates()}},
+\code{\link[=incipient_rates]{incipient_rates()}},
 \code{\link[=individual_control]{individual_control()}},
 \code{\link[=loci_effects_for_G]{loci_effects_for_G()}},
 \code{\link[=logistic_gradients]{logistic_gradients()}},

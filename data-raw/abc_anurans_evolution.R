@@ -79,22 +79,22 @@ if (sys.nframe() == 0) {
   started <- Sys.time()
   # (i) recovery of competition_evolving
   recovery <- abc_recovery(competition_evolving, statistics = city_stats, n_test = n_test,
-                           ntree = ntree, ncores = cores, seed = 2052)
+                           ntree = ntree, cores = cores, seed = 2052)
   # (ii) fixed against evolving niches, with competition
   choice_niche <- abc_choose(list(fixed = competition_fixed, evolving = reference),
-                             statistics = city_stats, ntree = ntree, ncores = cores)
-  chosen_niche <- predict(choice_niche, observed, ntree = ntree, ncores = cores)
+                             statistics = city_stats, ntree = ntree, cores = cores)
+  chosen_niche <- predict(choice_niche, observed, ntree = ntree, cores = cores)
   # (iii) four models
   choice_all <- abc_choose(list(competition_fixed = competition_fixed, none_fixed = none_fixed,
                                 competition_evolving = reference, none_evolving = none_evolving),
-                           statistics = city_stats, ntree = ntree, ncores = cores)
-  chosen_all <- predict(choice_all, observed, ntree = ntree, ncores = cores)
+                           statistics = city_stats, ntree = ntree, cores = cores)
+  chosen_all <- predict(choice_all, observed, ntree = ntree, cores = cores)
   # (iv) posterior of competition_evolving and check of the phylogenetic statistics
-  fit <- abc_fit(reference, statistics = city_stats, ntree = ntree, ncores = cores)
+  fit <- abc_fit(reference, statistics = city_stats, ntree = ntree, cores = cores)
   posterior <- predict(fit, observed)
   diagnose <- abc_diagnose(fit, observed)
   fit_rest <- abc_fit(reference, statistics = setdiff(city_stats, phylogenetic), ntree = ntree,
-                      ncores = cores)
+                      cores = cores)
   ppc_phylo <- abc_ppc(fit_rest, observed, reference, statistics = phylogenetic, n = 500,
                        seed = 2053)
   minutes_fit <- as.numeric(difftime(Sys.time(), started, units = "mins"))

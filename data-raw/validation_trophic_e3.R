@@ -274,6 +274,7 @@
 # lottery, T6; 2026-12-20, second note at the end of this file): T1 (b) without evolution and
 # the run with attack 0 of T6 (d). Those of habitat selection (T8 to T10; 2026-12-20, third
 # note at the end of this file): the growth rates by site of T10 (f), and T10 (e), which fails.
+# T1 (b') is a criterion added on 2026-12-28 (last note at the end of this file).
 
 # ⚙️ Settings ----
 # =================================================================================================
@@ -517,6 +518,53 @@ res_t1$pass_posthoc_b <- !is.null(t1_posthoc) && t1_posthoc[["abundance"]] == 1 
   t1_posthoc[["history"]] == 1 && t1_posthoc[["evolution_gap"]] <= tol_step
 print(t1_posthoc)
 cat("\u23f1\ufe0f", stamp(), "T1 (b) post hoc done\n")
+
+# T1 (b'), two traits, a consumer that persists (criterion fixed and committed 2026-12-28,
+# item 2zzzh of dev/ROADMAP.md, and approved by the author before this block was run). The
+# design of T1 with the option "two_traits"; the consumer eats the five other species, attack
+# 0.01, efficiency 0.5, mortality 0.2. These values came from a search that looked at the
+# persistence of the consumer only.
+#   (i) Coverage: at step 150 the consumer is in at least 10 of the 25 sites together with at
+#       least one prey, and it is present at every recorded step; without this the criterion
+#       is not evaluated.
+#   (ii) With `trait_attack` constant at 1, abundance and history are identical() to those of
+#       the run without `trait_attack`, and evolution is within tol_step.
+web_persist <- zero_t1
+web_persist[sp_t1[1], sp_t1[2:6]] <- 0.01
+flat_all <- stats::setNames(c(list(list(consumption = flat, range = c(-1e3, 1e3))),
+                              rep(list(list(vulnerability = flat, range = c(-1e3, 1e3))), 5)),
+                            sp_t1)
+run_persist <- function(trait_attack = NULL) {
+  run_t1(options_t1$two_traits, trophic_control(web_persist, efficiency = 0.5, mortality = 0.2,
+                                                trait_attack = trait_attack), TRUE)
+}
+fed <- run_persist()
+consumer_there <- fed$abundance[, sp_t1[1]] > 0
+t1_persist <- c(sites = sum(consumer_there),
+                sites_with_prey = sum(consumer_there & rowSums(fed$abundance[, sp_t1[2:6]]) > 0),
+                # recorded steps, the start included if it is recorded
+                fewest_sites = min(colSums(fed$history[, sp_t1[1], ] > 0)))
+covered <- t1_persist[["sites_with_prey"]] >= 10 && t1_persist[["fewest_sites"]] > 0
+if (covered) {
+  fed_flat <- run_persist(flat_all)
+  # not part of the criterion: multipliers that do depend on the trait change the run, so the
+  # comparison can fail
+  fed_trait <- run_persist(by_trait)
+  t1_persist <- c(t1_persist, abundance = identical(fed_flat$abundance, fed$abundance),
+                  history = identical(fed_flat$history, fed$history),
+                  evolution_gap = evolution_gap(fed_flat$evolution, fed$evolution),
+                  trait_differs = !identical(fed_trait$history, fed$history))
+}
+res_t1$persist_b <- t1_persist
+# NA: not evaluated, for lack of coverage
+res_t1$pass_persist_b <- if (covered) {
+  t1_persist[["abundance"]] == 1 && t1_persist[["history"]] == 1 &&
+    t1_persist[["evolution_gap"]] <= tol_step
+} else {
+  NA
+}
+print(t1_persist)
+cat("\u23f1\ufe0f", stamp(), "T1 (b') done\n")
 
 # 2. T2: several traits, engine = recursion ----
 # =================================================================================================
@@ -1661,6 +1709,7 @@ results <- list(T1 = res_t1, T2 = res_t2, T3 = res_t3, T4 = res_t4, T5 = res_t5,
                 date = stamp(), version = as.character(utils::packageVersion("comdynamite")))
 verdict <- c("T1 (a)" = res_t1$pass_a, "T1 (b)" = res_t1$pass_b, "T1 (c)" = res_t1$pass_c,
              "T1 (b) post hoc" = res_t1$pass_posthoc_b,
+             "T1 (b')" = res_t1$pass_persist_b,
              "T1 (a) lottery" = res_t1$pass_lottery_a, "T1 (b) lottery" = res_t1$pass_lottery_b,
              "T2" = res_t2$pass, "T2 ecological" = res_t2$pass_ecological,
              stats::setNames(res_t3$pass, paste0("T3 (", names(res_t3$pass), ")")),
@@ -1889,3 +1938,55 @@ cat("\u23f1\ufe0f", stamp(), "saved data-raw/validation_trophic_e3.rds\n")
 # identical(); (d) 0 and identical when the microsites are doubled; (e) fails: immigrants
 # 4.56 and 3.42 in site 1 and 0 in site 2; (f) 3.5e-14 (abundances) and 4.2e-15 (means).
 # Every result of T1 to T6 is identical() to that of the third run.
+#
+# Rerun after a correction of the engine ----
+# =================================================================================================
+# Recorded 2026-12-27 America/Campo_Grande. No criterion and no tolerance was changed; the
+# notes above are left as they were written.
+# The defect. Until this date trophic_lambda() returned the basal expectation untouched when
+# no link was left among the species alive, so a consumer whose prey were all extinct (and,
+# after the last seeds, dropped from the state) stopped paying its mortality and grew by the
+# growth rate of its niche, as a basal species that nothing crowds. It now declines by
+# exp(-m dt), as the help of trophic_control() says (tests/testthat/test-trophic-equations.R).
+# The 12 warnings. The runs above gave 12 warnings that the notes did not mention, "NAs
+# introduced by coercion to integer range", all of them in T1 (b) post hoc with mortality
+# 0.2 (6 in each of its two runs). They came from this defect: the two prey of the consumer
+# are extinct from step 101, the consumer then grew to 4e19 individuals at step 150, and the
+# founders of its new populations no longer fitted in an integer of the colonisation
+# history (`propagule`). With the correction the script gives no warning.
+# What changes in the results, and nothing else does (every other element of the saved
+# results is identical() to that of the fourth run, apart from the date and the version):
+#   T1 (b) post hoc. With mortality 0.2 the consumer is now extinct at step 150, so by the
+#       rule fixed before that run the next value, 0.1, is used: the consumer is left in 3
+#       sites (42 individuals), abundance and history are identical() and the evolution gap
+#       is 0, so the part still passes. The 25 sites of the run recorded above were those
+#       of the defect, not of a consumer that persists on its prey. Nor does the new run
+#       show one: with mortality 0.1 both prey are extinct well before step 150 and the
+#       consumer that is left is starving. What the post hoc part set out to cover, the
+#       evolution of a consumer that persists with two traits, is therefore covered by
+#       neither run; a design that does it would be a new criterion, for the author to fix.
+#   T1 (b), two traits, in the table of coverage: 35 populations at step 150 instead of 24
+#       (the consumer is extinct in both). The consumer met the defect in this run too
+#       (steps 109 to 111, without prey), and its draws changed those of the other
+#       species. The comparisons of
+#       T1 (b) are identical() as before.
+#
+# RUN LOG 2026-12-27 13:46 America/Campo_Grande (fifth run, after the correction; 41 of 42
+# parts pass, T10 (e) fails as before; a snapshot, the saved results are the record): no
+# warning; T1 (b) post hoc with mortality 0.1, 3 sites, identical() and gap 0.
+#
+# T1 (b'), a consumer that persists with two traits ----
+# =================================================================================================
+# Recorded 2026-12-28 America/Campo_Grande. The note above left this case uncovered. The
+# criterion was committed in dev/ROADMAP.md (item 2zzzh) before the run and approved by the
+# author; its design was chosen from the persistence of the consumer alone. It adds to T1 (b)
+# and replaces no part of it.
+# What it covers: one configuration and one seed. The multipliers are constant, so it shows
+# that the path of `trait_attack` changes nothing when it should not. `trait_differs` (not in
+# the criterion) shows that multipliers that depend on the trait do change the same run.
+#
+# RUN LOG 2026-12-28 16:31 America/Campo_Grande (sixth run; 42 of 43 parts pass, T10 (e) fails
+# as before; a snapshot, the saved results are the record): T1 (b') with the consumer in 24
+# sites at step 150, 21 of them with prey, and in 3 sites at the recorded step with fewest;
+# abundance and history identical() and evolution gap 0. Every other result is identical() to
+# that of the fifth run.

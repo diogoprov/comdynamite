@@ -47,7 +47,7 @@ views <- list(global = setdiff(statistics, internal), `global + internal` = stat
 started <- Sys.time()
 results <- do.call(rbind, lapply(names(views), function(view) {
   rec <- abc_recovery(table, statistics = views[[view]], n_test = n_test, ntree = ntree,
-                      ncores = cores, seed = 2042)
+                      cores = cores, seed = 2042)
   cbind(view = view, rec, recoverable = rec$r2 >= 0.5 & rec$coverage >= 0.85,
         conservative = rec$coverage > 0.95)
 }))
@@ -58,7 +58,7 @@ both <- both[match(global$parameter, both$parameter), ]
 gain <- data.frame(parameter = global$parameter, r2_global = global$r2, r2_internal = both$r2,
                    r2_gain = both$r2 - global$r2, coverage_internal = both$coverage,
                    helps = both$r2 - global$r2 >= 0.05 & both$coverage >= 0.85)
-fit <- abc_fit(table, statistics = views$`global + internal`, ntree = ntree, ncores = cores)
+fit <- abc_fit(table, statistics = views$`global + internal`, ntree = ntree, cores = cores)
 importance <- abc_importance(fit)
 
 saveRDS(list(results = results, gain = gain, importance = importance, table = table,

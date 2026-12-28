@@ -157,7 +157,8 @@ check_axis_cor_matrix <- function(axis_cor, n) {
 #'
 #' @param coords Matrix or data frame with one row per site and two columns of coordinates.
 #'   With `lonlat = TRUE`, longitude and latitude in decimal degrees.
-#' @param env Numeric vector with the environment of each site.
+#' @param env Numeric vector with the environment of each site, matched by name when `coords`
+#'   and `env` have names.
 #' @param disp_scale Scale of the dispersal kernel, in the units of the distances
 #'   (kilometres with `lonlat = TRUE`): one number greater than 0.
 #' @param disp_shape Shape of the dispersal kernel, `"exponential"` (the default) or
@@ -181,6 +182,7 @@ landscape_points <- function(coords, env, disp_scale, lonlat = FALSE,
          call. = FALSE)
   }
   check_env_vector(env, nrow(coords))
+  env <- env[site_order(names(env), rownames(coords), "`env`", "`coords`")]
   check_number(disp_scale, "disp_scale", lower = 0, open = TRUE)
   check_flag(lonlat, "lonlat")
   d <- if (lonlat) great_circle(coords) else as.matrix(stats::dist(coords))
@@ -204,6 +206,8 @@ landscape_points <- function(coords, env, disp_scale, lonlat = FALSE,
 #' @param dispersal Square, non-negative matrix: row s gives the relative probabilities that an
 #'   emigrant from site s reaches each other site. Every site needs at least one destination.
 #'   For resistance distances `r`, `dispersal_kernel(r, scale)` gives an exponential kernel.
+#'   The sites are its rows; columns, `env`, `coords` and `dist` are matched to them by name
+#'   when they have names.
 #' @param env Numeric vector with the environment of each site.
 #' @param coords Optional matrix or data frame with two columns of site coordinates, kept for
 #'   plotting and for functions that need them.
@@ -229,6 +233,9 @@ landscape_matrix <- function(dispersal, env, coords = NULL, dist = NULL) {
          "two sites", call. = FALSE)
   }
   check_env_vector(env, m)
+  sites <- rownames(dispersal)
+  dispersal <- square_by_site(dispersal, sites, "`dispersal`", "the rows of `dispersal`")
+  env <- env[site_order(names(env), sites, "`env`", "`dispersal`")]
   diag(dispersal) <- 0
   if (any(rowSums(dispersal) == 0)) {
     stop("every site needs at least one destination in `dispersal` (rows ",
@@ -236,8 +243,8 @@ landscape_matrix <- function(dispersal, env, coords = NULL, dist = NULL) {
   }
   dispersal <- dispersal / rowSums(dispersal)
   dimnames(dispersal) <- NULL
-  coords <- matrix_coords(coords, m)
-  dist <- matrix_dist(dist, m)
+  coords <- matrix_coords(coords, m, sites)
+  dist <- matrix_dist(dist, m, sites)
   out <- new_landscape(env = unname(as.numeric(env)), coords = coords, dist = dist,
                        dispersal = dispersal, torus = FALSE)
   out$matrix <- TRUE
@@ -245,14 +252,16 @@ landscape_matrix <- function(dispersal, env, coords = NULL, dist = NULL) {
 }
 
 #' the `coords` of landscape_matrix() as a data frame without row names, checked: two columns
-#' and one row for each of the `m` sites; NULL when not given
+#' and one row for each of the `m` sites, in the order of the names `sites`; NULL when not given
 #' @noRd
-matrix_coords <- function(coords, m) {
+matrix_coords <- function(coords, m, sites = NULL) {
   if (is.null(coords)) return(NULL)
   coords <- as.data.frame(coords)
   if (nrow(coords) != m || ncol(coords) != 2) {
     stop("`coords` must have two columns and one row per site (", m, ")", call. = FALSE)
   }
+  named <- if (.row_names_info(coords) > 0) rownames(coords)
+  coords <- coords[site_order(named, sites, "`coords`", "`dispersal`"), ]
   rownames(coords) <- NULL
   coords
 }
@@ -260,12 +269,13 @@ matrix_coords <- function(coords, m) {
 #' the `dist` of landscape_matrix() as a matrix without names, checked: numeric, among the `m`
 #' sites; NULL when not given
 #' @noRd
-matrix_dist <- function(dist, m) {
+matrix_dist <- function(dist, m, sites = NULL) {
   if (is.null(dist)) return(NULL)
   dist <- as.matrix(dist)
   if (!is.numeric(dist) || nrow(dist) != m || ncol(dist) != m) {
     stop("`dist` must be a numeric matrix of ", m, " x ", m, " sites", call. = FALSE)
   }
+  dist <- square_by_site(dist, sites, "`dist`", "`dispersal`")
   dimnames(dist) <- NULL
   dist
 }
@@ -631,7 +641,8 @@ env_seasonal <- function(env, n_steps = NULL, period, amplitude, phase = 0, year
 #'   starts every `every` steps
 #'   after `start` until the last step, so that the frequency of disturbance is `1 / every`.
 #'   `NULL` (the default) for a single pulse. Needs a finite `duration` shorter than `every`.
-#' @param value Environment of the disturbed sites: one value, or one per disturbed site.
+#' @param value Environment of the disturbed sites: one value, or one per disturbed site,
+#'   in the order of `sites` or named by site.
 #' @return Matrix with one row per site and one column per time step, for the `env_time`
 #'   argument of [simulate_metacommunity()].
 #' @references Hajian-Forooshani, Z., & Chase, J. M. (2026). Disturbance interacts with
@@ -658,6 +669,10 @@ env_pulse <- function(env, n_steps = NULL, sites, start, duration = Inf, value,
     stop("`value` must be one number, or one per disturbed site, without NA", call. = FALSE)
   }
   if (length(sites) == 0) return(out)
+  if (length(value) > 1) {
+    named <- if (is.matrix(env)) rownames(env) else names(env)
+    value <- value[site_order(names(value), named[sites], "`value`", "`env`")]
+  }
   starts <- if (is.null(every)) start else seq(start, ncol(out), by = every)
   steps <- unlist(lapply(starts, function(s) seq(s, min(ncol(out), s + duration - 1))))
   out[sites, steps] <- value

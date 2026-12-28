@@ -4,7 +4,9 @@
 #' @noRd
 check_comm <- function(comm) {
   check_numeric_columns(comm, "`comm`", "Move names of sites to row names.")
-  comm <- as.matrix(comm) * 1
+  comm <- as.matrix(comm)
+  if (!is.numeric(comm) && !is.logical(comm)) stop("`comm` is not numeric", call. = FALSE)
+  comm <- comm * 1
   if (anyNA(comm)) stop("`comm` has missing values", call. = FALSE)
   if (any(is.infinite(comm))) stop("`comm` has infinite values", call. = FALSE)
   if (any(comm < 0)) stop("`comm` has negative values", call. = FALSE)
@@ -22,6 +24,13 @@ check_tree <- function(tree, branch_lengths = TRUE, name = "`tree`") {
   }
   if (branch_lengths && is.null(tree$edge.length)) {
     stop(name, " needs branch lengths", call. = FALSE)
+  }
+  if (branch_lengths && (!is.numeric(tree$edge.length) || !all(is.finite(tree$edge.length)) ||
+                           any(tree$edge.length < 0))) {
+    stop(name, " has branch lengths that are missing, infinite or negative", call. = FALSE)
+  }
+  if (branch_lengths && length(tree$edge.length) > 1 && all(tree$edge.length == 0)) {
+    stop("all the branches of ", name, " have length 0", call. = FALSE)
   }
   invisible(tree)
 }
@@ -168,6 +177,64 @@ check_sites <- function(x, comm, name) {
          call. = FALSE)
   }
   x[sites, , drop = FALSE]
+}
+
+#' the positions in `names` of the sites `reference`, so that `x[site_order(...)]` follows them:
+#' by name when both have names; TRUE, the order given, otherwise. Names 1, 2, ... in order, which
+#' as.matrix(dist()) gives when there are none, do not count when the others are different
+#' @noRd
+site_order <- function(names, reference, name, reference_name) {
+  if (is.null(names) || is.null(reference)) return(TRUE)
+  check_unique_sites(names, name)
+  check_unique_sites(reference, reference_name)
+  different <- union(setdiff(names, reference), setdiff(reference, names))
+  if (length(different) == 0) return(match(reference, names))
+  numbered <- function(x) identical(x, as.character(seq_along(x)))
+  if (numbered(names) || numbered(reference)) return(TRUE)
+  stop("sites of ", name, " and ", reference_name, " have different names: ",
+       species_list(different), call. = FALSE)
+}
+
+#' the positions in `names` of `reference` when both have the same names in some order, and TRUE,
+#' the order given, otherwise: for arguments whose names may be of another data set
+#' @noRd
+same_names_order <- function(names, reference) {
+  if (is.null(names) || is.null(reference) || anyDuplicated(names) || anyDuplicated(reference) ||
+        !setequal(names, reference)) {
+    return(TRUE)
+  }
+  match(reference, names)
+}
+
+#' the square matrix `x` with rows and columns in the order of the sites `reference`
+#' @noRd
+square_by_site <- function(x, reference, name, reference_name) {
+  rows <- site_order(rownames(x), reference, name, reference_name)
+  cols <- site_order(colnames(x), reference, name, reference_name)
+  x[rows, cols, drop = FALSE]
+}
+
+#' stops when the columns `columns` of `data`, which say the site and species of each row, have
+#' missing values
+#' @noRd
+check_row_ids <- function(data, columns) {
+  for (column in columns) {
+    if (anyNA(data[[column]])) {
+      stop("column `", column, "` has missing values: every row needs one", call. = FALSE)
+    }
+  }
+  invisible(data)
+}
+
+#' the coordinates, checked, with the sites in the order of `comm` when both have names. A
+#' different number of rows is left to the function that uses them, which says what it needs
+#' @noRd
+match_coords <- function(coords, comm) {
+  # as.matrix() drops the row names that a data frame gives when there are none
+  coords <- as.matrix(check_coords(coords))
+  if (is.data.frame(comm)) comm <- as.matrix(comm)
+  if (!identical(nrow(coords), nrow(comm))) return(coords)
+  check_sites(coords, comm, "`coords`")
 }
 
 #' rows with missing values: `na_action = "fail"` stops, "omit" reports how many rows are left

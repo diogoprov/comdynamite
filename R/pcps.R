@@ -53,7 +53,7 @@
 #'   rates of type I error). Surrogates need `coords`; empty sites are then not allowed.
 #' @param coords Matrix of coordinates with one row per site, without missing or infinite
 #'   values, for `null = "variogram"` or `"parametric"`. Taken from an [mc_data()] object when
-#'   it has them.
+#'   it has them. Sites are matched by name when `comm` and `coords` have names.
 #' @return List of class `mc_pcps` with `tests`, a data frame with one row for all the
 #'   dissimilarity (`whole`) and one for each axis, and the columns `share`, the share of the
 #'   positive eigenvalues; `r2`; `statistic`, the F statistic; `p_site`, `p_species` and
@@ -101,7 +101,7 @@ pcps_test <- function(comm, tree, env, axes = 1:2, n_perm = 999, site_permutatio
   }
   check_count(n_perm, "n_perm")
   check_pcps_axes(axes)
-  if (!is.null(coords)) check_coords(coords)
+  if (!is.null(coords)) coords <- match_coords(coords, comm)
   matched <- present_species(check_phylo_comm(comm, tree, !is.null(site_permutations)),
                              minimum = 3)
   comm <- matched$comm
@@ -215,6 +215,7 @@ print.mc_pcps <- function(x, digits = 3, ...) {
 #' sum to 1 (Pillar & Duarte 2010)
 #' @noRd
 fuzzy_belonging <- function(tree) {
+  check_tree(tree)
   distances <- ape::cophenetic.phylo(tree)[tree$tip.label, tree$tip.label]
   similarity <- 1 - distances / max(distances)
   similarity / rowSums(similarity)
@@ -234,6 +235,10 @@ pcps_gower <- function(weights, belonging) {
 #' @noRd
 pcps_axes <- function(gower) {
   eigenvalues <- eigen(gower, symmetric = TRUE)
+  if (!is.finite(max(eigenvalues$values)) || max(eigenvalues$values) < 1e-12) {
+    stop("the sites do not differ in phylogenetic composition, so there are no axes",
+         call. = FALSE)
+  }
   keep <- eigenvalues$values > sqrt(.Machine$double.eps) * max(eigenvalues$values)
   values <- eigenvalues$values[keep]
   scores <- sweep(eigenvalues$vectors[, keep, drop = FALSE], 2, sqrt(values), "*")

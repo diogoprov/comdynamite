@@ -135,7 +135,7 @@ attr(table, "statistics") <- stats
 views <- list(community = stats[startsWith(stats, "c")],
               populations = stats)
 recovery <- lapply(views, function(v) {
-  abc_recovery(table, statistics = v, n_test = n_test, ntree = ntree, ncores = cores, seed = 7)
+  abc_recovery(table, statistics = v, n_test = n_test, ntree = ntree, cores = cores, seed = 7)
 })
 
 # angular error of theta (degrees) where g_max is defined, against the proxies P and D

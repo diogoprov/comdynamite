@@ -7,17 +7,21 @@ This is a new submission.
 * local Ubuntu 24.04, R 4.3.3: `R CMD check --as-cran`, without the manual and with every
   suggested package installed except `cmdstanr`; and a second check in which the examples and
   tests see only the strong dependencies and the test packages (`_R_CHECK_DEPENDS_ONLY_=true`).
+* win-builder, R release (4.6.2).
 * GitHub Actions: macOS, Windows and Ubuntu (R release), and Ubuntu (R devel and oldrel-1).
 
 ## R CMD check results
 
 0 errors | 0 warnings | 1 note
 
-* New submission. Suggested packages not in mainstream repositories: `cmdstanr` and
-  `treeshapesim`. Both are available from the r-universe repositories listed in
-  `Additional_repositories`, and every use of them (examples, tests and vignettes) is
-  conditional on `requireNamespace()` or `skip_if_not_installed()`, so the package checks
-  cleanly without them.
+* New submission (win-builder gives only this note). Suggested packages not in mainstream
+  repositories: `cmdstanr` and `treeshapesim`. Both are available from the r-universe
+  repositories listed in `Additional_repositories`, and every use of them (examples, tests and
+  vignettes) is conditional on `requireNamespace()` or `skip_if_not_installed()`, so the
+  package checks cleanly without them.
+
+The words that the note marks as possibly misspelled are names of authors, "et al." and terms
+of the field (biogeography, metacommunities, phylogenies, stochasticity).
 
 The local checks gave other notes. Those of `--as-cran` come from the machine: `cmdstanr` was
 not installed there, the current time could not be verified, and its network blocks GitHub and
@@ -26,7 +30,8 @@ marked UTF-8 string in the data.
 
 ## Check time
 
-Slow tests are skipped on CRAN. Two local checks with `--as-cran` took 9.3 and 11.5 minutes on
-the same machine: 1.7 and 2.1 for the examples, 2.1 and 2.7 for the examples with `\donttest`,
-2.9 and 3.8 for the tests, and under 15 seconds for the vignettes. The check with only the strong
-dependencies, without vignettes, took 4 minutes.
+The whole test suite takes about 6 minutes on win-builder, so on CRAN only a selection of the
+test files runs (`tests/testthat.R`): the engine, its options, the analyses and the checks of
+the input. All of them run on the five platforms of GitHub Actions. With the selection,
+win-builder took 9.5 minutes, installation and manual included, and the local check with
+`--as-cran` took 5.9 minutes.

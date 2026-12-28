@@ -13,7 +13,8 @@ range_history(x, areas, tree = c("reconstructed", "full"))
 gives the order of the areas in the names of the ranges. Area names may not contain \code{"+"}.}
 
 \item{tree}{\code{"reconstructed"} (the default) for the tree of extant species, \code{x$tree}, or
-\code{"full"} for the tree of all lineages, extinct ones included, \code{x$tree_full}.}
+\code{"full"} for the tree of all lineages, extinct ones included, \code{x$tree_full}, except those
+that never occupied a site (species of the start with no individual).}
 }
 \value{
 A tree of class \code{c("simmap", "phylo")} with \code{maps} (for each edge, the time spent in
@@ -72,6 +73,7 @@ Other simulate metacommunities:
 \code{\link[=evolution_control]{evolution_control()}},
 \code{\link[=genetic_matrices]{genetic_matrices()}},
 \code{\link[=growth_rates]{growth_rates()}},
+\code{\link[=incipient_rates]{incipient_rates()}},
 \code{\link[=individual_control]{individual_control()}},
 \code{\link[=loci_effects_for_G]{loci_effects_for_G()}},
 \code{\link[=logistic_gradients]{logistic_gradients()}},

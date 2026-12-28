@@ -657,7 +657,7 @@ test_that("population_shifts() bootstrap test of displacement: type I error and 
   # (not inflated: the lower end of the 99% interval at most 0.05). Power: displacement = 2
   # (displacement_width = 5) must be detected in at least 80% of 40 data sets.
   p_of <- function(c) {
-    population_shifts(shifts_data(displacement = c), width = 5, nboot = 99)$p_displacement
+    population_shifts(shifts_data(displacement = c), width = 5, n_boot = 99)$p_displacement
   }
   set.seed(811)
   p_null <- replicate(120, p_of(0))

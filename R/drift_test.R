@@ -194,7 +194,10 @@ drift_w_given <- function(W, trait_names) {
     stop("`W` must be a symmetric matrix of finite numbers with one row and column per trait",
          call. = FALSE)
   }
-  if (!is.null(rownames(W)) && !is.null(colnames(W))) {
+  # names on one side only are those of both
+  if (is.null(rownames(W))) rownames(W) <- colnames(W)
+  if (is.null(colnames(W))) colnames(W) <- rownames(W)
+  if (!is.null(rownames(W))) {
     if (!setequal(rownames(W), trait_names) || !setequal(colnames(W), trait_names)) {
       stop("the names of `W` must be those of the traits", call. = FALSE)
     }

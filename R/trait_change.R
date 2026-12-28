@@ -368,6 +368,7 @@ change_sim_state <- function(x, trait) {
 change_data_state <- function(x, trait, genetic, site, species, step, abundance,
                               cross = NULL, lineage = NULL) {
   check_change_data(x, trait, genetic, site, species, step, abundance, cross, lineage)
+  check_row_ids(x, c(site, species))
   a <- x[[abundance]]
   means <- c(trait, genetic, cross)
   keys <- do.call(paste, c(unname(as.list(x[c(site, species, lineage, step)])), sep = "\r"))

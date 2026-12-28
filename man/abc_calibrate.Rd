@@ -4,7 +4,7 @@
 \alias{abc_calibrate}
 \title{Recalibrate the credible intervals of ABC with random forests}
 \usage{
-abc_calibrate(fit, pseudo, ncores = 1)
+abc_calibrate(fit, pseudo, cores = 1)
 }
 \arguments{
 \item{fit}{An \code{mc_abc_fit} from \code{\link[=abc_fit]{abc_fit()}}.}
@@ -14,7 +14,7 @@ fit, with the parameters and statistics of \code{fit} (for example a second \cod
 another seed). Rows with missing or infinite values are dropped; at least 20 must remain.
 A few hundred give quantiles of the PIT precise enough for a 90\% interval.}
 
-\item{ncores}{Number of threads for the forests. One whole number, 1 or more.}
+\item{cores}{Number of threads for the forests. One whole number, 1 or more.}
 }
 \value{
 An \code{mc_abc_calibration}: a list with \code{pit} (one vector per parameter), \code{coverage} (a

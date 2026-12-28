@@ -27,7 +27,8 @@
 #' @param areas Area of each site, in the order of the sites or named by site number; a factor
 #'   gives the order of the areas in the names of the ranges. Area names may not contain `"+"`.
 #' @param tree `"reconstructed"` (the default) for the tree of extant species, `x$tree`, or
-#'   `"full"` for the tree of all lineages, extinct ones included, `x$tree_full`.
+#'   `"full"` for the tree of all lineages, extinct ones included, `x$tree_full`, except those
+#'   that never occupied a site (species of the start with no individual).
 #' @return A tree of class `c("simmap", "phylo")` with `maps` (for each edge, the time spent in
 #'   each range, from its start; a change in the last generation of a tip is kept as a piece
 #'   without duration, so that the tip has the final range), `mapped.edge` (edges x ranges, the
@@ -57,12 +58,22 @@ range_history <- function(x, areas, tree = c("reconstructed", "full")) {
   areas <- range_areas(areas, nrow(x$abundance))
   full <- x$tree_full
   timeline <- range_timelines(x$ranges, areas)
+  if (tree == "full") full <- range_present_tips(full, names(timeline))
   mapped <- range_full_maps(full, x$species, timeline, levels(areas))
   if (tree == "full") return(ranges_simmap(full, mapped$maps, mapped$nodes[ape::Ntip(full) + 1]))
   rec <- x$tree
   rep <- range_representatives(x)
   projected <- range_project_maps(full, mapped$maps, rec, rep[rec$tip.label])
   ranges_simmap(rec, projected$maps, mapped$nodes[projected$root_full])
+}
+
+#' the full tree without the species that never occupied a site (`present` are the others), which
+#' have no range
+#' @noRd
+range_present_tips <- function(full, present) {
+  kept <- intersect(full$tip.label, present)
+  if (length(kept) == 0) stop("no species occupied a site in this run", call. = FALSE)
+  if (length(kept) < ape::Ntip(full)) ape::keep.tip(full, kept) else full
 }
 
 #' the area of each of the `m` sites as a factor, in the order of the sites when `areas` is named

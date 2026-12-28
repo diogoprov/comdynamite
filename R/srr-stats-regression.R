@@ -120,7 +120,7 @@
 #'   accessors.R, test-population_shifts.R and test-trait-gradient.R.
 #' @srrstats {RE4.3} `confint()` methods for `drift_test` (from the \eqn{t} distribution of its
 #'   regression, at any `level`), `population_shifts` (the basic bootstrap intervals, with
-#'   `nboot > 0`, at the level they were computed) and `mc_damocles_fit`.
+#'   `n_boot > 0`, at the level they were computed) and `mc_damocles_fit`.
 #' @srrstats {RE4.4} The only model chosen by the user is the `formula` of `trait_flex()`; the
 #'   result keeps it as the element `formula`, returned by `formula()` (R/accessors.R) and shown
 #'   by `print()`.
@@ -130,7 +130,7 @@
 #'   (species), `mc_node_test` (sites at the root) and `mc_abc_fit` (simulations in the training
 #'   table).
 #' @srrstats {RE4.6} `vcov()` methods for `drift_test` (from its `stats::lm()` fit, now kept as
-#'   `fit`) and for `population_shifts` with `nboot > 0` (the covariance of the coefficients
+#'   `fit`) and for `population_shifts` with `n_boot > 0` (the covariance of the coefficients
 #'   among the bootstrap simulations from the fitted model). The permutation tests estimate no
 #'   parametric covariance.
 #' @srrstats {RE4.7} Where a fit is iterative the result carries what is needed to judge
@@ -187,7 +187,7 @@
 #'   `mc_trait_partition` (help topic `result-methods`, R/methods.R) and for `mc_abc_cv`
 #'   (R/abc_cv.R), together with `as.data.frame()` methods. Costly summaries are separate
 #'   functions and not `summary()` methods: the bootstrap of `population_shifts()` runs only
-#'   with `nboot > 0`, and `abc_recovery()`, `abc_cv()` and `abc_diagnose()` are apart from
+#'   with `n_boot > 0`, and `abc_recovery()`, `abc_cv()` and `abc_diagnose()` are apart from
 #'   `abc_fit()`.
 #' @srrstats {RE5.0} `data-raw/benchmark_regression.R` times `node_test()`, `pcc_test()`,
 #'   `pcps_test()`, `phylo_beta_test()` and `trait_partition()` over 25 to 200 sites, 25 to

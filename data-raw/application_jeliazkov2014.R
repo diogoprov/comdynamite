@@ -90,7 +90,7 @@ statistics <- statistics[statistics %in% names(observed)[is.finite(observed)]]
 held_out <- intersect(c("decay", "max_share"), statistics)   # for the posterior predictive check
 fit_stats <- setdiff(statistics, held_out)
 
-choice <- abc_choose(tables, statistics = fit_stats, ntree = ntree, ncores = cores)
+choice <- abc_choose(tables, statistics = fit_stats, ntree = ntree, cores = cores)
 cat("\nModel choice, out-of-bag error:", round(choice$error, 3), "\n")
 print(round(prop.table(choice$confusion, 1), 3))
 chosen <- predict(choice, observed[fit_stats])
@@ -98,7 +98,7 @@ print(chosen)
 
 recovery <- lapply(c("sorting", "adaptation"), function(m) {
   abc_recovery(tables[[m]], statistics = fit_stats, n_test = n_test, ntree = ntree,
-               ncores = cores, seed = 7)
+               cores = cores, seed = 7)
 })
 names(recovery) <- c("sorting", "adaptation")
 for (m in names(recovery)) {
@@ -107,7 +107,7 @@ for (m in names(recovery)) {
 }
 
 fits <- lapply(c("sorting", "adaptation"), function(m) {
-  fit <- abc_fit(tables[[m]], statistics = fit_stats, ntree = ntree, ncores = cores)
+  fit <- abc_fit(tables[[m]], statistics = fit_stats, ntree = ntree, cores = cores)
   list(fit = fit, estimate = predict(fit, observed[fit_stats], level = 0.9),
        ppc = abc_ppc(fit, observed, tables[[m]], statistics = c(held_out, fit_stats), n = 500))
 })

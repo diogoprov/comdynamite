@@ -11,11 +11,11 @@ abc_fit(
   parameters = NULL,
   statistics = NULL,
   ntree = 500,
-  ncores = 1,
+  cores = 1,
   min_node_size = 5
 )
 
-\method{predict}{mc_abc_fit}(object, newdata, level = 0.9, ncores = 1, calibration = NULL, ...)
+\method{predict}{mc_abc_fit}(object, newdata, level = 0.9, cores = 1, calibration = NULL, ...)
 
 abc_importance(x)
 }
@@ -29,7 +29,7 @@ the statistics.}
 
 \item{ntree}{Number of trees per forest. One whole number, 1 or more.}
 
-\item{ncores}{Number of threads for the forests. One whole number, 1 or more.}
+\item{cores}{Number of threads for the forests. One whole number, 1 or more.}
 
 \item{min_node_size}{Smallest number of simulations in a node for it to be split, the
 \code{min.node.size} of \code{ranger::ranger()}. One whole number, 1 or more. The default, 5, is that

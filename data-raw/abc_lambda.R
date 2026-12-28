@@ -69,12 +69,12 @@ if (sys.nframe() == 0) {
   minutes_sim <- as.numeric(difftime(Sys.time(), started, units = "mins"))
   results <- do.call(rbind, lapply(names(views), function(view) {
     rec <- abc_recovery(table, statistics = views[[view]], n_test = n_test, ntree = ntree,
-                        ncores = cores, seed = 2032)
+                        cores = cores, seed = 2032)
     cbind(view = view, rec[, c("parameter", "r2", "bias", "coverage", "width")],
           recoverable = rec$r2 >= 0.5 & rec$coverage >= 0.85,
           conservative = rec$coverage > 0.95)
   }))
-  fit <- abc_fit(table, statistics = views$niche, ntree = ntree, ncores = cores)
+  fit <- abc_fit(table, statistics = views$niche, ntree = ntree, cores = cores)
   importance <- abc_importance(fit)
   saveRDS(list(results = results, importance = importance, minutes = minutes_sim,
                views = views, species = length(fixed$tree$tip.label),

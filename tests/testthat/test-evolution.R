@@ -419,3 +419,19 @@ test_that("evolution_state() needs an object from evolution_control()", {
   expect_error(evolution_state(list(), 2, 2, c("a", "b")),
                "`evolution` is not an object from `evolution_control\\(\\)`")
 })
+
+test_that("a run with evolution that starts empty and gets no seeds stays empty", {
+  land <- landscape_implicit(3)
+  traits <- data.frame(optimum = c(40, 60), sigma = 20, r_max = 3, row.names = c("a", "b"))
+  empty <- matrix(0, 3, 2, dimnames = list(NULL, c("a", "b")))
+  for (several in c(FALSE, TRUE)) {
+    sim <- simulate_metacommunity(
+      land, if (several) list(x = traits, y = traits) else traits, diag(0.05, 2), n_steps = 20,
+      seed_steps = numeric(0), initial = empty, record_steps = c(1, 20),
+      env = if (several) data.frame(x = land$env, y = land$env),
+      evolution = evolution_control(genetic_var = if (several) diag(4, 2) else 4))
+    expect_true(all(sim$history == 0))
+    expect_true(all(is.na(sim$evolution$growth_history)))
+    expect_false(anyDuplicated(names(sim)) > 0)
+  }
+})
