@@ -37,7 +37,8 @@ env_surrogates(
 - coords:
 
   Matrix or data frame of coordinates with one row per site. Not needed
-  for a landscape.
+  for a landscape. Sites are matched by name when `env` and `coords`
+  have names.
 
 - n:
 
@@ -55,10 +56,10 @@ env_surrogates(
 - strata:
 
   Optional group of each site, such as the city or the basin where it
-  lies. Surrogates are drawn within each group on its own, so values
-  never move between groups, which have their own autocorrelation. Each
-  group needs at least 5 sites; a group where the predictors do not vary
-  keeps them.
+  lies, in the order of the sites or named by site. Surrogates are drawn
+  within each group on its own, so values never move between groups,
+  which have their own autocorrelation. Each group needs at least 5
+  sites; a group where the predictors do not vary keeps them.
 
 ## Value
 

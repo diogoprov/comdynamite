@@ -35,6 +35,7 @@ kernel_sigma(kernel, dist, dimensions = 2)
 - dist:
 
   Square matrix of distances among the same sites, or a `dist` object.
+  Sites are matched by name when `kernel` and `dist` have names.
 
 - dimensions:
 

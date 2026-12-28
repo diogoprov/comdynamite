@@ -39,7 +39,8 @@ range_history(x, areas, tree = c("reconstructed", "full"))
 
   `"reconstructed"` (the default) for the tree of extant species,
   `x$tree`, or `"full"` for the tree of all lineages, extinct ones
-  included, `x$tree_full`.
+  included, `x$tree_full`, except those that never occupied a site
+  (species of the start with no individual).
 
 ## Value
 

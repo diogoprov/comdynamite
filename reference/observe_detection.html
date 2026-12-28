@@ -114,7 +114,8 @@ one number, or one per species, named by species.</p></dd>
 <dt id="arg-visits">visits<a class="anchor" aria-label="anchor" href="#arg-visits"></a></dt>
 <dd><p>Number of visits to each site, 1 or more: one whole number for every site and
 step; a vector with one value per recorded step (the third dimension of <code>series</code>), for
-surveys of unequal effort; or a matrix of sites x recorded steps. <code>comm</code>, the community at
+surveys of unequal effort; or a matrix of sites x recorded steps. Sites and steps
+are matched by name when both have names. <code>comm</code>, the community at
 the end, is surveyed with the visits of the last recorded step. A site that was not
 surveyed at a step is not a site where nothing was found: set its record to <code>NA</code>
 afterwards rather than giving it 0 visits.</p></dd>

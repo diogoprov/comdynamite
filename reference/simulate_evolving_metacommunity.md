@@ -368,7 +368,13 @@ with branch lengths in generations, so that their distances are known.
 Without a split, the simulation is the same as
 [`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md)
 with the same `evolution` and the same seed (with one species, or
-several with `competition = "none"`).
+several with `competition = "none"`). In the modes `"point"` and
+`"fission"` with `rate` above 0, new species are drawn at every
+generation, so the two runs differ in their random numbers even when no
+species appears.
+
+A species of the start with no individual in any site is extinct at
+generation 0.
 
 ## References
 

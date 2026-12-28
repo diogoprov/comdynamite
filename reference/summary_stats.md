@@ -82,8 +82,8 @@ summary_stats(
 - baseline:
 
   Optional second observation of the same sites, species and steps as
-  `x`, in the same order: an array of sites x species x steps, a matrix
-  when `x` has one step, an
+  `x`, in the same order or with the same names: an array of sites x
+  species x steps, a matrix when `x` has one step, an
   [`mc_data()`](https://provetelab.org/comdynamite/reference/mc_data.md)
   object or an `mc_sim`. `NULL` (the default) for none.
 

@@ -66,7 +66,8 @@ river_floods(
 
   Size of each site: `"upstream_length"` (the default, a proxy for
   catchment area and discharge), `"magnitude"` (Shreve magnitude) or a
-  positive numeric vector with one value per site.
+  positive numeric vector with one value per site, in the order of the
+  sites or named by site.
 
 - year_prob:
 

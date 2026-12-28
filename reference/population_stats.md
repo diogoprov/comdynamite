@@ -59,7 +59,8 @@ population_stats(
 
   Matrix or data frame with the coordinates of the sites in two columns
   and the names of the sites as row names, or `NULL` (the default),
-  which leaves `near`, `far` and `dist_cor` as `NA`.
+  which leaves `near`, `far` and `dist_cor` as `NA`, as they are for a
+  species that occurs in a site absent from `coords`.
 
 - near, far:
 

@@ -523,6 +523,84 @@ a deprecation warning.
   `treeshapesim` now runs only when it is installed, so the package
   checks without it.
 
+- [`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md)
+  with `pool_from` and `dispersal = 1` could stop with an error about
+  missing values: the rows of the dispersal matrix can sum to just above
+  1 by rounding. With every site open, results are now identical to
+  those without `pool_from`.
+
+- `evolution_control(immigrant_selection = "two_class")` with
+  `deterministic = TRUE` of
+  [`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md)
+  stopped with an error in a site far outside the niche of a species,
+  where the share of immigrants rounds to 1.
+
+- Bug fix: arguments with names of sites in another order than those of
+  their partner were taken by position, without a warning. They are now
+  matched by name: `coords` and `strata` in
+  [`env_surrogates()`](https://provetelab.org/comdynamite/reference/env_surrogates.md),
+  and a list of surrogates given to the tests; `visits` in
+  [`observe_detection()`](https://provetelab.org/comdynamite/reference/observe_detection.md);
+  `env` in
+  [`sample_individuals()`](https://provetelab.org/comdynamite/reference/sample_individuals.md);
+  `dist` in
+  [`kernel_sigma()`](https://provetelab.org/comdynamite/reference/kernel_sigma.md);
+  `env`, `coords`, `dist` and the columns of `dispersal` in
+  [`landscape_points()`](https://provetelab.org/comdynamite/reference/landscape_points.md)
+  and
+  [`landscape_matrix()`](https://provetelab.org/comdynamite/reference/landscape_matrix.md);
+  `value` in
+  [`env_pulse()`](https://provetelab.org/comdynamite/reference/env_pulse.md);
+  `weights`, `size` and `mean` in the functions of rivers; a list of
+  gradients in
+  [`growth_rates()`](https://provetelab.org/comdynamite/reference/growth_rates.md)
+  and
+  [`simulate_static()`](https://provetelab.org/comdynamite/reference/simulate_static.md);
+  `baseline` in
+  [`summary_stats()`](https://provetelab.org/comdynamite/reference/summary_stats.md);
+  `folds` in
+  [`fold_summarise()`](https://provetelab.org/comdynamite/reference/fold_summarise.md);
+  `group` in
+  [`wright()`](https://provetelab.org/comdynamite/reference/wright.md);
+  `W` in
+  [`drift_test()`](https://provetelab.org/comdynamite/reference/drift_test.md),
+  when only its rows or columns have names; and `comm` in
+  [`plot_phylo_beta()`](https://provetelab.org/comdynamite/reference/plot_phylo_beta.md).
+  Results change only where the order of the names differed. The
+  matrices of
+  [`env_surrogates()`](https://provetelab.org/comdynamite/reference/env_surrogates.md)
+  with `method = "parametric"` keep the names of the sites in place,
+  instead of the permuted ones.
+
+- Bug fix: in
+  [`simulate_evolving_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_evolving_metacommunity.md),
+  a species of the start with no individual in any site was reported as
+  extant until the end, with a column of zeros in `abundance` and a tip
+  in `tree`. It is now extinct at generation 0, and
+  [`range_history()`](https://provetelab.org/comdynamite/reference/range_history.md)
+  no longer stops with an internal error in these runs.
+
+- `env_time` as an array of sites x steps x axes was refused with a
+  single step.
+
+- Internal errors replaced by results or clear messages:
+  [`trait_bm()`](https://provetelab.org/comdynamite/reference/trait_bm.md)
+  and
+  [`trait_rates()`](https://provetelab.org/comdynamite/reference/trait_rates.md)
+  with tips at distance 0 (and `NA` for the K of
+  [`summary_stats()`](https://provetelab.org/comdynamite/reference/summary_stats.md)),
+  [`pcps_test()`](https://provetelab.org/comdynamite/reference/pcps_test.md)
+  and
+  [`phylo_beta_test()`](https://provetelab.org/comdynamite/reference/phylo_beta_test.md)
+  when the sites do not differ in phylogenetic composition, missing
+  sites or species in tables of individuals, a tree without branch
+  lengths or with missing, negative or only zero ones, a community of
+  characters,
+  [`trait_gradient_test()`](https://provetelab.org/comdynamite/reference/trait_gradient_test.md)
+  with `null = "bm"` and one species, and
+  [`population_stats()`](https://provetelab.org/comdynamite/reference/population_stats.md)
+  when no site is in `coords`.
+
 ## comdynamite 0.19.0
 
 - The replication of Wisnoski & Shoemaker (2022) is registered in the

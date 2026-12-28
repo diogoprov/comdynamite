@@ -43,10 +43,11 @@ observe_detection(
   Number of visits to each site, 1 or more: one whole number for every
   site and step; a vector with one value per recorded step (the third
   dimension of `series`), for surveys of unequal effort; or a matrix of
-  sites x recorded steps. `comm`, the community at the end, is surveyed
-  with the visits of the last recorded step. A site that was not
-  surveyed at a step is not a site where nothing was found: set its
-  record to `NA` afterwards rather than giving it 0 visits.
+  sites x recorded steps. Sites and steps are matched by name when both
+  have names. `comm`, the community at the end, is surveyed with the
+  visits of the last recorded step. A site that was not surveyed at a
+  step is not a site where nothing was found: set its record to `NA`
+  afterwards rather than giving it 0 visits.
 
 - record:
 

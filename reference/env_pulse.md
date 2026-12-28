@@ -57,7 +57,7 @@ env_pulse(
 - value:
 
   Environment of the disturbed sites: one value, or one per disturbed
-  site.
+  site, in the order of `sites` or named by site.
 
 - every:
 

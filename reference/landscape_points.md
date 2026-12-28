@@ -28,7 +28,8 @@ landscape_points(
 
 - env:
 
-  Numeric vector with the environment of each site.
+  Numeric vector with the environment of each site, matched by name when
+  `coords` and `env` have names.
 
 - disp_scale:
 

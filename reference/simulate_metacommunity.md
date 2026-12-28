@@ -263,9 +263,11 @@ simulate_metacommunity(
   that step. For example, long-distance migrants and sedentary fish of
   the same river, each with a matrix for high and one for low water. A
   run in which every group uses the same matrix gives the same results
-  as a vector `kernel_step`. With `evolution` (one or several traits,
-  with or without immigrant selection), gene flow follows the routes of
-  each species. `NULL` (the default) for one route for all species.
+  as a vector `kernel_step`, except that with
+  `immigration = "multinomial"` the random numbers may be drawn in
+  another order. With `evolution` (one or several traits, with or
+  without immigrant selection), gene flow follows the routes of each
+  species. `NULL` (the default) for one route for all species.
 
 - dispersal_site:
 

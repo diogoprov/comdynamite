@@ -40,7 +40,7 @@ river_covariance(
 
   Weights of the branches for the tail-up component: `"magnitude"`,
   `"upstream_length"` or a positive numeric vector with one value per
-  site.
+  site, in the order of the sites or named by site.
 
 ## Value
 

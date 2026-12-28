@@ -35,8 +35,8 @@ wright(
 - group:
 
   Population of each individual, a vector of the same length as `x`
-  (converted to character). Each population needs a row and a column of
-  `dist` with its name.
+  (converted to character), in the same order or with the same names.
+  Each population needs a row and a column of `dist` with its name.
 
 - dist:
 

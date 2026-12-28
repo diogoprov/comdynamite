@@ -20,7 +20,9 @@ landscape_matrix(dispersal, env, coords = NULL, dist = NULL)
   Square, non-negative matrix: row s gives the relative probabilities
   that an emigrant from site s reaches each other site. Every site needs
   at least one destination. For resistance distances `r`,
-  `dispersal_kernel(r, scale)` gives an exponential kernel.
+  `dispersal_kernel(r, scale)` gives an exponential kernel. The sites
+  are its rows; columns, `env`, `coords` and `dist` are matched to them
+  by name when they have names.
 
 - env:
 

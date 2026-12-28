@@ -363,7 +363,10 @@ species do not compete with each other.</p>
 genetic mean. Several species at the start need a tree in <code>traits</code> (from <code><a href="species_traits.html">species_traits()</a></code>)
 with branch lengths in generations, so that their distances are known.</p>
 <p>Without a split, the simulation is the same as <code><a href="simulate_metacommunity.html">simulate_metacommunity()</a></code> with the same
-<code>evolution</code> and the same seed (with one species, or several with <code>competition = "none"</code>).</p>
+<code>evolution</code> and the same seed (with one species, or several with <code>competition = "none"</code>). In
+the modes <code>"point"</code> and <code>"fission"</code> with <code>rate</code> above 0, new species are drawn at every
+generation, so the two runs differ in their random numbers even when no species appears.</p>
+<p>A species of the start with no individual in any site is extinct at generation 0.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

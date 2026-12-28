@@ -104,7 +104,7 @@ environment (or <code>env_axes</code>) is replaced, with the distances of the la
 
 <dt id="arg-coords">coords<a class="anchor" aria-label="anchor" href="#arg-coords"></a></dt>
 <dd><p>Matrix or data frame of coordinates with one row per site. Not needed for a
-landscape.</p></dd>
+landscape. Sites are matched by name when <code>env</code> and <code>coords</code> have names.</p></dd>
 
 
 <dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
@@ -121,7 +121,8 @@ Distances are then great-circle distances in kilometres.</p></dd>
 
 
 <dt id="arg-strata">strata<a class="anchor" aria-label="anchor" href="#arg-strata"></a></dt>
-<dd><p>Optional group of each site, such as the city or the basin where it lies.
+<dd><p>Optional group of each site, such as the city or the basin where it lies, in the
+order of the sites or named by site.
 Surrogates are drawn within each group on its own, so values never move between groups,
 which have their own autocorrelation. Each group needs at least 5 sites; a group where
 the predictors do not vary keeps them.</p></dd>
