@@ -76,7 +76,8 @@ large or larger.
 The chi-squared test of \code{\link[=damocles_lrt]{damocles_lrt()}} asks whether rates vary at all along the tree in the
 way the partition allows. When they vary somewhere, any partition captures part of that and
 the chi-squared test rejects constant rates even for a partition unrelated to where the rates
-change. The random partitions keep the number of parameters and the sizes of the clades, so
+change. The random partitions keep the number of parameters and, when the tree allows it
+(see \code{random_regimes()}), the sizes of the clades, so
 this test asks instead whether the partition given is better placed than arbitrary ones:
 whether the regimes from a method of diversification, or a partition defined a priori,
 carry information on local colonisation and extinction beyond rate heterogeneity in general.

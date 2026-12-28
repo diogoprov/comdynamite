@@ -178,10 +178,10 @@ trait_tests <- function(x, stat, tr, obs, sims, tested) {
 #'
 #' @param individuals Data frame with one row per individual.
 #' @param traits Names of the columns with trait values (a character vector).
-#' @param site,species Names of the columns with the site and the species. One character
-#'   string each.
+#' @param site,species Names of the columns with the site and the species, without missing
+#'   values. One character string each.
 #' @param abundance Name of a column with the abundance of each population (the same value
-#'   for all its individuals), or `NULL` to weight by the number of individuals measured. One
+#'   for all its individuals, 0 or more, and not 0 for every population of a site), or `NULL` to weight by the number of individuals measured. One
 #'   character string or `NULL`.
 #' @param formula One-sided formula with variables of `env`, with an intercept; `~ 1` (the
 #'   default) gives the total sums of squares only. With several terms, `explained` is the sum
@@ -229,6 +229,7 @@ trait_flex <- function(individuals, traits = "trait", site = "site", species = "
   check_string(species, "species")
   check_string(abundance, "abundance", null_ok = TRUE)
   check_data_columns(individuals, c(traits, site, species, abundance))
+  check_row_ids(individuals, c(site, species))
   if (!inherits(formula, "formula") || length(formula) != 2) {
     stop("`formula` must be a one-sided formula, such as `~ moisture`", call. = FALSE)
   }
@@ -299,12 +300,16 @@ flex_model <- function(formula, env, site, site_levels, na_action) {
   list(sites = env_sites, ok = env_ok, formula = model_formula)
 }
 
-#' stops unless the abundances (one per individual) have no missing values and are the same
-#' for all individuals of a population
+#' stops unless the abundances (one per individual) are non-negative numbers without missing
+#' values, the same for all individuals of a population and not all zero at a site
 #' @noRd
 flex_abundance <- function(a, site_id, species_id) {
   pops <- paste(site_id, species_id, sep = "\r")
   if (anyNA(a)) stop("`abundance` has missing values", call. = FALSE)
+  if (!is.numeric(a) || any(a < 0) || any(is.infinite(a))) {
+    stop("`abundance` must hold non-negative numbers", call. = FALSE)
+  }
+  check_site_abundance(a, site_id)
   if (any(tapply(a, pops, function(v) length(unique(v))) > 1)) {
     stop("`abundance` must be the same for all individuals of a population", call. = FALSE)
   }
@@ -500,7 +505,9 @@ plot.trait_flex <- function(x, relative = TRUE, colours = c("#0072B2", "grey80")
 #' that level, not that it does not vary. With few levels of a factor (two regions, say), the
 #' variance of that factor is estimated with very few degrees of freedom and is very uncertain.
 #'
-#' @param data Data frame with the traits and the factors.
+#' @param data Data frame with the traits and the factors. Rows with a missing value in
+#'   `factors` or `crossed` are left out, with a message giving their number; those with a
+#'   missing trait value are left out of the model of that trait.
 #' @param traits Names of the columns with trait values (a character vector).
 #' @param factors Names of the columns with the nested factors, from the broadest level to the
 #'   finest.
@@ -549,8 +556,12 @@ nested_variance <- function(data, traits, factors, crossed = NULL, interaction =
   if (!is.null(crossed)) check_column_names(crossed, "crossed")
   check_flag(interaction, "interaction")
   check_data_columns(data, c(traits, factors, crossed), "data")
-  check_factor_levels(data, factors, crossed)
+  for (trait in traits) check_numeric_traits(data[[trait]], trait)
   all_factors <- c(factors, crossed)
+  # a missing label is not a level of its own
+  data <- data[handle_missing(data[all_factors], "omit", "`factors` or `crossed`", "rows"), ,
+               drop = FALSE]
+  check_factor_levels(data, factors, crossed)
   groups <- nested_groups(data, factors, warn_crossed = is.null(crossed))
   if (!is.null(crossed)) groups <- c(groups, nested_groups(data, crossed, warn_crossed = FALSE))
   levels <- all_factors

@@ -27,10 +27,11 @@ population_shifts(
 species. One character string each.}
 
 \item{env}{Names of one or more columns with the environment of the site (a character
-vector without repeats).}
+vector without repeats): one value for all individuals of a site.}
 
 \item{abundance}{Name of the column with the abundance of the population (one character
-string); not used with \code{community}, and may then be \code{NULL}.}
+string), the same for all its individuals, 0 or more, and not 0 for every population of
+a site; not used with \code{community}, and may then be \code{NULL}.}
 
 \item{width}{Width \code{w} of the competition kernel (one or more finite numbers greater than 0);
 \code{NULL} (the default) chooses it from the
@@ -110,6 +111,7 @@ out of the push and bias \code{c}. With \code{community}, a matrix of abundances
 species in columns, with names as in \code{individuals}), every species present at a site pushes,
 with its share of the abundance of the site. A species not measured at a site enters with
 the mean of its populations measured elsewhere, moved along the gradient by the fitted slopes
+(with \code{species_slopes}, their mean over species)
 times the difference between the environment of the site and the mean environment of the
 sites where the species was measured (the model is fitted once with the plain means, then
 again with the moved ones). Species never measured have no trait value and are left out,
@@ -183,8 +185,8 @@ the push removed from it). Two sets are simulated:
 fit carry its error into the residuals, inflate the variance of populations and with it
 the bias of \code{c} under the null), which gives \code{p_displacement}, the two-sided p-value of
 \code{c} with the width chosen anew in each simulation, so that the choice of the width is
-accounted for. The p-value is the share of simulations at least as far from the mean of
-the simulations as the estimate, since that mean is not zero when sampling error or
+accounted for. The p-value is \eqn{(1 + r) / (1 + n)}{(1 + r) / (1 + n)}, with \code{r} of \code{n}
+simulations at least as far from the mean of the simulations as the estimate, since that mean is not zero when sampling error or
 deviations of populations bias \code{c};
 \item from the full fit, with its push removed from the means before they are displaced again,
 at \eqn{c_0 = \max(\hat c, 0)}{c_0 = max(c_hat, 0)} (the model of \code{\link[=sample_individuals]{sample_individuals()}}

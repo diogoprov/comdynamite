@@ -20,11 +20,11 @@ trait_flex(
 
 \item{traits}{Names of the columns with trait values (a character vector).}
 
-\item{site, species}{Names of the columns with the site and the species. One character
-string each.}
+\item{site, species}{Names of the columns with the site and the species, without missing
+values. One character string each.}
 
 \item{abundance}{Name of a column with the abundance of each population (the same value
-for all its individuals), or \code{NULL} to weight by the number of individuals measured. One
+for all its individuals, 0 or more, and not 0 for every population of a site), or \code{NULL} to weight by the number of individuals measured. One
 character string or \code{NULL}.}
 
 \item{formula}{One-sided formula with variables of \code{env}, with an intercept; \code{~ 1} (the

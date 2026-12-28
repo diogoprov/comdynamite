@@ -11,8 +11,8 @@ random_regimes(tree, regimes, tolerance = 2, max_overlap = 0.25)
 
 \item{regimes}{Regime of each edge, in the order of \code{tree$edge}.}
 
-\item{tolerance}{Largest ratio between the sizes of a clade and its random replacement. One
-number, 1 or more.}
+\item{tolerance}{Largest ratio between the sizes of a clade and its random replacement,
+when some allowed edge meets it. One number, 1 or more.}
 
 \item{max_overlap}{Largest Jaccard index between the edges of a clade and those of its
 random replacement, and largest adjusted Rand index between \code{regimes} and the random
@@ -29,6 +29,10 @@ clades, each starting at an edge where the regime changes (as a shift on that br
 BAMM, or a clade with its stem in \code{\link[=clade_regimes]{clade_regimes()}}); each clade is moved to an edge, drawn at
 random, whose subtree holds between \code{1 / tolerance} and \code{tolerance} times as many edges, from
 the largest clade to the smallest, so that nested clades stay nested when sizes allow it.
+When no allowed edge is in this range, as for a clade that holds most of the tree, the clade
+moves to the allowed edge whose subtree is closest to it in size (on a logarithmic scale):
+the random clades are then smaller or larger than \code{tolerance} says. Compare the sizes with
+\code{table()}.
 Draws in which a later clade covers an earlier one completely are discarded.
 }
 \details{

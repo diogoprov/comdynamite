@@ -48,7 +48,8 @@ takes.}
 daughters present (see \code{\link[=simulate_damocles]{simulate_damocles()}}). In \code{damocles_fit()}, a fixed value, or
 \code{NULL} to estimate it with the rates (shared or not, as they are).}
 
-\item{start}{Optional starting rates, \code{c(gamma = , mu = )}; by default the optimisation
+\item{start}{Optional starting rates, \code{c(gamma = , mu = )} (without names, in this order);
+by default the optimisation
 starts from four combinations of 0.2 and 2 divided by the height of the tree.}
 
 \item{shared}{\code{TRUE} or \code{FALSE}. If \code{TRUE}, one set of parameters shared by all

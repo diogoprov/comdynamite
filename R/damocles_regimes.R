@@ -30,7 +30,7 @@
 #' table(reg)
 #' @export
 clade_regimes <- function(tree, clades, background = "background", stem = FALSE) {
-  check_tree(tree, branch_lengths = FALSE)
+  check_rooted(tree)
   check_string(background, "background")
   check_flag(stem, "stem")
   not_named <- !is.list(clades) || length(clades) == 0 || is.null(names(clades))
@@ -45,6 +45,14 @@ clade_regimes <- function(tree, clades, background = "background", stem = FALSE)
     out[clade_edges(tree, clades[[name]], name, stem)] <- name
   }
   factor(out, levels = intersect(c(background, names(clades)), out))
+}
+
+#' stops unless `tree` is a rooted tree
+#' @noRd
+check_rooted <- function(tree) {
+  check_tree(tree, branch_lengths = FALSE)
+  if (!ape::is.rooted(tree)) stop("`tree` must be rooted", call. = FALSE)
+  invisible(tree)
 }
 
 #' the edges of `tree` in the clade called `name`, given by its `tips` or by one node: those

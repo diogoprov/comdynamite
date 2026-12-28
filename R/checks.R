@@ -226,6 +226,17 @@ check_row_ids <- function(data, columns) {
   invisible(data)
 }
 
+#' stops when every population of a site has abundance 0, which leaves its weights undefined
+#' @noRd
+check_site_abundance <- function(abundance, site) {
+  total <- tapply(abundance, site, sum)
+  if (any(total == 0)) {
+    stop("`abundance` is 0 for every population of site ", toString(names(total)[total == 0]),
+         call. = FALSE)
+  }
+  invisible(NULL)
+}
+
 #' the coordinates, checked, with the sites in the order of `comm` when both have names. A
 #' different number of rows is left to the function that uses them, which says what it needs
 #' @noRd

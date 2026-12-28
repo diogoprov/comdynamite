@@ -179,7 +179,7 @@ equation: the sums over lineages above run over the lineages present at both ste
 p^ij_1 z^ij_11)}, and \code{sorting_lineage_turnover} the same with
 \eqn{q^i_2 - q^i_1}{q^i_2 - q^i_1} in place of \eqn{q^i_1}{q^i_1} and
 \eqn{z^{ij}_{12}}{z^ij_12} in place of \eqn{z^{ij}_{11}}{z^ij_11}. These two terms are
-derived here, not taken from their paper; with them the thirteen terms add up to \code{total}
+derived here, not taken from their paper; with them the twelve terms add up to \code{total}
 exactly. The species means \eqn{z^i_{kl}}{z^i_kl} are those of their Supplementary
 Information A (eqn A.15). In their eqns A.17 and E.6, the genetic change within lineages is
 printed with \eqn{z^i_{21} - z^i_{11}}{z^i_21 - z^i_11} of the species; the derivation

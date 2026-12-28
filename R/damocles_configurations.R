@@ -282,6 +282,10 @@ print.summary.mc_damocles_samples <- function(x, ...) {
 #' BAMM, or a clade with its stem in [clade_regimes()]); each clade is moved to an edge, drawn at
 #' random, whose subtree holds between `1 / tolerance` and `tolerance` times as many edges, from
 #' the largest clade to the smallest, so that nested clades stay nested when sizes allow it.
+#' When no allowed edge is in this range, as for a clade that holds most of the tree, the clade
+#' moves to the allowed edge whose subtree is closest to it in size (on a logarithmic scale):
+#' the random clades are then smaller or larger than `tolerance` says. Compare the sizes with
+#' `table()`.
 #' Draws in which a later clade covers an earlier one completely are discarded.
 #'
 #' Edges whose subtree largely coincides with the original clade, such as the edge just above
@@ -300,8 +304,8 @@ print.summary.mc_damocles_samples <- function(x, ...) {
 #'
 #' @param tree A rooted `phylo` tree.
 #' @param regimes Regime of each edge, in the order of `tree$edge`.
-#' @param tolerance Largest ratio between the sizes of a clade and its random replacement. One
-#'   number, 1 or more.
+#' @param tolerance Largest ratio between the sizes of a clade and its random replacement,
+#'   when some allowed edge meets it. One number, 1 or more.
 #' @param max_overlap Largest Jaccard index between the edges of a clade and those of its
 #'   random replacement, and largest adjusted Rand index between `regimes` and the random
 #'   partition. One number between 0 and 1.
@@ -315,7 +319,7 @@ print.summary.mc_damocles_samples <- function(x, ...) {
 #' table(random_regimes(tr, reg))
 #' @export
 random_regimes <- function(tree, regimes, tolerance = 2, max_overlap = 0.25) {
-  check_tree(tree, branch_lengths = FALSE)
+  check_rooted(tree)
   n_edge <- nrow(tree$edge)
   if (length(regimes) != n_edge || anyNA(regimes)) {
     stop("random_regimes(): `regimes` needs one regime for each edge of `tree`, in the order ",
@@ -389,7 +393,8 @@ adjusted_rand <- function(a, b) {
 #' The chi-squared test of [damocles_lrt()] asks whether rates vary at all along the tree in the
 #' way the partition allows. When they vary somewhere, any partition captures part of that and
 #' the chi-squared test rejects constant rates even for a partition unrelated to where the rates
-#' change. The random partitions keep the number of parameters and the sizes of the clades, so
+#' change. The random partitions keep the number of parameters and, when the tree allows it
+#' (see `random_regimes()`), the sizes of the clades, so
 #' this test asks instead whether the partition given is better placed than arbitrary ones:
 #' whether the regimes from a method of diversification, or a partition defined a priori,
 #' carry information on local colonisation and extinction beyond rate heterogeneity in general.

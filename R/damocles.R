@@ -186,7 +186,8 @@ damocles_loglik <- function(comm, tree, gamma, mu, root = c("both", "absent", "p
 }
 
 #' @rdname damocles_loglik
-#' @param start Optional starting rates, `c(gamma = , mu = )`; by default the optimisation
+#' @param start Optional starting rates, `c(gamma = , mu = )` (without names, in this order);
+#'   by default the optimisation
 #'   starts from four combinations of 0.2 and 2 divided by the height of the tree.
 #' @param shared `TRUE` or `FALSE`. If `TRUE`, one set of parameters shared by all
 #'   communities, estimated from the sum of their log-likelihoods; if `FALSE` (the default),
@@ -623,6 +624,12 @@ damocles_starts <- function(tree, start) {
   if (!is.null(start)) {
     if (length(start) != 2 || !all(is.finite(start)) || any(start <= 0)) {
       stop("`start` needs two positive rates, gamma and mu", call. = FALSE)
+    }
+    if (!is.null(names(start))) {
+      if (!setequal(names(start), c("gamma", "mu"))) {
+        stop("the names of `start` must be gamma and mu", call. = FALSE)
+      }
+      start <- start[c("gamma", "mu")]
     }
     return(matrix(start, 1))
   }
