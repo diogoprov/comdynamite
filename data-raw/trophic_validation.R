@@ -14,6 +14,11 @@
 # (10^-3 to 10^3) and resource dispersal (10^-2 to 10^3). The median relative difference in
 # the biomass of persisting consumers is reported, not part of the criterion. That results are
 # unchanged without consumers is checked in tests/testthat/test-trophic.R.
+#
+# Run again on 2026-12-27 with the code of 1.0.0 after the fix for a consumer without prey
+# (PR #354): runs, agreement and criterion equal to the saved results (only date and time
+# differ), so the .rds was not replaced.
+#
 # Run from the root of the package, after data-raw/replication_haegeman2014.R:
 # Rscript data-raw/trophic_validation.R. DT, HORIZON, CORES and OUTPUT change the run.
 suppressMessages(devtools::load_all(".", quiet = TRUE))

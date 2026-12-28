@@ -1473,6 +1473,18 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    competição só entre basais, quem é consumidor, sorteios, ordem dos eventos). **E4:** não
    reavaliado; candidatos e ressalvas no relatório. Pendente: atualizar o texto do artigo
    das experimentais sobre T1 (b) post hoc, e o E6.
+2zzzg. **As validações lentas rodadas até o fim com a correção do consumidor sem presas, em
+   2026-12-27/28.** Fecha a pendência da 2zzzf (as oito que não tinham terminado ou não
+   tinham sido rodadas). Rodadas numa cópia isolada da `main` (ae4639a3, com o #354), só com
+   o número de núcleos mudado. **Nenhum critério mudou.** Resultados iguais aos salvos,
+   fora data e duração, em sete: `trophic_validation`, `validation_guariento2026` (24 de 24),
+   `spatial_guariento2026`, `spatial_guariento2026_d5`, `spatial_guariento2026_scale`,
+   `validation_adaptive_dynamics` (as duas rodadas, `identical()`) e
+   `replication_mcpeek2024` (R0 a R3). Em `livingston_disturbance`, T0, calibração, resumos
+   e critérios iguais; só mudam os quantis do P5, cujo bootstrap em `lp_p5()` não tem
+   semente, sem mudar nenhum veredito. Os `.rds` não foram trocados; cada script ganhou uma
+   nota datada. Continuam em aberto: semente em `lp_p5()` e o critério novo para T1 (b) com
+   um consumidor que persiste com dois atributos.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.

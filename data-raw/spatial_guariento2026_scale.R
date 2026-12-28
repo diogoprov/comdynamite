@@ -70,6 +70,9 @@
 # scale of dispersal, whereas the local variance also depends on something that changes with
 # the spacing of patches, such as the difference between the phenotypes of neighbours.
 #
+# Run again on 2026-12-27 with the code of 1.0.0 after the fix for a consumer without prey
+# (PR #354): results equal to the saved ones; the .rds was not replaced.
+#
 # Run from the root of the package: Rscript data-raw/spatial_guariento2026_scale.R
 source("data-raw/spatial_guariento2026_d5.R")
 
