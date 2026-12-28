@@ -154,7 +154,7 @@ check_prior <- function(prior) {
 #' @param parameters Names of the parameters to estimate. By default those of `table`.
 #' @param statistics Names of the statistics to use. By default all the others.
 #' @param ntree Number of trees per forest. One whole number, 1 or more.
-#' @param ncores Number of threads for the forests. One whole number, 1 or more.
+#' @param cores Number of threads for the forests. One whole number, 1 or more.
 #' @param min_node_size Smallest number of simulations in a node for it to be split, the
 #'   `min.node.size` of `ranger::ranger()`. One whole number, 1 or more. The default, 5, is that
 #'   of Raynal et al. (2019); larger values give larger leaves, which widen intervals that
@@ -177,7 +177,7 @@ check_prior <- function(prior) {
 #' fit <- abc_fit(table, parameters = c("a", "b"), ntree = 100)
 #' predict(fit, c(s1 = 0.5, s2 = 0.2))
 #' @export
-abc_fit <- function(table, parameters = NULL, statistics = NULL, ntree = 500, ncores = 1,
+abc_fit <- function(table, parameters = NULL, statistics = NULL, ntree = 500, cores = 1,
                     min_node_size = 5) {
   cite_method("abc_fit")
   if (!requireNamespace("abcrf", quietly = TRUE)) {
@@ -185,7 +185,7 @@ abc_fit <- function(table, parameters = NULL, statistics = NULL, ntree = 500, nc
   }
   check_abc_table(table)
   check_count(ntree, "ntree")
-  check_count(ncores, "ncores")
+  check_count(cores, "cores")
   check_count(min_node_size, "min_node_size")
   parameters <- parameters %||% attr(table, "parameters")
   if (is.null(parameters)) stop("abc_fit(): Give `parameters` for a plain data frame.",
@@ -207,7 +207,7 @@ abc_fit <- function(table, parameters = NULL, statistics = NULL, ntree = 500, nc
   if (nrow(training) < 10) stop("Fewer than 10 complete simulations.", call. = FALSE)
   forests <- lapply(stats::setNames(parameters, parameters), function(p) {
     data <- data.frame(.parameter = training[[p]], training[statistics])
-    abcrf::regAbcrf(.parameter ~ ., data, ntree = ntree, paral = ncores > 1, ncores = ncores,
+    abcrf::regAbcrf(.parameter ~ ., data, ntree = ntree, paral = cores > 1, ncores = cores,
                     min.node.size = min_node_size)
   })
   structure(list(forests = forests, training = training, parameters = parameters,
@@ -230,10 +230,11 @@ abc_fit <- function(table, parameters = NULL, statistics = NULL, ntree = 500, nc
 #'   `mean`. The interval from `low` to `high` is approximate; see
 #'   Details.
 #' @export
-predict.mc_abc_fit <- function(object, newdata, level = 0.9, ncores = 1, calibration = NULL,
+predict.mc_abc_fit <- function(object, newdata, level = 0.9, cores = 1, calibration = NULL,
                                ...) {
+  chkDots(...)
   check_number(level, "level", 0, 1, open = TRUE)
-  check_count(ncores, "ncores")
+  check_count(cores, "cores")
   check_calibration(calibration, object)
   observed <- observed_statistics(newdata, object$statistics)
   out <- lapply(object$parameters, function(p) {
@@ -241,7 +242,7 @@ predict.mc_abc_fit <- function(object, newdata, level = 0.9, ncores = 1, calibra
     if (!is.null(calibration)) probs <- calibrated_probs(calibration$pit[[p]], probs)
     training <- data.frame(.parameter = object$training[[p]], object$training[object$statistics])
     post <- stats::predict(object$forests[[p]], observed, training, quantiles = probs,
-                           paral = ncores > 1, ncores = ncores)
+                           paral = cores > 1, ncores = cores)
     data.frame(observation = seq_len(nrow(observed)), parameter = p,
                estimate = as.vector(post$med), low = post$quantiles[, 1],
                high = post$quantiles[, 2], mean = post$expectation)
@@ -283,7 +284,7 @@ predict.mc_abc_fit <- function(object, newdata, level = 0.9, ncores = 1, calibra
 #'   fit, with the parameters and statistics of `fit` (for example a second [abc_table()] with
 #'   another seed). Rows with missing or infinite values are dropped; at least 20 must remain.
 #'   A few hundred give quantiles of the PIT precise enough for a 90% interval.
-#' @param ncores Number of threads for the forests. One whole number, 1 or more.
+#' @param cores Number of threads for the forests. One whole number, 1 or more.
 #' @return An `mc_abc_calibration`: a list with `pit` (one vector per parameter), `coverage` (a
 #'   data frame with the fraction of simulations of `pseudo` inside the nominal 50%, 80%, 90%
 #'   and 95% intervals of each parameter, before recalibration) and `n`, the number of
@@ -309,9 +310,9 @@ predict.mc_abc_fit <- function(object, newdata, level = 0.9, ncores = 1, calibra
 #' calibration$coverage
 #' predict(fit, c(s = 0.5), calibration = calibration)
 #' @export
-abc_calibrate <- function(fit, pseudo, ncores = 1) {
+abc_calibrate <- function(fit, pseudo, cores = 1) {
   check_abc_fit(fit, "fit")
-  check_count(ncores, "ncores")
+  check_count(cores, "cores")
   if (!is.data.frame(pseudo)) stop("`pseudo` must be a data frame.", call. = FALSE)
   missing <- setdiff(c(fit$parameters, fit$statistics), names(pseudo))
   if (length(missing)) {
@@ -327,7 +328,7 @@ abc_calibrate <- function(fit, pseudo, ncores = 1) {
   pit <- lapply(stats::setNames(fit$parameters, fit$parameters), function(p) {
     training <- data.frame(.parameter = fit$training[[p]], fit$training[fit$statistics])
     q <- stats::predict(fit$forests[[p]], observed, training, quantiles = grid,
-                        paral = ncores > 1, ncores = ncores)$quantiles
+                        paral = cores > 1, ncores = cores)$quantiles
     truth <- pseudo[[p]]
     # the share of the 999 quantiles below the truth, ties counting half
     (rowSums(q < truth) + 0.5 * rowSums(q == truth) + 0.5) / (length(grid) + 1)
@@ -500,7 +501,7 @@ plot.mc_abc_fit <- function(x, newdata, bins = 30, colour = "#0072B2", ...) {
 #' abc_recovery(table, parameters = c("a", "b"), n_test = 50, ntree = 100)
 #' @export
 abc_recovery <- function(table, parameters = NULL, statistics = NULL, n_test = 200,
-                         level = 0.9, ntree = 500, ncores = 1, seed = 1, min_node_size = 5) {
+                         level = 0.9, ntree = 500, cores = 1, seed = 1, min_node_size = 5) {
   cite_method("abc_recovery")
   check_abc_table(table)
   check_count(n_test, "n_test", min = 2)
@@ -510,7 +511,7 @@ abc_recovery <- function(table, parameters = NULL, statistics = NULL, n_test = 2
   }
   check_number(level, "level", 0, 1, open = TRUE)
   check_count(ntree, "ntree")
-  check_count(ncores, "ncores")
+  check_count(cores, "cores")
   check_seed(seed)
   check_count(min_node_size, "min_node_size")
   parameters <- parameters %||% attr(table, "parameters")
@@ -524,12 +525,12 @@ abc_recovery <- function(table, parameters = NULL, statistics = NULL, n_test = 2
   train <- table[-test, , drop = FALSE]
   attributes(train)[c("prior", "parameters", "statistics")] <-
     attributes(table)[c("prior", "parameters", "statistics")]
-  fit <- abc_fit(train, parameters, statistics, ntree = ntree, ncores = ncores,
+  fit <- abc_fit(train, parameters, statistics, ntree = ntree, cores = cores,
                  min_node_size = min_node_size)
   pseudo <- as.data.frame(table)[test, , drop = FALSE]
   complete <- rowSums(!is.finite(as.matrix(pseudo[, fit$statistics, drop = FALSE]))) == 0
   pseudo <- pseudo[complete, , drop = FALSE]
-  estimates <- stats::predict(fit, pseudo, level = level, ncores = ncores)
+  estimates <- stats::predict(fit, pseudo, level = level, cores = cores)
   estimates$truth <- unlist(lapply(seq_len(nrow(pseudo)), function(i) pseudo[i, parameters]))
   prior <- attr(table, "prior")
   out <- do.call(rbind, lapply(parameters, function(p) {
@@ -562,7 +563,7 @@ abc_recovery <- function(table, parameters = NULL, statistics = NULL, n_test = 2
 #' @param statistics Names of the statistics. By default all statistics shared by the models.
 #' @param ntree Number of trees. One whole number, 1 or more.
 #' @param lda Add the linear discriminant axes as predictors? `TRUE` or `FALSE`.
-#' @param ncores Number of threads. One whole number, 1 or more.
+#' @param cores Number of threads. One whole number, 1 or more.
 #' @return An `mc_abc_choice`, a list with `forest`, `training`, `statistics`, `models`,
 #'   `error` (out-of-bag error) and `confusion` (rows: true model; columns: chosen model).
 #' @references
@@ -578,19 +579,19 @@ abc_recovery <- function(table, parameters = NULL, statistics = NULL, n_test = 2
 #' choice$confusion
 #' predict(choice, c(s1 = 1.2, s2 = 0))
 #' @export
-abc_choose <- function(tables, statistics = NULL, ntree = 500, lda = TRUE, ncores = 1) {
+abc_choose <- function(tables, statistics = NULL, ntree = 500, lda = TRUE, cores = 1) {
   cite_method("abc_choose")
   if (!requireNamespace("abcrf", quietly = TRUE)) {
     stop("abc_choose() needs the package abcrf.", call. = FALSE) # nocov
   }
   check_count(ntree, "ntree")
   check_flag(lda, "lda")
-  check_count(ncores, "ncores")
+  check_count(cores, "cores")
   tables <- choice_tables(tables)
   chosen <- choice_training(tables, statistics)
   training <- chosen$training
-  forest <- abcrf::abcrf(model ~ ., training, lda = lda, ntree = ntree, paral = ncores > 1,
-                         ncores = ncores)
+  forest <- abcrf::abcrf(model ~ ., training, lda = lda, ntree = ntree, paral = cores > 1,
+                         ncores = cores)
   confusion <- forest$model.rf$confusion.matrix
   confusion <- confusion[, colnames(confusion) != "class.error", drop = FALSE]
   structure(list(forest = forest, training = training, statistics = chosen$statistics,
@@ -650,12 +651,13 @@ choice_training <- function(tables, statistics) {
 #' @return For `predict()`, a data frame with `observation`, `model`, `probability` and one
 #'   column of votes per model.
 #' @export
-predict.mc_abc_choice <- function(object, newdata, ntree = 500, ncores = 1, ...) {
+predict.mc_abc_choice <- function(object, newdata, ntree = 500, cores = 1, ...) {
+  chkDots(...)
   check_count(ntree, "ntree")
-  check_count(ncores, "ncores")
+  check_count(cores, "cores")
   observed <- observed_statistics(newdata, object$statistics)
   post <- stats::predict(object$forest, observed, object$training, ntree = ntree,
-                         paral = ncores > 1, ncores = ncores)
+                         paral = cores > 1, ncores = cores)
   votes <- as.data.frame(unclass(post$vote))
   names(votes) <- paste0("votes_", names(votes))
   data.frame(observation = seq_len(nrow(observed)), model = as.character(post$allocation),

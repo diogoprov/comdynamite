@@ -32,7 +32,7 @@ levels <- c(0.5, 0.8, 0.9, 0.95)
 score <- function(fit, test, calibration, case) {
   do.call(rbind, lapply(levels, function(l) {
     do.call(rbind, lapply(list(nominal = NULL, recalibrated = calibration), function(cal) {
-      est <- predict(fit, test, level = l, ncores = cores, calibration = cal)
+      est <- predict(fit, test, level = l, cores = cores, calibration = cal)
       est$truth <- mapply(function(i, p) test[[p]][i], est$observation, est$parameter)
       do.call(rbind, lapply(split(est, est$parameter), function(e) {
         data.frame(case = case, parameter = e$parameter[1], level = l,
@@ -58,8 +58,8 @@ if (sys.nframe() == 0) {
   train <- recovery[rows$train, ]
   attributes(train)[c("prior", "parameters", "statistics")] <-
     attributes(recovery)[c("prior", "parameters", "statistics")]
-  fit_a <- abc_fit(train, ntree = ntree, ncores = cores)
-  cal_a <- abc_calibrate(fit_a, data[rows$cal, ], ncores = cores)
+  fit_a <- abc_fit(train, ntree = ntree, cores = cores)
+  cal_a <- abc_calibrate(fit_a, data[rows$cal, ], cores = cores)
   test_a <- data[rows$test, ]
   test_a <- test_a[rowSums(!is.finite(as.matrix(test_a[fit_a$statistics]))) == 0, ]
   result_a <- score(fit_a, test_a, cal_a, "conservative")
@@ -70,8 +70,8 @@ if (sys.nframe() == 0) {
   toy$s <- toy$a + stats::rnorm(n_all, 0, 0.05)
   rows <- split_rows(n_all, 2053)
   fit_b <- abc_fit(toy[rows$train, ], parameters = "a", statistics = "s", ntree = ntree,
-                   ncores = cores)
-  cal_b <- abc_calibrate(fit_b, toy[rows$cal, ], ncores = cores)
+                   cores = cores)
+  cal_b <- abc_calibrate(fit_b, toy[rows$cal, ], cores = cores)
   result_b <- score(fit_b, toy[rows$test, ], cal_b, "narrow")
 
   results <- rbind(result_a, result_b)

@@ -58,7 +58,8 @@
 #' @param comm A matrix or data frame of sites x species with abundances, species names in
 #'   the columns. Missing values are not allowed.
 #' @param coords A matrix or data frame of site coordinates, one row per site, in a
-#'   projected system: distances are Euclidean.
+#'   projected system: distances are Euclidean. Sites are matched by name when `comm` and
+#'   `coords` have names.
 #' @param env Optional environmental predictors, one row per site, numeric columns. With
 #'   `env`, the abundances are partitioned and the protocol is repeated on the abundances
 #'   predicted by the pure spatial fraction.
@@ -122,8 +123,7 @@ neutral_correlograms <- function(comm, coords, env = NULL, space = NULL, n_class
   cite_method("neutral_correlograms")
   classes <- match.arg(classes)
   comm <- correlogram_comm(comm)
-  check_coords(coords)
-  coords <- as.matrix(coords)
+  coords <- match_coords(coords, comm)
   if (nrow(coords) != nrow(comm)) {
     stop("`coords` has ", nrow(coords), " rows and `comm` has ", nrow(comm), " sites",
          call. = FALSE)
@@ -547,6 +547,7 @@ plot_neutral_correlograms <- function(x, level = 0.05, colour = "#0072B2",
 summary.neutral_correlograms <- function(object, threshold = 0.2, level = NULL,
                                          adjust = "holm", correction = c("clifford", "none"),
                                          n_perm = 999, ...) {
+  chkDots(...)
   correction <- match.arg(correction)
   check_number(threshold, "threshold", lower = 0, open = TRUE)
   if (is.null(level)) level <- object$level

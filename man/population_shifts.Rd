@@ -14,7 +14,7 @@ population_shifts(
   width = NULL,
   species_slopes = FALSE,
   community = NULL,
-  nboot = 0,
+  n_boot = 0,
   level = 0.95,
   na_action = c("omit", "fail")
 )
@@ -44,7 +44,7 @@ or \code{FALSE}.}
 columns, so that species present but not measured also push (see the section on
 competitors).}
 
-\item{nboot}{Number of parametric bootstrap simulations (0, the default, for none). One whole
+\item{n_boot}{Number of parametric bootstrap simulations (0, the default, for none). One whole
 number, 0 or more.}
 
 \item{level}{Confidence level of the bootstrap intervals. One number between 0 and 1, both
@@ -58,14 +58,14 @@ number (\code{"omit"}, the default), or the function stops (\code{"fail"}).}
 An object of class \code{population_shifts}: a data frame with one row and the columns
 \code{local_adaptation} (\code{h}; with several variables, \verb{local_adaptation_<variable>}),
 \code{displacement} (\code{c}), \code{width} (\code{w}), \code{r_squared} (of the fit within species),
-\code{n_populations} and \code{n_species} (that entered as responses). With \code{nboot > 0} it also has
+\code{n_populations} and \code{n_species} (that entered as responses). With \code{n_boot > 0} it also has
 \code{displacement_corrected}, \code{displacement_low}, \code{displacement_high}, \code{p_displacement} and,
 for each slope, \verb{_low} and \verb{_high} columns. The attribute \code{profile} holds, for each width
 tried, the residual sum of squares, \eqn{R^2} and the estimates; the attribute \code{model}
 holds the regression at the chosen width, one row per half-sample mean of a population
 (\code{site}, \code{species}, \code{half}), with the \code{response} and \code{fitted} values and the \code{residual},
 all centred within species. Methods: \link[=coef.population_shifts]{coef()}, \code{confint()} and
-\code{vcov()} (from the bootstrap, with \code{nboot > 0}), \code{nobs()}, \code{fitted()} and \code{residuals()}.
+\code{vcov()} (from the bootstrap, with \code{n_boot > 0}), \code{nobs()}, \code{fitted()} and \code{residuals()}.
 }
 \description{
 Estimates how far the populations of a species follow the environment of their site and
@@ -165,7 +165,7 @@ niche widths when it is not identified.
 
 \section{Bootstrap}{
 
-With \code{nboot > 0}, new data are simulated with the design of the data (the same sites,
+With \code{n_boot > 0}, new data are simulated with the design of the data (the same sites,
 species, environment, abundances and numbers of individuals per population), with the
 within-population standard deviation of the data, and refitted as the data were (with the
 same \code{width}, estimated or fixed). The species constants, slopes and population-level
@@ -218,7 +218,7 @@ sim <- simulate_metacommunity(landscape_implicit(15), species_traits(tree),
                               competition_matrix(tree, "none"), n_steps = 100,
                               seed_steps = 1:5)
 ind <- sample_individuals(sim, n = 20, local_adaptation = 0.5, displacement = 2)
-fit <- population_shifts(ind, nboot = 19)
+fit <- population_shifts(ind, n_boot = 19)
 fit
 if (requireNamespace("ggplot2", quietly = TRUE)) plot(fit)
 \dontshow{\}) # examplesIf}

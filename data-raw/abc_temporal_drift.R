@@ -136,11 +136,11 @@ if (sys.nframe() == 0) {
     parameters <- c(names(prior), derived_of(cs$genetics))
     recovery <- lapply(views, function(v) {
       abc_recovery(table, parameters = parameters, statistics = v, n_test = n_test,
-                   ntree = ntree, ncores = cores, seed = 7)
+                   ntree = ntree, cores = cores, seed = 7)
     })
     importance <- abc_importance(abc_fit(table, parameters = "log_ne_ratio",
                                          statistics = views$consecutive30, ntree = ntree,
-                                         ncores = cores))
+                                         cores = cores))
     results[[key]] <- list(case = cs, recovery = recovery, importance = importance,
                            minutes = minutes)
     cat("\n==", key, "(", round(minutes, 1), "min of simulation )\n")

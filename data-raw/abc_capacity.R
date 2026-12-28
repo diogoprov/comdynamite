@@ -52,10 +52,10 @@ parameters <- names(prior)
 train <- as.data.frame(table)[!is_test, ]
 pseudo <- as.data.frame(table)[is_test, ]
 statistics <- attr(table, "statistics")
-fit <- abc_fit(train, parameters, statistics, ntree = ntree, ncores = cores)
+fit <- abc_fit(train, parameters, statistics, ntree = ntree, cores = cores)
 ok <- rowSums(!is.finite(as.matrix(pseudo[fit$statistics]))) == 0
 d <- pseudo[ok, ]
-est <- predict(fit, d, ncores = cores)
+est <- predict(fit, d, cores = cores)
 est$truth <- unlist(lapply(seq_len(nrow(d)), function(i) d[i, parameters]))
 results <- do.call(rbind, lapply(parameters, function(p) {
   e <- est[est$parameter == p, ]

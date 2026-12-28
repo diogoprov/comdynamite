@@ -131,10 +131,11 @@
 #' @param trait Optional numeric vector with one value per species, named by species. For a
 #'   simulation, the optimum of each species by default; with a niche of several axes, the
 #'   optimum on the first axis.
-#' @param env Optional numeric vector with one value per site. For a simulation, the
-#'   environment that set growth by default; with a niche of several axes, the first axis.
+#' @param env Optional numeric vector with one value per site, matched to the sites of `x` by
+#'   name when both have names. For a simulation, the environment that set growth by default;
+#'   with a niche of several axes, the first axis.
 #' @param coords Optional matrix or data frame with one row per site and the coordinates in
-#'   columns.
+#'   columns, matched by name in the same way.
 #' @param n_null Number of shuffles of species for `ses_mpd` and `ses_mntd`. One whole number,
 #'   2 or more.
 #' @param temporal_pairs Pairs of steps for the incidence dissimilarity between steps.
@@ -237,6 +238,9 @@ summary_stats <- function(x, tree = NULL, trait = NULL, env = NULL, coords = NUL
   if (!is.null(coords) && nrow(coords) != nrow(comm)) {
     stop("`coords` needs one row per site", call. = FALSE)
   }
+  # sites by name when both have names, as in the tests
+  if (!is.null(env)) env <- drop(check_sites(as.matrix(env), comm, "`env`"))
+  if (!is.null(coords)) coords <- check_sites(as.matrix(coords), comm, "`coords`")
   c(community_stats(comm), phylo_stats(comm, tree, n_null), decay = decay_stat(comm, coords),
     trait_stats(comm, trait, env), trait_k = blomberg_k(trait, tree),
     niche_stats(comm, env, tree), temporal_stats(series),

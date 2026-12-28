@@ -53,6 +53,22 @@ renamed later will keep working for some time with a deprecation warning.
   `node_test()`, equal to `r2`, and `edge_rate` of `trait_rates()` (`edge_rates`). `legend` takes
   only `TRUE` or `FALSE`.
 - `tstats()` stops when it gets an unknown argument with `method = "base"`, which it ignored.
+- Three arguments now have the name used in the rest of the package: `cores` instead of
+  `ncores` in the `abc_*()` functions and their `predict()` methods, `n_boot` instead of `nboot`
+  in `population_shifts()`, and `level` instead of `alpha` in `wright()`. The old names stop with
+  an error (a warning in `predict()`).
+- The methods of `predict()` and `confint()`, and the `summary()` of `dispersal_lineages()`,
+  `damocles_samples()` and `neutral_correlograms()`, give a warning for an argument they do not
+  have, such as a misspelt `level`, which they ignored before.
+- Bug fix: `coords` with site names in another order than those of `comm` was taken by position,
+  without a warning, by `node_test()`, `pcps_test()` and `phylo_beta_test()` with
+  `null = "variogram"` or `"parametric"`, by `trait_partition()` with `shared_null = "msr"` and by
+  `neutral_correlograms()`; `summary_stats()` did the same with `env` and `coords`. Sites are now
+  matched by name, as `env` was already in the tests, and names that differ stop with an error.
+  Results change only where the order of the names differed.
+- Bug fix: `simulate_metacommunity()` and `mc_dynamics()` with `evolution` stopped with an
+  internal error in a run that starts without individuals, gets no seeds and records steps. The
+  output of `simulate_metacommunity()` no longer has the component `pool` twice.
 - `node_contrasts()`, `node_test()`, `phylo_vector()` and `trait_partition()` were rewritten from
   Appendices A and B of Peres-Neto et al. (2012) and from the descriptions of the methods in the
   help pages. They replace translations of the MATLAB code of Leibold et al. (2010) and Peres-Neto

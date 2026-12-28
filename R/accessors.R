@@ -35,6 +35,7 @@ coef.drift_test <- function(object, ...) {
 #' @rdname coef.drift_test
 #' @exportS3Method stats::confint
 confint.drift_test <- function(object, parm = NULL, level = 0.95, ...) {
+  chkDots(...)
   check_number(level, "level", 0, 1, open = TRUE)
   out <- stats::confint(object$fit, level = level)
   rownames(out) <- c("intercept", "slope")
@@ -75,9 +76,9 @@ residuals.drift_test <- function(object, ...) unname(stats::residuals(object$fit
 #' @param ... Not used.
 #' @return `coef()`: a named vector with the slopes on each environmental variable and the
 #'   strength of displacement `c`. `confint()`: a matrix with one row per coefficient and the
-#'   lower and upper limits of the basic bootstrap intervals (needs `nboot > 0`). `vcov()`:
+#'   lower and upper limits of the basic bootstrap intervals (needs `n_boot > 0`). `vcov()`:
 #'   the covariance of the coefficients among the bootstrap simulations from the fitted model
-#'   (needs `nboot > 0`). `nobs()`: the number of populations that entered as responses.
+#'   (needs `n_boot > 0`). `nobs()`: the number of populations that entered as responses.
 #'   `fitted()` and `residuals()`: one value per half-sample mean of a population, centred
 #'   within species, in the order of the attribute `model` of `object`, at the chosen width.
 #' @seealso [population_shifts()].
@@ -89,7 +90,7 @@ residuals.drift_test <- function(object, ...) unname(stats::residuals(object$fit
 #'                               competition_matrix(tree, "none"), n_steps = 100,
 #'                               seed_steps = 1:5)
 #' ind <- sample_individuals(sim, n = 20, local_adaptation = 0.5, displacement = 2)
-#' fit <- population_shifts(ind, width = 0.5, nboot = 19)
+#' fit <- population_shifts(ind, width = 0.5, n_boot = 19)
 #' coef(fit)
 #' confint(fit)
 #' nobs(fit)
@@ -103,8 +104,9 @@ coef.population_shifts <- function(object, ...) {
 #' @exportS3Method stats::confint
 confint.population_shifts <- function(object, parm = NULL, level = attr(object, "level"),
                                       ...) {
+  chkDots(...)
   stored <- attr(object, "level")
-  if (is.null(stored)) stop("intervals need `nboot > 0` in population_shifts()", call. = FALSE)
+  if (is.null(stored)) stop("intervals need `n_boot > 0` in population_shifts()", call. = FALSE)
   check_number(level, "level", 0, 1, open = TRUE)
   if (abs(level - stored) > 1e-12) {
     stop("the intervals were computed with `level = ", stored,
@@ -124,7 +126,7 @@ confint.population_shifts <- function(object, parm = NULL, level = attr(object, 
 #' @exportS3Method stats::vcov
 vcov.population_shifts <- function(object, ...) {
   draws <- attr(object, "bootstrap")
-  if (is.null(draws)) stop("the covariance needs `nboot > 0` in population_shifts()",
+  if (is.null(draws)) stop("the covariance needs `n_boot > 0` in population_shifts()",
                            call. = FALSE)
   names <- shifts_coef_names(object)
   stats::cov(draws[draws$set == "fitted", names, drop = FALSE], use = "complete.obs")

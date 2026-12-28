@@ -44,13 +44,13 @@ views <- list(survey = survey, series = c(survey, temporal))
 started <- Sys.time()
 results <- do.call(rbind, lapply(names(views), function(view) {
   rec <- abc_recovery(table, statistics = views[[view]], n_test = n_test, ntree = ntree,
-                      ncores = cores, seed = 2028)
+                      cores = cores, seed = 2028)
   cbind(view = view, rec,
         recoverable = rec$r2 >= 0.5 & rec$coverage >= 0.85,
         conservative = rec$coverage > 0.95)
 }))
 minutes_fit <- as.numeric(difftime(Sys.time(), started, units = "mins"))
-fit <- abc_fit(table, statistics = views$series, ntree = ntree, ncores = cores)
+fit <- abc_fit(table, statistics = views$series, ntree = ntree, cores = cores)
 importance <- abc_importance(fit)
 
 saveRDS(list(results = results, importance = importance, table = table,

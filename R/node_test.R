@@ -201,7 +201,7 @@ shared_length <- function(paths, tree) {
 #'   replace the permutations of sites, not those of the areas of `biogeography`.
 #' @param coords Matrix of coordinates with one row per site, without missing or infinite
 #'   values, for `null = "variogram"` or `"parametric"`. Taken from an [mc_data()] object when
-#'   it has them.
+#'   it has them. Sites are matched by name when `comm` and `coords` have names.
 #' @param cores One whole number, 1 or more: the number of cores, with nodes run in
 #'   parallel. Not available on Windows, where one core is used. For reproducible p-values
 #'   with more than one core, call `RNGkind("L'Ecuyer-CMRG")` before `set.seed()`. Results
@@ -262,7 +262,7 @@ node_test <- function(comm, nodes, env, biogeography = NULL, n_perm = 999, cores
   }
   check_count(n_perm, "n_perm")
   check_count(cores, "cores")
-  if (!is.null(coords)) check_coords(coords)
+  if (!is.null(coords)) coords <- match_coords(coords, comm)
   data <- node_test_data(comm, nodes, env, biogeography, site_permutations, area_permutations)
   comm <- data$comm
   nodes <- data$nodes

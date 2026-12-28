@@ -228,9 +228,9 @@ if (sys.nframe() == 0) {
                              test[[paste0("PM_", w)]][attr(tables[[1]], "statistics")]))
     for (s in names(sets <- sets_of(attr(tables[[1]], "statistics")))) {
       stats_used <- usable(sets[[s]], pair)
-      fit <- abc_choose(pair, statistics = stats_used, ntree = ntree, ncores = cores)
+      fit <- abc_choose(pair, statistics = stats_used, ntree = ntree, cores = cores)
       complete <- stats::complete.cases(held[stats_used])
-      pred <- predict(fit, held[complete, stats_used], ntree = ntree, ncores = cores)
+      pred <- predict(fit, held[complete, stats_used], ntree = ntree, cores = cores)
       correct <- pred$model == held$model[complete]
       key <- paste(w, s, sep = "|")
       choice[[key]] <- data.frame(world = w, set = s, n_statistics = length(stats_used),
@@ -257,7 +257,7 @@ if (sys.nframe() == 0) {
     for (s in names(sets)) {
       stats_used <- usable(sets[[s]], tables[key])
       r <- abc_recovery(tables[[key]], statistics = stats_used, n_test = n_recovery,
-                        ntree = ntree, ncores = cores, seed = 7)
+                        ntree = ntree, cores = cores, seed = 7)
       recovery[[paste(key, s)]] <- data.frame(table = key, set = s,
                                               r[, c("parameter", "r2", "bias", "coverage",
                                                     "width")])

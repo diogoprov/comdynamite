@@ -60,3 +60,41 @@ test_that("dropping species can empty a site", {
   lonely[1, ] <- c(0, 0, 0, 0, 1)
   expect_error(suppressWarnings(phylo_beta(lonely, tree)), "at least one individual")
 })
+
+test_that("the order of the sites does not matter when they have names", {
+  set.seed(3)
+  sites <- paste0("s", 11:25)
+  tips <- ape::rcoal(8)
+  abundance <- matrix(stats::rpois(120, 2) + 1, 15, dimnames = list(sites, tips$tip.label))
+  env <- stats::setNames(stats::rnorm(15), sites)
+  trait <- stats::setNames(stats::rnorm(8), tips$tip.label)
+  coords <- matrix(stats::runif(30), 15, dimnames = list(sites, c("x", "y")))
+  o <- sample(15)
+  stats_of <- function(env, coords) {
+    set.seed(1)
+    summary_stats(abundance, tips, trait, env, coords, n_null = 9, internal = TRUE)
+  }
+  expect_equal(stats_of(env[o], coords[o, ]), stats_of(env, coords))
+  expect_equal(stats_of(env, as.data.frame(coords)[o, ]), stats_of(env, coords))
+  # coordinates without names are taken in the order of `comm`
+  expect_equal(stats_of(env, unname(coords)), stats_of(env, coords))
+  expect_error(stats_of(stats::setNames(env, rev(letters)[1:15]), coords), "different names")
+
+  same <- function(f) {
+    run <- function(xy) {
+      set.seed(1)
+      f(xy)
+    }
+    expect_equal(run(coords[o, ]), run(coords))
+  }
+  same(function(xy) pcps_test(abundance, tips, env, n_perm = 5, null = "variogram",
+                              coords = xy)$tests)
+  same(function(xy) phylo_beta_test(abundance, tips, env, n_perm = 5, null = "variogram",
+                                    coords = xy)$p_site)
+  same(function(xy) node_test(abundance, node_contrasts(tips), env, n_perm = 5,
+                              null = "variogram", coords = xy)$nodes)
+  same(function(xy) unclass(neutral_correlograms(abundance, xy, n_perm = 5, n_classes = 4)))
+  skip_if_not_installed("adespatial")
+  same(function(xy) trait_partition(abundance, trait, env, stats::runif(15), n_perm = 5,
+                                    shared_null = "msr", coords = xy)$fractions)
+})

@@ -410,7 +410,14 @@ lp_slopes <- function(cand) {
 }
 
 lp_p5 <- function(sim, observed, n_obs = c(none = 267, intermediate = 226, high = 191),
-                  n_boot = 200) {
+                  n_boot = 200, seed = 60000) {
+  # the bootstrap has its own seed (added 2026-12-28; the saved results are from before it),
+  # and the state of the generator is put back, so nothing drawn after it changes
+  if (exists(".Random.seed", globalenv())) {
+    old <- get(".Random.seed", globalenv())
+    on.exit(assign(".Random.seed", old, globalenv()))
+  }
+  set.seed(seed)
   cand <- lp_candidates(sim)
   sl <- t(replicate(n_boot, {
     s <- do.call(rbind, lapply(names(n_obs), function(l) {

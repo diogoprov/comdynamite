@@ -130,7 +130,7 @@ one_replicate <- function(i) {
                                  intraspecific_sd = intraspecific_sd)
       for (d in c(1, 4)) {
         ind <- subsample(full, designs$n_sites[d], designs$n_ind[d])
-        b <- shifts(ind, nboot = 99)
+        b <- shifts(ind, n_boot = 99)
         if (!is.null(b)) {
           boot <- rbind(boot, data.frame(i = i, cell, h = 0.5, c = cc, designs[d, ], b,
                                          row.names = NULL))

@@ -20,7 +20,7 @@ train <- table[-test, ]
 attributes(train)[c("prior", "parameters", "statistics")] <-
   attributes(table)[c("prior", "parameters", "statistics")]
 started <- Sys.time()
-fit <- abc_fit(train, statistics = statistics, ntree = ntree, ncores = cores)
+fit <- abc_fit(train, statistics = statistics, ntree = ntree, cores = cores)
 
 pseudo <- as.data.frame(table)[test, ]
 pseudo <- pseudo[rowSums(!is.finite(as.matrix(pseudo[fit$statistics]))) == 0, ]
@@ -32,7 +32,7 @@ sets <- list(right = pseudo, other_model = neutral)
 results <- do.call(rbind, lapply(names(sets), function(set) {
   d <- sets[[set]]
   diag <- abc_diagnose(fit, d)
-  est <- predict(fit, d, ncores = cores)
+  est <- predict(fit, d, cores = cores)
   est$truth <- unlist(lapply(seq_len(nrow(d)), function(i) d[i, fit$parameters]))
   cbind(set = set, merge(est, diag, by = c("observation", "parameter")))
 }))

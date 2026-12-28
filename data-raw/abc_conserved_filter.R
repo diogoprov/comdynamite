@@ -99,33 +99,33 @@ if (sys.nframe() == 0) {
   test_rows <- n_ref + seq_len(n_test)
   # (a) the model of the vignette against pseudo-observations of each truth
   fit_rest <- abc_fit(train$random_competition, statistics = setdiff(city_stats, phylogenetic),
-                      ntree = ntree, ncores = cores)
+                      ntree = ntree, cores = cores)
   ppc_conserved <- check_rows(fit_rest, tables$conserved_none, test_rows,
                               train$random_competition)
   ppc_conserved$lambda_filter <- tables$conserved_none$lambda_filter[ppc_conserved$row]
   ppc_control <- check_rows(fit_rest, tables$random_competition, test_rows,
                             train$random_competition)
   choice2 <- abc_choose(train[c("random_competition", "random_none")], statistics = city_stats,
-                        ntree = ntree, ncores = cores)
-  choice4 <- abc_choose(train, statistics = city_stats, ntree = ntree, ncores = cores)
+                        ntree = ntree, cores = cores)
+  choice4 <- abc_choose(train, statistics = city_stats, ntree = ntree, cores = cores)
   pseudo <- as.data.frame(tables$conserved_none)[test_rows, city_stats]
-  chosen2_pseudo <- predict(choice2, pseudo, ntree = ntree, ncores = cores)
-  chosen4_pseudo <- predict(choice4, pseudo, ntree = ntree, ncores = cores)
+  chosen2_pseudo <- predict(choice2, pseudo, ntree = ntree, cores = cores)
+  chosen4_pseudo <- predict(choice4, pseudo, ntree = ntree, cores = cores)
   chosen2_pseudo$lambda_filter <- tables$conserved_none$lambda_filter[test_rows]
   chosen4_pseudo$lambda_filter <- chosen2_pseudo$lambda_filter
   # (b) the observed anurans
-  chosen4 <- predict(choice4, observed, ntree = ntree, ncores = cores)
+  chosen4 <- predict(choice4, observed, ntree = ntree, cores = cores)
   posterior <- lapply(train[c("conserved_competition", "conserved_none")], function(t) {
-    fit <- abc_fit(t, statistics = city_stats, ntree = ntree, ncores = cores)
+    fit <- abc_fit(t, statistics = city_stats, ntree = ntree, cores = cores)
     rest <- abc_fit(t, statistics = setdiff(city_stats, phylogenetic), ntree = ntree,
-                    ncores = cores)
+                    cores = cores)
     list(posterior = predict(fit, observed), diagnose = abc_diagnose(fit, observed),
          importance = abc_importance(fit),
          ppc_phylo = abc_ppc(rest, observed, t, statistics = phylogenetic, n = n_ppc,
                              seed = 2043))
   })
   recovery <- abc_recovery(tables$conserved_none, statistics = city_stats, n_test = n_test,
-                           ntree = ntree, ncores = cores, seed = 2042)
+                           ntree = ntree, cores = cores, seed = 2042)
   minutes_fit <- as.numeric(difftime(Sys.time(), started, units = "mins"))
 
   saveRDS(list(ppc_conserved = ppc_conserved, ppc_control = ppc_control,

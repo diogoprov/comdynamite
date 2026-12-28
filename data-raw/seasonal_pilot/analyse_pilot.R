@@ -23,8 +23,8 @@ settings <- expand.grid(years = 1:3, data = c("tadpoles", "tadpoles + calling ma
                         stringsAsFactors = FALSE)
 results <- lapply(seq_len(nrow(settings)), function(i) {
   tab <- table_for(settings$years[i], settings$data[i])
-  four <- abc_choose(split(tab[-1], tab$model)[models], ntree = 500, ncores = 8)
-  pair <- abc_choose(split(tab[-1], tab$model)[c("SS", "PM")], ntree = 500, ncores = 8)
+  four <- abc_choose(split(tab[-1], tab$model)[models], ntree = 500, cores = 8)
+  pair <- abc_choose(split(tab[-1], tab$model)[c("SS", "PM")], ntree = 500, cores = 8)
   list(years = settings$years[i], data = settings$data[i], error = four$error,
        confusion = four$confusion, error_ss_pm = pair$error, confusion_ss_pm = pair$confusion,
        n = table(four$training$model))

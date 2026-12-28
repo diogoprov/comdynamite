@@ -12,7 +12,7 @@ abc_cv(
   level = 0.9,
   n = 500,
   ntree = 500,
-  ncores = 1,
+  cores = 1,
   seed = 1
 )
 }
@@ -35,7 +35,7 @@ than 1.}
 
 \item{ntree}{Number of trees per forest. One whole number, 1 or more.}
 
-\item{ncores}{Number of threads for the forests. One whole number, 1 or more.}
+\item{cores}{Number of threads for the forests. One whole number, 1 or more.}
 
 \item{seed}{Integer that sets the seed. One finite whole number.}
 }

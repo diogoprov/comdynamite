@@ -45,7 +45,7 @@
 #'   in `trait_gradient_bayes()`, and `...` passes any other argument of the
 #'   `$sample()` method of cmdstanr (`max_treedepth`, `thin`, `refresh`, `init`). The
 #'   convergence criteria are given in Details. ABC: `n` and `seed` of `abc_table()`,
-#'   `ntree`, `ncores` and `min_node_size` of `abc_fit()`, `n_test`, `level` and `seed`
+#'   `ntree`, `cores` and `min_node_size` of `abc_fit()`, `n_test`, `level` and `seed`
 #'   of `abc_recovery()`, and `n`, `seed` of `abc_ppc()` and `abc_cv()` are documented
 #'   in the respective help pages.
 #' @srrstats {BS1.3a} The help page of `trait_gradient_bayes()` says, in Details and under
@@ -97,7 +97,7 @@
 #'   `check_number()` that `chains`, `parallel_chains` and `iter_sampling` are whole
 #'   numbers of 1 or more, `iter_warmup` 0 or more, `adapt_delta` strictly between 0
 #'   and 1 and `seed` a whole number of 0 or more. The ABC functions check `n`, `ntree`,
-#'   `ncores`, `min_node_size`, `n_test`, `level` and `seed` in the same way. Tested in
+#'   `cores`, `min_node_size`, `n_test`, `level` and `seed` in the same way. Tested in
 #'   `tests/testthat/test-validation-analysis.R` and
 #'   `tests/testthat/test-validation-inference.R`.
 #' @srrstats {BS2.7} Stan model: starting values are controlled with `init`, passed

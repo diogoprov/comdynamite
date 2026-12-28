@@ -123,7 +123,7 @@ fold_summarise <- function(folds, summarise = function(x, shared) summary_stats(
 #'   than 1.
 #' @param n Number of draws from the posterior of each fold. One whole number, 2 or more.
 #' @param ntree Number of trees per forest. One whole number, 1 or more.
-#' @param ncores Number of threads for the forests. One whole number, 1 or more.
+#' @param cores Number of threads for the forests. One whole number, 1 or more.
 #' @param seed Integer that sets the seed. One finite whole number.
 #' @return A data frame with one row per observed data set, fold and statistic: `observed`, the
 #'   median and the interval of the predicted statistic, `inside` (whether the observed value
@@ -147,12 +147,12 @@ fold_summarise <- function(folds, summarise = function(x, shared) summary_stats(
 #' summary(cv)
 #' @export
 abc_cv <- function(table, observed, parameters = NULL, statistics = NULL, level = 0.9,
-                   n = 500, ntree = 500, ncores = 1, seed = 1) {
+                   n = 500, ntree = 500, cores = 1, seed = 1) {
   check_abc_table(table)
   check_number(level, "level", 0, 1, open = TRUE)
   check_count(n, "n", min = 2)
   check_count(ntree, "ntree")
-  check_count(ncores, "ncores")
+  check_count(cores, "cores")
   check_seed(seed)
   parameters <- parameters %||% attr(table, "parameters")
   if (is.null(parameters)) stop("abc_cv(): Give `parameters` for a plain data frame.",
@@ -169,7 +169,7 @@ abc_cv <- function(table, observed, parameters = NULL, statistics = NULL, level 
   on.exit(if (is.null(old)) rm(".Random.seed", envir = globalenv()) else
     assign(".Random.seed", old, envir = globalenv()), add = TRUE)
   out <- lapply(sort(unique(info$fold)), function(f) {
-    cv_fold(f, info, table, observed, parameters, probs, n, ntree, ncores, seed)
+    cv_fold(f, info, table, observed, parameters, probs, n, ntree, cores, seed)
   })
   out <- do.call(rbind, out)
   out <- out[order(out$observation, out$fold), , drop = FALSE]
@@ -199,13 +199,13 @@ fold_columns <- function(table, statistics) {
 #' observation, compares those of the sites left out with `n` draws from the posterior; a data
 #' frame with one row per observation and statistic, or NULL
 #' @noRd
-cv_fold <- function(f, info, table, observed, parameters, probs, n, ntree, ncores, seed) {
+cv_fold <- function(f, info, table, observed, parameters, probs, n, ntree, cores, seed) {
   train <- info[info$fold == f & info$part == "train", ]
   test <- info[info$fold == f & info$part == "test", ]
   finite <- colSums(!is.finite(as.matrix(observed[, train$column, drop = FALSE]))) == 0
   train <- train[finite, , drop = FALSE]
   fold_table <- as.data.frame(table)[, c(parameters, train$column), drop = FALSE]
-  fit <- abc_fit(fold_table, parameters, train$column, ntree = ntree, ncores = ncores)
+  fit <- abc_fit(fold_table, parameters, train$column, ntree = ntree, cores = cores)
   weights <- forest_weights(fit, observed[, fit$statistics, drop = FALSE])
   rows <- match(rownames(fit$training), rownames(table))
   do.call(rbind, lapply(seq_len(nrow(observed)), function(o) {

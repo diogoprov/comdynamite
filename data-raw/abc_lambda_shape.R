@@ -110,7 +110,7 @@ if (sys.nframe() == 0) {
     minutes <- as.numeric(difftime(Sys.time(), started, units = "mins"))
     per_view <- lapply(names(views), function(view) {
       rec <- abc_recovery(table, parameters = "lambda", statistics = views[[view]],
-                          n_test = n_test, ntree = ntree, ncores = cores, seed = 2050 + i)
+                          n_test = n_test, ntree = ntree, cores = cores, seed = 2050 + i)
       est <- attr(rec, "estimates")
       est <- est[est$parameter == "lambda", ]
       boot <- replicate(n_boot, r2(est[sample.int(nrow(est), replace = TRUE), ]))

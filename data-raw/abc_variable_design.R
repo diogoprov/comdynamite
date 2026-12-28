@@ -106,7 +106,7 @@ if (sys.nframe() == 0) {
     if (!cases[[case]]$vary) v <- v["statistics"]
     do.call(rbind, lapply(names(v), function(view) {
       rec <- abc_recovery(tables[[case]], statistics = v[[view]], n_test = n_test,
-                          ntree = ntree, ncores = cores, seed = 6100)
+                          ntree = ntree, cores = cores, seed = 6100)
       recovery[[paste(case, view)]] <<- rec
       cbind(case = case, view = view,
             rec[, c("parameter", "n", "r2", "bias", "coverage", "width")],

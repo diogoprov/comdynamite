@@ -120,7 +120,7 @@ test_that("population_shifts() checks its scalars", {
   expect_error(population_shifts(d, trait = 1), "`trait`")
   expect_error(population_shifts(d, env = c("env", "env")), "`env`")
   expect_error(population_shifts(d, species_slopes = NA), "`species_slopes`")
-  expect_error(population_shifts(d, nboot = -1), "`nboot`")
+  expect_error(population_shifts(d, n_boot = -1), "`n_boot`")
   expect_error(population_shifts(d, level = 0), "`level`")
   expect_error(population_shifts(d, width = Inf), "`width`")
   expect_error(population_shifts(as.list(d)), "`individuals`")

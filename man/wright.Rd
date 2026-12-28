@@ -13,7 +13,7 @@ wright(
   pooling = c("pair", "all"),
   test = c("welch", "none"),
   p_adjust = "BH",
-  alpha = 0.05
+  level = 0.05
 )
 }
 \arguments{
@@ -39,7 +39,7 @@ of each pair, or \code{"none"}.}
 
 \item{p_adjust}{Method of \code{\link[stats:p.adjust]{stats::p.adjust()}} for the p-values of all pairs, one string.}
 
-\item{alpha}{Level at which an adjusted p-value counts as significant for
+\item{level}{Level at which an adjusted p-value counts as significant for
 \code{microgeographic}, one number between 0 and 1.}
 }
 \value{

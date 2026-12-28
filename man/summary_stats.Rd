@@ -33,11 +33,12 @@ parts: the trait is the column \code{optimum}, or the only numeric column of \co
 simulation, the optimum of each species by default; with a niche of several axes, the
 optimum on the first axis.}
 
-\item{env}{Optional numeric vector with one value per site. For a simulation, the
-environment that set growth by default; with a niche of several axes, the first axis.}
+\item{env}{Optional numeric vector with one value per site, matched to the sites of \code{x} by
+name when both have names. For a simulation, the environment that set growth by default;
+with a niche of several axes, the first axis.}
 
 \item{coords}{Optional matrix or data frame with one row per site and the coordinates in
-columns.}
+columns, matched by name in the same way.}
 
 \item{n_null}{Number of shuffles of species for \code{ses_mpd} and \code{ses_mntd}. One whole number,
 2 or more.}

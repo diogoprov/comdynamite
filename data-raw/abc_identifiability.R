@@ -190,7 +190,7 @@ if (sys.nframe() == 0) {
                        setup = function() shared, summarise = summarise_run, seed = 3000 + i)
     minutes <- as.numeric(difftime(Sys.time(), started, units = "mins"))
     recovery <- lapply(views_of(attr(table, "statistics")), function(v) {
-      abc_recovery(table, statistics = v, n_test = n_test, ntree = ntree, ncores = cores,
+      abc_recovery(table, statistics = v, n_test = n_test, ntree = ntree, cores = cores,
                    seed = 7)
     })
     results[[key]] <- list(case = cs, table = table, recovery = recovery, minutes = minutes)
