@@ -1516,6 +1516,12 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    `treeshapesim::tree_shape()` (iguais aos do `treestats` nas árvores do motor, em seis
    corridas) e o β de `treeshapesim::fit_shape()`. Função nova, que não altera
    nenhuma existente: por decisão do usuário, entra na 1.0.0 apesar da API congelada (PR #362).
+2zzzk. **T1 (b') de `trophic_control()` cumprido, em 2026-12-28.** O critério de 2zzzh, aprovado
+   pelo usuário antes de rodar. Cobertura: consumidor em 24 dos 25 sítios no passo 150, 21 com
+   presa, e presente em todos os passos registrados. Com `trait_attack` constante em 1,
+   abundância e histórico `identical()` e diferença de evolução 0. Uma configuração, uma
+   semente. Os demais resultados de `data-raw/validation_trophic_e3.R` são `identical()` aos da
+   quinta corrida; T10 (e) segue falhando, como registrado. (2zzzj é o item do PR #362.)
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.
