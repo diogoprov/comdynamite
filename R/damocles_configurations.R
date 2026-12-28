@@ -44,9 +44,9 @@
 #' meaning (for example, `"0"` for the background and `"1"` for the clade below a shift), not
 #' for the arbitrary labels of the regimes of each BAMM sample.
 #'
-#' Those simulations came from the model itself. When occupancy varies among species more than
-#' the model allows (a few species almost everywhere and many rare ones), the chi-squared
-#' p-values of `samples` and `integrated` are too small, because every rate that varies among
+#' The communities in those simulations of ClaDS posteriors came from the model itself. When
+#' occupancy varies among species more than the model allows (a few species almost everywhere
+#' and many rare ones), the chi-squared p-values of `samples` and `integrated` are too small, because every rate that varies among
 #' edges can absorb part of that variation. The integrated test is the most affected: a few
 #' configurations that happen to fit best dominate the average, so it behaves like a search for
 #' the best configuration. With 59 species of frogs in seven areas and 99 posterior samples from
