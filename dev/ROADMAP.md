@@ -1514,8 +1514,8 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    Decidido pelo usuário: não repetir o que o `treeshapesim` já faz. Por isso a `tree_shape()`
    pedida na issue não foi criada, nem o `treestats` entrou em Suggests: γ e Colless vêm de
    `treeshapesim::tree_shape()` (iguais aos do `treestats` nas árvores do motor, em seis
-   corridas) e o β de `treeshapesim::fit_shape()`. Função nova, fora da API congelada: o PR
-   espera a 1.0.0 sair no CRAN.
+   corridas) e o β de `treeshapesim::fit_shape()`. Função nova, que não altera
+   nenhuma existente: por decisão do usuário, entra na 1.0.0 apesar da API congelada (PR #362).
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.
