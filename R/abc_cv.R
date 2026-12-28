@@ -55,7 +55,8 @@ spatial_folds <- function(coords, k = 5, method = c("blocks", "random"), seed = 
 #' `f1_test_alpha` and so on.
 #'
 #' @param folds Integer vector with the fold of each site, as from [spatial_folds()]. One whole
-#'   number per site, with at least two different folds.
+#'   number per site, with at least two different folds, in the order of the sites or with their
+#'   names.
 #' @param summarise Function of an [mc_data()] object and `shared` that gives a named numeric
 #'   vector. The default is [summary_stats()].
 #' @return A function of `sim`, a simulation or an [mc_data()] object, and `shared`.
@@ -76,6 +77,7 @@ fold_summarise <- function(folds, summarise = function(x, shared) summary_stats(
     stop("`folds` must be whole numbers, one per site, as from spatial_folds()", call. = FALSE)
   }
   check_function_arg(summarise, "summarise")
+  sites <- names(folds)
   folds <- as.integer(folds)
   ids <- sort(unique(folds))
   if (length(ids) < 2) stop("`folds` needs at least two folds.", call. = FALSE)
@@ -84,6 +86,7 @@ fold_summarise <- function(folds, summarise = function(x, shared) summary_stats(
     if (nrow(data$comm) != length(folds)) {
       stop("`folds` needs one value per site.", call. = FALSE)
     }
+    folds <- folds[same_names_order(sites, rownames(data$comm))]
     unlist(lapply(ids, function(f) {
       train <- summarise(data[folds != f, ], shared)
       test <- summarise(data[folds == f, ], shared)

@@ -301,6 +301,34 @@ renamed later will keep working for some time with a deprecation warning.
   `Suggests` and install from r-universe through `Additional_repositories`. Every example and
   test that uses `treeshapesim` now runs only when it is installed, so the package checks
   without it.
+- `simulate_metacommunity()` with `pool_from` and `dispersal = 1` could stop with an error about
+  missing values: the rows of the dispersal matrix can sum to just above 1 by rounding. With
+  every site open, results are now identical to those without `pool_from`.
+- `evolution_control(immigrant_selection = "two_class")` with `deterministic = TRUE` of
+  `trophic_control()` stopped with an error in a site far outside the niche of a species, where
+  the share of immigrants rounds to 1.
+- Bug fix: arguments with names of sites in another order than those of their partner were taken
+  by position, without a warning. They are now matched by name: `coords` and `strata` in
+  `env_surrogates()`, and a list of surrogates given to the tests; `visits` in
+  `observe_detection()`; `env` in `sample_individuals()`; `dist` in `kernel_sigma()`; `env`,
+  `coords`, `dist` and the columns of `dispersal` in `landscape_points()` and
+  `landscape_matrix()`; `value` in `env_pulse()`; `weights`, `size` and `mean` in the functions of
+  rivers; a list of gradients in `growth_rates()` and `simulate_static()`; `baseline` in
+  `summary_stats()`; `folds` in `fold_summarise()`; `group` in `wright()`; `W` in `drift_test()`,
+  when only its rows or columns have names; and `comm` in `plot_phylo_beta()`. Results change only
+  where the order of the names differed. The matrices of `env_surrogates()` with
+  `method = "parametric"` keep the names of the sites in place, instead of the permuted ones.
+- Bug fix: in `simulate_evolving_metacommunity()`, a species of the start with no individual in any
+  site was reported as extant until the end, with a column of zeros in `abundance` and a tip in
+  `tree`. It is now extinct at generation 0, and `range_history()` no longer stops with an internal
+  error in these runs.
+- `env_time` as an array of sites x steps x axes was refused with a single step.
+- Internal errors replaced by results or clear messages: `trait_bm()` and `trait_rates()` with tips
+  at distance 0 (and `NA` for the K of `summary_stats()`), `pcps_test()` and `phylo_beta_test()`
+  when the sites do not differ in phylogenetic composition, missing sites or species in tables of
+  individuals, a tree without branch lengths or with missing, negative or only zero ones, a
+  community of characters, `trait_gradient_test()` with `null = "bm"` and one species, and
+  `population_stats()` when no site is in `coords`.
 
 # comdynamite 0.19.0
 

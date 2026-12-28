@@ -333,7 +333,8 @@ bm_nodes <- function(tree, lambda, tips) {
                        n_tip + tree$Nnode)
   t <- seq_len(n_tip)
   n <- n_tip + seq_len(tree$Nnode)
-  weights <- covariance[n, t, drop = FALSE] %*% solve(covariance[t, t])
+  weights <- covariance[n, t, drop = FALSE] %*%
+    tryCatch(solve(covariance[t, t]), error = function(e) covariance_inverse(covariance[t, t]))
   centre <- drop(weights %*% tips[tree$tip.label])
   spread <- covariance[n, n, drop = FALSE] - weights %*% covariance[t, n, drop = FALSE]
   decomposition <- eigen((spread + t(spread)) / 2, symmetric = TRUE)

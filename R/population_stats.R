@@ -58,7 +58,7 @@
 #'   the individuals of a population are pooled.
 #' @param coords Matrix or data frame with the coordinates of the sites in two columns and the
 #'   names of the sites as row names, or `NULL` (the default), which leaves `near`, `far` and
-#'   `dist_cor` as `NA`.
+#'   `dist_cor` as `NA`, as they are for a species that occurs in a site absent from `coords`.
 #' @param near,far Distances (non-negative numbers, `near` no larger than `far`) that define
 #'   neighbouring and distant pairs of populations.
 #' @param by_species If `TRUE`, a data frame with the statistics of each species and its weight
@@ -105,6 +105,9 @@ population_stats <- function(individuals, trait = "trait", site = "site", specie
   check_flag(by_species, "by_species")
   coords <- population_coords(coords)
   pops <- population_table(individuals, trait, site, species, env, abundance, step)
+  if (!is.null(coords) && !any(pops$site %in% rownames(coords))) {
+    stop("no site of `individuals` is among the row names of `coords`", call. = FALSE)
+  }
   series <- if (!is.null(step) && is.numeric(individuals[[step]])) {
     all_surveys <- population_table(individuals, trait, site, species, env, abundance, step,
                                     all = TRUE)

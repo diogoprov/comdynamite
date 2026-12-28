@@ -81,6 +81,7 @@ simulate_static <- function(traits, env, incidence = FALSE,
   trait_list <- lapply(trait_list, as_traits)
   env_list <- if (is.list(env)) as.list(env) else list(env)
   check_gradients(env_list, "env")
+  if (!is.data.frame(env)) env_list <- gradients_by_site(env_list)
   if (length(trait_list) != length(env_list)) {
     stop("`traits` needs one set of traits per gradient of `env` (", length(env_list), ")",
          call. = FALSE)

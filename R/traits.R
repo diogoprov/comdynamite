@@ -190,10 +190,33 @@ trait_bm <- function(tree, lambda = 1, nodes = FALSE) {
   check_flag(nodes, "nodes")
   cv <- ape::vcv.phylo(tree)
   cv <- lambda * cv + (1 - lambda) * diag(diag(cv))
-  x <- drop(crossprod(chol(cv), stats::rnorm(ape::Ntip(tree))))
+  x <- drop(crossprod(covariance_root(cv), stats::rnorm(ape::Ntip(tree))))
   x <- stats::setNames(x, tree$tip.label)
   if (nodes) attr(x, "nodes") <- bm_nodes(tree, lambda, x)
   x
+}
+
+#' a matrix u with crossprod(u) equal to the covariance `cv`: its Cholesky factor or, when it is
+#' singular, as with two tips at distance 0, a root from its eigenvectors
+#' @noRd
+covariance_root <- function(cv) {
+  tryCatch(chol(cv), error = function(e) {
+    eig <- eigen(cv, symmetric = TRUE)
+    # values that are 0 up to rounding, whose roots would not be
+    eig$values[eig$values < nrow(cv) * .Machine$double.eps * eig$values[1]] <- 0
+    out <- sqrt(eig$values) * t(eig$vectors)
+    colnames(out) <- colnames(cv)
+    out
+  })
+}
+
+#' the generalised inverse of a singular covariance `cv`
+#' @noRd
+covariance_inverse <- function(cv) {
+  eig <- eigen(cv, symmetric = TRUE)
+  keep <- eig$values > nrow(cv) * .Machine$double.eps * eig$values[1]
+  vectors <- eig$vectors[, keep, drop = FALSE]
+  vectors %*% (t(vectors) / eig$values[keep])
 }
 
 #' Growth rates of each species at each site
@@ -246,6 +269,19 @@ growth_rates <- function(env, traits) {
   r
 }
 
+#' a list of gradients (vectors with one value per site) in the order of the sites of the first
+#' one that has names
+#' @noRd
+gradients_by_site <- function(gradients) {
+  named <- which(!vapply(gradients, function(g) is.null(names(g)), logical(1)))
+  if (length(named) < 2 || length(unique(lengths(gradients))) > 1) return(gradients)
+  sites <- names(gradients[[named[1]]])
+  gradients[named] <- lapply(gradients[named], function(g) {
+    g[site_order(names(g), sites, "a gradient of `env`", "the first gradient of `env`")]
+  })
+  gradients
+}
+
 #' growth rates over several niche axes, one set of traits per axis: the product of the
 #' responses to each axis, or the multivariate response with niche_correlation()
 #' @noRd
@@ -261,6 +297,7 @@ growth_rates_axes <- function(env, traits) {
   if (!all(vapply(traits, function(x) setequal(rownames(x), species), logical(1)))) {
     stop("growth_rates(): sets of traits have different species", call. = FALSE)
   }
+  if (!is.matrix(env) && !is.data.frame(env)) axes <- gradients_by_site(axes)
   sites <- if (is.matrix(env) || is.data.frame(env)) rownames(env)
   if (is.data.frame(env) && .row_names_info(env) < 0) sites <- NULL
   traits <- lapply(traits, function(x) x[species, , drop = FALSE])

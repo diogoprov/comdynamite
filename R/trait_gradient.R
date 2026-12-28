@@ -133,6 +133,7 @@ tg_populations <- function(data, trait, site, species, abundance) {
   if (length(missing_columns) > 0) {
     stop("`data` has no column ", toString(missing_columns), call. = FALSE)
   }
+  check_row_ids(data, c(site, species))
   if (!is.numeric(data[[trait]])) stop("`", trait, "` must be numeric", call. = FALSE)
   if (any(is.infinite(data[[trait]]))) {
     stop("`", trait, "` has infinite values", call. = FALSE)
@@ -528,6 +529,7 @@ tg_null_model <- function(null, means, shared, phylo_k) {
   model <- list()
   if (null == "phylo") model$transition <- phylo_transition(shared, phylo_k)
   if (null == "bm") {
+    if (length(means) < 2) stop("null = \"bm\" needs two or more species", call. = FALSE)
     if (stats::var(means) <= 0) {
       stop("the species means do not vary, so null = \"bm\" cannot estimate a rate",
            call. = FALSE)

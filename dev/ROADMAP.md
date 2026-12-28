@@ -1499,6 +1499,13 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    constante em 1, abundância e histórico `identical()` aos da corrida sem `trait_attack`, e
    evolução dentro de `tol_step`. Os valores saíram de uma busca que olhou só a persistência (24
    sítios com consumidor, 21 com presa); a comparação de (ii) não foi calculada.
+2zzzi. **Busca de bugs, frentes 1 a 6, em 2026-12-28.** Resultados em
+   `dev/estrategia-bugs.md`; scripts em `data-raw/bughunt_*.R`. Corrigidos, com teste: sete
+   defeitos silenciosos (seis de alinhamento por posição em vez de nome; espécie inicial sem
+   indivíduos dada como viva em `simulate_evolving_metacommunity()`) e os erros internos em
+   uso válido. A última passada, com sementes novas, terminou sem A nem B. Nenhuma validação
+   precisou ser refeita: as da especiação partem de um só ancestral, que não começa vazio.
+   Restam as frentes 7 (ajuda contra código) e 8 (teste dos testes), e os casos C listados lá.
 2zzzj. **Taxas de linhagens incipientes e boas, em 2026-12-28 (issue #341, pergunta 32).**
    `incipient_rates()` estima as taxas de iniciação e de extinção por estado, da tabela
    `species` do motor evolutivo. A exposição conta gerações em risco, com a regra de

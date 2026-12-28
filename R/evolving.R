@@ -226,7 +226,11 @@ print.mc_speciation <- function(x, ...) {
 #' with branch lengths in generations, so that their distances are known.
 #'
 #' Without a split, the simulation is the same as [simulate_metacommunity()] with the same
-#' `evolution` and the same seed (with one species, or several with `competition = "none"`).
+#' `evolution` and the same seed (with one species, or several with `competition = "none"`). In
+#' the modes `"point"` and `"fission"` with `rate` above 0, new species are drawn at every
+#' generation, so the two runs differ in their random numbers even when no species appears.
+#'
+#' A species of the start with no individual in any site is extinct at generation 0.
 #'
 #' @inheritParams simulate_metacommunity
 #' @param traits Traits of the species at the start, from [species_traits()] (one row per
@@ -628,6 +632,8 @@ evolving_book <- function(st, split0, cfg) {
   bk$series <- list()
   # changes of presence of each lineage in each site (generation, lineage index, site, present)
   bk$range_log <- list(range_changes(matrix(FALSE, st$m, st$k_all), bk$before, 0))
+  # species with no individual at the start are extinct at generation 0
+  evolving_lose(bk, evolving_prune(st), 0)
   bk
 }
 
@@ -657,6 +663,16 @@ evolving_mark_extinct <- function(bk, lost, gen) {
   invisible(bk)
 }
 
+#' records in `bk` the extinction at generation `gen` of the species `lost`, which may be none,
+#' and forgets the divergence among their populations
+#' @noRd
+evolving_lose <- function(bk, lost, gen) {
+  if (length(lost) == 0) return(invisible(bk))
+  evolving_mark_extinct(bk, lost, gen)
+  if (bk$uses_div) bk$divergence[lost] <- bk$together[lost] <- bk$flow[lost] <- list(NULL)
+  invisible(bk)
+}
+
 #' after each step of the dynamics: species lost at this step leave the state and the records,
 #' and the flows of migrants and the populations lost in the step are recorded for the
 #' divergence among populations
@@ -664,11 +680,7 @@ evolving_mark_extinct <- function(bk, lost, gen) {
 evolving_after_step <- function(st, bk, gen) {
   # species lost at this step leave now (mc_step() would drop them at the next one, with no
   # random draws either way), so that the table, richness and output agree
-  lost <- evolving_prune(st)
-  if (length(lost)) {
-    evolving_mark_extinct(bk, lost, gen)
-    if (bk$uses_div) bk$divergence[lost] <- bk$together[lost] <- bk$flow[lost] <- list(NULL)
-  }
+  evolving_lose(bk, evolving_prune(st), gen)
   if (bk$uses_div && st$k > 0) {
     bk$flow <- evolving_flow(st, bk$flow, st$disp_matrix)
     # the lists leave `bk` while they change, so that they are changed in place

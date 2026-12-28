@@ -82,5 +82,41 @@ Frente 1, 6.000 configurações em cerca de 1 min, e uma amostra da frente 3:
 Depois das correções do motor: 0 falhas em outras 6.000 configurações com sementes novas (5.231
 aceitas), ou seja, menos de cerca de 0,06% das configurações desse sorteio.
 
-A conferir na frente 3: `baseline` de `summary_stats()` (a ajuda pede a mesma ordem, mas não
-confere os nomes) e os demais argumentos posicionais.
+## Frentes 1 a 6 (2026-12-28)
+
+Última passada de cada uma, com o código corrigido:
+
+| Frente | Script | Resultado |
+|---|---|---|
+| 1 | `bughunt_engine.R` | 0 falhas em 1.427 configurações aceitas (sementes 300001+); antes, 0 em 3.939 |
+| 2 | `bughunt_evolving.R`, `bughunt_individuals.R` | 0 falhas em 828 e 1.500 aceitas (sementes 300001+) |
+| 3 e 5 | `bughunt_inputs.R` | 1.729 casos em 120 funções; só casos C da lista abaixo |
+| 4 | `bughunt_arguments.R` | nenhum argumento de `simulate_metacommunity()` ignorado sem motivo |
+| 6 | sem script guardado | contra a 0.19.0, 716 configurações comparáveis: 698 iguais e 18 explicadas (14 pelo #354, 4 pelo arredondamento de `pool_from`) |
+
+Achados A e B, todos corrigidos e com teste (`test-rounding.R`, `test-site-names.R`,
+`test-evolving-empty.R`):
+
+| Achado | Gravidade |
+|---|---|
+| Nomes de sítios em outra ordem usados pela posição: `env_surrogates()` e listas de surrogates, `observe_detection()`, `sample_individuals()`, `kernel_sigma()`, funções de paisagem e de rio, `growth_rates()`, `simulate_static()` | A |
+| O mesmo onde a ajuda pedia a mesma ordem, mas nada conferia: `baseline`, `folds`, `group` de `wright()`, `W`, `plot_phylo_beta()` | C, corrigido |
+| Espécie inicial sem indivíduos dada como viva até o fim em `simulate_evolving_metacommunity()`; `range_history()` parava com erro interno | A e B |
+| `pool_from` com `dispersal = 1`, e `"two_class"` com `deterministic = TRUE`: erro por arredondamento | B |
+| Pontas a distância 0, sítios iguais, `NA` em sítio ou espécie, árvore sem comprimentos, uma espécie com `null = "bm"` | B |
+
+Ficam para depois (C, erro interno em entrada inválida ou ordem que a ajuda já define):
+
+- C2: ordem de `coords` em `rigid_permutations()` (avisa) e `patch_permutations()`.
+- C7: passos fora de ordem em `persistence()` e `temporal_null()`; a ordem dada é a do tempo.
+- C9: fator em `biogeography` de `node_test()`; trait de texto em `nested_variance()`; fator de um
+  só nível em `trait_flex()`; matriz em `trait_change()`.
+- C10: tabelas com zero linhas. C11: trait todo `NA` ou infinito.
+- C12: `NA` em `regimes` de `trait_ou()`; pontas repetidas em `species_traits()`.
+- C13: evento só com zeros em `rigid_permutations()`; nome ausente em `mc_data[...]`; matriz em
+  `env_over_time()`; todos os sítios no mesmo ponto em `spatial_folds()`.
+
+**Não coberto:** `abc_*()`, `run_scenarios()`, `rescue_partition()`, `trait_gradient_bayes()`,
+`as_herodotools()`, `critical_rate()`, `animate_food_web()` e a maior parte dos métodos S3; nos
+motores, a correção estatística (só foram cobradas identidades), corridas longas e árvores grandes.
+As frentes 7 e 8 não começaram.

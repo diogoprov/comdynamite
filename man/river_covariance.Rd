@@ -24,7 +24,8 @@ and tail-down) or of the coordinates (Euclidean).}
 \item{nugget}{Variance independent among sites: one number, 0 or more.}
 
 \item{weights}{Weights of the branches for the tail-up component: \code{"magnitude"},
-\code{"upstream_length"} or a positive numeric vector with one value per site.}
+\code{"upstream_length"} or a positive numeric vector with one value per site, in the order of the
+sites or named by site.}
 }
 \value{
 A symmetric sites x sites covariance matrix.

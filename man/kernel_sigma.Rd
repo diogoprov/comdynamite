@@ -11,7 +11,8 @@ kernel_sigma(kernel, dist, dimensions = 2)
 the result of \code{\link[=dispersal_kernel]{dispersal_kernel()}}; rows are rescaled to sum to 1 and the diagonal is
 ignored, since emigrants leave their site.}
 
-\item{dist}{Square matrix of distances among the same sites, or a \code{dist} object.}
+\item{dist}{Square matrix of distances among the same sites, or a \code{dist} object. Sites are
+matched by name when \code{kernel} and \code{dist} have names.}
 
 \item{dimensions}{Number of dimensions of the landscape, 1 or 2.}
 }
