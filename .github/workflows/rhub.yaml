@@ -4,7 +4,8 @@
 #
 # rhub::rhub_setup()
 #
-# It is unlikely that you need to modify this file manually.
+# It is unlikely that you need to modify this file manually. Changed here: the step
+# "Add the additional repositories".
 
 name: R-hub
 run-name: >-
@@ -62,6 +63,15 @@ jobs:
         with:
           token: ${{ secrets.RHUB_TOKEN }}
           job-config: ${{ matrix.config.job-config }}
+      # treeshapesim and cmdstanr are not on CRAN: they come from r-universe, as in
+      # Additional_repositories of DESCRIPTION (added to the file of rhub::rhub_setup())
+      - name: Add the additional repositories
+        run: |
+          repos <- c("https://diogoprov.r-universe.dev", "https://stan-dev.r-universe.dev")
+          line <- sprintf("options(repos = c(getOption('repos'), %s))",
+                          paste0("'", repos, "'", collapse = ", "))
+          cat(line, "\n", file = "~/.Rprofile", append = TRUE)
+        shell: Rscript {0}
       - uses: r-hub/actions/setup-deps@v1
         with:
           token: ${{ secrets.RHUB_TOKEN }}
@@ -91,6 +101,15 @@ jobs:
         with:
           token: ${{ secrets.RHUB_TOKEN }}
           job-config: ${{ matrix.config.job-config }}
+      # treeshapesim and cmdstanr are not on CRAN: they come from r-universe, as in
+      # Additional_repositories of DESCRIPTION (added to the file of rhub::rhub_setup())
+      - name: Add the additional repositories
+        run: |
+          repos <- c("https://diogoprov.r-universe.dev", "https://stan-dev.r-universe.dev")
+          line <- sprintf("options(repos = c(getOption('repos'), %s))",
+                          paste0("'", repos, "'", collapse = ", "))
+          cat(line, "\n", file = "~/.Rprofile", append = TRUE)
+        shell: Rscript {0}
       - uses: r-hub/actions/setup-deps@v1
         with:
           job-config: ${{ matrix.config.job-config }}
