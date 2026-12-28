@@ -4,8 +4,8 @@
 #
 # rhub::rhub_setup()
 #
-# It is unlikely that you need to modify this file manually. Changed here: the step
-# "Add the additional repositories".
+# It is unlikely that you need to modify this file manually. Changed here: the steps
+# "Install xz where it is missing" and "Add the additional repositories".
 
 name: R-hub
 run-name: >-
@@ -63,6 +63,13 @@ jobs:
         with:
           token: ${{ secrets.RHUB_TOKEN }}
           job-config: ${{ matrix.config.job-config }}
+      # gifski unpacks its sources with xz, which the container of nold does not have
+      - name: Install xz where it is missing
+        run: |
+          if ! command -v xz && command -v apt-get; then
+            apt-get update && apt-get install -y xz-utils
+          fi
+        shell: bash
       # treeshapesim and cmdstanr are not on CRAN: they come from r-universe, as in
       # Additional_repositories of DESCRIPTION (added to the file of rhub::rhub_setup())
       - name: Add the additional repositories
