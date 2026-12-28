@@ -85,7 +85,7 @@ phylo_beta <- function(comm, tree) {
 #'   are then not allowed.
 #' @param coords Matrix of coordinates with one row per site, without missing or infinite
 #'   values, for `null = "variogram"` or `"parametric"`. Taken from an [mc_data()] object when
-#'   it has them.
+#'   it has them. Sites are matched by name when `comm` and `coords` have names.
 #' @return List of class `mc_phylo_beta` with `r2_adjusted`, the adjusted R2; `statistic`,
 #'   the pseudo-F; `p_site`, `p_species` and `p_max`; `scores`, the sites on the
 #'   principal coordinates of the predicted matrix (rows named by the occupied sites of
@@ -129,7 +129,7 @@ phylo_beta_test <- function(comm, tree, env, n_perm = 999, site_permutations = N
     comm <- comm$comm
   }
   check_count(n_perm, "n_perm")
-  if (!is.null(coords)) check_coords(coords)
+  if (!is.null(coords)) coords <- match_coords(coords, comm)
   restricted <- !is.null(site_permutations)
   matched <- present_species(check_phylo_comm(comm, tree, allow_empty = restricted))
   comm <- matched$comm

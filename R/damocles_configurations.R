@@ -225,6 +225,7 @@ print.mc_damocles_samples <- function(x, ...) {
 #' @param ... Not used.
 #' @export
 summary.mc_damocles_samples <- function(object, probs = c(0.05, 0.5, 0.95), ...) {
+  chkDots(...)
   s <- object$samples
   quantiles <- function(x) stats::quantile(x, probs, na.rm = TRUE, names = TRUE)
   comparison <- data.frame(

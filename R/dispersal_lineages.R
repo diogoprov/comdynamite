@@ -495,6 +495,7 @@ print.dispersal_lineages <- function(x, ...) {
 #' summary(lin, n, groups = c("good", "bad"))
 #' @export
 summary.dispersal_lineages <- function(object, abundance, groups = NULL, ...) {
+  chkDots(...)
   if (is.list(abundance) && !is.null(abundance$abundance)) abundance <- abundance$abundance
   lin <- object$lineages
   if (!is.matrix(abundance) || !is.numeric(abundance) || anyNA(abundance) ||

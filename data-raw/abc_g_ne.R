@@ -77,7 +77,7 @@ if (sys.nframe() == 0) {
     table <- add_derived(table, cs$genetics)
     recovery <- lapply(statistics, function(v) {
       abc_recovery(table, parameters = parameters, statistics = v, n_test = n_test,
-                   ntree = ntree, ncores = cores, seed = 7)
+                   ntree = ntree, cores = cores, seed = 7)
     })
     implied <- lapply(recovery, implied_ne, genetics = cs$genetics)
     results[[key]] <- list(case = cs, recovery = recovery, implied = implied, minutes = minutes)

@@ -136,7 +136,7 @@ test_that("the bootstrap tests and corrects displacement", {
   skip_on_cran() # slow
   strong <- make_shifts(c = 3, w = 0.5, n_ind = 4, seed = 5)
   set.seed(2)
-  fit <- population_shifts(strong, width = 0.5, nboot = 39)
+  fit <- population_shifts(strong, width = 0.5, n_boot = 39)
   expect_true(all(c("displacement_corrected", "displacement_low", "displacement_high",
                     "p_displacement", "local_adaptation_low", "local_adaptation_high") %in%
                     names(fit)))
@@ -150,19 +150,19 @@ test_that("the bootstrap tests and corrects displacement", {
   expect_identical(as.vector(table(boot$set)[c("null", "fitted")]), c(39L, 39L))
   null <- make_shifts(c = 0, seed = 6)
   set.seed(3)
-  fit0 <- population_shifts(null, width = 0.5, nboot = 39)
+  fit0 <- population_shifts(null, width = 0.5, n_boot = 39)
   expect_gt(fit0$p_displacement, 0.05)
   # the bootstrap also runs with an estimated width, several variables and species slopes
   set.seed(4)
   many <- suppressWarnings(population_shifts(make_shifts(c = 2, h2 = 0.2, seed = 7),
                                              env = c("env", "env2"), species_slopes = TRUE,
-                                             nboot = 5))
+                                             n_boot = 5))
   expect_true(all(c("local_adaptation_env_low", "local_adaptation_env2_high") %in%
                     names(many)))
   community <- attr(make_shifts(c = 2, seed = 8), "community")
   set.seed(5)
   comm <- population_shifts(make_shifts(c = 2, seed = 8), width = 0.5, community = community,
-                            abundance = NULL, nboot = 5)
+                            abundance = NULL, n_boot = 5)
   expect_false(is.na(comm$p_displacement))
 })
 
@@ -171,7 +171,7 @@ test_that("the bootstrap gives NA for displacement without competitors", {
   ind$site <- paste(ind$site, ind$species)
   ind$env <- ind$env + stats::rnorm(nrow(ind))[match(ind$site, unique(ind$site))]
   set.seed(1)
-  fit <- population_shifts(ind, nboot = 5)
+  fit <- population_shifts(ind, n_boot = 5)
   expect_true(is.na(fit$displacement))
   expect_true(is.na(fit$p_displacement))
   expect_false(is.na(fit$local_adaptation_low))
@@ -181,7 +181,7 @@ test_that("plot() draws the profile of a fit", {
   skip_if_not_installed("ggplot2", "3.5.0")
   ind <- make_shifts(c = 3, w = 0.5, within_sd = 0.4, seed = 10)
   set.seed(1)
-  fit <- suppressWarnings(population_shifts(ind, nboot = 9))
+  fit <- suppressWarnings(population_shifts(ind, n_boot = 9))
   p <- plot(fit)
   expect_s3_class(p, "ggplot")
   b <- ggplot2::ggplot_build(p)
@@ -232,7 +232,7 @@ test_that("a community with one species keeps its names", {
 test_that("the bootstrap centres the p-value and corrects from the generating value", {
   null <- make_shifts(c = 0, seed = 13)
   set.seed(4)
-  fit <- population_shifts(null, width = 0.5, nboot = 19)
+  fit <- population_shifts(null, width = 0.5, n_boot = 19)
   boot <- attr(fit, "bootstrap")
   c_null <- boot$displacement[boot$set == "null"]
   c_fitted <- boot$displacement[boot$set == "fitted"]
@@ -278,7 +278,7 @@ test_that("with c below zero the slopes are simulated from the fit without displ
   prep <- shifts_prepare(d, ".env1", NULL)
   null <- shifts_fit(prep, 0.5, FALSE, "local_adaptation", displacement = FALSE)
   set.seed(5)
-  fit <- population_shifts(ind, width = 0.5, nboot = 19)
+  fit <- population_shifts(ind, width = 0.5, n_boot = 19)
   skip_if(fit$displacement >= 0, "this realisation has c >= 0")
   boot <- attr(fit, "bootstrap")
   slopes <- boot$local_adaptation[boot$set == "fitted"]
@@ -295,7 +295,7 @@ test_that("the fitted set keeps the deviations of populations with a wide kernel
   set.seed(1)
   ind$trait <- ind$trait + stats::rnorm(length(unique(pid)))[match(pid, unique(pid))]
   set.seed(2)
-  fit <- suppressWarnings(population_shifts(ind, nboot = 3))
+  fit <- suppressWarnings(population_shifts(ind, n_boot = 3))
   sds <- attr(attr(fit, "bootstrap"), "population_sd")
   skip_if(fit$displacement <= 0, "this realisation has c <= 0")
   expect_gt(sds[["fitted"]], 0.4)
@@ -346,7 +346,7 @@ test_that("population_shifts() reports or refuses missing values", {
 test_that("population_shifts() accessors read the table, the bootstrap and the model", {
   ind <- make_shifts(h = 0.5, h2 = -0.3, c = 2)
   set.seed(2)
-  fit <- population_shifts(ind, env = c("env", "env2"), width = 0.5, nboot = 9)
+  fit <- population_shifts(ind, env = c("env", "env2"), width = 0.5, n_boot = 9)
   names <- c("local_adaptation_env", "local_adaptation_env2", "displacement")
   expect_named(coef(fit), names)
   expect_identical(coef(fit)[["displacement"]], fit$displacement)
@@ -363,6 +363,6 @@ test_that("population_shifts() accessors read the table, the bootstrap and the m
   expect_identical(nrow(m), 2L * fit$n_populations)
   expect_equal(1 - sum(residuals(fit)^2) / sum(m$response^2), fit$r_squared)
   plain <- population_shifts(ind, width = 0.5)
-  expect_error(confint(plain), "nboot > 0")
-  expect_error(vcov(plain), "nboot > 0")
+  expect_error(confint(plain), "n_boot > 0")
+  expect_error(vcov(plain), "n_boot > 0")
 })

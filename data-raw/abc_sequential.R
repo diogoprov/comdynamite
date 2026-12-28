@@ -44,7 +44,7 @@ intervals_sequential <- function(fit, truth, obs) {
 }
 intervals_single <- function(fit, pseudo, method) {
   do.call(rbind, lapply(levels, function(l) {
-    e <- predict(fit, pseudo, level = l, ncores = cores)
+    e <- predict(fit, pseudo, level = l, cores = cores)
     data.frame(observation = e$observation, parameter = e$parameter, level = l,
                method = method, estimate = e$estimate, low = e$low, high = e$high,
                truth = mapply(function(i, p) pseudo[[p]][i], e$observation, e$parameter),
@@ -91,7 +91,7 @@ run_toy <- function() {
   }, mc.cores = cores)
   single_table <- abc_table(toy_prior, toy_sim, n = rounds * n_round, summarise = toy_summary,
                             seed = 2062)
-  single <- abc_fit(single_table, ntree = ntree, ncores = cores)
+  single <- abc_fit(single_table, ntree = ntree, cores = cores)
   d <- rbind(do.call(rbind, sequential), intervals_single(single, pseudo, "single"))
   stat <- c(a = "s", b = "t")
   d$exact_width <- mapply(function(o, p, l) {
@@ -127,14 +127,14 @@ run_community <- function() {
               parameters = parameters, statistics = statistics)
   }
   first <- as_table(data[pool[seq_len(n_first)], ])
-  single <- abc_fit(as_table(data[pool, ]), ntree = ntree, ncores = cores)
+  single <- abc_fit(as_table(data[pool, ]), ntree = ntree, cores = cores)
   future::plan(future::multicore, workers = cores)
   on.exit(future::plan(future::sequential))
   sequential <- lapply(seq_len(n_community), function(i) {
     started <- Sys.time()
     fit <- abc_sequential(prior, one_run, observed = pseudo[i, statistics], n = n_first,
                           rounds = rounds, setup = function() fixed, summarise = summarise,
-                          table = first, ntree = ntree, ncores = cores, seed = 30000 + 10 * i)
+                          table = first, ntree = ntree, cores = cores, seed = 30000 + 10 * i)
     cat("pseudo-observation", i, "of", n_community, round(as.numeric(difftime(
       Sys.time(), started, units = "mins")), 1), "min\n")
     intervals_sequential(fit, pseudo[i, parameters], i)

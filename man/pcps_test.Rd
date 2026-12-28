@@ -45,7 +45,7 @@ rates of type I error). Surrogates need \code{coords}; empty sites are then not 
 
 \item{coords}{Matrix of coordinates with one row per site, without missing or infinite
 values, for \code{null = "variogram"} or \code{"parametric"}. Taken from an \code{\link[=mc_data]{mc_data()}} object when
-it has them.}
+it has them. Sites are matched by name when \code{comm} and \code{coords} have names.}
 }
 \value{
 List of class \code{mc_pcps} with \code{tests}, a data frame with one row for all the

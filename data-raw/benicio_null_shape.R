@@ -121,14 +121,14 @@ if (sys.nframe() == 0) {
   }))
   held <- held[stats::complete.cases(held[statistics]), ]
   set.seed(6201)
-  fit <- abc_choose(ref, statistics = statistics, ntree = ntree, ncores = cores)
-  error_r0 <- mean(predict(fit, held[statistics], ntree = ntree, ncores = cores)$model !=
+  fit <- abc_choose(ref, statistics = statistics, ntree = ntree, cores = cores)
+  error_r0 <- mean(predict(fit, held[statistics], ntree = ntree, cores = cores)$model !=
                      held$model)
   observed <- lapply(c(pyron = "tree_pyron_112_species", feng = "tree_feng_112_species"),
                      function(f) summarise_obs(comm_obs, keep.tip(read_tree(f), colnames(comm_obs)),
                                                mode_obs))
   real <- as.data.frame(do.call(rbind, observed))[statistics]
-  chosen_real <- predict(fit, real, ntree = ntree, ncores = cores)
+  chosen_real <- predict(fit, real, ntree = ntree, cores = cores)
   r0 <- abs(error_r0 - 0.108) <= 0.02 && all(chosen_real$model == "fast")
   stamp("R0: error", round(error_r0, 3), "| real", paste(chosen_real$model, collapse = ", "),
         paste(round(chosen_real$probability, 2), collapse = ", "), "| pass", r0)
@@ -140,7 +140,7 @@ if (sys.nframe() == 0) {
 
   # N4: false positives by gamma inside the training model ----
   # ====
-  pred_held <- predict(fit, held[statistics], ntree = ntree, ncores = cores)
+  pred_held <- predict(fit, held[statistics], ntree = ntree, cores = cores)
   held$p_fast <- ifelse(pred_held$model == "fast", pred_held$probability,
                         1 - pred_held$probability)
   held$gamma_bin <- cut(held$gamma, c(-Inf, -6, -3, 0, Inf), right = FALSE,
@@ -187,7 +187,7 @@ if (sys.nframe() == 0) {
     future::plan(future::sequential)
     dat <- as.data.frame(tab)
     ok <- stats::complete.cases(dat[statistics])
-    pred <- predict(fit, dat[ok, statistics], ntree = ntree, ncores = cores)
+    pred <- predict(fit, dat[ok, statistics], ntree = ntree, cores = cores)
     p_fast <- ifelse(pred$model == "fast", pred$probability, 1 - pred$probability)
     null[[cells$label[i]]] <- data.frame(cell = cells$label[i], gamma_target = cells$gamma[i],
                                          colless_target = cells$colless[i], p_fast = p_fast,

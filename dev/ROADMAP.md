@@ -1485,6 +1485,22 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    semente, sem mudar nenhum veredito. Os `.rds` não foram trocados; cada script ganhou uma
    nota datada. Continuam em aberto: semente em `lp_p5()` e o critério novo para T1 (b) com
    um consumidor que persiste com dois atributos.
+2zzzh. **API congelada e primeira passada da busca de bugs, em 2026-12-28.** Decidido pelo
+   usuário: fechar a 1.0.0 agora e submeter quando o CRAN reabrir (fechado de 2026-12-22 a
+   2027-01-07); até lá só entram correções. Antes de congelar, três argumentos foram
+   uniformizados, sem depreciação: `ncores` → `cores` (`abc_*()`), `nboot` → `n_boot`
+   (`population_shifts()`) e `alpha` → `level` (`wright()`). `lp_p5()` ganhou semente própria;
+   os quantis salvos do P5 são de antes dela. Estratégia e achados do piloto em
+   `dev/estrategia-bugs.md`: alinhamento de `coords` e `env` por posição em seis funções, erro
+   em corrida vazia com `evolution`, argumentos inexistentes ignorados em métodos.
+   **Critério novo proposto para T1 (b), a aprovar antes de rodar:** T1 (b'), dois atributos,
+   consumidor que persiste. O desenho de T1 com a opção `two_traits`, o consumidor comendo as
+   cinco outras espécies com ataque 0,01, eficiência 0,5 e mortalidade 0,2. (i) Cobertura: no
+   passo 150, consumidor em 10 ou mais dos 25 sítios junto com ao menos uma presa, e presente em
+   todos os passos registrados; sem isso o critério não se avalia. (ii) Com `trait_attack`
+   constante em 1, abundância e histórico `identical()` aos da corrida sem `trait_attack`, e
+   evolução dentro de `tol_step`. Os valores saíram de uma busca que olhou só a persistência (24
+   sítios com consumidor, 21 com presa); a comparação de (ii) não foi calculada.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.
@@ -3059,7 +3075,9 @@ Objetivo: API estável e pacote no CRAN.
 
 - [x] Nomes antigos removidos em 2026-12-25, antes da 1.0.0 e do CRAN, porque ninguém usava o
       pacote: `traits_ou()`, `fit_damocles()` e os argumentos renomeados (lista no `NEWS.md`).
-- [ ] Congelar a API.
+- [x] Congelar a API (2zzzh, 2026-12-28): `tests/testthat/test-api.R` compara as assinaturas
+      com `api.txt`.
+- [ ] Busca de bugs antes de submeter (`dev/estrategia-bugs.md`).
 - [x] Tirar `Remotes` do `DESCRIPTION` (2zzu, PR #300): `treeshapesim` e `cmdstanr` ficam
       em `Suggests` com `Additional_repositories`.
 - [x] `cran-comments.md` e `R CMD check --as-cran` local, com e sem os dois `Suggests` fora do

@@ -170,6 +170,17 @@ check_sites <- function(x, comm, name) {
   x[sites, , drop = FALSE]
 }
 
+#' the coordinates, checked, with the sites in the order of `comm` when both have names. A
+#' different number of rows is left to the function that uses them, which says what it needs
+#' @noRd
+match_coords <- function(coords, comm) {
+  # as.matrix() drops the row names that a data frame gives when there are none
+  coords <- as.matrix(check_coords(coords))
+  if (is.data.frame(comm)) comm <- as.matrix(comm)
+  if (!identical(nrow(coords), nrow(comm))) return(coords)
+  check_sites(coords, comm, "`coords`")
+}
+
 #' rows with missing values: `na_action = "fail"` stops, "omit" reports how many rows are left
 #' out; returns the logical vector of the rows to keep
 #' @noRd

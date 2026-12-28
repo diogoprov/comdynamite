@@ -92,7 +92,7 @@
 #' niche widths when it is not identified.
 #'
 #' @section Bootstrap:
-#' With `nboot > 0`, new data are simulated with the design of the data (the same sites,
+#' With `n_boot > 0`, new data are simulated with the design of the data (the same sites,
 #' species, environment, abundances and numbers of individuals per population), with the
 #' within-population standard deviation of the data, and refitted as the data were (with the
 #' same `width`, estimated or fixed). The species constants, slopes and population-level
@@ -151,21 +151,21 @@
 #' @param community Optional matrix or data frame of abundances, sites in rows and species in
 #'   columns, so that species present but not measured also push (see the section on
 #'   competitors).
-#' @param nboot Number of parametric bootstrap simulations (0, the default, for none). One whole
+#' @param n_boot Number of parametric bootstrap simulations (0, the default, for none). One whole
 #'   number, 0 or more.
 #' @param level Confidence level of the bootstrap intervals. One number between 0 and 1, both
 #'   excluded.
 #' @return An object of class `population_shifts`: a data frame with one row and the columns
 #'   `local_adaptation` (`h`; with several variables, `local_adaptation_<variable>`),
 #'   `displacement` (`c`), `width` (`w`), `r_squared` (of the fit within species),
-#'   `n_populations` and `n_species` (that entered as responses). With `nboot > 0` it also has
+#'   `n_populations` and `n_species` (that entered as responses). With `n_boot > 0` it also has
 #'   `displacement_corrected`, `displacement_low`, `displacement_high`, `p_displacement` and,
 #'   for each slope, `_low` and `_high` columns. The attribute `profile` holds, for each width
 #'   tried, the residual sum of squares, \eqn{R^2} and the estimates; the attribute `model`
 #'   holds the regression at the chosen width, one row per half-sample mean of a population
 #'   (`site`, `species`, `half`), with the `response` and `fitted` values and the `residual`,
 #'   all centred within species. Methods: [coef()][coef.population_shifts], `confint()` and
-#'   `vcov()` (from the bootstrap, with `nboot > 0`), `nobs()`, `fitted()` and `residuals()`.
+#'   `vcov()` (from the bootstrap, with `n_boot > 0`), `nobs()`, `fitted()` and `residuals()`.
 #' @references Adams, D. C., & Collyer, M. L. (2007). Analysis of character divergence along
 #'   environmental gradients and other covariates. *Evolution*, 61, 510--515.
 #'   \doi{10.1111/j.1558-5646.2007.00063.x}
@@ -181,7 +181,7 @@
 #'                               competition_matrix(tree, "none"), n_steps = 100,
 #'                               seed_steps = 1:5)
 #' ind <- sample_individuals(sim, n = 20, local_adaptation = 0.5, displacement = 2)
-#' fit <- population_shifts(ind, nboot = 19)
+#' fit <- population_shifts(ind, n_boot = 19)
 #' fit
 #' if (requireNamespace("ggplot2", quietly = TRUE)) plot(fit)
 #' @param na_action What to do with missing values: rows with a missing value in the trait,
@@ -190,11 +190,11 @@
 #' @export
 population_shifts <- function(individuals, trait = "trait", site = "site", species = "species",
                               env = "env", abundance = "abundance", width = NULL,
-                              species_slopes = FALSE, community = NULL, nboot = 0,
+                              species_slopes = FALSE, community = NULL, n_boot = 0,
                               level = 0.95, na_action = c("omit", "fail")) {
   cite_method("population_shifts")
   na_action <- match.arg(na_action)
-  check_shifts_arguments(trait, site, species, env, abundance, species_slopes, nboot, level,
+  check_shifts_arguments(trait, site, species, env, abundance, species_slopes, n_boot, level,
                          width, community)
   columns <- c(trait, site, species, env, if (is.null(community)) abundance)
   check_data_columns(individuals, columns)
@@ -208,13 +208,13 @@ population_shifts <- function(individuals, trait = "trait", site = "site", speci
   prep <- fit$prep
   if (is.null(width)) warn_weak_width(fit)
   out <- fit$table
-  if (nboot > 0) out <- shifts_bootstrap(out, fit, prep, d, env_cols, community, width,
-                                         species_slopes, slope_names, nboot, level)
+  if (n_boot > 0) out <- shifts_bootstrap(out, fit, prep, d, env_cols, community, width,
+                                         species_slopes, slope_names, n_boot, level)
   attr(out, "profile") <- fit$profile
   attr(out, "model") <- fit$model
-  if (nboot > 0) attr(out, "level") <- level
+  if (n_boot > 0) attr(out, "level") <- level
   if (species_slopes) attr(out, "species_slopes") <- fit$species_slopes
-  if (nboot > 0) attr(out, "bootstrap") <- attr(out, "draws")
+  if (n_boot > 0) attr(out, "bootstrap") <- attr(out, "draws")
   attr(out, "draws") <- NULL
   if (is.null(width) && isTRUE(prep$within_sd > prep$spread / 8)) {
     attr(out, "floor") <- prep$floor
@@ -232,7 +232,7 @@ warn_weak_width <- function(fit) {
              if (fit$flat) sprintf("the residual sum of squares changes by %.1f%% along the grid",
                                    100 * fit$rss_change))
     warning(paste(why, collapse = " and "), ": `w` and `c` are poorly identified; see ",
-            "plot(), give `width` or use `nboot`", call. = FALSE)
+            "plot(), give `width` or use `n_boot`", call. = FALSE)
   }
   invisible(NULL)
 }
@@ -240,7 +240,7 @@ warn_weak_width <- function(fit) {
 #' checks the arguments of population_shifts() other than the data
 #' @noRd
 check_shifts_arguments <- function(trait, site, species, env, abundance, species_slopes,
-                                   nboot, level, width, community) {
+                                   n_boot, level, width, community) {
   check_string(trait, "trait")
   check_string(site, "site")
   check_string(species, "species")
@@ -248,7 +248,7 @@ check_shifts_arguments <- function(trait, site, species, env, abundance, species
   if (anyDuplicated(env)) stop("`env` has repeated names", call. = FALSE)
   check_string(abundance, "abundance", null_ok = TRUE)
   check_flag(species_slopes, "species_slopes")
-  check_count(nboot, "nboot", min = 0)
+  check_count(n_boot, "n_boot", min = 0)
   check_number(level, "level", 0, 1, open = TRUE)
   bad_width <- !is.null(width) && (!is.numeric(width) || length(width) == 0 ||
                                      !all(is.finite(width)) || any(width <= 0))
@@ -612,11 +612,11 @@ population_variance <- function(r2, sampling, iter = 50) {
 #' parametric bootstrap with the design of the data
 #' @noRd
 shifts_bootstrap <- function(out, fit, prep, d, env_cols, community, width, species_slopes,
-                             slope_names, nboot, level) {
+                             slope_names, n_boot, level) {
   c_hat <- out$displacement
   w_hat <- out$width
   draws <- function(g) {
-    t(vapply(seq_len(nboot), function(b) {
+    t(vapply(seq_len(n_boot), function(b) {
       shifts_simulate(g, prep, d, env_cols, community, width, species_slopes, slope_names,
                       w_hat)
     }, numeric(length(slope_names) + 1)))

@@ -87,9 +87,9 @@ intervals_npe <- function(draws, test, parameters, derived = NULL) {
 intervals_rf <- function(train, test, parameters, statistics) {
   started <- Sys.time()
   fit <- abc_fit(train, parameters = parameters, statistics = statistics, ntree = ntree,
-                 ncores = cores)
+                 cores = cores)
   out <- do.call(rbind, lapply(levels, function(l) {
-    e <- predict(fit, test, level = l, ncores = cores)
+    e <- predict(fit, test, level = l, cores = cores)
     data.frame(observation = e$observation, parameter = e$parameter, level = l, method = "rf",
                estimate = e$estimate, low = e$low, high = e$high,
                truth = mapply(function(i, p) test[[p]][i], e$observation, e$parameter),

@@ -47,7 +47,7 @@
 #' @param test `"welch"` (the default) for a Welch two-sample t test of the difference of means
 #'   of each pair, or `"none"`.
 #' @param p_adjust Method of [stats::p.adjust()] for the p-values of all pairs, one string.
-#' @param alpha Level at which an adjusted p-value counts as significant for
+#' @param level Level at which an adjusted p-value counts as significant for
 #'   `microgeographic`, one number between 0 and 1.
 #' @return A data frame with one row per pair of populations (and value of `sigma`):
 #'   `population_1`, `population_2`, `n_1` and `n_2` (individuals), `distance`, `difference`
@@ -70,7 +70,7 @@
 #' wright(trait, pond, stats::dist(coords), sigma = c(0.25, 1))
 #' @export
 wright <- function(x, group, dist, sigma, k = 4, pooling = c("pair", "all"),
-                   test = c("welch", "none"), p_adjust = "BH", alpha = 0.05) {
+                   test = c("welch", "none"), p_adjust = "BH", level = 0.05) {
   cite_method("wright")
   pooling <- match.arg(pooling)
   test <- match.arg(test)
@@ -86,7 +86,7 @@ wright <- function(x, group, dist, sigma, k = 4, pooling = c("pair", "all"),
     stop("`sigma` must be one or more positive numbers", call. = FALSE)
   }
   check_number(k, "k", lower = 0, open = TRUE)
-  check_number(alpha, "alpha", lower = 0, upper = 1, open = TRUE)
+  check_number(level, "level", lower = 0, upper = 1, open = TRUE)
   if (!is.character(p_adjust) || length(p_adjust) != 1 ||
       !p_adjust %in% stats::p.adjust.methods) {
     stop("`p_adjust` must be one of: ", toString(stats::p.adjust.methods), call. = FALSE)
@@ -141,7 +141,7 @@ wright <- function(x, group, dist, sigma, k = 4, pooling = c("pair", "all"),
     b$w <- ifelse(b$difference_sd == 0, 0, b$difference_sd / b$d)
     b
   }))
-  out$microgeographic <- out$d < 1 & !is.na(out$p_adjusted) & out$p_adjusted < alpha
+  out$microgeographic <- out$d < 1 & !is.na(out$p_adjusted) & out$p_adjusted < level
   cols <- c("population_1", "population_2", "n_1", "n_2", "distance", "difference", "s_p",
             "difference_sd", "sigma", "d", "w", "p", "p_adjusted", "microgeographic")
   out <- out[, cols]

@@ -36,9 +36,9 @@ again.}
 \value{
 \code{coef()}: a named vector with the slopes on each environmental variable and the
 strength of displacement \code{c}. \code{confint()}: a matrix with one row per coefficient and the
-lower and upper limits of the basic bootstrap intervals (needs \code{nboot > 0}). \code{vcov()}:
+lower and upper limits of the basic bootstrap intervals (needs \code{n_boot > 0}). \code{vcov()}:
 the covariance of the coefficients among the bootstrap simulations from the fitted model
-(needs \code{nboot > 0}). \code{nobs()}: the number of populations that entered as responses.
+(needs \code{n_boot > 0}). \code{nobs()}: the number of populations that entered as responses.
 \code{fitted()} and \code{residuals()}: one value per half-sample mean of a population, centred
 within species, in the order of the attribute \code{model} of \code{object}, at the chosen width.
 }
@@ -53,7 +53,7 @@ sim <- simulate_metacommunity(landscape_implicit(15), species_traits(tree),
                               competition_matrix(tree, "none"), n_steps = 100,
                               seed_steps = 1:5)
 ind <- sample_individuals(sim, n = 20, local_adaptation = 0.5, displacement = 2)
-fit <- population_shifts(ind, width = 0.5, nboot = 19)
+fit <- population_shifts(ind, width = 0.5, n_boot = 19)
 coef(fit)
 confint(fit)
 nobs(fit)

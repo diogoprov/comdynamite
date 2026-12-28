@@ -22,7 +22,8 @@ neutral_correlograms(
 the columns. Missing values are not allowed.}
 
 \item{coords}{A matrix or data frame of site coordinates, one row per site, in a
-projected system: distances are Euclidean.}
+projected system: distances are Euclidean. Sites are matched by name when \code{comm} and
+\code{coords} have names.}
 
 \item{env}{Optional environmental predictors, one row per site, numeric columns. With
 \code{env}, the abundances are partitioned and the protocol is repeated on the abundances

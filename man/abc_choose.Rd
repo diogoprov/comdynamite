@@ -5,9 +5,9 @@
 \alias{predict.mc_abc_choice}
 \title{Choose among models by ABC with random forests}
 \usage{
-abc_choose(tables, statistics = NULL, ntree = 500, lda = TRUE, ncores = 1)
+abc_choose(tables, statistics = NULL, ntree = 500, lda = TRUE, cores = 1)
 
-\method{predict}{mc_abc_choice}(object, newdata, ntree = 500, ncores = 1, ...)
+\method{predict}{mc_abc_choice}(object, newdata, ntree = 500, cores = 1, ...)
 }
 \arguments{
 \item{tables}{Named list of reference tables, one per model, as from \code{\link[=abc_table]{abc_table()}}, or a data
@@ -19,7 +19,7 @@ frame with a column \code{model}. Only the statistics shared by all models are u
 
 \item{lda}{Add the linear discriminant axes as predictors? \code{TRUE} or \code{FALSE}.}
 
-\item{ncores}{Number of threads. One whole number, 1 or more.}
+\item{cores}{Number of threads. One whole number, 1 or more.}
 
 \item{object}{An \code{mc_abc_choice}.}
 

@@ -401,8 +401,8 @@ if (sys.nframe() == 0 && stage == "0") {
     data.frame(model = k, as.data.frame(tables[[k]])[n_ref + seq_len(n_test), statistics])
   }))
   held <- held[stats::complete.cases(held[statistics]), ]
-  fit <- abc_choose(ref, statistics = statistics, ntree = ntree, ncores = cores)
-  pred <- predict(fit, held[statistics], ntree = ntree, ncores = cores)
+  fit <- abc_choose(ref, statistics = statistics, ntree = ntree, cores = cores)
+  pred <- predict(fit, held[statistics], ntree = ntree, cores = cores)
   factor_of <- function(k, j) vapply(strsplit(k, "_"), `[`, "", j)
   marginal <- vapply(1:3, function(j) mean(factor_of(pred$model, j) != factor_of(held$model, j)),
                      0)
@@ -419,13 +419,13 @@ if (sys.nframe() == 0 && stage == "0") {
                       parameters = c("log_s_ratio", "turnover", "frac_sab", "log_d", "log_d_asym",
                                      "log10_q", "f", "m", "p_det"),
                       statistics = statistics, n_test = n_recovery, ntree = ntree,
-                      ncores = cores, seed = 11)
+                      cores = cores, seed = 11)
   recovery <- as.data.frame(rec)[, c("parameter", "r2", "bias", "coverage", "width")]
   print(recovery, digits = 3)
 
   # 4. B0.3: model chosen for the real data with each tree; prior predictive position
   real <- as.data.frame(do.call(rbind, observed))[statistics]
-  chosen <- predict(fit, real, ntree = ntree, ncores = cores)
+  chosen <- predict(fit, real, ntree = ntree, cores = cores)
   stamp("B0.3: chosen", paste(sprintf("%s %s (%.2f)", rownames(real), chosen$model,
                                       chosen$probability), collapse = "; "))
   pooled <- do.call(rbind, lapply(ref, function(t) as.data.frame(t)[statistics]))
@@ -509,8 +509,8 @@ if (sys.nframe() == 0 && stage == "1") {
     data.frame(model = k, as.data.frame(tables[[k]])[n_ref1 + seq_len(n_test1), statistics])
   }))
   held <- held[stats::complete.cases(held[statistics]), ]
-  fit <- abc_choose(ref, statistics = statistics, ntree = ntree, ncores = cores)
-  pred <- predict(fit, held[statistics], ntree = ntree, ncores = cores)
+  fit <- abc_choose(ref, statistics = statistics, ntree = ntree, cores = cores)
+  pred <- predict(fit, held[statistics], ntree = ntree, cores = cores)
   error_2 <- mean(pred$model != held$model)
   error_by <- tapply(pred$model != held$model, held$model, mean)
   stamp("S1.1: error", round(error_2, 3), "| eq", round(error_by[["eq"]], 3), "| fast",
@@ -523,7 +523,7 @@ if (sys.nframe() == 0 && stage == "1") {
   } else {
     # 3. S1.2: real data with both trees
     real <- as.data.frame(do.call(rbind, observed))[statistics]
-    chosen <- predict(fit, real, ntree = ntree, ncores = cores)
+    chosen <- predict(fit, real, ntree = ntree, cores = cores)
     stamp("S1.2:", paste(sprintf("%s %s (%.2f)", rownames(real), chosen$model,
                                  chosen$probability), collapse = "; "))
     results$chosen <- data.frame(tree = rownames(real), model = chosen$model,
@@ -536,8 +536,8 @@ if (sys.nframe() == 0 && stage == "1") {
     params <- intersect(c("log10_q", "m", "log_d", "p_det", "turnover", "log_s_ratio", "f",
                           "log_d_asym", "log10_rho", "log_k"), attr(tables[[best]], "parameters"))
     pfit <- abc_fit(tables[[best]], parameters = params, statistics = statistics, ntree = ntree,
-                    ncores = cores)
-    posterior <- predict(pfit, real, ncores = cores)
+                    cores = cores)
+    posterior <- predict(pfit, real, cores = cores)
     print(posterior, digits = 3)
     results$posterior <- posterior
 

@@ -57,19 +57,19 @@ started <- Sys.time()
 train <- list(competition = keep(competition, !is_test(competition)),
               neutral = keep(neutral, !is_test(neutral)))
 choice <- lapply(list(series = c(survey, temporal), survey = survey), function(s) {
-  abc_choose(train, statistics = s, ntree = ntree, ncores = cores)
+  abc_choose(train, statistics = s, ntree = ntree, cores = cores)
 })
 tests <- list(competition = keep(competition, is_test(competition)),
               neutral = keep(neutral, is_test(neutral)))
 held_out <- do.call(rbind, lapply(names(choice), function(view) {
   do.call(rbind, lapply(names(tests), function(truth) {
-    p <- predict(choice[[view]], as.data.frame(tests[[truth]]), ntree = ntree, ncores = cores)
+    p <- predict(choice[[view]], as.data.frame(tests[[truth]]), ntree = ntree, cores = cores)
     data.frame(view = view, truth = truth, chosen = p$model, probability = p$probability)
   }))
 }))
 
 # (ii) fit the competition model on the survey statistics; check the temporal ones
-fit <- abc_fit(train$competition, statistics = survey, ntree = ntree, ncores = cores)
+fit <- abc_fit(train$competition, statistics = survey, ntree = ntree, cores = cores)
 ppc <- do.call(rbind, lapply(names(tests), function(truth) {
   t <- as.data.frame(tests[[truth]])
   ok <- which(rowSums(!is.finite(as.matrix(t[c(survey, temporal)]))) == 0)

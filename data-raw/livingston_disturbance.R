@@ -146,6 +146,8 @@
 # (PR #354): T0, calibration, summaries and every criterion equal to the saved results. Only
 # the quantiles of P5 differ, because the bootstrap of lp_p5() has no seed (e.g. a median of
 # 0.143 against 0.119); no verdict of P5 changed. The .rds was not replaced.
+# On 2026-12-28 lp_p5() got a seed of its own; the saved quantiles are from before it, so the
+# next run will differ from them in the same way, and the runs after that will not.
 
 options(comdynamite.cite = FALSE)
 source("data-raw/livingston_predictive.R")  # lp_*() and liv_*(); main blocks are guarded

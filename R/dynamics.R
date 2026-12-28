@@ -398,7 +398,7 @@ simulate_metacommunity <- function(landscape, traits, alpha, dispersal = 0.01,
                         kernel_step = kernel_step, kernel_group = kernel_group,
                         dispersal_site = dispersal_site, habitat_time = habitat_time,
                         disturbance_sensitivity = disturbance_sensitivity,
-                        extirpation = extirpation, disturbance = disturbance, pool = out$pool,
+                        extirpation = extirpation, disturbance = disturbance,
                         tree = attr(inp$traits, "tree"), recruitment = recruitment,
                         microsites = if (recruitment == "lottery") microsites,
                         mortality = if (recruitment == "lottery") mortality,
@@ -2225,7 +2225,10 @@ mc_step_record <- function(st) {
       } else if (!is.null(ev)) {
         z_history[, alive, match(step, record_steps)] <- z[, alive]
       }
-      if (!is.null(growth_history)) growth_history[, alive, match(step, record_steps)] <- r_now
+      # a run that starts empty and gets no seeds never has a growth rate
+      if (!is.null(growth_history) && length(alive) > 0) {
+        growth_history[, alive, match(step, record_steps)] <- r_now
+      }
     }
   }), st)
   invisible(st)

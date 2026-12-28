@@ -108,7 +108,7 @@ for (e in names(environments)) {
                 species = stats[startsWith(stats, "c_") | startsWith(stats, "s_")],
                 populations = stats)
   recovery <- lapply(views, function(v) {
-    abc_recovery(table, statistics = v, n_test = n_test, ntree = ntree, ncores = cores,
+    abc_recovery(table, statistics = v, n_test = n_test, ntree = ntree, cores = cores,
                  seed = 7)
   })
   results[[e]] <- list(table = table, recovery = recovery, minutes = minutes)
