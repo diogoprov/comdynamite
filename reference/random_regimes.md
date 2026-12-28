@@ -11,8 +11,12 @@ branch in BAMM, or a clade with its stem in
 each clade is moved to an edge, drawn at random, whose subtree holds
 between `1 / tolerance` and `tolerance` times as many edges, from the
 largest clade to the smallest, so that nested clades stay nested when
-sizes allow it. Draws in which a later clade covers an earlier one
-completely are discarded.
+sizes allow it. When no allowed edge is in this range, as for a clade
+that holds most of the tree, the clade moves to the allowed edge whose
+subtree is closest to it in size (on a logarithmic scale): the random
+clades are then smaller or larger than `tolerance` says. Compare the
+sizes with [`table()`](https://rdrr.io/r/base/table.html). Draws in
+which a later clade covers an earlier one completely are discarded.
 
 ## Usage
 
@@ -32,8 +36,8 @@ random_regimes(tree, regimes, tolerance = 2, max_overlap = 0.25)
 
 - tolerance:
 
-  Largest ratio between the sizes of a clade and its random replacement.
-  One number, 1 or more.
+  Largest ratio between the sizes of a clade and its random replacement,
+  when some allowed edge meets it. One number, 1 or more.
 
 - max_overlap:
 

@@ -226,21 +226,21 @@ above run over the lineages present at both steps, and
 z^{ij}\_{22} - \sum\_{lost} p^{ij}\_1 z^{ij}\_{11})\\, and
 `sorting_lineage_turnover` the same with \\q^i_2 - q^i_1\\ in place of
 \\q^i_1\\ and \\z^{ij}\_{12}\\ in place of \\z^{ij}\_{11}\\. These two
-terms are derived here, not taken from their paper; with them the
-thirteen terms add up to `total` exactly. The species means
-\\z^i\_{kl}\\ are those of their Supplementary Information A (eqn A.15).
-In their eqns A.17 and E.6, the genetic change within lineages is
-printed with \\z^i\_{21} - z^i\_{11}\\ of the species; the derivation
-that leads to it (their eqns A.8 and A.16) and eqn 6 of their main text
-have those of the lineages, which are used here, and only with them do
-the terms add up to the change. With one lineage per species,
-`lineage_sorting`, `sorting_lineage` and the turnover of lineages are 0,
-and the rest is `reaction_norm`. Without `cross`, the phenotype of a
-lineage in the environment of the other step is its genetic mean plus
-its own plastic part at that step, or, for a lineage absent at that
-step, the mean plastic part of its species there. In `community` and
-`reaction_norm`, the lineages of a species are pooled: their abundances
-summed and their phenotypes averaged, weighted by abundance.
+terms are derived here, not taken from their paper; with them the twelve
+terms add up to `total` exactly. The species means \\z^i\_{kl}\\ are
+those of their Supplementary Information A (eqn A.15). In their eqns
+A.17 and E.6, the genetic change within lineages is printed with
+\\z^i\_{21} - z^i\_{11}\\ of the species; the derivation that leads to
+it (their eqns A.8 and A.16) and eqn 6 of their main text have those of
+the lineages, which are used here, and only with them do the terms add
+up to the change. With one lineage per species, `lineage_sorting`,
+`sorting_lineage` and the turnover of lineages are 0, and the rest is
+`reaction_norm`. Without `cross`, the phenotype of a lineage in the
+environment of the other step is its genetic mean plus its own plastic
+part at that step, or, for a lineage absent at that step, the mean
+plastic part of its species there. In `community` and `reaction_norm`,
+the lineages of a species are pooled: their abundances summed and their
+phenotypes averaged, weighted by abundance.
 
 **Individuals.** A data frame with several rows per population, such as
 the output of

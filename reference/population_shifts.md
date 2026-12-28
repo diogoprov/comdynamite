@@ -40,12 +40,15 @@ population_shifts(
 - env:
 
   Names of one or more columns with the environment of the site (a
-  character vector without repeats).
+  character vector without repeats): one value for all individuals of a
+  site.
 
 - abundance:
 
   Name of the column with the abundance of the population (one character
-  string); not used with `community`, and may then be `NULL`.
+  string), the same for all its individuals, 0 or more, and not 0 for
+  every population of a site; not used with `community`, and may then be
+  `NULL`.
 
 - width:
 
@@ -148,16 +151,16 @@ With `community`, a matrix of abundances (sites in rows, species in
 columns, with names as in `individuals`), every species present at a
 site pushes, with its share of the abundance of the site. A species not
 measured at a site enters with the mean of its populations measured
-elsewhere, moved along the gradient by the fitted slopes times the
-difference between the environment of the site and the mean environment
-of the sites where the species was measured (the model is fitted once
-with the plain means, then again with the moved ones). Species never
-measured have no trait value and are left out, with a warning, of both
-the push and the total abundance of the site that sets the shares.
-Populations measured at a site where `community` gives them a smaller
-abundance than the number of individuals measured (such as zero, when
-the census and the measurements come from different visits) take that
-number as abundance.
+elsewhere, moved along the gradient by the fitted slopes (with
+`species_slopes`, their mean over species) times the difference between
+the environment of the site and the mean environment of the sites where
+the species was measured (the model is fitted once with the plain means,
+then again with the moved ones). Species never measured have no trait
+value and are left out, with a warning, of both the push and the total
+abundance of the site that sets the shares. Populations measured at a
+site where `community` gives them a smaller abundance than the number of
+individuals measured (such as zero, when the census and the measurements
+come from different visits) take that number as abundance.
 
 ## Sampling error
 
@@ -236,9 +239,10 @@ sets are simulated:
   variance of populations and with it the bias of `c` under the null),
   which gives `p_displacement`, the two-sided p-value of `c` with the
   width chosen anew in each simulation, so that the choice of the width
-  is accounted for. The p-value is the share of simulations at least as
-  far from the mean of the simulations as the estimate, since that mean
-  is not zero when sampling error or deviations of populations bias `c`;
+  is accounted for. The p-value is \\(1 + r) / (1 + n)\\, with `r` of
+  `n` simulations at least as far from the mean of the simulations as
+  the estimate, since that mean is not zero when sampling error or
+  deviations of populations bias `c`;
 
 - from the full fit, with its push removed from the means before they
   are displaced again, at \\c_0 = \max(\hat c, 0)\\ (the model of

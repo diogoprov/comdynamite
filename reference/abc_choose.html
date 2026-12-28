@@ -98,11 +98,14 @@ frame with a column <code>model</code>. Only the statistics shared by all models
 
 
 <dt id="arg-statistics">statistics<a class="anchor" aria-label="anchor" href="#arg-statistics"></a></dt>
-<dd><p>Names of the statistics. By default all statistics shared by the models.</p></dd>
+<dd><p>Names of the statistics. By default all statistics shared by the models.
+Give them when the tables are plain data frames with columns of parameters: only a table
+from <code><a href="abc_table.html">abc_table()</a></code> says which columns are parameters.</p></dd>
 
 
 <dt id="arg-ntree">ntree<a class="anchor" aria-label="anchor" href="#arg-ntree"></a></dt>
-<dd><p>Number of trees. One whole number, 1 or more.</p></dd>
+<dd><p>Number of trees. One whole number, 1 or more. In <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code>, those of the
+regression forest that gives the posterior probability.</p></dd>
 
 
 <dt id="arg-lda">lda<a class="anchor" aria-label="anchor" href="#arg-lda"></a></dt>

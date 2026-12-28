@@ -159,6 +159,70 @@ a deprecation warning.
   as `env` was already in the tests, and names that differ stop with an
   error. Results change only where the order of the names differed.
 
+- Bug fix: a vector with one value per species, or a vector or matrix
+  with one value or row per site, was taken by position when its names
+  were in another order, without a warning, by
+  [`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md),
+  [`mc_dynamics()`](https://provetelab.org/comdynamite/reference/mc_dynamics.md),
+  [`simulate_evolving_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_evolving_metacommunity.md)
+  and
+  [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md):
+  `dispersal`, `extirpation`, `seed_mean`, `disturbance`, `env_time`,
+  `microsites` and similar arguments, and `genetic_var`, `env_var`,
+  `plasticity`, `mutation_var` and `loci` of
+  [`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md),
+  `omega` and `capacity` of
+  [`individual_control()`](https://provetelab.org/comdynamite/reference/individual_control.md).
+  Names are now followed, names that are only partly those of the
+  species or sites stop, and other names are ignored. Results change
+  only where the order of the names differed.
+
+- Bug fixes in results:
+  [`summary_stats()`](https://provetelab.org/comdynamite/reference/summary_stats.md)
+  of an array with one site took the species for sites.
+  [`run_scenarios()`](https://provetelab.org/comdynamite/reference/run_scenarios.md),
+  and the functions of ABC that use it, bound the statistics of the
+  simulations by position; they are now matched by name, and must be the
+  same in every cell.
+  [`trait_flex()`](https://provetelab.org/comdynamite/reference/trait_flex.md)
+  and
+  [`population_shifts()`](https://provetelab.org/comdynamite/reference/population_shifts.md)
+  stop for abundances that are missing, negative or 0 in a whole site,
+  and for an environment that differs within a site; a species whose
+  environment does not vary has slope `NA`, with a warning.
+  [`nested_variance()`](https://provetelab.org/comdynamite/reference/nested_variance.md)
+  leaves out individuals without a factor, and says how many.
+  [`summary()`](https://rdrr.io/r/base/summary.html) of
+  [`trait_change()`](https://provetelab.org/comdynamite/reference/trait_change.md)
+  leaves out the pairs of steps without sites. `start` of
+  [`damocles_fit()`](https://provetelab.org/comdynamite/reference/damocles_loglik.md)
+  is matched by name.
+
+- [`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md)
+  and
+  [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md)
+  stop for `record_steps` that are not whole numbers, whose records
+  stayed at zero, and for an `env_time` with missing values.
+  [`simulate_individuals()`](https://provetelab.org/comdynamite/reference/simulate_individuals.md)
+  counts the disturbed sites after the last individual is gone.
+  [`spatial_folds()`](https://provetelab.org/comdynamite/reference/spatial_folds.md)
+  takes one block per site and stops when there are more blocks than
+  different positions.
+  [`abc_table()`](https://provetelab.org/comdynamite/reference/abc_table.md)
+  keeps the names of the prior as given,
+  [`wright()`](https://provetelab.org/comdynamite/reference/wright.md)
+  stops for distances that are not symmetric, the rooted trees that
+  DAMOCLES regimes need are checked, and
+  [`loci_effects_for_G()`](https://provetelab.org/comdynamite/reference/loci_effects_for_G.md)
+  gives one number for a 1 x 1 matrix.
+
+- The help page of
+  [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md)
+  says that, with `evolution`, the environmental cue of germination
+  follows the optimum of the species in `traits` and not that of each
+  population. Other help pages were corrected where they did not say
+  what the code does.
+
 - Bug fix:
   [`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md)
   and

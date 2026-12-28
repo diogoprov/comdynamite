@@ -25,7 +25,8 @@ run_scenarios(
 
 - scenarios:
 
-  Data frame with one scenario per row and one parameter per column.
+  Data frame with one scenario per row and one parameter per column,
+  none of them called `replicate`.
 
 - simulate:
 
@@ -39,7 +40,8 @@ run_scenarios(
 
 - summarise:
 
-  Function of `sim` and `shared` that gives a named numeric vector. The
+  Function of `sim` and `shared` that gives a named numeric vector, with
+  the same names in every cell and none of the names of `scenarios`. The
   default is
   [`summary_stats()`](https://provetelab.org/comdynamite/reference/summary_stats.md),
   with `shared$tree` if there is one.

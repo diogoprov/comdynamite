@@ -17,7 +17,10 @@ nested_variance(data, traits, factors, crossed = NULL, interaction = TRUE)
 
 - data:
 
-  Data frame with the traits and the factors.
+  Data frame with the traits and the factors. Rows with a missing value
+  in `factors` or `crossed` are left out, with a message giving their
+  number; those with a missing trait value are left out of the model of
+  that trait.
 
 - traits:
 
@@ -161,8 +164,8 @@ res <- nested_variance(d, "trait", c("region", "site", "population"))
 #> This message is shown once per session; options(comdynamite.cite = FALSE) turns it off.
 res
 #>        level        trait
-#> 1     region 2.551909e-08
-#> 2       site 3.509259e-17
+#> 1     region 1.741575e-08
+#> 2       site 1.125857e-17
 #> 3 population 9.862820e-01
 #> 4     within 1.371800e-02
 if (requireNamespace("ggplot2", quietly = TRUE)) plot(res)

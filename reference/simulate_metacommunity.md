@@ -72,7 +72,10 @@ simulate_metacommunity(
 
 - dispersal:
 
-  Emigration probability, between 0 and 1: one value or one per species.
+  Emigration probability, between 0 and 1: one value or one per species,
+  in the order of `traits` or named with the species, as in every
+  argument with one value per species; arguments with one value or row
+  per site may be named with the sites (`site1`, `site2`, ...).
 
 - n_steps:
 

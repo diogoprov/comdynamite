@@ -43,7 +43,9 @@ abc_ppc(
 - statistics:
 
   Names of the statistics to check. By default those of `table` that did
-  not enter `fit`, or all if every statistic did.
+  not enter `fit`, or all if every statistic did. Give them when `table`
+  is a plain data frame with parameters that `fit` does not estimate,
+  which would be taken for statistics.
 
 - n:
 
@@ -62,10 +64,10 @@ abc_ppc(
 
 A data frame with one row per statistic: `observed`, the median and the
 5% and 95% quantiles of the predicted statistic, and `p`, the two-sided
-posterior predictive p-value (twice the smaller tail). Small p-values
-point to statistics the model does not reproduce. The attribute `draws`
-holds the drawn parameters and predicted statistics, and `seed` the
-seed.
+posterior predictive p-value (twice the smaller tail), and `n`, the
+number of draws with a finite value. Small p-values point to statistics
+the model does not reproduce. The attribute `draws` holds the drawn
+parameters and predicted statistics, and `seed` the seed.
 
 ## Details
 

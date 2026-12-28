@@ -23,7 +23,8 @@ spatial_folds(coords, k = 5, method = c("blocks", "random"), seed = 1)
 
 - k:
 
-  Number of folds. One whole number, from 2 up to the number of sites.
+  Number of folds. One whole number, from 2 up to the number of sites
+  (with `"blocks"`, of sites at different positions).
 
 - method:
 

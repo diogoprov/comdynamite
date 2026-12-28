@@ -98,13 +98,13 @@ al. (2011), from the trait values of individuals.</p>
 
 
 <dt id="arg-site-species">site, species<a class="anchor" aria-label="anchor" href="#arg-site-species"></a></dt>
-<dd><p>Names of the columns with the site and the species. One character
-string each.</p></dd>
+<dd><p>Names of the columns with the site and the species, without missing
+values. One character string each.</p></dd>
 
 
 <dt id="arg-abundance">abundance<a class="anchor" aria-label="anchor" href="#arg-abundance"></a></dt>
 <dd><p>Name of a column with the abundance of each population (the same value
-for all its individuals), or <code>NULL</code> to weight by the number of individuals measured. One
+for all its individuals, 0 or more, and not 0 for every population of a site), or <code>NULL</code> to weight by the number of individuals measured. One
 character string or <code>NULL</code>.</p></dd>
 
 

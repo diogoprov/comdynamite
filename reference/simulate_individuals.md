@@ -74,8 +74,8 @@ simulate_individuals(
 
   Probability that an offspring is born or settles in a site other than
   that of its mother (\\m\\ above): one number between 0 and 1, or one
-  per species in the order of `traits`. Not used for the offspring with
-  an `offspring` kernel in `stage_kernels`.
+  per species in the order of `traits` or named with the species. Not
+  used for the offspring with an `offspring` kernel in `stage_kernels`.
 
 - n_steps:
 
@@ -214,11 +214,11 @@ they were given, `tree` when the traits carry one, and
   the `individuals` and the `occupied` sites at the end of each step,
   the `adults` that could reproduce, the `recruits`, the `immigrants`
   (recruits whose mother was in another site) and the `extinctions`
-  (sites disturbed); with selection on survival, also `occupied_adults`
-  (sites with survivors) and `deaths`; with selection on fecundity, also
-  `offspring`, with an `adult` kernel in `stage_kernels` `adults_moved`,
-  and with survival after recruitment `recruit_deaths`. `NULL` without
-  `record_steps`;
+  (sites disturbed, occupied or not); with selection on survival, also
+  `occupied_adults` (sites with survivors) and `deaths` (without those
+  of disturbance); with selection on fecundity, also `offspring`, with
+  an `adult` kernel in `stage_kernels` `adults_moved`, and with survival
+  after recruitment `recruit_deaths`. `NULL` without `record_steps`;
 
 - `individuals`: with `snapshots = TRUE`, a list with one data frame per
   recorded step, one row per individual, with its `id` (an integer that

@@ -95,10 +95,11 @@ individual_control(
   Optional width \\\omega\\ of the Gaussian fitness function, in the
   units of the environment: `NULL` (the default) to use `sigma` of
   `traits`, or finite numbers greater than 0, one value or one per
-  species in the order of `traits`. In Leibold et al. (2019) \\\omega\\
-  = 0.2 on an environment from 0 to 1, that is 20 on the scale of 0 to
-  100 used in the examples. For a niche of one axis only: with several,
-  the function stops, and the widths are the `sigma` of each axis.
+  species in the order of `traits` or named with the species. In Leibold
+  et al. (2019) \\\omega\\ = 0.2 on an environment from 0 to 1, that is
+  20 on the scale of 0 to 100 used in the examples. For a niche of one
+  axis only: with several, the function stops, and the widths are the
+  `sigma` of each axis.
 
 - snapshots:
 

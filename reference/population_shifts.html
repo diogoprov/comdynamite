@@ -105,12 +105,13 @@ species. One character string each.</p></dd>
 
 <dt id="arg-env">env<a class="anchor" aria-label="anchor" href="#arg-env"></a></dt>
 <dd><p>Names of one or more columns with the environment of the site (a character
-vector without repeats).</p></dd>
+vector without repeats): one value for all individuals of a site.</p></dd>
 
 
 <dt id="arg-abundance">abundance<a class="anchor" aria-label="anchor" href="#arg-abundance"></a></dt>
 <dd><p>Name of the column with the abundance of the population (one character
-string); not used with <code>community</code>, and may then be <code>NULL</code>.</p></dd>
+string), the same for all its individuals, 0 or more, and not 0 for every population of
+a site; not used with <code>community</code>, and may then be <code>NULL</code>.</p></dd>
 
 
 <dt id="arg-width">width<a class="anchor" aria-label="anchor" href="#arg-width"></a></dt>
@@ -198,6 +199,7 @@ out of the push and bias <code>c</code>. With <code>community</code>, a matrix o
 species in columns, with names as in <code>individuals</code>), every species present at a site pushes,
 with its share of the abundance of the site. A species not measured at a site enters with
 the mean of its populations measured elsewhere, moved along the gradient by the fitted slopes
+(with <code>species_slopes</code>, their mean over species)
 times the difference between the environment of the site and the mean environment of the
 sites where the species was measured (the model is fitted once with the plain means, then
 again with the moved ones). Species never measured have no trait value and are left out,
@@ -270,8 +272,8 @@ the push removed from it). Two sets are simulated:</p><ul><li><p>without displac
 fit carry its error into the residuals, inflate the variance of populations and with it
 the bias of <code>c</code> under the null), which gives <code>p_displacement</code>, the two-sided p-value of
 <code>c</code> with the width chosen anew in each simulation, so that the choice of the width is
-accounted for. The p-value is the share of simulations at least as far from the mean of
-the simulations as the estimate, since that mean is not zero when sampling error or
+accounted for. The p-value is \((1 + r) / (1 + n)\), with <code>r</code> of <code>n</code>
+simulations at least as far from the mean of the simulations as the estimate, since that mean is not zero when sampling error or
 deviations of populations bias <code>c</code>;</p></li>
 <li><p>from the full fit, with its push removed from the means before they are displaced again,
 at \(c_0 = \max(\hat c, 0)\) (the model of <code><a href="sample_individuals.html">sample_individuals()</a></code>

@@ -41,7 +41,11 @@ used for growth, scaled to a maximum of 1 (its growth rate divided by
 Species then differ in the steps in which they leave the bank, and a
 long-lived bank (high `survival`) buffers the years in which they do
 not, the two ingredients of the storage effect (Chesson 2000) that come
-from recruitment. The cue needs the niche traits, so it works with
+from recruitment. With `evolution`, the cue still follows the optimum
+and the breadth of the species in `traits`, not the genetic mean, the
+plasticity or the variance of each population, so that germination does
+not evolve and stops matching growth where populations diverge from the
+optimum of the species. The cue needs the niche traits, so it works with
 [`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md)
 and not with
 [`mc_dynamics()`](https://provetelab.org/comdynamite/reference/mc_dynamics.md)

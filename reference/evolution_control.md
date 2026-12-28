@@ -35,9 +35,10 @@ evolution_control(
 - genetic_var:
 
   Additive genetic variance of the optimum \\G\\, in squared units of
-  the environment, one value or one per species. For several traits (see
-  the section Several traits), a covariance matrix with one row and
-  column per trait, or a list with one per species, such as from
+  the environment, one value or one per species (here and below, in the
+  order of the species or named with them). For several traits (see the
+  section Several traits), a covariance matrix with one row and column
+  per trait, or a list with one per species, such as from
   [`genetic_matrices()`](https://provetelab.org/comdynamite/reference/genetic_matrices.md).
   With `loci`, leave it out: the variance comes from the allele
   frequencies.

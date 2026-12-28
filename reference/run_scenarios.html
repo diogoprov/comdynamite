@@ -97,7 +97,8 @@ of the session is left as it was.</p>
 
 
 <dl><dt id="arg-scenarios">scenarios<a class="anchor" aria-label="anchor" href="#arg-scenarios"></a></dt>
-<dd><p>Data frame with one scenario per row and one parameter per column.</p></dd>
+<dd><p>Data frame with one scenario per row and one parameter per column, none
+of them called <code>replicate</code>.</p></dd>
 
 
 <dt id="arg-simulate">simulate<a class="anchor" aria-label="anchor" href="#arg-simulate"></a></dt>
@@ -111,7 +112,8 @@ replicate share, such as a list with <code>tree</code> and <code>landscape</code
 
 
 <dt id="arg-summarise">summarise<a class="anchor" aria-label="anchor" href="#arg-summarise"></a></dt>
-<dd><p>Function of <code>sim</code> and <code>shared</code> that gives a named numeric vector. The default
+<dd><p>Function of <code>sim</code> and <code>shared</code> that gives a named numeric vector, with the
+same names in every cell and none of the names of <code>scenarios</code>. The default
 is <code><a href="summary_stats.html">summary_stats()</a></code>, with <code>shared$tree</code> if there is one.</p></dd>
 
 

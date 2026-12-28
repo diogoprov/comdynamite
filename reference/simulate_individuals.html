@@ -137,7 +137,7 @@ species absent from
 <dt id="arg-dispersal">dispersal<a class="anchor" aria-label="anchor" href="#arg-dispersal"></a></dt>
 <dd><p>Probability that an offspring is born or settles in a site other than
 that of its mother (\(m\) above): one number between 0 and 1, or one per species in
-the order of <code>traits</code>. Not used for the offspring with an <code>offspring</code> kernel in
+the order of <code>traits</code> or named with the species. Not used for the offspring with an <code>offspring</code> kernel in
 <code>stage_kernels</code>.</p></dd>
 
 
@@ -258,8 +258,8 @@ absent;</p></li>
 the previous record, of the number of <code>steps</code>, the <code>individuals</code> and the <code>occupied</code>
 sites at the end of each step, the <code>adults</code> that could reproduce, the <code>recruits</code>, the
 <code>immigrants</code> (recruits whose mother was in another site) and the <code>extinctions</code> (sites
-disturbed); with selection on survival, also <code>occupied_adults</code> (sites with survivors)
-and <code>deaths</code>; with selection on fecundity, also <code>offspring</code>, with an <code>adult</code> kernel
+disturbed, occupied or not); with selection on survival, also <code>occupied_adults</code> (sites with survivors)
+and <code>deaths</code> (without those of disturbance); with selection on fecundity, also <code>offspring</code>, with an <code>adult</code> kernel
 in <code>stage_kernels</code> <code>adults_moved</code>, and with survival after recruitment
 <code>recruit_deaths</code>. <code>NULL</code> without <code>record_steps</code>;</p></li>
 <li><p><code>individuals</code>: with <code>snapshots = TRUE</code>, a list with one data frame per recorded step,

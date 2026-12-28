@@ -6,6 +6,10 @@ clades, each starting at an edge where the regime changes (as a shift on that br
 BAMM, or a clade with its stem in clade_regimes()); each clade is moved to an edge, drawn at
 random, whose subtree holds between 1 / tolerance and tolerance times as many edges, from
 the largest clade to the smallest, so that nested clades stay nested when sizes allow it.
+When no allowed edge is in this range, as for a clade that holds most of the tree, the clade
+moves to the allowed edge whose subtree is closest to it in size (on a logarithmic scale):
+the random clades are then smaller or larger than tolerance says. Compare the sizes with
+table().
 Draws in which a later clade covers an earlier one completely are discarded."><meta property="og:description" content="random_regimes() draws a partition of the edges of tree with the same regimes as
 regimes and clades of similar size, placed at random: the null partitions of
 damocles_partition_test(). Each regime other than that of the root is taken as one or more
@@ -13,6 +17,10 @@ clades, each starting at an edge where the regime changes (as a shift on that br
 BAMM, or a clade with its stem in clade_regimes()); each clade is moved to an edge, drawn at
 random, whose subtree holds between 1 / tolerance and tolerance times as many edges, from
 the largest clade to the smallest, so that nested clades stay nested when sizes allow it.
+When no allowed edge is in this range, as for a clade that holds most of the tree, the clade
+moves to the allowed edge whose subtree is closest to it in size (on a logarithmic scale):
+the random clades are then smaller or larger than tolerance says. Compare the sizes with
+table().
 Draws in which a later clade covers an earlier one completely are discarded."><meta property="og:image" content="https://provetelab.org/comdynamite/logo.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
@@ -83,6 +91,10 @@ clades, each starting at an edge where the regime changes (as a shift on that br
 BAMM, or a clade with its stem in <code><a href="clade_regimes.html">clade_regimes()</a></code>); each clade is moved to an edge, drawn at
 random, whose subtree holds between <code>1 / tolerance</code> and <code>tolerance</code> times as many edges, from
 the largest clade to the smallest, so that nested clades stay nested when sizes allow it.
+When no allowed edge is in this range, as for a clade that holds most of the tree, the clade
+moves to the allowed edge whose subtree is closest to it in size (on a logarithmic scale):
+the random clades are then smaller or larger than <code>tolerance</code> says. Compare the sizes with
+<code><a href="https://rdrr.io/r/base/table.html" class="external-link">table()</a></code>.
 Draws in which a later clade covers an earlier one completely are discarded.</p>
     </div>
 
@@ -104,8 +116,8 @@ Draws in which a later clade covers an earlier one completely are discarded.</p>
 
 
 <dt id="arg-tolerance">tolerance<a class="anchor" aria-label="anchor" href="#arg-tolerance"></a></dt>
-<dd><p>Largest ratio between the sizes of a clade and its random replacement. One
-number, 1 or more.</p></dd>
+<dd><p>Largest ratio between the sizes of a clade and its random replacement,
+when some allowed edge meets it. One number, 1 or more.</p></dd>
 
 
 <dt id="arg-max-overlap">max_overlap<a class="anchor" aria-label="anchor" href="#arg-max-overlap"></a></dt>

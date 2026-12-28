@@ -141,7 +141,10 @@ not compete as one species, and they would speciate.</p></dd>
 
 
 <dt id="arg-dispersal">dispersal<a class="anchor" aria-label="anchor" href="#arg-dispersal"></a></dt>
-<dd><p>Emigration probability, between 0 and 1: one value or one per species.</p></dd>
+<dd><p>Emigration probability, between 0 and 1: one value or one per species, in
+the order of <code>traits</code> or named with the species, as in every argument with one value per
+species; arguments with one value or row per site may be named with the sites (<code>site1</code>,
+<code>site2</code>, ...).</p></dd>
 
 
 <dt id="arg-extirpation">extirpation<a class="anchor" aria-label="anchor" href="#arg-extirpation"></a></dt>
@@ -363,7 +366,8 @@ species do not compete with each other.</p>
 genetic mean. Several species at the start need a tree in <code>traits</code> (from <code><a href="species_traits.html">species_traits()</a></code>)
 with branch lengths in generations, so that their distances are known.</p>
 <p>Without a split, the simulation is the same as <code><a href="simulate_metacommunity.html">simulate_metacommunity()</a></code> with the same
-<code>evolution</code> and the same seed (with one species, or several with <code>competition = "none"</code>). In
+<code>evolution</code>, the same seed, <code>seed_steps = numeric(0)</code> and an <code>alpha</code> with the value of
+<code>scale</code> (with one species, or several with <code>competition = "none"</code>). In
 the modes <code>"point"</code> and <code>"fission"</code> with <code>rate</code> above 0, new species are drawn at every
 generation, so the two runs differ in their random numbers even when no species appears.</p>
 <p>A species of the start with no individual in any site is extinct at generation 0.</p>

@@ -40,8 +40,8 @@ wright(
 
 - dist:
 
-  Distances among populations: a square matrix with row and column
-  names, or a `dist` object with labels, in the units of `sigma`.
+  Distances among populations: a square symmetric matrix with row and
+  column names, or a `dist` object with labels, in the units of `sigma`.
 
 - sigma:
 
@@ -83,9 +83,9 @@ A data frame with one row per pair of populations (and value of
 `difference_sd` (the difference in units of `s_p`), `sigma`, `d`
 (distance in neighbourhood radii), `w` (the wright), `p`, `p_adjusted`
 and `microgeographic`. The test needs two or more individuals in each
-population of the pair, and gives `NA` otherwise or with
-`test = "none"`; `w` is `Inf` for populations at the same place that
-differ.
+population of the pair, with some variance in at least one, and gives
+`NA` otherwise or with `test = "none"`; `w` is `Inf` for populations at
+the same place that differ.
 
 ## Details
 

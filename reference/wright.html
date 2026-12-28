@@ -115,7 +115,7 @@ to character), in the same order or with the same names. Each population needs a
 
 
 <dt id="arg-dist">dist<a class="anchor" aria-label="anchor" href="#arg-dist"></a></dt>
-<dd><p>Distances among populations: a square matrix with row and column names, or a
+<dd><p>Distances among populations: a square symmetric matrix with row and column names, or a
 <code>dist</code> object with labels, in the units of <code>sigma</code>.</p></dd>
 
 
@@ -155,7 +155,8 @@ of each pair, or <code>"none"</code>.</p></dd>
 (the absolute difference of means), <code>s_p</code>, <code>difference_sd</code> (the difference in units of
 <code>s_p</code>), <code>sigma</code>, <code>d</code> (distance in neighbourhood radii), <code>w</code> (the wright), <code>p</code>,
 <code>p_adjusted</code> and <code>microgeographic</code>. The test needs two or more individuals in each
-population of the pair, and gives <code>NA</code> otherwise or with <code>test = "none"</code>; <code>w</code> is <code>Inf</code>
+population of the pair, with some variance in at least one, and gives <code>NA</code> otherwise or
+with <code>test = "none"</code>; <code>w</code> is <code>Inf</code>
 for populations at the same place that differ.</p>
     </div>
     <div class="section level2">

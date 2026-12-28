@@ -32,14 +32,15 @@ trait_flex(
 
 - site, species:
 
-  Names of the columns with the site and the species. One character
-  string each.
+  Names of the columns with the site and the species, without missing
+  values. One character string each.
 
 - abundance:
 
   Name of a column with the abundance of each population (the same value
-  for all its individuals), or `NULL` to weight by the number of
-  individuals measured. One character string or `NULL`.
+  for all its individuals, 0 or more, and not 0 for every population of
+  a site), or `NULL` to weight by the number of individuals measured.
+  One character string or `NULL`.
 
 - formula:
 

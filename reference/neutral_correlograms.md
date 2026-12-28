@@ -81,15 +81,16 @@ neutral_correlograms(
 ## Value
 
 A list of class `neutral_correlograms` with `classes` (the bounds,
-midpoints and number of pairs of each distance class), `observed` (the
-analysis of `comm`) and, with `env`, `partition` (the fractions, with
-`r2` and `r2_adjusted`), `n_space` (the number of spatial predictors)
-and `spatial` (the analysis of the abundances predicted by the pure
-spatial fraction). Each analysis holds `correlograms` (species x classes
-of Moran's I), `p_values`, `species` (a data frame with \\I_1\\ and the
-intercept of each species), `manhattan` and `correlation` (species x
-species matrices), and `mantel` (the correlation, its p-value and the
-means of the two matrices).
+midpoints and number of pairs of each distance class), `n_sites`,
+`level`, `observed` (the analysis of `comm`) and, with `env`,
+`partition` (the fractions, with `r2` and `r2_adjusted`),
+`partition_species` (the fractions of each species), `n_space` (the
+number of spatial predictors) and `spatial` (the analysis of the
+abundances predicted by the pure spatial fraction). Each analysis holds
+`correlograms` (species x classes of Moran's I), `p_values`, `species`
+(a data frame with \\I_1\\ and the intercept of each species),
+`manhattan` and `correlation` (species x species matrices), and `mantel`
+(the correlation, its p-value and the means of the two matrices).
 
 ## Details
 

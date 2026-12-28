@@ -6,7 +6,7 @@ forests need no tolerance and no choice of statistics, cope with many
 correlated statistics and rank their importance.
 [`predict()`](https://rdrr.io/r/stats/predict.html) gives the posterior
 median and a credible interval from quantile regression forests
-(Meinshausen 2006). Statistics with more than 5% of missing or infinite
+(Meinshausen 2006). Statistics with 5% or more of missing or infinite
 values and constant statistics are dropped, and then simulations with
 any missing statistic.
 

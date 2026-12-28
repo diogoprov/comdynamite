@@ -31,11 +31,16 @@ predict(object, newdata, ntree = 500, cores = 1, ...)
 - statistics:
 
   Names of the statistics. By default all statistics shared by the
-  models.
+  models. Give them when the tables are plain data frames with columns
+  of parameters: only a table from
+  [`abc_table()`](https://provetelab.org/comdynamite/reference/abc_table.md)
+  says which columns are parameters.
 
 - ntree:
 
-  Number of trees. One whole number, 1 or more.
+  Number of trees. One whole number, 1 or more. In
+  [`predict()`](https://rdrr.io/r/stats/predict.html), those of the
+  regression forest that gives the posterior probability.
 
 - lda:
 

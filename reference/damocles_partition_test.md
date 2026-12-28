@@ -119,19 +119,20 @@ asks whether rates vary at all along the tree in the way the partition
 allows. When they vary somewhere, any partition captures part of that
 and the chi-squared test rejects constant rates even for a partition
 unrelated to where the rates change. The random partitions keep the
-number of parameters and the sizes of the clades, so this test asks
-instead whether the partition given is better placed than arbitrary
-ones: whether the regimes from a method of diversification, or a
-partition defined a priori, carry information on local colonisation and
-extinction beyond rate heterogeneity in general.
-`data-raw/validation_damocles.R` shows the difference between the two
-tests: with 40 replicates of 10 communities on trees of 60 tips and a
-clade holding about a quarter of the edges, the chi-squared test
-rejected constant rates in 3 of 40 without an effect, in 40 of 40 with
-colonisation faster in the clade, and in 29 of 40 with it faster in
-another clade of similar size; the test against random partitions
-rejected in 4, 37 and 0 of 40. The 4 of 40 without an effect is within
-sampling error of 5% but may be slightly liberal.
+number of parameters and, when the tree allows it (see
+[`random_regimes()`](https://provetelab.org/comdynamite/reference/random_regimes.md)),
+the sizes of the clades, so this test asks instead whether the partition
+given is better placed than arbitrary ones: whether the regimes from a
+method of diversification, or a partition defined a priori, carry
+information on local colonisation and extinction beyond rate
+heterogeneity in general. `data-raw/validation_damocles.R` shows the
+difference between the two tests: with 40 replicates of 10 communities
+on trees of 60 tips and a clade holding about a quarter of the edges,
+the chi-squared test rejected constant rates in 3 of 40 without an
+effect, in 40 of 40 with colonisation faster in the clade, and in 29 of
+40 with it faster in another clade of similar size; the test against
+random partitions rejected in 4, 37 and 0 of 40. The 4 of 40 without an
+effect is within sampling error of 5% but may be slightly liberal.
 
 Random partitions that nearly coincide with the one tested, such as the
 clade one edge above it, capture the same rates and leave the test

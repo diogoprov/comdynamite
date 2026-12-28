@@ -79,9 +79,9 @@ damocles_fit(
 
 - start:
 
-  Optional starting rates, `c(gamma = , mu = )`; by default the
-  optimisation starts from four combinations of 0.2 and 2 divided by the
-  height of the tree.
+  Optional starting rates, `c(gamma = , mu = )` (without names, in this
+  order); by default the optimisation starts from four combinations of
+  0.2 and 2 divided by the height of the tree.
 
 - shared:
 
