@@ -345,7 +345,7 @@ mv_class_mean <- function(ev, j, classes, i, rows, e, merged, class_extra = NULL
 #' by their numbers
 #' @noRd
 mv_classes <- function(ev, za, share, zc, n, e, cols, r) {
-  cl <- share > 0 & n > 0
+  cl <- share > 0 & share < 1 & n > 0 # a share that rounds to 1 leaves no residents
   cl[, ev$fixed[cols]] <- FALSE
   res <- imm <- za
   if (any(cl)) {

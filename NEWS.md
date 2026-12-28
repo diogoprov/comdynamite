@@ -291,6 +291,12 @@ renamed later will keep working for some time with a deprecation warning.
   `Suggests` and install from r-universe through `Additional_repositories`. Every example and
   test that uses `treeshapesim` now runs only when it is installed, so the package checks
   without it.
+- `simulate_metacommunity()` with `pool_from` and `dispersal = 1` could stop with an error about
+  missing values: the rows of the dispersal matrix can sum to just above 1 by rounding. With
+  every site open, results are now identical to those without `pool_from`.
+- `evolution_control(immigrant_selection = "two_class")` with `deterministic = TRUE` of
+  `trophic_control()` stopped with an error in a site far outside the niche of a species, where
+  the share of immigrants rounds to 1.
 
 # comdynamite 0.19.0
 

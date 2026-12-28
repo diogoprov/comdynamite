@@ -1504,7 +1504,8 @@ mc_step_growth <- function(st) {
 mc_classes_growth <- function(st) {
   eval(quote({
     q_cl <- imm_share[, alive, drop = FALSE]
-    cl <- q_cl > 0 & n > 0
+    # a share that rounds to 1 (expected values with `deterministic`) leaves no residents
+    cl <- q_cl > 0 & q_cl < 1 & n > 0
     # species without genetic variance keep the mean of the pool: one class
     cl[, fixed_z[alive]] <- FALSE
     if (any(cl)) {
@@ -1712,6 +1713,8 @@ mc_step_emigrate <- function(st) {
       shut <- cf_block[, alive, drop = FALSE]
       open_to <- if (is.null(open_to)) !shut else open_to & !shut
     }
+    # with every site open, the same steps as without `pool_from`
+    if (!is.null(open_to) && all(open_to)) open_to <- NULL
     if (is.null(open_to) || habitat) {
       # with habitat selection, the emigrants that would go to a closed site are held back
       # by habitat_flow()
@@ -1722,7 +1725,7 @@ mc_step_emigrate <- function(st) {
       # sites are unchanged
       share <- if (is.null(disp_matrix)) {
         (matrix(colSums(open_to), m, k, byrow = TRUE) - open_to) / (m - 1)
-      } else kernel_product(disp_matrix, open_to)
+      } else pmin(kernel_product(disp_matrix, open_to), 1) # rows can sum to 1 + 2e-16
       em <- if (isTRUE(troph$deterministic)) n * p_go * share else
         matrix(stats::rbinom(m * k, n, p_go * share), m, k)
       em_to <- ifelse(share > 0, em / share, 0)
