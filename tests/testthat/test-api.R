@@ -28,6 +28,7 @@ api_lines <- function() {
 }
 
 test_that("the interface is the one frozen for 1.0.0", {
+  skip_on_covr()  # covr writes its counters into the defaults
   frozen <- readLines(test_path("api.txt"), encoding = "UTF-8")
   now <- api_lines()
   expect_identical(setdiff(frozen, now), character(0))
