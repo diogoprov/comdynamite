@@ -22,6 +22,9 @@ renamed later will keep working for some time with a deprecation warning.
   page states more limits (a consumer without food, what `step_length` scales, what stays
   random with `deterministic = TRUE`) and more conventions (the form of the functional
   response, the exponential step, competition among basal species only, the order of events).
+- The help page of `damocles_samples()` warns that its chi-squared p-values, above all that of
+  `integrate = TRUE`, are too small when occupancy varies among species more than the model
+  allows, and says how to check for this and what to do instead.
 - `mc_dynamics()` stops when `disp_matrix` (in `simulate_metacommunity()`, the `dispersal` of
   the landscape) holds values that are missing, negative or not numbers, or a row that sums to
   more than 1, which created individuals in transit. The help page says what a row that sums

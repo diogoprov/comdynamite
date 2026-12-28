@@ -42,7 +42,7 @@ daughters present (see \code{\link[=simulate_damocles]{simulate_damocles()}}). I
 
 \item{integrate}{\code{TRUE} or \code{FALSE} (the default). \code{TRUE} also fits the parameters that
 maximise the likelihood averaged over the configurations and tests them against constant
-rates (see Details).}
+rates (see Details, also for when its p-value is too small).}
 
 \item{cores}{Number of cores, with configurations fitted in parallel. One whole number, 1 or
 more. Not available on Windows, where one core is used.}
@@ -107,6 +107,21 @@ parameters must mean the same in every configuration: always true for \code{edge
 and true for \code{regimes} only when every configuration has the same regimes with the same
 meaning (for example, \code{"0"} for the background and \code{"1"} for the clade below a shift), not
 for the arbitrary labels of the regimes of each BAMM sample.
+
+The communities in those simulations of ClaDS posteriors came from the model itself. When
+occupancy varies among species more than the model allows (a few species almost everywhere
+and many rare ones), the chi-squared p-values of \code{samples} and \code{integrated} are too small,
+because every rate that varies among edges can absorb part of that variation. The integrated
+test is the most affected: a few configurations that happen to fit best dominate the
+average, so it behaves like a search for the best configuration. With 59 species of frogs in
+seven areas and 99 posterior samples from ClaDS, it rejected constant rates in 99\% of data
+sets simulated with the occupancy of the data and no effect of the rates
+(\code{data-raw/benicio2021_clads_posterior.R}). Before reading these p-values, compare the
+variance among species in the number of occupied communities with that of data simulated by
+\code{\link[=simulate_damocles]{simulate_damocles()}} from the fit with constant rates. If the observed variance is larger,
+take the p-value from refitting the same models to data sets that keep the variation in
+occupancy but not its link with the rates, for example with the species shuffled among the
+tips of the tree.
 
 \code{summary()} reports, across configurations, how often the varying rates fit better than
 constant rates (p-value below 0.05, and AIC lower by more than 2), quantiles of the

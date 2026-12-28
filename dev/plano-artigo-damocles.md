@@ -612,6 +612,7 @@ Consequências (interpretação minha; substitui a lista anterior onde conflita)
 
 1. Covariável contínua vinda do ClaDS: usar a verossimilhança integrada para o teste e
    relatar o resumo (b) como limite inferior da magnitude. Não interpretar β por amostra.
+   ⚠️ O χ² desse teste não vale com ocupação sobredispersa (S8d): usar o bootstrap filogenético.
 2. Relatar, ao lado de qualquer resultado, a correlação entre réplicas do posterior
    (ou a variância posterior relativa à variância entre ramos) como medida de confiabilidade.
 3. `integrate = TRUE` volta a ter prioridade para covariáveis contínuas. Para regimes do
@@ -804,7 +805,7 @@ Em negrito, p = 0,002 (o mínimo), exceto costa 25 km, singletons (p = 0,03).
 **Próximo passo proposto:** repetir esta checagem com os modelos com covariável de ramo
 (DR, mudança fenotípica e BAMM, já prontos no E2) e com regimes, no interior com pool de 25 a
 50 km, onde a escala é identificada. A pergunta é se algum deles traz singletons, difundidas
-e Jaccard para dentro do intervalo simulado. O ClaDS entra depois da rodada de 28/12.
+e Jaccard para dentro do intervalo simulado. O ClaDS2 está no S8d.
 
 #### Covariáveis de ramo e regimes (20/12/2026, `data-raw/benicio2021_union_covariates.R` e `.rds`)
 
@@ -863,7 +864,7 @@ Observado contra o intervalo simulado de 95%, entre todos os modelos (melhor ΔA
 2. **Reenquadrar a pergunta:** de "regimes de diversificação mudam γ e μ" para "a ocupação
    tem sinal filogenético além do que a diversificação explica". O teste fica contra um nulo
    que preserva a distribuição de ocupação observada.
-3. ClaDS (após 28/12) entra nesta mesma checagem; a expectativa é o mesmo padrão.
+3. ClaDS nesta mesma checagem: feito em 28/12, com o mesmo padrão (S8d).
 
 #### Simulação (16/11/2026, `data-raw/s5_spatial.R` e `.rds`)
 
@@ -1345,6 +1346,87 @@ pontas e −0,03 no de 4. Correlação observada entre DR e ocupação: −0,13.
 4. Só duas configurações de regimes foram testadas; no artigo o teste deve ser feito sobre a
    posterior do BAMM.
 
+### S8d. ClaDS2: taxas e ocupação (feito em 28/12/2026, `data-raw/benicio2021_clads_tests.R`, `benicio2021_clads_posterior.R` e `.rds`)
+
+**Pergunta.** As conclusões com DR e BAMM (S5 e S8b) mudam se a taxa de especiação por ramo vier
+do ClaDS2?
+
+**Rodada.** Árvore do Portik inteira (5326 pontas), f = 0,659, convergência em 1001 iterações
+(Gelman 1,034). MAP: σ = 0,54, α = 0,67, ε = 0,007. Sem NA nos ramos dos três pools. A ordem dos
+ramos foi conferida: Spearman de 0,94 entre a taxa do ramo terminal e a taxa da ponta, e de 0,92
+entre ramo pai e filho.
+
+**Concordância entre métodos (Spearman por ramo):**
+
+| árvore | ramos | n | ClaDS2–DR | ClaDS2–BAMM | DR–BAMM |
+|---|---|---|---|---|---|
+| regional | todos | 442 | 0,28 | 0,51 | 0,26 |
+| regional | terminais | 222 | 0,36 | 0,38 | 0,23 |
+| regional | terminais, sem enxertadas | 198 | 0,48 | 0,38 | 0,30 |
+| interior, 25 km | todos | 116 | 0,39 | 0,48 | 0,26 |
+| interior, 25 km | terminais | 59 | 0,40 | 0,15 | 0,25 |
+
+- No interior, o ClaDS2 é a covariável que mais varia: DP do log da taxa de 0,63, contra 0,35
+  no DR e 0,18 no BAMM.
+
+**Testes com a taxa MAP** (interior, 25 km, 59 espécies, 7 áreas; B = 999; as mesmas
+reamostragens do S8b):
+
+| taxa em | LR | gl | p χ² | p permutação | p bootstrap | quantil 95% do bootstrap |
+|---|---|---|---|---|---|---|
+| γ | 1,67 | 1 | 0,20 | 0,53 | 0,56 | 19,4 |
+| μ | 2,58 | 1 | 0,11 | 0,47 | 0,47 | 19,8 |
+| γ e μ | 2,62 | 2 | 0,27 | 0,61 | 0,65 | 26,6 |
+
+**Testes com a verossimilhança integrada** (99 amostras do posterior, como o S3 recomenda;
+bootstrap filogenético com B = 199, reajustando a integrada em cada reamostragem):
+
+| taxa em | LR | β | p χ² | p bootstrap | mediana e quantil 95% do bootstrap |
+|---|---|---|---|---|---|
+| γ | 19,4 | −0,69 | 1 × 10⁻⁵ | 0,57 | 21,1; 47,1 |
+| μ | 23,9 | 0,88 | 1 × 10⁻⁶ | 0,42 | 21,4; 46,0 |
+
+- **O χ² da integrada não serve com ocupação sobredispersa:** no bootstrap, sem efeito, ele
+  rejeita em 99,5% dos 398 ajustes.
+- **Por quê:** a média das verossimilhanças é dominada pela amostra que melhor se ajusta. O
+  número efetivo de amostras é ~1 (1,09 em γ e 1,01 em μ nos dados; mediana de 1,1 no
+  bootstrap). Na prática, a integrada escolhe a melhor entre 99 covariáveis.
+- **O posterior é pouco informativo no pool:** Spearman mediano de 0,63 entre amostras; o DP do
+  log da taxa dentro de um ramo (0,56) é quase o DP entre ramos (0,66).
+- O otimizador foi simplificado (dois pontos de partida) e conferido contra o completo: a mesma
+  estatística nos dados e em duas reamostragens, em γ e em μ.
+
+**Ocupação esperada contra observada** (999 simulações; taxa MAP em γ ou em μ):
+
+| d (km) | ΔAIC do constante | variância da ocupação obs. (sim.) | Jaccard obs. (sim.) | união obs. (sim.) |
+|---|---|---|---|---|
+| 0 | 10,9 | 5,2 (1,4–3,1) | 0,59 (0,39–0,53) | 37 (36–37) |
+| 25 | 0,6 | 7,6 (1,1–2,4) | 0,59 (0,20–0,29) | 37 (53–59) |
+| 50 | 5,9 | 7,5 (1,3–2,5) | 0,59 (0,19–0,28) | 37 (55–62) |
+
+- O padrão é o de DR e BAMM: a variância da ocupação e o Jaccard ficam fora do intervalo
+  simulado nos três pools (p = 0,002). Também ficam fora os singletons (d = 0) e a união e as
+  difundidas (d = 25 e 50).
+- Com d = 0 e 50, o ClaDS2 melhora o AIC (β negativo em γ ou positivo em μ: menos ocupação onde
+  a especiação é maior). Esses dois pools não foram testados contra o bootstrap; com d = 25, o
+  quantil de 95% do LR nulo é ~19, acima dos LRs de ~13 (d = 0) e ~8 (d = 50).
+- A taxa em γ e μ ao mesmo tempo não foi simulada: com d = 50, o piloto parou nela porque as
+  taxas ajustadas não eram válidas para simular.
+
+**Interpretação (minha):**
+- A conclusão do caso de estudo não depende do método: DR, BAMM e ClaDS2 dão nulo contra o
+  bootstrap filogenético.
+- Pelo S8c, o nulo de uma covariável contínua exclui só efeitos fortes. Aquele poder foi
+  calculado para o DR, não para o ClaDS2.
+- A recomendação do S3 (integrada para o teste, com χ²) vale só quando o DAMOCLES descreve bem
+  os dados. O S3 simulou o próprio DAMOCLES. Com ocupação sobredispersa, a integrada também
+  precisa do bootstrap.
+
+**Consequências:**
+1. No artigo, relatar o ClaDS2 com MAP e integrada, as duas contra o bootstrap filogenético.
+2. A documentação de `damocles_samples(integrate = TRUE)` recomenda a integrada para o teste e dá
+   p de χ². Falta avisar que ele é liberal com ocupação sobredispersa (a decidir).
+
 ### 3.8 Extensões de código que o plano exige
 
 1. Verossimilhança integrada sobre configurações (S3c): feito em 22/11/2026, `damocles_samples(integrate = TRUE)`.
@@ -1411,7 +1493,7 @@ pontas e −0,03 no de 4. Correlação observada entre DR e ocupação: −0,13.
     500 iterações, alvo 1,05, teto de 5000 (~10 h). Em seguida, `data-raw/benicio2021_clads.R`
     leva a taxa MAP de cada ramo aos ramos do pool pelo mesmo método do BAMM (198/222 espécies
     do regional estão no Portik; as 24 enxertadas herdam do ramo pai). Log em
-    `data-raw/benicio2021_clads.log`.
+    `data-raw/benicio2021_clads.log`. Rodada feita: convergiu em 1001 iterações (S8d).
 - **E3. Ajuste base:** `damocles_fit(shared = TRUE)` com γ e μ constantes, pools de 248 e
   112, e `sympatry` livre e fixa em 0.
 - **E4. Regimes e covariáveis:**
