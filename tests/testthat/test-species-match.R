@@ -100,7 +100,8 @@ test_that("the order of the sites does not matter when they have names", {
 })
 
 test_that("coordinates are matched to a data frame, and a wrong number of rows still stops", {
-  comm_df <- data.frame(a = c(3, 1, 2, 4, 1), b = c(1, 2, 5, 1, 2), row.names = paste0("s", 1:5))
+  comm_df <- data.frame(a = c(3, 1, 2, 4, 1), b = c(1, 2, 5, 1, 2),
+                        c = c(2, 0, 1, 3, 6), row.names = paste0("s", 1:5))
   coords <- matrix(c(1, 2, 3, 4, 5, 2, 1, 4, 3, 5), 5, dimnames = list(paste0("s", 1:5), NULL))
   o <- c(4, 2, 5, 1, 3)
   expect_identical(match_coords(coords[o, ], comm_df), coords)
