@@ -188,6 +188,13 @@ test_that("by_reference() follows names, keeps other labels and stops at a parti
   expect_error(by_reference(c(a = 2, w = 1), c("a", "b"), "x"), "names of `x` must be the species")
   m <- matrix(1:4, 2, dimnames = list(c("b", "a"), NULL))
   expect_identical(by_reference(m, c("a", "b"), "x"), m[2:1, ])
+  deep <- array(1:8, c(2, 2, 2), dimnames = list(c("b", "a"), NULL, NULL))
+  expect_identical(by_reference(deep, c("a", "b"), "x"), deep[2:1, , ])
+  # a list of matrices, one per axis, is matched one by one, and a long reference is cut
+  expect_identical(env_time_by_site(list(x = m, y = m + 1L), c("a", "b")),
+                   list(x = m[2:1, ], y = m[2:1, ] + 1L))
+  expect_error(by_reference(stats::setNames(1:6, c(letters[1:5], "z")), letters[1:6], "x"),
+               "a, b, c, d, e, ...", fixed = TRUE)
 })
 
 test_that("simulate_metacommunity() matches per-species and per-site arguments by name", {
