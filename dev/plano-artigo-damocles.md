@@ -1213,8 +1213,9 @@ do BAMM em γ. Geradores:
 - `beta` (sem sinal);
 - `beta_phylo` (browniano, λ = 1);
 - `dr_effect`: ocupação latente com λ = 0,5 mais 0,7 DP × log DR terminal padronizado;
-- `regime_effect`: o mesmo fundo mais 1 DP no regime focal do BAMM (regime 4; só 4 pontas,
-  porque nenhum regime não basal chega perto de 30% das pontas).
+- `regime_effect`: o mesmo fundo mais 1 DP no regime focal do BAMM (regime 4, com 4 pontas,
+  o maior regime não basal da amostra 1 do BAMM; outras amostras da posterior têm regimes
+  maiores, ver S8c).
 
 Aplicação: os 7 testes do S8 nos dados do interior, com B = 999. Tempo: 196 min de
 validação e 85 min de aplicação, 0 erros.
@@ -1242,7 +1243,9 @@ validação e 85 min de aplicação, 0 erros.
   filogenético nesta árvore.
 - **Poder:** um efeito de DR de 0,7 DP é detectado em ~98% das réplicas pelos dois nulos. Um
   efeito de regime de 1 DP restrito a 4 pontas não é detectado (0,08 com boot, perto do
-  tamanho). O regime focal é pequeno demais; o poder para regimes maiores não foi medido.
+  tamanho). *Correção (S8c):* com B = 99 e 150 réplicas, o poder nesse cenário é 0,21
+  (0,16–0,29). Aqui a regra p < 0,05 com B = 49 equivale a 4%, o que explica só parte da
+  diferença; o resto pode ser acaso das 100 réplicas (não testado).
 
 **Dados do interior (B = 999):**
 
@@ -1271,12 +1274,76 @@ do LR sob os nulos ficam entre 17 e 47, uma ordem de grandeza acima dos do χ².
    tamanho correto com ou sem sinal e não custa poder frente à permutação quando o efeito é
    real. A permutação fica como checagem.
 4. **Limite do poder.** O desenho detecta um efeito forte de DR, mas não um regime pequeno.
-   Antes de afirmar ausência de efeito no artigo, falta medir o poder para efeitos menores de
-   DR (por exemplo 0,3 DP) e para o maior regime não basal. Isso é um S8c curto, se for
-   para o texto.
-5. Em termos do DAMOCLES, isso não testa o modelo, só os termos de covariável. O modelo
-   constante continua falhando no PPC de ocupação (S5); a extensão (c) do S8 (heterogeneidade
-   por espécie na verossimilhança) segue em aberto.
+   O poder para efeitos menores de DR e para regimes maiores está no S8c.
+
+### S8c. Poder do bootstrap filogenético (feito em 27–28/12/2026, `data-raw/s8c_power.R`, `s8c_check.R` e `.rds`)
+
+**Pergunta.** Os testes nulos do S8b no interior são informativos, ou o desenho não teria
+como detectar o efeito?
+
+**Desenho.** Mesmos dados, árvore, gerador e LR do S8b (59 espécies, n = 7). Dois regimes
+focais: 4 pontas (amostra 1 do BAMM, tamanhos 51/4/2/1/1) e 17 pontas (amostra 52,
+34/17/4/2/2). Em 44% das 100 amostras do BAMM o regime focal tem ≥ 20% das pontas.
+
+1. **Atalho (`s8c_power.R`):** uma reamostragem por réplica e valor crítico comum a todas as
+   réplicas do cenário (*warp-speed bootstrap*, [CITAR: referência não verificada]). 30
+   cenários × 500 réplicas, 0 erros.
+2. **Bootstrap completo (`s8c_check.R`):** B = 99 por réplica, nos mesmos dados simulados,
+   parando quando p ≤ 0,05 deixa de ser possível (a decisão é a mesma). 10 cenários de regime,
+   100 a 150 réplicas, 0 erros.
+
+**O atalho falhou para os regimes.** Uma das duas âncoras com o S8b não bateu (regime de 4
+pontas, 1 DP: 0,23 contra 0,08), e o bootstrap completo mostrou que o atalho erra a decisão
+em muitas réplicas e subestima o poder do regime de 17 pontas. O LR observado e o reamostrado
+dependem do mesmo λ̂, e o quantil de 95% vai de ~45 (λ̂ < 0,1) a até ~135 (λ̂ > 0,6), então um
+valor crítico comum não serve. **Os poderes de regime em `s8c_power.rds` não devem ser usados.**
+Para DR o quantil é estável (16–20) e a âncora bate (0,996 contra 0,98). O DR não foi refeito
+com o bootstrap completo desta etapa.
+
+**DR em γ (atalho, 500 réplicas; IC de Wilson de até ±0,04):**
+
+| efeito (DP) | λ de fundo 0 | λ de fundo 0,5 |
+|---|---|---|
+| 0 | 0,05 | 0,07 |
+| 0,2 | 0,31 | 0,31 |
+| 0,3 | 0,55 | 0,50 |
+| 0,4 | 0,78 | 0,72 |
+| 0,5 | 0,90 | 0,92 |
+| 0,7 | 0,99 | 1,00 |
+
+**Regimes em γ (bootstrap completo, λ de fundo 0, o estimado nos dados).** A diferença é a
+da ocupação média entre o regime focal e o resto, nas simulações (500 réplicas):
+
+| regime focal | efeito (DP) | diferença de ocupação | poder (IC de 95%) | atalho, mesmas réplicas |
+|---|---|---|---|---|
+| 17 pontas | 0 | 0,01 | 0,03 (0,01–0,08) | 0,04 |
+| 17 pontas | 0,5 | 0,18 | 0,18 (0,12–0,27) | 0,20 |
+| 17 pontas | 1 | 0,35 | 0,55 (0,47–0,62) | 0,28 |
+| 17 pontas | 1,5 | 0,49 | 0,72 (0,63–0,80) | 0,46 |
+| 17 pontas | 2 | 0,60 | 0,91 (0,84–0,95) | 0,58 |
+| 4 pontas | 0 | 0,00 | 0,08 (0,04–0,15) | 0,06 |
+| 4 pontas | 1 | 0,35 | 0,21 (0,14–0,30) | 0,26 |
+| 4 pontas | 2 | 0,58 | 0,55 (0,45–0,64) | 0,44 |
+| 4 pontas | 3 | 0,68 | 0,80 (0,71–0,87) | 0,85 |
+
+Com λ de fundo 0,5, só o regime de 4 pontas com 1 DP foi refeito: 0,21 (0,16–0,29).
+
+**Dados do interior com a configuração de 17 pontas (B = 999):** LR 37,3, 4 gl, p do χ² =
+1,6 × 10⁻⁷, p do bootstrap = 0,106. Diferença de ocupação observada: 0,17 no regime de 17
+pontas e −0,03 no de 4. Correlação observada entre DR e ocupação: −0,13.
+
+**Consequências (interpretação minha):**
+1. **DR:** o resultado nulo é informativo só para efeitos fortes. O poder chega a ~0,75 com
+   0,4 DP e a ~0,9 com 0,5 DP; com 0,3 DP é ~0,5. O texto pode dizer "sem efeito forte de DR",
+   não "sem efeito".
+2. **Regimes:** o resultado nulo é evidência fraca. O teste só passa de 0,8 perto de 2 DP no
+   regime de 17 pontas e de 3 DP no de 4. A diferença observada no regime de 17 pontas (0,17)
+   é do tamanho da simulada com 0,5 DP, em que o poder é 0,18: um efeito real desse tamanho
+   passaria despercebido em ~4 de 5 casos.
+3. **O limite é o desenho** (59 espécies, 7 áreas), não o nulo: o bootstrap mantém o tamanho.
+   Não testei quanto mais espécies ou áreas aumentariam o poder.
+4. Só duas configurações de regimes foram testadas; no artigo o teste deve ser feito sobre a
+   posterior do BAMM.
 
 ### 3.8 Extensões de código que o plano exige
 
