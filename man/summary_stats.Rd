@@ -52,7 +52,7 @@ the third \code{dimnames} of the series (character).}
 dissimilarity of \code{temporal_pairs}, \code{baseline} and \code{trajectory}.}
 
 \item{baseline}{Optional second observation of the same sites, species and steps as \code{x},
-in the same order: an array of sites x species x steps, a matrix when \code{x} has one step,
+in the same order or with the same names: an array of sites x species x steps, a matrix when \code{x} has one step,
 an \code{\link[=mc_data]{mc_data()}} object or an \code{mc_sim}. \code{NULL} (the default) for none.}
 
 \item{trajectory}{Add the trajectory statistics of each site (\code{TRUE} or \code{FALSE}, the

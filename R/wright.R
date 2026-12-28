@@ -35,7 +35,7 @@
 #'
 #' @param x Numeric vector with the trait of each individual, without missing values.
 #' @param group Population of each individual, a vector of the same length as `x` (converted
-#'   to character). Each population needs a row and a column of `dist` with its name.
+#'   to character), in the same order or with the same names. Each population needs a row and a column of `dist` with its name.
 #' @param dist Distances among populations: a square matrix with row and column names, or a
 #'   `dist` object with labels, in the units of `sigma`.
 #' @param sigma Axial standard deviation of dispersal distances, one or more positive numbers.
@@ -97,7 +97,7 @@ wright <- function(x, group, dist, sigma, k = 4, pooling = c("pair", "all"),
     stop("`dist` must be a square numeric matrix, or a `dist` object, with the names of the ",
          "populations", call. = FALSE)
   }
-  group <- as.character(group)
+  group <- as.character(group)[same_names_order(names(group), names(x))]
   pops <- unique(group)
   if (length(pops) < 2) stop("`group` needs two or more populations", call. = FALSE)
   if (!all(pops %in% rownames(dist))) {
@@ -170,7 +170,8 @@ wright <- function(x, group, dist, sigma, k = 4, pooling = c("pair", "all"),
 #' @param kernel Square matrix of dispersal probabilities with source sites on rows, such as
 #'   the result of [dispersal_kernel()]; rows are rescaled to sum to 1 and the diagonal is
 #'   ignored, since emigrants leave their site.
-#' @param dist Square matrix of distances among the same sites, or a `dist` object.
+#' @param dist Square matrix of distances among the same sites, or a `dist` object. Sites are
+#'   matched by name when `kernel` and `dist` have names.
 #' @param dimensions Number of dimensions of the landscape, 1 or 2.
 #' @return A numeric vector with \eqn{\sigma}{sigma} for emigrants from each site, named as the
 #'   rows of `kernel`.
@@ -199,6 +200,8 @@ kernel_sigma <- function(kernel, dist, dimensions = 2) {
       !identical(dimensions, 1L) && !identical(dimensions, 2L)) {
     stop("`dimensions` must be 1 or 2", call. = FALSE)
   }
+  kernel <- square_by_site(kernel, rownames(kernel), "`kernel`", "the rows of `kernel`")
+  dist <- square_by_site(dist, rownames(kernel), "`dist`", "`kernel`")
   diag(kernel) <- 0
   total <- rowSums(kernel)
   if (any(total == 0)) stop("every row of `kernel` needs a positive probability",

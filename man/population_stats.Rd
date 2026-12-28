@@ -36,7 +36,7 @@ the individuals of a population are pooled.}
 
 \item{coords}{Matrix or data frame with the coordinates of the sites in two columns and the
 names of the sites as row names, or \code{NULL} (the default), which leaves \code{near}, \code{far} and
-\code{dist_cor} as \code{NA}.}
+\code{dist_cor} as \code{NA}, as they are for a species that occurs in a site absent from \code{coords}.}
 
 \item{near, far}{Distances (non-negative numbers, \code{near} no larger than \code{far}) that define
 neighbouring and distant pairs of populations.}

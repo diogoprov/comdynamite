@@ -21,7 +21,8 @@ one number, or one per species, named by species.}
 
 \item{visits}{Number of visits to each site, 1 or more: one whole number for every site and
 step; a vector with one value per recorded step (the third dimension of \code{series}), for
-surveys of unequal effort; or a matrix of sites x recorded steps. \code{comm}, the community at
+surveys of unequal effort; or a matrix of sites x recorded steps. Sites and steps
+are matched by name when both have names. \code{comm}, the community at
 the end, is surveyed with the visits of the last recorded step. A site that was not
 surveyed at a step is not a site where nothing was found: set its record to \code{NA}
 afterwards rather than giving it 0 visits.}

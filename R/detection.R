@@ -46,7 +46,8 @@
 #'   one number, or one per species, named by species.
 #' @param visits Number of visits to each site, 1 or more: one whole number for every site and
 #'   step; a vector with one value per recorded step (the third dimension of `series`), for
-#'   surveys of unequal effort; or a matrix of sites x recorded steps. `comm`, the community at
+#'   surveys of unequal effort; or a matrix of sites x recorded steps. Sites and steps
+#'   are matched by name when both have names. `comm`, the community at
 #'   the end, is surveyed with the visits of the last recorded step. A site that was not
 #'   surveyed at a step is not a site where nothing was found: set its record to `NA`
 #'   afterwards rather than giving it 0 visits.
@@ -165,13 +166,25 @@ detection_visits <- function(visits, data) {
       stop("A matrix of `visits` needs one row per site and one column per recorded step (",
            n_sites, " x ", n_steps, ")", call. = FALSE)
     }
-    return(visits)
+    rows <- site_order(rownames(visits), rownames(data$comm), "`visits`", "the community")
+    return(visits[rows, step_order(colnames(visits), data$series), drop = FALSE])
   }
   if (length(visits) == 1) return(matrix(visits, n_sites, n_steps))
   if (is.null(data$series) || length(visits) != n_steps) {
     stop("A vector of `visits` needs one value per recorded step of `series`", call. = FALSE)
   }
-  matrix(visits, n_sites, n_steps, byrow = TRUE)
+  matrix(visits[step_order(names(visits), data$series)], n_sites, n_steps, byrow = TRUE)
+}
+
+#' the positions in `names` of the recorded steps of `series`: by name when the names are those of
+#' the steps, in the order given otherwise
+#' @noRd
+step_order <- function(names, series) {
+  steps <- dimnames(series)[[3]]
+  if (!is.null(names) && !is.null(steps) && !anyDuplicated(names) && setequal(names, steps)) {
+    return(match(steps, names))
+  }
+  seq_len(if (is.null(series)) 1L else dim(series)[3])
 }
 
 #' `step_availability` as a matrix of sites x species like `comm`: one number, one per species

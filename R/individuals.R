@@ -632,7 +632,7 @@ individuals_at <- function(x, n = 10, fraction = NULL, local_adaptation = 0,
   sites <- rownames(abundance)
   species <- colnames(abundance)
   niche <- sim_niche(x)
-  env <- site_environment(env, niche, length(sites))
+  env <- site_environment(env, niche, sites)
   par <- population_parameters(species, local_adaptation, population_sd, intraspecific_sd,
                                founder_sd, monopolization, gene_flow)
   historical <- any(par$founder_sd > 0) || any(par$monopolization > 0)
@@ -681,7 +681,8 @@ individuals_table <- function(measured, sites, species, abundance, env, theta, p
 #' the environment of each site: `env`, or that of the landscape when NULL, after checking
 #' that the simulation has one environmental axis and that there is one number per site
 #' @noRd
-site_environment <- function(env, niche, n_sites) {
+site_environment <- function(env, niche, sites) {
+  n_sites <- length(sites)
   if (niche$n_axes > 1) {
     stop("sample_individuals() needs a simulation with one environmental axis, not ",
          niche$n_axes, call. = FALSE)
@@ -690,7 +691,7 @@ site_environment <- function(env, niche, n_sites) {
   if (!is.numeric(env) || length(env) != n_sites || anyNA(env)) {
     stop("`env` needs one number per site (", n_sites, ")", call. = FALSE)
   }
-  env
+  env[site_order(names(env), sites, "`env`", "`x`")]
 }
 
 #' the step to sample of a simulation with evolution: NULL (the state at the end) for the last
@@ -1014,6 +1015,7 @@ tstats <- function(individuals, traits = "trait", site = "site", species = "spec
   check_string(site, "site")
   check_string(species, "species")
   check_data_columns(individuals, c(traits, site, species))
+  check_row_ids(individuals, c(site, species))
   check_count(n_perm, "n_perm", min = 0, null_ok = TRUE)
   values <- as.matrix(individuals[traits])
   check_numeric_traits(values)

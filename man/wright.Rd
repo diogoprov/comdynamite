@@ -20,7 +20,7 @@ wright(
 \item{x}{Numeric vector with the trait of each individual, without missing values.}
 
 \item{group}{Population of each individual, a vector of the same length as \code{x} (converted
-to character). Each population needs a row and a column of \code{dist} with its name.}
+to character), in the same order or with the same names. Each population needs a row and a column of \code{dist} with its name.}
 
 \item{dist}{Distances among populations: a square matrix with row and column names, or a
 \code{dist} object with labels, in the units of \code{sigma}.}

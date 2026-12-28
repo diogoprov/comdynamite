@@ -343,7 +343,8 @@ river_downstream <- function(net) {
 #'   and tail-down) or of the coordinates (Euclidean).
 #' @param nugget Variance independent among sites: one number, 0 or more.
 #' @param weights Weights of the branches for the tail-up component: `"magnitude"`,
-#'   `"upstream_length"` or a positive numeric vector with one value per site.
+#'   `"upstream_length"` or a positive numeric vector with one value per site, in the order of the
+#'   sites or named by site.
 #' @return A symmetric sites x sites covariance matrix.
 #' @references Peterson, E. E., & Ver Hoef, J. M. (2010). A mixed-model moving-average approach
 #'   to geostatistical modeling in stream networks. *Ecology*, 91, 644--651.
@@ -451,6 +452,9 @@ env_river <- function(landscape, n_steps = NULL, mean = 0, temporal_scale = Inf,
   if (!is.numeric(mean) || !length(mean) %in% c(1, m) || !all(is.finite(mean))) {
     stop("`mean` must be one finite number or one per site (", m, ")", call. = FALSE)
   }
+  if (length(mean) > 1) {
+    mean <- mean[site_order(names(mean), landscape$network$site, "`mean`", "the network")]
+  }
   ev <- eigen(v, symmetric = TRUE)
   root <- ev$vectors %*% diag(sqrt(pmax(ev$values, 0)), m)
   draw <- function() as.vector(root %*% stats::rnorm(m))
@@ -481,7 +485,9 @@ river_additive <- function(net, weights) {
   w <- if (is.character(weights)) {
     weights <- match.arg(weights, c("magnitude", "upstream_length"))
     net[[weights]]
-  } else weights
+  } else if (length(weights) != m) weights else {
+    weights[site_order(names(weights), net$site, "`weights`", "the network")]
+  }
   if (!is.numeric(w) || length(w) != m || !all(is.finite(w)) || any(w <= 0)) {
     stop("`weights` must be \"magnitude\", \"upstream_length\" or one positive value per site",
          call. = FALSE)
@@ -528,7 +534,8 @@ river_additive <- function(net, weights) {
 #' @param size_effect Exponent of the relative size of each site: one finite number.
 #' @param size Size of each site: `"upstream_length"` (the default, a proxy for catchment
 #'   area and discharge), `"magnitude"` (Shreve magnitude) or a positive numeric vector with
-#'   one value per site.
+#'   one value per site, in the order of the
+#'   sites or named by site.
 #' @param year_prob Probability that a flood happens in a year: one number between 0 and 1.
 #' @return A matrix of probabilities with one row per site and one column per step, with an
 #'   attribute `flood_years`, the years in which a flood happened.
@@ -568,6 +575,7 @@ river_floods <- function(landscape, n_steps, period, flood_steps = 1, start = 1,
     stop("`size` must be \"upstream_length\", \"magnitude\" or one positive value per site",
          call. = FALSE)
   }
+  if (!is.character(size)) w <- w[site_order(names(w), net$site, "`size`", "the network")]
   rel <- (w / max(w))^size_effect
   p <- probability * rel / max(rel)
   years <- seq_len(ceiling(n_steps / period))

@@ -373,6 +373,7 @@ trait_densities <- function(individuals, trait = "trait", site = "site", species
   check_number(bw, "bw", lower = 0, open = TRUE, null_ok = TRUE)
   check_count(n, "n", min = 2)
   check_data_columns(individuals, c(trait, site, species, abundance))
+  check_row_ids(individuals, c(site, species))
   z <- individuals[[trait]]
   check_numeric_traits(z, trait)
   keep <- !is.na(z)

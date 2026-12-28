@@ -29,7 +29,8 @@ site (e.g. \code{integer(0)}), \code{env} is returned unchanged, as an undisturb
 \item{duration}{Number of disturbed steps of each pulse: one whole number, 1 or more, or
 \code{Inf} for a permanent change.}
 
-\item{value}{Environment of the disturbed sites: one value, or one per disturbed site.}
+\item{value}{Environment of the disturbed sites: one value, or one per disturbed site,
+in the order of \code{sites} or named by site.}
 
 \item{every}{Optional period of recurrent pulses (one whole number, 1 or more): a new pulse
 starts every \code{every} steps

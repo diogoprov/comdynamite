@@ -145,7 +145,7 @@
 #' @param temporal_index `"sorensen"` (the default) or `"jaccard"`, the incidence
 #'   dissimilarity of `temporal_pairs`, `baseline` and `trajectory`.
 #' @param baseline Optional second observation of the same sites, species and steps as `x`,
-#'   in the same order: an array of sites x species x steps, a matrix when `x` has one step,
+#'   in the same order or with the same names: an array of sites x species x steps, a matrix when `x` has one step,
 #'   an [mc_data()] object or an `mc_sim`. `NULL` (the default) for none.
 #' @param trajectory Add the trajectory statistics of each site (`TRUE` or `FALSE`, the
 #'   default)?
@@ -232,6 +232,7 @@ summary_stats <- function(x, tree = NULL, trait = NULL, env = NULL, coords = NUL
     comm <- x
   }
   comm <- check_comm(comm)
+  if (!is.null(tree)) check_tree(tree)
   if (!is.null(env) && (!is.numeric(env) || length(env) != nrow(comm))) {
     stop("`env` needs one number per site", call. = FALSE)
   }
@@ -244,7 +245,7 @@ summary_stats <- function(x, tree = NULL, trait = NULL, env = NULL, coords = NUL
   c(community_stats(comm), phylo_stats(comm, tree, n_null), decay = decay_stat(comm, coords),
     trait_stats(comm, trait, env), trait_k = blomberg_k(trait, tree),
     niche_stats(comm, env, tree), temporal_stats(series),
-    incidence_stats(series %||% array(comm, c(dim(comm), 1)), temporal_pairs, temporal_index,
+    incidence_stats(series %||% array(comm, c(dim(comm), 1), c(dimnames(comm), list(NULL))), temporal_pairs, temporal_index,
                     baseline, trajectory),
     if (internal) internal_stats(comm, env, coords))
 }
@@ -385,7 +386,9 @@ blomberg_k <- function(trait, tree) {
   x <- trait[tree$tip.label]
   if (no_variance(x)) return(NA_real_)
   covariance <- ape::vcv(tree)
-  inverse <- solve(covariance)
+  # K is not defined with species at distance 0, whose covariance has no inverse
+  inverse <- tryCatch(solve(covariance), error = function(e) NULL)
+  if (is.null(inverse)) return(NA_real_)
   n <- length(x)
   centre <- sum(inverse %*% x) / sum(inverse)
   deviation <- x - centre
@@ -450,7 +453,7 @@ incidence_stats <- function(series, pairs = NULL, index = "sorensen", baseline =
                                            paste0(prefix, "_undefined")))
   }
   if (!is.null(baseline)) {
-    within <- paired_dissimilarity(series, baseline_series(baseline, dim(series)), index)
+    within <- paired_dissimilarity(series, baseline_series(baseline, dim(series), dimnames(series)), index)
     out <- c(out, stats::setNames(c(mean_or_na(within), mean(is.na(within))),
                                   paste0(prefix, c("_within", "_within_undefined"))))
   }
@@ -500,19 +503,24 @@ paired_dissimilarity <- function(first, second, index) {
                   apply(first, c(1, 3), sum) + apply(second, c(1, 3), sum), index)
 }
 
-#' The series of a second observation, as an array with the dimensions `dims`
+#' The series of a second observation, as an array with the dimensions `dims`, in the
+#' order of the dimnames `names` when it has the same names
 #' @noRd
-baseline_series <- function(baseline, dims) {
+baseline_series <- function(baseline, dims, names = NULL) {
   if (inherits(baseline, "mc_data")) baseline <- baseline$series %||% baseline$comm
   if (inherits(baseline, "mc_sim")) baseline <- baseline$history %||% baseline$abundance
   if (is.data.frame(baseline)) baseline <- as.matrix(baseline)
-  if (length(dim(baseline)) == 2) baseline <- array(baseline, c(dim(baseline), 1))
+  if (length(dim(baseline)) == 2) {
+    baseline <- array(baseline, c(dim(baseline), 1),
+                      if (!is.null(dimnames(baseline))) c(dimnames(baseline), list(NULL)))
+  }
   if (!(is.numeric(baseline) || is.logical(baseline)) || !identical(dim(baseline), dims) ||
         anyNA(baseline)) {
     stop("`baseline` needs the sites, species and steps of `x` (", paste(dims, collapse = " x "),
          "), without missing values", call. = FALSE)
   }
-  baseline
+  at <- lapply(1:3, function(k) same_names_order(dimnames(baseline)[[k]], names[[k]]))
+  baseline[at[[1]], at[[2]], at[[3]], drop = FALSE]
 }
 
 #' Pairs of steps as a matrix of positions with two columns, from "consecutive", "all" or a
