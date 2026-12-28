@@ -38,6 +38,7 @@ reference:
   - speciation_control
   - as_metacommunity
   - persistence
+  - incipient_rates
   - range_history
   - colonisation_history
   - growth_rates
