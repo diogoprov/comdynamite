@@ -169,7 +169,7 @@ test_that("`capacity` is checked and printed", {
   expect_error(individual_control(capacity = c("a", "b")), "capacity")
   expect_error(individual_control(capacity = array(100, c(2, 2, 2))),
                "one value, a vector with one per site or a matrix")
-  expect_identical(individual_control(capacity = c(a = 100, b = 200))$capacity, c(100, 200))
+  expect_identical(individual_control(capacity = c(a = 100, b = 200))$capacity, c(a = 100, b = 200))
   expect_output(print(individual_control(capacity = c(100, 400, 200))),
                 "capacity = 100 to 400")
   expect_output(print(individual_control(capacity = 250)), "capacity = 250 \\|")

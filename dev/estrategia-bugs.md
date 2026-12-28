@@ -119,4 +119,29 @@ Ficam para depois (C, erro interno em entrada inválida ou ordem que a ajuda já
 **Não coberto:** `abc_*()`, `run_scenarios()`, `rescue_partition()`, `trait_gradient_bayes()`,
 `as_herodotools()`, `critical_rate()`, `animate_food_web()` e a maior parte dos métodos S3; nos
 motores, a correção estatística (só foram cobradas identidades), corridas longas e árvores grandes.
-As frentes 7 e 8 não começaram.
+
+## Frente 7: ajuda contra código (2026-12-28)
+
+Três leitores independentes (subagentes Fable), sem ver as validações nem estas notas, recalcularam
+por fora o que a ajuda afirma: atributos e DAMOCLES; indivíduos, evolução com vários traits,
+loci, especiação e dormência; funções de análise e ABC. Nenhuma equação saiu errada nos caminhos
+padrão. Os defeitos, todos com teste em `test-help-audit.R` que falha no código antigo:
+
+| Achado | Gravidade |
+|---|---|
+| Vetor por espécie ou por sítio com nomes em outra ordem usado pela posição nos três motores (`dispersal`, `genetic_var`, `omega`, `microsites`, `env_time` etc.), enquanto `trait_change()` e `sample_individuals()` liam os mesmos valores pelo nome | A |
+| `summary_stats()` de array com um sítio trocava espécies por sítios | A |
+| `run_scenarios()` (e `abc_table()`, `abc_ppc()`, `abc_sequential()`) empilhava estatísticas pela posição | A, só com `summarise` de ordem variável |
+| `trait_flex()` e `population_shifts()` com abundância ou ambiente inválidos; `start` de `damocles_fit()` fora de ordem | A |
+| Erros internos: fator ausente em `nested_variance()`, árvore sem raiz nos regimes, `spatial_folds()` com um bloco por sítio, nomes de `prior` com espaço | B |
+| `record_steps` fracionário gravava zeros; `NA` em `env_time`; `extinctions` depois da extinção total; textos de ajuda | C |
+
+O padrão é o mesmo das frentes 1 a 6: posição em vez de nome. O auxiliar `by_reference()`
+(`R/checks.R`) concentra agora a regra: nomes iguais em outra ordem são seguidos, nomes só em
+parte iguais param, outros rótulos são ignorados.
+
+**Fica para decidir:** com `evolution`, a germinação de `env_cue` segue o ótimo da espécie em
+`traits`, e não a média genética da população. A ajuda agora diz isso; mudar o código mudaria o
+modelo. **Não conferido pelos leitores:** `variance_selection`, `immigrant_selection` e variância dos
+fundadores com um trait; `cue_half`; seleção de habitat com banco; `kernel_group`, `dispersal_time` e
+`habitat_time` no motor evolutivo.
