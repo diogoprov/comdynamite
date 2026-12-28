@@ -216,7 +216,11 @@ were run again, with the same verdicts. The consumer that remained in
 the post hoc version of T1 (b), registered below, had done so because of
 this error; with the correction the comparison still passes, but its
 prey go extinct before the end, so no run of T1 (b) covers a consumer
-that persists on its prey with two traits.
+that persists on its prey with two traits. A new criterion, T1 (b’), was
+fixed for that case and run on 2026-12-28: a consumer of five species
+was in 24 of the 25 sites at the last step, with prey in 21 of them, and
+constant multipliers gave results identical to those without
+`trait_attack`. It is one configuration with one seed.
 
 **E3, met on 2026-12-20.** Until then `trophic` stopped with “does not
 yet work” for the lottery (`recruitment = "lottery"`), for several
