@@ -1,6 +1,10 @@
 # Changelog
 
-## comdynamite (development version)
+## comdynamite 1.0.0
+
+First version prepared for CRAN. The interface is stable from now on: a
+function or argument renamed later will keep working for some time with
+a deprecation warning.
 
 - New
   [`incipient_rates()`](https://provetelab.org/comdynamite/reference/incipient_rates.md):
@@ -12,12 +16,6 @@
   tree of species and of the tree of lineages with
   [`treeshapesim::tree_shape()`](https://provetelab.org/treeshapesim/reference/tree_shape.html)
   ([\#341](https://github.com/diogoprov/comdynamite/issues/341)).
-
-## comdynamite 1.0.0
-
-First version prepared for CRAN. The interface is stable from now on: a
-function or argument renamed later will keep working for some time with
-a deprecation warning.
 
 - [`dormancy_control()`](https://provetelab.org/comdynamite/reference/dormancy_control.md),
   [`trophic_control()`](https://provetelab.org/comdynamite/reference/trophic_control.md)
