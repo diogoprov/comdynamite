@@ -213,3 +213,27 @@ test_that("tips at the same distance from all others and trees without depth are
   expect_error(pcps_test(comm, tree, env, n_perm = 9), "length 0")
   expect_error(phylo_beta_test(comm, tree, env, n_perm = 9), "do not differ|length 0")
 })
+
+test_that("sites are matched with one step, a matrix of environments and empty sites", {
+  comm <- matrix(1:36, 12, dimnames = list(sites, c("a", "b", "c")))
+  visits <- matrix(1:12, 12, dimnames = list(sites, NULL))
+  expect_identical(detection_visits(visits[flip, , drop = FALSE], mc_data(comm)), visits)
+
+  steps <- matrix(env, 12, 3, dimnames = list(sites, NULL))
+  pulse <- env_pulse(steps, sites = 1:2, start = 2, value = c(s2 = 5, s1 = 9))
+  expect_equal(unname(pulse[1:2, ]), cbind(unname(env[1:2]), c(9, 5), c(9, 5)))
+
+  land <- landscape_river(river_network(6))
+  expect_error(river_covariance(land, tail_up = c(1, 5), weights = 1:3), "one positive value")
+
+  # surrogates of the occupied sites only, when a site is empty
+  predictor <- as.matrix(env)
+  draws <- list(occupied = sites != "s3")
+  occupied <- predictor[-3, , drop = FALSE]
+  null <- function(rows) {
+    site_null(list(rows), draws, predictor, occupied, NULL, 1)$env_at(1)
+  }
+  expect_identical(null(occupied[11:1, , drop = FALSE]), occupied)
+  expect_identical(null(predictor[flip, , drop = FALSE]), occupied)
+  expect_error(null(occupied[-1, , drop = FALSE]), "one row per site")
+})
