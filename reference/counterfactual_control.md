@@ -133,6 +133,7 @@ Other simulate metacommunities:
 [`evolution_control()`](https://provetelab.org/comdynamite/reference/evolution_control.md),
 [`genetic_matrices()`](https://provetelab.org/comdynamite/reference/genetic_matrices.md),
 [`growth_rates()`](https://provetelab.org/comdynamite/reference/growth_rates.md),
+[`incipient_rates()`](https://provetelab.org/comdynamite/reference/incipient_rates.md),
 [`individual_control()`](https://provetelab.org/comdynamite/reference/individual_control.md),
 [`loci_effects_for_G()`](https://provetelab.org/comdynamite/reference/loci_effects_for_G.md),
 [`logistic_gradients()`](https://provetelab.org/comdynamite/reference/logistic_gradients.md),

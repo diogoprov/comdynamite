@@ -71,6 +71,8 @@ The process-based model, from landscape and traits to abundances.
   : Convert to a simulated metacommunity
 - [`persistence()`](https://provetelab.org/comdynamite/reference/persistence.md)
   : Metapopulation persistence
+- [`incipient_rates()`](https://provetelab.org/comdynamite/reference/incipient_rates.md)
+  : Rates of initiation and extinction of good and incipient lineages
 - [`range_history()`](https://provetelab.org/comdynamite/reference/range_history.md)
   : History of the geographic ranges of lineages, as a stochastic map
 - [`colonisation_history()`](https://provetelab.org/comdynamite/reference/colonisation_history.md)
