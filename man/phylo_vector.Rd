@@ -43,7 +43,7 @@ List of class \code{mc_phylo_vector} with \code{correlation}, the correlations o
 and \code{pev_brown}; \code{p_site}, \code{p_species} and \code{p_max} of the global test; \code{selected}, the
 columns of \code{eigenvectors} retained; \code{pev} and \code{pev_brown}, named vectors or \code{NULL}
 when the global test is not significant or no eigenvector is retained;
-\code{eigenvectors}, each with its largest absolute value positive (the sign of an
+\code{eigenvectors}, with one row per species, each with its largest absolute value positive (the sign of an
 eigenvector is arbitrary, and this fixes it across platforms); \code{eigenvalues};
 \code{eigenvector_correlation}, whose signs follow those of \code{eigenvectors}; and
 \code{permutations}. Check

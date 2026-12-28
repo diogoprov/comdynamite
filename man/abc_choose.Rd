@@ -13,9 +13,12 @@ abc_choose(tables, statistics = NULL, ntree = 500, lda = TRUE, cores = 1)
 \item{tables}{Named list of reference tables, one per model, as from \code{\link[=abc_table]{abc_table()}}, or a data
 frame with a column \code{model}. Only the statistics shared by all models are used.}
 
-\item{statistics}{Names of the statistics. By default all statistics shared by the models.}
+\item{statistics}{Names of the statistics. By default all statistics shared by the models.
+Give them when the tables are plain data frames with columns of parameters: only a table
+from \code{\link[=abc_table]{abc_table()}} says which columns are parameters.}
 
-\item{ntree}{Number of trees. One whole number, 1 or more.}
+\item{ntree}{Number of trees. One whole number, 1 or more. In \code{predict()}, those of the
+regression forest that gives the posterior probability.}
 
 \item{lda}{Add the linear discriminant axes as predictors? \code{TRUE} or \code{FALSE}.}
 

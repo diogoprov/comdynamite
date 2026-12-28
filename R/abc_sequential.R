@@ -186,7 +186,7 @@ sequential_proposal <- function(previous, prior, n) {
       stop("abc_sequential(): Could not draw ", p, " inside its prior.", call. = FALSE) # nocov
     }
     out
-  }))
+  }), optional = TRUE)
 }
 
 #' density of the proposal, a mixture of normal kernels around the weighted parameters `x`,

@@ -107,3 +107,65 @@ test_that("clade_regimes() and random_regimes() need a rooted tree", {
   expect_error(clade_regimes(tree, list(A = c("a", "b"))), "must be rooted")
   expect_error(random_regimes(tree, rep(1:2, length.out = nrow(tree$edge))), "must be rooted")
 })
+
+test_that("summary_stats() keeps the shape of an array with a single site", {
+  set.seed(3)
+  one <- array(rpois(15, 2) + 1, c(1, 5, 3), list("s1", paste0("sp", 1:5), NULL))
+  res <- summary_stats(one)
+  expect_equal(res[["alpha"]], 5)
+  expect_equal(res[["gamma"]], 5)
+  expect_equal(res[["abundance"]], sum(one[1, , 3]))
+  species <- array(1:12, c(4, 1, 3), list(paste0("s", 1:4), "sp1", NULL))
+  expect_equal(summary_stats(species)[["abundance"]], mean(species[, 1, 3]))
+})
+
+test_that("run_scenarios() aligns the statistics of the cells by name", {
+  scenarios <- data.frame(a = 1:3)
+  one <- function(s, shared) s$a
+  turned <- function(sim, shared) if (sim == 1) c(x = 1, y = 2) else c(y = 2, x = 1)
+  res <- run_scenarios(scenarios, one, summarise = turned)
+  expect_equal(res$x, c(1, 1, 1))
+  expect_equal(res$y, c(2, 2, 2))
+  uneven <- function(sim, shared) if (sim == 1) c(x = 1, y = 2) else c(x = 1)
+  expect_error(run_scenarios(scenarios, one, summarise = uneven), "the same statistics")
+  other <- function(sim, shared) if (sim == 1) c(x = 1) else c(z = 1)
+  expect_error(run_scenarios(scenarios, one, summarise = other), "the same statistics")
+  expect_error(run_scenarios(scenarios, one, summarise = function(sim, shared) c(a = 1)),
+               "name of a column of `scenarios`: a")
+  expect_error(run_scenarios(data.frame(replicate = 1), one), "column `replicate`")
+})
+
+test_that("spatial_folds() takes one block per site and refuses more blocks than places", {
+  coords <- cbind(x = c(3, 1, 2, 4), y = 0)
+  expect_identical(spatial_folds(coords, k = 4), c(3L, 1L, 2L, 4L))
+  same <- cbind(x = c(1, 1, 2, 2), y = 0)
+  expect_error(spatial_folds(same, k = 3), "different positions in `coords` \\(2\\)")
+  expect_identical(spatial_folds(same, k = 2), c(1L, 1L, 2L, 2L))
+})
+
+test_that("abc_table() keeps the names of the prior as given", {
+  res <- abc_table(list(`log d` = c(0, 1)), function(s, shared) s[["log d"]], n = 3,
+                   summarise = function(sim, shared) c(s1 = sim))
+  expect_identical(names(res), c("log d", "s1"))
+  expect_identical(attr(res, "statistics"), "s1")
+  previous <- data.frame(`log d` = c(0.2, 0.4), `w_log d` = 0.5, check.names = FALSE)
+  set.seed(1)
+  expect_named(sequential_proposal(previous, list(`log d` = c(0, 1)), 3), "log d")
+})
+
+test_that("the eigenvectors of phylo_vector() have the names of the species", {
+  tree <- ape::read.tree(text = "((a:1,b:1):1,((c:1,d:1):0.5,e:1.5):0.5);")
+  set.seed(1)
+  comm <- matrix(rpois(50, 2) + 1, 10, 5, dimnames = list(NULL, c("e", "b", "d", "a", "c")))
+  vectors <- phylo_vector(comm, tree, runif(10), n_perm = 9, n_sim = 5)$eigenvectors
+  expect_setequal(rownames(vectors), colnames(comm))
+  # squared distances among rows are proportional to the path lengths, by name (Appendix B)
+  path <- ape::cophenetic.phylo(tree)[rownames(vectors), rownames(vectors)]
+  ratio <- as.matrix(dist(vectors))^2 / path
+  expect_equal(range(ratio[upper.tri(ratio)]), rep(ratio[1, 2], 2))
+})
+
+test_that("wright() needs symmetric distances", {
+  d <- matrix(c(0, 1, 9, 0), 2, dimnames = list(c("A", "B"), c("A", "B")))
+  expect_error(wright(rnorm(8), rep(c("A", "B"), each = 4), d, sigma = 1), "symmetric")
+})

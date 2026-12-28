@@ -8,7 +8,8 @@
 #'
 #' @param coords Matrix or data frame with one row per site and the coordinates in columns, such
 #'   as `landscape$coords` or the `coords` of an [mc_data()].
-#' @param k Number of folds. One whole number, from 2 up to the number of sites.
+#' @param k Number of folds. One whole number, from 2 up to the number of sites
+#'   (with `"blocks"`, of sites at different positions).
 #' @param method `"blocks"` for spatial blocks or `"random"`.
 #' @param seed Integer that sets the seed. One finite whole number.
 #' @return Integer vector with the fold of each site.
@@ -39,6 +40,13 @@ spatial_folds <- function(coords, k = 5, method = c("blocks", "random"), seed = 
   if (method == "random") {
     return(sample(rep_len(seq_len(k), nrow(coords))))
   }
+  places <- nrow(unique(coords))
+  if (k > places) {
+    stop("`k` must be at most the number of different positions in `coords` (", places,
+         ") with `method = \"blocks\"`", call. = FALSE)
+  }
+  # one site per block, which k-means does not take
+  if (k == nrow(coords)) return(order(order(coords[, 1], coords[, ncol(coords)])))
   fit <- stats::kmeans(scale(coords, scale = FALSE), centers = k, nstart = 20, iter.max = 100)
   # number the blocks from the first coordinate, so the folds do not depend on the labels of
   # k-means

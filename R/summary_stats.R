@@ -227,7 +227,8 @@ summary_stats <- function(x, tree = NULL, trait = NULL, env = NULL, coords = NUL
     }
   } else if (length(dim(x)) == 3) {
     series <- x
-    comm <- x[, , dim(x)[3]]
+    # matrix() keeps the shape with a single site or species
+    comm <- matrix(x[, , dim(x)[3]], dim(x)[1], dim(x)[2], dimnames = dimnames(x)[1:2])
   } else {
     comm <- x
   }

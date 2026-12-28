@@ -51,8 +51,9 @@ class is above this value (0.1, as in Diniz-Filho et al. 2012).}
 }
 \value{
 A list of class \code{neutral_correlograms} with \code{classes} (the bounds, midpoints and
-number of pairs of each distance class), \code{observed} (the analysis of \code{comm}) and, with
-\code{env}, \code{partition} (the fractions, with \code{r2} and \code{r2_adjusted}), \code{n_space} (the
+number of pairs of each distance class), \code{n_sites}, \code{level}, \code{observed} (the analysis of \code{comm}) and, with
+\code{env}, \code{partition} (the fractions, with \code{r2} and \code{r2_adjusted}), \code{partition_species} (the
+fractions of each species), \code{n_space} (the
 number of spatial predictors) and \code{spatial} (the analysis of the abundances predicted
 by the pure spatial fraction). Each analysis holds \code{correlograms} (species x classes of
 Moran's I), \code{p_values}, \code{species} (a data frame with \eqn{I_1}{I1} and the intercept

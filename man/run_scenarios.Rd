@@ -14,7 +14,8 @@ run_scenarios(
 )
 }
 \arguments{
-\item{scenarios}{Data frame with one scenario per row and one parameter per column.}
+\item{scenarios}{Data frame with one scenario per row and one parameter per column, none
+of them called \code{replicate}.}
 
 \item{simulate}{Function of \code{scenario}, a list with one row of \code{scenarios}, and \code{shared}, what
 \code{setup} returned, which gives a simulation.}
@@ -22,7 +23,8 @@ run_scenarios(
 \item{setup}{Optional function without arguments that draws what the scenarios of one
 replicate share, such as a list with \code{tree} and \code{landscape}.}
 
-\item{summarise}{Function of \code{sim} and \code{shared} that gives a named numeric vector. The default
+\item{summarise}{Function of \code{sim} and \code{shared} that gives a named numeric vector, with the
+same names in every cell and none of the names of \code{scenarios}. The default
 is \code{\link[=summary_stats]{summary_stats()}}, with \code{shared$tree} if there is one.}
 
 \item{n_rep}{Number of replicates. One whole number, 1 or more.}
