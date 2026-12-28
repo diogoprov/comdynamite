@@ -49,9 +49,7 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    #318); E2 e checagens S6, S8 e S8b do DAMOCLES (PRs #306, #307, #309, #310, #312, #313,
    #315 e #319).
    **Abertos, em ordem sugerida:** rodar `abc_internal.R` e `abc_visits.R` em tamanho cheio
-   no Mac (pacote B); `rhub`, `win-builder`, submissão ao CRAN e tag `v1.0.0`; issue #341
-   (`treestats`: forma da árvore e taxas de linhagens incipientes e boas, pergunta 32, como no
-   `pcps-sim`); pergunta 27: fase 0 (vinheta curta), piloto de tempo e o fatorial; o E6 das
+   no Mac (pacote B); `rhub`, `win-builder`, submissão ao CRAN e tag `v1.0.0`; pergunta 27: fase 0 (vinheta curta), piloto de tempo e o fatorial; o E6 das
    funções que perderam o rótulo conta a partir da 1.0.0.
 
 00. **Motores individual e de populações depois da 0.16.0 (levantamento de 2026-12-07).**
@@ -1501,6 +1499,16 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    constante em 1, abundância e histórico `identical()` aos da corrida sem `trait_attack`, e
    evolução dentro de `tol_step`. Os valores saíram de uma busca que olhou só a persistência (24
    sítios com consumidor, 21 com presa); a comparação de (ii) não foi calculada.
+2zzzj. **Taxas de linhagens incipientes e boas, em 2026-12-28 (issue #341, pergunta 32).**
+   `incipient_rates()` estima as taxas de iniciação e de extinção por estado, da tabela
+   `species` do motor evolutivo. A exposição conta gerações em risco, com a regra de
+   `richness_good` (boa na geração g se `completion <= g`), e não o tempo contínuo até
+   `completion`, que contaria uma geração incipiente a mais por linhagem completada.
+   Decidido pelo usuário: não repetir o que o `treeshapesim` já faz. Por isso a `tree_shape()`
+   pedida na issue não foi criada, nem o `treestats` entrou em Suggests: γ e Colless vêm de
+   `treeshapesim::tree_shape()` (iguais aos do `treestats` nas árvores do motor, em seis
+   corridas) e o β de `treeshapesim::fit_shape()`. Função nova, fora da API congelada: o PR
+   espera a 1.0.0 sair no CRAN.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.

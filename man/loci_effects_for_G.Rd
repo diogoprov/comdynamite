@@ -89,6 +89,7 @@ Other simulate metacommunities:
 \code{\link[=evolution_control]{evolution_control()}},
 \code{\link[=genetic_matrices]{genetic_matrices()}},
 \code{\link[=growth_rates]{growth_rates()}},
+\code{\link[=incipient_rates]{incipient_rates()}},
 \code{\link[=individual_control]{individual_control()}},
 \code{\link[=logistic_gradients]{logistic_gradients()}},
 \code{\link[=maladaptation]{maladaptation()}},

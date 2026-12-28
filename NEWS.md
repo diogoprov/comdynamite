@@ -1,3 +1,10 @@
+# comdynamite (development version)
+
+- New `incipient_rates()`: from a run of `simulate_evolving_metacommunity()` with protracted
+  speciation, the rates of initiation and extinction of good and of incipient lineages, with
+  their exposure (Etienne & Rosindell 2012). The help page shows how to measure the shape of the
+  tree of species and of the tree of lineages with `treeshapesim::tree_shape()` (#341).
+
 # comdynamite 1.0.0
 
 First version prepared for CRAN. The interface is stable from now on: a function or argument

@@ -476,9 +476,10 @@ outro.
     - `simulate_evolving_metacommunity()` com `speciation_control(completion = ...)`. A tabela
       `species` (pai, início, fim, destino, conclusão) dá as quatro taxas por estado, e `tree` e
       `tree_full` dão a árvore de espécies e a de linhagens, as mesmas duas árvores do preprint.
-    - Falta a maquinaria (issue #341): os índices de forma da árvore (Colless e Sackin
-      normalizados pelo Yule, β de Aldous, γ) via `treestats`, como no `pcps-sim`, e uma função
-      que estime b_G, b_I, µ_G e µ_I da tabela `species`.
+    - Maquinaria pronta (issue #341): `incipient_rates()` estima b_G, b_I, µ_G e µ_I da tabela
+      `species`; a forma da árvore vem do `treeshapesim`, `tree_shape()` para γ e Colless
+      normalizado pelo Yule e `fit_shape()` para o β de Aldous. O Sackin, se for preciso, vem de
+      `treestats::sackin()` no script da análise.
     - **Respaldo forte.** Scherrer, Janzen & Etienne (2026, Discussão): os métodos de
       verossimilhança da especiação prolongada "ignore the information contained in tree topology
       and are restricted to cases in which good and incipient species diversify at the same
@@ -840,8 +841,6 @@ Conferidas no código em 2026-12-24.
 - `data-raw/abc_detection.R` fixa três visitas; a pergunta 5 pede um script que varie o número.
 - O pacote não ajusta modelos de diversificação dependente da diversidade a árvores, o que
   descartou a candidata de Aguilée et al. (2018).
-- O pacote não calcula índices de forma da árvore (Colless, Sackin, β, γ) nem as taxas de
-  linhagens incipientes e boas: pergunta 32, issue #341.
 
 ## Checklist do ecólogo virtual
 
@@ -865,8 +864,8 @@ quer dizer que a ferramenta está no pacote e tem testes, não que a pergunta fo
 - [ ] `coexistence_mechanisms()` e `storage_effect()` com `evolution` e `dormancy` juntos: só se
   o pacote A for decompor os mecanismos na pergunta 13.
 - [ ] `trophic_control(trait_attack = ...)` deixar de ser experimental: pergunta 25.
-- [ ] Índices de forma da árvore com `treestats` e taxas de linhagens incipientes e boas
-  (issue #341): pergunta 32.
+- [x] Forma da árvore (com o `treeshapesim`) e taxas de linhagens incipientes e boas
+  (`incipient_rates()`, issue #341): pergunta 32.
 
 ### Pergunta 27: partição do resgate
 
@@ -896,10 +895,9 @@ As fases são as de [`plano-pergunta-27.md`](plano-pergunta-27.md).
   - [ ] Script que varie o número de visitas (pergunta 5), com a pergunta 6 como apêndice.
   - [ ] Validação entre paisagens: ajustar numa e prever outra (pergunta 29, script novo).
   - [ ] Rodadas e manuscrito.
-- **C. Validação da inferência filogenética com especiação endógena** (20, 21, 23; 32 se a
-  issue #341 entrar)
+- **C. Validação da inferência filogenética com especiação endógena** (20, 21, 23, 32)
   - [x] Simulador com especiação e DAMOCLES disponíveis.
-  - [ ] Forma da árvore e taxas por estado (issue #341), para a pergunta 32.
+  - [x] Forma da árvore e taxas por estado (issue #341), para a pergunta 32.
   - [ ] Rodadas e manuscrito.
 - **D. Coexistência com evolução** (10, com 12 como apêndice)
   - [x] `coexistence_mechanisms()` com `evolution`.

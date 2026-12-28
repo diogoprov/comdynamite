@@ -54,6 +54,7 @@ function_change(x, steps = NULL, baseline = c("previous", "first"), value = "abu
 genetic_matrices(species, n_traits = 2, family = c("proportional", "independent", "shared"), P = NULL, correlation = 0, heritability = 0.5, divergence = 0)
 growth_rates(env, traits)
 history_rates(history, model = c("state", "burst", "sympatry"), sigma2 = 1, state_rates = NULL, burst = 4, decay = 0.1, r = -0.1, overlap = FALSE)
+incipient_rates(x)
 individual_control(selection = c("survival", "fecundity"), inheritance = c("sexual", "clonal"), microsites = 600, capacity = 400, birth = 2, mortality = 0.1, microsite_sd = 0, omega = NULL, snapshots = FALSE, plasticity = c("developmental", "labile", "natal"), recruitment = c("lottery", "viability", "soft_viability"), recruit_survival = FALSE, recruit_mortality = 0, fecundity_draw = c("poisson", "fixed"), microsite_draw = c("without_replacement", "with_replacement"))
 kernel_sigma(kernel, dist, dimensions = 2)
 landscape_grid(side = 10, env_bandwidth = 2, disp_scale = 2, torus = TRUE, env_range = c(0, 100), disp_shape = c("exponential", "gaussian"), n_axes = 1, axis_cor = 0)
