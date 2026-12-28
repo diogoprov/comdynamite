@@ -44,6 +44,20 @@
 #' meaning (for example, `"0"` for the background and `"1"` for the clade below a shift), not
 #' for the arbitrary labels of the regimes of each BAMM sample.
 #'
+#' Those simulations came from the model itself. When occupancy varies among species more than
+#' the model allows (a few species almost everywhere and many rare ones), the chi-squared
+#' p-values of `samples` and `integrated` are too small, because every rate that varies among
+#' edges can absorb part of that variation. The integrated test is the most affected: a few
+#' configurations that happen to fit best dominate the average, so it behaves like a search for
+#' the best configuration. With 59 species of frogs in seven areas and 99 posterior samples from
+#' ClaDS, it rejected constant rates in 99% of data sets simulated with the occupancy of the
+#' data and no effect of the rates (`data-raw/benicio2021_clads_posterior.R`). Before reading
+#' these p-values, compare the variance among species in the number of occupied communities with
+#' that of data simulated by [simulate_damocles()] from the fit with constant rates. If the
+#' observed variance is larger, take the p-value from refitting the same models to data sets
+#' that keep the variation in occupancy but not its link with the rates, for example with the
+#' species shuffled among the tips of the tree.
+#'
 #' `summary()` reports, across configurations, how often the varying rates fit better than
 #' constant rates (p-value below 0.05, and AIC lower by more than 2), quantiles of the
 #' parameters that mean the same in every fit (such as `mu` when only `gamma` varies, or
@@ -63,7 +77,7 @@
 #'   of `tree` in the order of `tree$edge` (see [damocles_fit()]). Give one of the two.
 #' @param integrate `TRUE` or `FALSE` (the default). `TRUE` also fits the parameters that
 #'   maximise the likelihood averaged over the configurations and tests them against constant
-#'   rates (see Details).
+#'   rates (see Details, also for when its p-value is too small).
 #' @param cores Number of cores, with configurations fitted in parallel. One whole number, 1 or
 #'   more. Not available on Windows, where one core is used.
 #' @return A list of class `mc_damocles_samples` with `samples`, a data frame with one row per
