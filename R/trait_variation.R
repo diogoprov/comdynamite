@@ -838,6 +838,7 @@ community_index <- function(individuals, index, traits = "trait", site = "site",
   check_string(species, "species")
   check_flag(multivariate, "multivariate")
   check_data_columns(individuals, c(traits, site, species))
+  check_row_ids(individuals, c(site, species))
   check_count(n_perm, "n_perm", min = 0, null_ok = TRUE)
   n_perm <- if (is.null(n_perm)) 0 else n_perm
   apply_index <- index_applier(index)

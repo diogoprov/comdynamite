@@ -16,7 +16,8 @@ landscape_points(
 \item{coords}{Matrix or data frame with one row per site and two columns of coordinates.
 With \code{lonlat = TRUE}, longitude and latitude in decimal degrees.}
 
-\item{env}{Numeric vector with the environment of each site.}
+\item{env}{Numeric vector with the environment of each site, matched by name when \code{coords}
+and \code{env} have names.}
 
 \item{disp_scale}{Scale of the dispersal kernel, in the units of the distances
 (kilometres with \code{lonlat = TRUE}): one number greater than 0.}

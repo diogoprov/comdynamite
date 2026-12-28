@@ -45,12 +45,13 @@
 #'   as an `env_time` matrix with one column per step. Or an `mc_landscape`, whose
 #'   environment (or `env_axes`) is replaced, with the distances of the landscape.
 #' @param coords Matrix or data frame of coordinates with one row per site. Not needed for a
-#'   landscape.
+#'   landscape. Sites are matched by name when `env` and `coords` have names.
 #' @param n Number of surrogates, one whole number, 1 or more.
 #' @param method `"variogram"` or `"parametric"`.
 #' @param lonlat Are `coords` longitude and latitude in decimal degrees (`TRUE` or `FALSE`)?
 #'   Distances are then great-circle distances in kilometres.
-#' @param strata Optional group of each site, such as the city or the basin where it lies.
+#' @param strata Optional group of each site, such as the city or the basin where it lies, in the
+#'   order of the sites or named by site.
 #'   Surrogates are drawn within each group on its own, so values never move between groups,
 #'   which have their own autocorrelation. Each group needs at least 5 sites; a group where
 #'   the predictors do not vary keeps them.
@@ -88,6 +89,8 @@ env_surrogates <- function(env, coords, n = 99, method = c("variogram", "paramet
     stop("`coords` has ", nrow(coords), " rows and `env` has ", nrow(env), " sites",
          call. = FALSE)
   }
+  coords <- coords[site_order(rownames(coords), rownames(env), "`coords`", "`env`"), ,
+                   drop = FALSE]
   distances <- function(rows) {
     if (lonlat) great_circle(coords[rows, , drop = FALSE]) else
       as.matrix(stats::dist(coords[rows, , drop = FALSE]))
@@ -96,6 +99,7 @@ env_surrogates <- function(env, coords, n = 99, method = c("variogram", "paramet
   if (length(strata) != nrow(env) || anyNA(strata)) {
     stop("`strata` needs one value per site, without NA", call. = FALSE)
   }
+  strata <- strata[site_order(names(strata), rownames(env), "`strata`", "`env`")]
   surrogates_by_strata(env, strata, distances, n, method)
 }
 
@@ -151,7 +155,10 @@ surrogates_from <- function(env, d, n, method) {
     rows <- t(replicate(n, by_rank[rank(drop(root %*% stats::rnorm(nrow(d))),
                                         ties.method = "random")]))
     if (n == 1) rows <- matrix(rows, 1)
-    draws <- lapply(seq_len(n), function(r) env[rows[r, ], , drop = FALSE])
+    # the values move among the sites, whose names stay in place
+    draws <- lapply(seq_len(n), function(r) {
+      matrix(env[rows[r, ], ], nrow(env), dimnames = dimnames(env))
+    })
     attr(draws, "rows") <- rows
     return(draws)
   }
@@ -267,6 +274,8 @@ variogram_surrogate <- function(x, moved, setup) {
 site_null <- function(null, draws, landscape_env, env, coords, n_perm) {
   if (is.list(null)) {
     m <- nrow(null[[1]])
+    null <- surrogates_by_site(null, if (m == length(draws$occupied)) rownames(landscape_env) else
+      rownames(env))
     if (m == length(draws$occupied)) {
       null <- lapply(null, function(e) e[draws$occupied, , drop = FALSE])
     } else if (m != sum(draws$occupied)) {
@@ -290,6 +299,18 @@ site_null <- function(null, draws, landscape_env, env, coords, n_perm) {
   }
   surrogates <- env_surrogates(env, coords[draws$occupied, , drop = FALSE], n_perm, null)
   list(n = n_perm, env_at = function(r) surrogates[[r]])
+}
+
+#' the surrogates given as a list with their rows in the order of `sites`, when all have the same
+#' names in the same order, as those of env_surrogates() do. Names in an order that changes among
+#' the matrices are those of permuted rows, which are taken as they are
+#' @noRd
+surrogates_by_site <- function(null, sites) {
+  given <- rownames(null[[1]])
+  same <- vapply(null, function(e) identical(rownames(e), given), logical(1))
+  if (is.null(given) || length(given) != length(sites) || !all(same)) return(null)
+  rows <- site_order(given, sites, "the surrogates in `null`", "`env`")
+  lapply(null, function(e) e[rows, , drop = FALSE])
 }
 
 #' a name of a null model, or a list of surrogates from env_surrogates()

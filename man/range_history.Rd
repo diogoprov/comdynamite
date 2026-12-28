@@ -13,7 +13,8 @@ range_history(x, areas, tree = c("reconstructed", "full"))
 gives the order of the areas in the names of the ranges. Area names may not contain \code{"+"}.}
 
 \item{tree}{\code{"reconstructed"} (the default) for the tree of extant species, \code{x$tree}, or
-\code{"full"} for the tree of all lineages, extinct ones included, \code{x$tree_full}.}
+\code{"full"} for the tree of all lineages, extinct ones included, \code{x$tree_full}, except those
+that never occupied a site (species of the start with no individual).}
 }
 \value{
 A tree of class \code{c("simmap", "phylo")} with \code{maps} (for each edge, the time spent in

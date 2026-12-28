@@ -9,7 +9,9 @@ landscape_matrix(dispersal, env, coords = NULL, dist = NULL)
 \arguments{
 \item{dispersal}{Square, non-negative matrix: row s gives the relative probabilities that an
 emigrant from site s reaches each other site. Every site needs at least one destination.
-For resistance distances \code{r}, \code{dispersal_kernel(r, scale)} gives an exponential kernel.}
+For resistance distances \code{r}, \code{dispersal_kernel(r, scale)} gives an exponential kernel.
+The sites are its rows; columns, \code{env}, \code{coords} and \code{dist} are matched to them by name
+when they have names.}
 
 \item{env}{Numeric vector with the environment of each site.}
 

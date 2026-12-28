@@ -175,7 +175,8 @@
 #'   step and one column per group, holding the index or name of the matrix of `kernels` used
 #'   by that group at that step. For example, long-distance migrants and sedentary fish of the
 #'   same river, each with a matrix for high and one for low water. A run in which every group
-#'   uses the same matrix gives the same results as a vector `kernel_step`. With `evolution`
+#'   uses the same matrix gives the same results as a vector `kernel_step`, except that with
+#'   `immigration = "multinomial"` the random numbers may be drawn in another order. With `evolution`
 #'   (one or several traits, with or without immigrant selection), gene flow follows the
 #'   routes of each species. `NULL` (the default) for one route for all species.
 #' @param dispersal_site Optional change of emigration among sites: a matrix with one row per
@@ -535,7 +536,10 @@ mc_evolution_inputs <- function(evolution, several, traits, niche, env, env_time
 #' @noRd
 env_time_axes <- function(env_time, env, n_steps) {
   if (is.array(env_time) && length(dim(env_time)) == 3) {
-    env_time <- lapply(seq_len(dim(env_time)[3]), function(a) env_time[, , a])
+    env_time <- lapply(seq_len(dim(env_time)[3]), function(a) {
+      # kept as a matrix with a single site or step
+      array(env_time[, , a], dim(env_time)[1:2], dimnames(env_time)[1:2])
+    })
   } else if (is.matrix(env_time) && ncol(env) == 1) {
     env_time <- list(env_time)
   }

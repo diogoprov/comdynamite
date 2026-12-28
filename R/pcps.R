@@ -215,6 +215,7 @@ print.mc_pcps <- function(x, digits = 3, ...) {
 #' sum to 1 (Pillar & Duarte 2010)
 #' @noRd
 fuzzy_belonging <- function(tree) {
+  check_tree(tree)
   distances <- ape::cophenetic.phylo(tree)[tree$tip.label, tree$tip.label]
   similarity <- 1 - distances / max(distances)
   similarity / rowSums(similarity)
@@ -234,6 +235,10 @@ pcps_gower <- function(weights, belonging) {
 #' @noRd
 pcps_axes <- function(gower) {
   eigenvalues <- eigen(gower, symmetric = TRUE)
+  if (!is.finite(max(eigenvalues$values)) || max(eigenvalues$values) < 1e-12) {
+    stop("the sites do not differ in phylogenetic composition, so there are no axes",
+         call. = FALSE)
+  }
   keep <- eigenvalues$values > sqrt(.Machine$double.eps) * max(eigenvalues$values)
   values <- eigenvalues$values[keep]
   scores <- sweep(eigenvalues$vectors[, keep, drop = FALSE], 2, sqrt(values), "*")

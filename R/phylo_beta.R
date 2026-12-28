@@ -274,6 +274,9 @@ beta_fit <- function(centred, basis) {
 
 predicted_scores <- function(centred, basis) {
   hat <- tcrossprod(basis)
+  if (sum(diag(centred)) < 1e-12) {
+    stop("the sites do not differ in phylogenetic composition", call. = FALSE)
+  }
   eig <- eigen(hat %*% centred %*% hat, symmetric = TRUE)
   keep <- eig$values > sqrt(.Machine$double.eps) * max(eig$values)
   scores <- sweep(eig$vectors[, keep, drop = FALSE], 2, sqrt(eig$values[keep]), "*")
