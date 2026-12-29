@@ -48,9 +48,10 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    `adaptive_dynamics()` e `dispersal_lineages()` (2zzv a 2zzz; PRs #302, #304, #305, #316 a
    #318); E2 e checagens S6, S8 e S8b do DAMOCLES (PRs #306, #307, #309, #310, #312, #313,
    #315 e #319).
-   **Abertos, em ordem sugerida:** rodar `abc_internal.R` e `abc_visits.R` em tamanho cheio
-   no Mac (pacote B); `rhub`, `win-builder`, submissão ao CRAN e tag `v1.0.0`; pergunta 27: fase 0 (vinheta curta), piloto de tempo e o fatorial; o E6 das
-   funções que perderam o rótulo conta a partir da 1.0.0.
+   **Abertos, em ordem sugerida:** submissão ao CRAN e tag `v1.0.0`; extensões do pacote B
+   (rodado em 2026-12-29, 2zzzm), a começar pelas estatísticas de modelos auxiliares (bloco C,
+   xiv); pergunta 27: fase 0 (vinheta curta), piloto de tempo e o fatorial; o E6 das funções que
+   perderam o rótulo conta a partir da 1.0.0.
 
 00. **Motores individual e de populações depois da 0.16.0 (levantamento de 2026-12-07).**
    Itens abertos reunidos de 2zl a 2zv, em ordem sugerida. Os três primeiros formam um marco
@@ -1532,6 +1533,38 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    achou vetor com nomes fora de ordem. Adiado para depois da 1.0.0, por decisão do usuário: se
    `env_cue` com `evolution` deve seguir a média genética da população em vez do ótimo da
    espécie (seção "Depois da 1.0.0").
+2zzzm. **Pacote B da ABC, perguntas 2 e 5, em 2026-12-29.** `data-raw/abc_internal.R` e
+   `data-raw/abc_visits.R` em tamanho cheio (20 mil simulações, 200 pseudo-observações, o
+   desenho de `abc_recovery.R`; critérios no cabeçalho dos scripts desde o PR #339).
+   *Pergunta 2, resposta negativa:* as 12 estatísticas da estrutura interna não melhoram a
+   recuperação de nenhum parâmetro (critério: R² subir 0,05 ou mais). R² sem e com elas:
+   dispersão 0,984 e 0,983, `inter_max` 0,901 e 0,902, `sigma_mean` 0,931 e 0,940, `lambda`
+   0,550 e 0,554; cobertura de 0,92 a 0,97 (com 2.000 casos de teste, ver abaixo, o maior ganho
+   é de 0,010). A floresta usa algumas (`int_lcbd_cv` é a quarta
+   para `sigma_mean`, `int_breadth_occupancy` a terceira para a dispersão), o que sugere que
+   repetem a informação das globais (interpretação).
+   *Pergunta 5:* com a detecção no modelo, uma visita recupera os cinco parâmetros, e dez quase
+   não acrescentam (R² de `sigma_mean` de 0,865 a 0,873, da dispersão de 0,959 a 0,979).
+   Ignorando a detecção, `inter_max` e `lambda` seguem recuperáveis com uma visita, a dispersão
+   só com cinco (sete com 2.000 casos), e `sigma_mean` com nenhum número até dez: viés de -0,39 a -0,26 da amplitude do
+   prior, R² negativo e cobertura de 0,45 a 0,73. Nos casos de detecção baixa (terço inferior
+   do prior), dez visitas não bastam para a dispersão (cobertura 0,74). Modelar a detecção rende
+   mais que aumentar as visitas.
+   *Checagem post hoc com 2.000 casos de teste* (`data-raw/abc_large_test.R`): o R² de `lambda`
+   com 200 casos varia de 0,40 a 0,60 conforme o sorteio, em volta do critério de 0,5, e por
+   isso `abc_detection.R` (0,45 e 0,48) e este estudo (0,66) discordavam. Com 2.000 casos,
+   `lambda` passa por pouco com uma visita: 0,54 (IC 95% de 0,51 a 0,57) com a detecção no
+   modelo e 0,53 (0,50 a 0,55) sem ela. Com detecção perfeita, na tabela da pergunta 2, é 0,51
+   (0,47 a 0,54): no limite do critério. A dispersão, ignorando a detecção, tem cobertura de
+   0,839 com cinco visitas e 0,876 com sete: precisa de sete, não de cinco. O resto não muda.
+   Próximos estudos: 2.000 casos ou mais. Os terços de detecção só têm os 200 casos.
+   *Conferido:* 300 linhas da tabela de `abc_recovery.rds` (2026-11), refeitas com o motor
+   atual, são iguais em 17 de 19 estatísticas; `ses_mpd` e `ses_mntd` diferem em uma linha.
+   *Limites:* detecção igual para todas as espécies e sítios, cinco levantamentos no tempo, 25
+   sítios, uma árvore e uma paisagem, e o modelo que gerou os dados é o ajustado. O ajuste que
+   ignora a detecção usa 50 mil simulações e o outro 20 mil. Extensões, em ordem sugerida:
+   detecção variável entre espécies, transferência entre paisagens (pergunta 29) e emigração
+   temporária (pergunta 6).
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.
@@ -1751,6 +1784,89 @@ a partir de um modelo auxiliar; cap. 3, "Regression Approaches for ABC" (Blum, p
 of ABC" (Fearnhead, p. 269), 10.2.4 (erro de modelo) e 10.5; cap. 11, "Informed Choices"
 (Ratmann, Camacho, Hu & Colijn, p. 289), testes de equivalência e o pacote `abc.star`,
 complementar ao `abc_ppc()` (baixa prioridade). Ordem de leitura sugerida: 5, 8.2 e 20.
+
+*Lidos em 2026-12-29:* o cap. 5 (5.1 a 5.5 e 5.7; faltam os detalhes de 5.3.1 e 5.5.1 e a escolha
+de modelos, 5.6), a seção 8.2 e o cap. 20 inteiro. Do cap. 5: não há método melhor em geral, e o
+conselho é comparar opções no próprio problema com as mesmas simulações; o ABC-RF já é do grupo
+das projeções (interpretação nossa). Do cap. 20: a escolha das estatísticas costuma ser a etapa
+mais demorada e arbitrária; no exemplo dos roedores, boa parte das 17 estatísticas são
+coeficientes de modelos simples ajustados à série (autorregressão polinomial, regressão cúbica
+das diferenças), mais autocovariâncias e pontos de virada. A likelihood sintética tolera muitas
+estatísticas, mas as supõe normais e exige muitas simulações a cada valor dos parâmetros.
+Da seção 8.2: trata de juntar os posteriores de vários parâmetros, não de escolher estatísticas.
+O ajuste marginal (8.2.1) troca as marginais de uma amostra conjunta por marginais mais precisas
+e mantém a dependência da amostra, que pode estar errada. A cópula gaussiana (8.2.3; Li et al.
+2017, citado no capítulo, não lido) estima a correlação de cada par numa ABC só com as
+estatísticas daquele par e a junta às marginais; no exemplo de brinquedo, o erro da margem de
+dois parâmetros fica estável de 2 a 250 parâmetros, enquanto o da rejeição cresce. Supõe
+dependência gaussiana entre pares, e a matriz pode sair não positiva definida.
+**(xv) Posterior conjunto por cópula gaussiana (ideia, não rodada; baixa prioridade).** As
+marginais do `abcrf` já existem; a correlação de cada par sairia de uma ABC por rejeição com as
+duas previsões da floresta como estatísticas (combinação nossa dos caps. 5 e 8, não testada),
+sem simular de novo. Serve quando interessa a combinação de parâmetros (G e Ne; competição e
+largura de nicho) e para sortear o `abc_ppc()`. Não melhora o R² de cada parâmetro. Antes de
+rodar: medir a cobertura conjunta com o que se usa hoje (`abc_ppc()` combina os pesos das florestas por linha da tabela, uma aproximação) e comparar com o piloto
+de `neuralsbi` (xiii), que já dá posterior conjunto.
+
+**(xiv) Estatísticas de modelos auxiliares (próximo passo da ABC, aprovado pelo usuário em
+2026-12-29; não rodado).** Ajustar modelos simples a cada simulação e usar os coeficientes como
+estatísticas. Candidatas, uma família por parâmetro (todas hipóteses nossas, não testadas):
+   - `sigma_mean`: resposta quadrática de cada espécie ao ambiente (GLM), resumida pela média e
+     pelo desvio da curvatura entre espécies; com visitas repetidas, o mesmo num modelo de
+     ocupação, para separar nicho estreito de detecção baixa (pergunta 5);
+   - `lambda`: sinal filogenético dos ótimos estimados pelo GLM, com peso pela precisão de cada
+     um. Teto provável baixo: com os ótimos verdadeiros o R² foi 0,40 (`abc_lambda.R`);
+   - `inter_max`: duas candidatas, a comparar entre si.
+     **(a) Principal: momentos dos coeficientes de interação.** Barbier, Bunin & Leibold (2025,
+     *Peer Community Journal* 5: e1, doi:10.24072/pcjournal.483; lido inteiro, sem o apêndice)
+     simulam metacomunidades Lotka-Volterra e mostram que os coeficientes par a par quase nunca
+     são recuperáveis, mas a média deles é, com robustez, e o desvio-padrão um pouco menos,
+     mesmo quando cada coeficiente sai errado. O método deles regride a abundância de cada
+     espécie na das outras, dada a capacidade de suporte no sítio. No nosso modelo, sem
+     dispersão e no equilíbrio, vale a mesma relação linear: `N_i = (r_i(E) - 1)/a_ii -
+     soma_j (a_ij/a_ii) N_j` (derivação nossa, de `N' = rN/(1 + aN)`). E o nosso parâmetro já é
+     um momento: com coeficientes U(0, `inter_max`), a média é `inter_max`/2 e o desvio
+     `inter_max`/raiz(12). Estatísticas: a inclinação comum de `N_i` contra a soma das outras
+     espécies, dada a curva de nicho, e a variação dessa inclinação entre espécies. Uma
+     regressão por par não cabe: eles usam 4.096 sítios sem erro e com a capacidade de suporte
+     conhecida; nós, 25 sítios, 30 espécies e nicho estimado.
+     **(b) Comparação: resumos da VCV residual de um JSDM** (média, desvio, proporção de pares
+     negativos). Barbier et al. não a consideram caminho adequado para os efeitos diretos,
+     porque ela agrega efeitos líquidos que mudam com a composição de cada sítio; se (a) não
+     superar (b), isso também é resultado. A correlação residual detecta competição, mas o
+     tamanho dela depende da prevalência e não mede a força, e o sinal negativo some em grão
+     mais grosso que o do processo (Zurell, Pollock & Thuiller 2018, doi:10.1111/ecog.03315;
+     duas espécies em ambiente homogêneo); em dados reais mistura ambiente não medido (König et
+     al. 2021, doi:10.1111/jbi.14106; aves da Suíça, associações deslocadas para valores
+     positivos). A favor: em Ovaskainen, Rybicki & Abrego (2019, doi:10.1111/ecog.04444) as
+     métricas do JSDM separaram mais aspectos dos cenários que as outras, mas a força da
+     competição não era um dos fatores.
+     **Condições do teste, para (a) e (b):** prevalência entre as estatísticas; grão do sítio, e
+     repetir com sítios vizinhos agregados; repetir com um gradiente que atua e fica fora do
+     ajuste; resultado por faixa de dispersão, porque em Barbier et al. o desvio-padrão depende
+     de a composição ser limitada por dispersão ou seguir o ambiente; e `type = "random"` além de
+     `"phylo"`, porque a teoria dos momentos supõe interações sem estrutura e a nossa competição
+     filogenética tem. A inclinação da associação contra a distância filogenética fica como
+     exploratória: depende da estrutura par a par, a parte que eles não recuperam.
+     Custo por ajuste em uma simulação (convergência não conferida): GLM com correlação dos
+     resíduos de Dunn-Smyth 0,02 s, `ecoCopula` 0,25 s, `gllvm` com duas variáveis latentes
+     0,64 s; (a) não foi medido.
+     Extensão: separar média e desvio dos coeficientes em dois parâmetros, hoje presos um ao
+     outro por `inter_max` (dá para passar a matriz pronta, sem mudar o pacote);
+   - `log_dispersal`: partição da variação da composição entre ambiente e espaço;
+   - séries: coeficientes de uma autorregressão da abundância por espécie, na linha do cap. 20.
+     Pede levantamentos seguidos; os cinco do desenho atual estão a 50 passos um do outro.
+   Antes de rodar: fixar o critério e commitar (ponto de partida: o da pergunta 2, ganho de R²
+   de 0,05 ou mais com cobertura de 0,85 ou mais), usar 2.000 ou mais casos de teste, contar os
+   GLM que não convergem e fazer piloto do custo. As tabelas atuais guardam só as estatísticas,
+   então é preciso simular de novo. **Número de sítios: 25, 100 e 400**
+   (decisão do usuário em 2026-12-29), sempre com 30 espécies, para isolar o efeito dos sítios.
+   Motivo: com 100 sítios e 100 espécies o R² de `inter_max` foi 0,96, contra 0,82 com 25 e 30
+   (`abc_lambda.R`), mas os dois mudaram juntos. Custo por simulação, em uma medição: 0,16 s,
+   0,49 s e 3,2 s, ou cerca de 7 min, 20 min e 2,2 h para 20 mil simulações em 8 núcleos, sem
+   os modelos auxiliares. Os 4.096 sítios de Barbier et al. ficam fora: com 1.024 já são 16 s
+   por simulação, e o alvo aqui são os momentos, não cada par.
+   Fica em `data-raw/`; função no pacote só depois da 1.0.0.
 
 **Bloco D, indivíduos e traits (ponte Leibold–Januario).** (i) vários traits por indivíduo e
 traits de indivíduos que afetem a dinâmica (hoje são sorteados depois); (ii) cruzar com
@@ -3313,3 +3429,14 @@ Conferidas no Crossref em 2026-11-10 (item do `pcps.curve()`).
 Conferida no Crossref em 2026-12-03 (item 2zs).
 
 - Barton, N. H., Etheridge, A. M., & Véber, A. (2017). *Theoretical Population Biology*, 118, 50–73. https://doi.org/10.1016/j.tpb.2017.06.001
+
+Conferidas no Crossref em 2026-12-29 (estatísticas de modelos auxiliares, bloco C, xiv).
+
+- Barbier, M., Bunin, G., & Leibold, M. A. (2025). *Peer Community Journal*, 5, e1. https://doi.org/10.24072/pcjournal.483
+- Fasiolo, M., & Wood, S. N. (2018). ABC in ecological modelling. Em S. A. Sisson, Y. Fan & M. Beaumont (eds.), *Handbook of Approximate Bayesian Computation* (cap. 20, pp. 597–622). Chapman & Hall/CRC. https://doi.org/10.1201/9781315117195-20
+- König, C., Wüest, R. O., Graham, C. H., Karger, D. N., Sattler, T., Zimmermann, N. E., & Zurell, D. (2021). *Journal of Biogeography*, 48, 1541–1551. https://doi.org/10.1111/jbi.14106
+- Nott, D. J., Ong, V. M.-H., Fan, Y., & Sisson, S. A. (2018). High-dimensional ABC. Em S. A. Sisson, Y. Fan & M. Beaumont (eds.), *Handbook of Approximate Bayesian Computation* (cap. 8, pp. 211–241). Chapman & Hall/CRC. https://doi.org/10.1201/9781315117195-8
+- Ovaskainen, O., Rybicki, J., & Abrego, N. (2019). *Ecography*, 42, 1877–1886. https://doi.org/10.1111/ecog.04444
+- Prangle, D. (2018). Summary statistics. Em S. A. Sisson, Y. Fan & M. Beaumont (eds.), *Handbook of Approximate Bayesian Computation* (cap. 5, pp. 125–152). Chapman & Hall/CRC. https://doi.org/10.1201/9781315117195-5
+- Sisson, S. A., Fan, Y., & Beaumont, M. (eds.) (2018). *Handbook of Approximate Bayesian Computation*. Chapman & Hall/CRC. https://doi.org/10.1201/9781315117195
+- Zurell, D., Pollock, L. J., & Thuiller, W. (2018). *Ecography*, 41, 1812–1819. https://doi.org/10.1111/ecog.03315

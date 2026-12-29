@@ -10,6 +10,9 @@
 # Criterion set before running: the internal structure helps a parameter if its R2 rises by
 # 0.05 or more and its coverage of the 90% interval stays at 85% or more. `recoverable` is the
 # criterion of abc_recovery.R (R2 >= 0.5 and coverage >= 85%).
+# RUN LOG 2026-12-29 11:46 America/Campo_Grande: 20 000 + 200 simulations; simulation 12.5 min,
+# forests 2.4 min. The criterion is met by no parameter: the largest gain in R2 is 0.009
+# (sigma_mean). See dev/ROADMAP.md, item 2zzzm.
 # Run from the root of the package, with abcrf installed. N_REF, N_TEST, CORES and NTREE change
 # the size; OUTPUT the file.
 suppressMessages(devtools::load_all(".", quiet = TRUE))
