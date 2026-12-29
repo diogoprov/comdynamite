@@ -114,9 +114,10 @@ run, which used another seed.
 No row meets the three criteria, so comdynamite does not implement the curve. Shuffling the tips
 with the mean R2 detects signal well, but a rejection does not show that the signal is in the
 trait. Reading the figure axis by axis, as a departure from the 95% envelope anywhere, rejected a
-true null in up to 40% (Brownian traits) and 65% (tips shuffled) of the replicates. Using the
-curve to decide when to correct the regression of the community-weighted mean on the environment
-for phylogeny raised the type I error by up to 0.285 over always correcting. The curve does not
+true null in up to 40% (Brownian traits) and 65% (tips shuffled) of the replicates. Correcting the
+regression of the community-weighted mean on the environment for phylogeny only when the curve
+departs from the null with shuffled tips raised the type I error by up to 0.285 over always
+correcting. This rule is ours, since Duarte et al. (2018) give none. The curve does not
 replace a direct test of phylogenetic signal in the trait, which we did not compare here.
 
 When sites are neighbours and the environment and the communities are both autocorrelated, free

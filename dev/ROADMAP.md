@@ -1581,6 +1581,8 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    filogenia, a curva sobe o erro em até 0,285 sobre corrigir sempre (limite de 0,02), com ganho
    de poder de 0,21. *Post hoc:* a mesma regra com o R² médio por eixo sobe o erro em 0,026 (30) e
    0,010 (100), com ganho de 0,21 e 0,13; só um estudo novo, com critérios próprios, confirmaria.
+   Essa regra usa o nulo de pontas e é nossa: o artigo de 2018 não dá regra operacional. *Post hoc*,
+   com o nulo browniano (corrigir se a curva fica dentro do envelope), o erro sobe até 0,275.
    *Conferido:* curva igual à do PCPS 1.0.9 em 12 comunidades (1e-14). *Achado à parte:* os
    resíduos normalizados do PGLS (correção de 2018) dependem da ordem das pontas na árvore.
    *Limites:* os Data S1 e S2 do artigo de 2018 não foram lidos; não houve comparação com um teste
