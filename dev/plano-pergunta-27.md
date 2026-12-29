@@ -385,7 +385,7 @@ efeito aleatório.
 - **Pergunta aberta:** o contraste rio − grade para φ_A e φ_D na população é reportado, sem
   hipótese.
 - **Sensibilidade:** H3 refeita com log(espécies presentes em t₀) no lugar do pool.
-- H4 fica fora deste fatorial.
+- H4 fica fora deste fatorial; tem um bloco próprio, "Bloco da H4: perda de habitat", abaixo.
 
 *Resultados, 2026-12-26.* As 360 células × 40 réplicas levaram 3,4 h de CPU somadas, em 4 núcleos.
 Os arquivos são `data-raw/rescue_factorial.rds` (valores das 12 combinações por réplica) e
@@ -734,6 +734,125 @@ Nos outros casos, o intervalo da diferença inclui zero.
 **Conclusão.** Nas células testadas, as conclusões da fase 2 sobre H1, H2 e H3 não dependem
 destas duas escolhas de definição. As escolhas mudam as magnitudes em até 0,016, e mais em φ_D
 sob `stay`. O teste não cobre mudança abrupta nem inter 1.
+
+#### Bloco da H4: perda de habitat
+
+*Critérios fixados em 2026-12-28, antes da rodada completa.*
+
+- **Cenário** (`data-raw/rescue_habitat_scenario.R`): é o da fase 2, com uma fração dos 25
+  sítios perdida de vez no passo 61, 40 passos antes do início da mudança (t₀ = 101).
+  - Os emigrantes que vão para um sítio perdido morrem no caminho, e as populações ali
+    acabam.
+  - Em t₀ esses sítios já estão vazios. Como os desfechos são relativos às células ocupadas em
+    t₀, eles medem o resgate no habitat que sobra.
+  - Os sítios perdidos saem de uma ordem aleatória sorteada uma vez por réplica. Assim, os
+    perdidos com 20% estão entre os perdidos com 40%.
+  - A ordem vem de um gerador separado, e o estado do gerador da sessão é restaurado. Por
+    isso, as células com perda 0 são as células da fase 2 com os mesmos fatores.
+- **Desenho** (`data-raw/rescue_habitat.R`): 120 células, com 40 réplicas e a semente da
+  fase 2.
+  - Fatores: topologia × dispersão (5 níveis) × G (2, 10) × perda (0; 0,2; 0,4; 0,6).
+  - Fixos: mudança gradual, pool de 15 espécies e inter 0,5.
+  - Estimativa: até 1,2 h com 4 núcleos, tirada dos tempos das mesmas células na fase 2. Com
+    menos habitat, a rodada deve ser mais curta.
+- **Análise** (`data-raw/rescue_habitat_analysis.R`): φ por réplica, no nível da população,
+  com o modelo φ ~ topologia + log10(dispersão) + G + perda + (1 | paisagem) e intervalos de
+  Wald de 95%.
+  - **H4a:** a inclinação da perda é negativa para φ_D + φ_F e também para
+    (φ_D + φ_F) − φ_A, com os dois intervalos excluindo 0. Isto é, a perda reduz a
+    contribuição da imigração e do fluxo gênico, e a reduz mais do que a da adaptação.
+  - **H4b:** o resgate que sobra é adaptação no lugar. A fração da adaptação,
+    φ_A / (φ_A + φ_D + φ_F) calculada das médias das células, é maior com perda 0,6 que com
+    perda 0. O intervalo da diferença vem de 2000 reamostragens das paisagens, as mesmas em
+    todas as perdas, e precisa excluir 0.
+  - **H4 é sustentada** se H4a e H4b forem.
+- **Descrito, sem critério:**
+  - os mesmos modelos no nível da comunidade;
+  - φ por perda e por dispersão;
+  - a interação perda × log10(dispersão) para φ_A e φ_D + φ_F;
+  - o resgate total, v(ADFT) − v(∅), por perda;
+  - a conectividade do habitat que sobra, isto é, a fração dos emigrantes de um sítio
+    restante que cai em habitat;
+  - a conferência de que as células com perda 0 dão os mesmos valores da fase 2.
+- **Limite do desenho:** G é fixo. O caminho de Diniz-Filho & Bini (2019), em que a
+  fragmentação reduz o resgate por perda de variância, não entra aqui. O teste é, portanto,
+  conservador para φ_A: nada no modelo faz a adaptação cair com a fragmentação, a não ser as
+  populações menores.
+- **Teste de fumaça feito antes de fixar os critérios,** relatado aqui por transparência:
+  16 células (grade e pontos; dispersão 0,001 e 0,3; G 2 e 10; as quatro perdas) com 3
+  réplicas.
+  - Nele, H4a e H4b saíram sustentadas. A fração da adaptação passou de 0,50 com perda 0 para
+    0,65 com perda 0,6.
+  - As células com perda 0 deram os mesmos valores da fase 2 (720 de 720).
+  - Os critérios acima são os que eu tinha escrito na análise antes de ver esse resultado. Não
+    os mudei depois dele, mas o leitor deve saber que eu vi a tendência antes da rodada
+    completa.
+
+#### Resultados da H4
+
+A rodada completa terminou em 2026-12-28: 120 células × 40 réplicas, em 0,64 h com 4 núcleos.
+As células com perda 0 deram os mesmos valores da fase 2, 72 000 de 72 000. Saídas:
+`data-raw/rescue_habitat.rds` e `data-raw/rescue_habitat_analysis.rds`.
+
+**A perda corta a conectividade.** A fração dos emigrantes de um sítio restante que cai em
+habitat é de 1 sem perda, cerca de 0,79 com 20%, 0,57 com 40% e 0,35 a 0,38 com 60%. Os valores
+são parecidos nas três topologias.
+
+**φ médio por perda, população:**
+
+| perda | φ_A | φ_D | φ_F | φ_T | φ_D + φ_F | v(ADFT) − v(∅) | v(ADFT) |
+|---|---|---|---|---|---|---|---|
+| 0 | 0,182 | 0,161 | −0,018 | −0,009 | 0,143 | 0,316 | 0,803 |
+| 0,2 | 0,189 | 0,139 | −0,016 | −0,011 | 0,123 | 0,301 | 0,804 |
+| 0,4 | 0,196 | 0,113 | −0,011 | −0,009 | 0,102 | 0,290 | 0,815 |
+| 0,6 | 0,202 | 0,082 | −0,009 | −0,008 | 0,074 | 0,268 | 0,821 |
+
+**Inclinação da perda na população**, com o modelo pré-registrado (de 0 a 1 de perda):
+
+| resposta | estimativa | IC 95% |
+|---|---|---|
+| φ_A | +0,033 | 0,026 a 0,041 |
+| φ_D | −0,131 | −0,139 a −0,123 |
+| φ_F | +0,016 | 0,013 a 0,020 |
+| φ_T | +0,003 | −0,000 a 0,006 |
+| φ_D + φ_F | −0,115 | −0,123 a −0,106 |
+| (φ_D + φ_F) − φ_A | −0,148 | −0,161 a −0,135 |
+| v(ADFT) − v(∅) | −0,078 | −0,089 a −0,068 |
+
+**Veredito pelos critérios fixados antes:**
+- **H4a, sustentada.** φ_D + φ_F cai com a perda, e (φ_D + φ_F) − φ_A também, com os dois
+  intervalos abaixo de 0.
+- **H4b, sustentada.** A fração da adaptação, φ_A / (φ_A + φ_D + φ_F), passou de 0,56 sem perda
+  para 0,73 com 60% de perda. A diferença é 0,173 (0,159 a 0,186).
+- **H4, sustentada.**
+
+**O que o critério não previa:**
+- **φ_A sobe com a perda, em vez de só cair menos.** O aumento vem da dispersão alta: a
+  interação perda × log10(dispersão) é positiva para φ_A (+0,046; 0,038 a 0,055). Com
+  dispersão 0,3, φ_A vai de 0,117 sem perda a 0,177 com 60%; com dispersão 0,001, fica perto
+  de 0,21 a 0,22 em todas as perdas.
+- **φ_F fica menos negativo,** de −0,018 para −0,009. Uma leitura possível, não testada, é que
+  a perda reduz a carga de migração. Com menos imigrantes de fontes mal adaptadas, a
+  adaptação local pesa mais e a carga do fluxo gênico pesa menos.
+- **φ_D cai mais com a dispersão alta:** a interação perda × log10(dispersão) é −0,116 para
+  φ_D + φ_F (−0,125 a −0,106). Com dispersão 0,001, quase não há resgate por imigração para
+  perder.
+- **O resgate total cai, mas v(ADFT) não.** Na população, v(ADFT) sobe um pouco, de 0,803 para
+  0,821, enquanto v(ADFT) − v(∅) cai de 0,316 para 0,268. Então v(∅) sobe com a perda.
+  - Minha leitura, também não testada: as populações que sobram em t₀ no habitat restante já
+    passaram por 40 passos de filtro depois da perda, e as que persistiam mal já tinham
+    sumido.
+  - Por isso, esta comparação entre perdas é condicional às células ocupadas em t₀, e não um
+    efeito da perda sobre todo o habitat original.
+- **Comunidade:** as inclinações vão no mesmo sentido (φ_A +0,026; φ_D + φ_F −0,119). φ_T cai
+  bastante (−0,106; −0,113 a −0,099): com menos sítios e menos conectados, há menos
+  colonização. O resgate total cai mais na comunidade (−0,199) que na população.
+
+**Conclusão.** No modelo com G fixo, a perda de habitat antes da mudança desloca o resgate da
+imigração para a adaptação no lugar, como a H4 previa. A troca é mais forte com dispersão alta.
+Fica sem teste o outro lado da comparação da H4, a perda de variância com a fragmentação
+(Diniz-Filho & Bini 2019), que poderia reduzir φ_A. Um bloco com variância dinâmica
+(`mutation_var` e deriva) o testaria.
 
 ### Fase 4: escrita
 
