@@ -96,7 +96,9 @@
 # machine, so about 2 h on 2 cores for the full run. Checks: R2 as lm() and 1 with all axes, shares
 # as vegan, K as phytools, fourth-corner as ade4, all within 1e-15; noise gives k / (number of
 # axes). The normalized residuals of the PGLS depend on the order of the tips in the tree
-# (correlation of 0.54 between two orders of the same tree). Not compared with PCPS, not installed.
+# (correlation of 0.54 between two orders of the same tree).
+# RUN LOG 2026-12-29 13:46 America/Campo_Grande: against pcps.curve() of PCPS 1.0.9 (temporary
+# library), in 12 communities, observed curves and curves with the same shuffled tips equal to 1e-14.
 #
 # Run from the root of the package. STAGE = checks, run or summary; N_REP, N_NULL, CORES, SIZES
 # and OUTPUT change the run; CHUNKS is the folder of finished cells, reused if it has them.
