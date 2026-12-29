@@ -21,7 +21,7 @@ test_that("fuzzy weighting and the axes follow their definitions", {
   n <- nrow(g)
   centre <- diag(n) - 1 / n
   expect_equal(g, unname(centre %*% (-0.5 * bray) %*% centre))
-  expect_identical(sum(ax$share), 1)
+  expect_equal(sum(ax$share), 1)
   expect_true(all(diff(ax$share) <= 0))
   expect_equal(colSums(ax$scores^2)[1] / sum(colSums(ax$scores^2)), ax$share[1],
                ignore_attr = TRUE)

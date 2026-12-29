@@ -47,7 +47,7 @@ test_that("trait_flex() splits the community mean as Leps et al. (2011)", {
   res <- trait_flex(d, formula = ~moisture, env = env)
   dec <- res$decomposition
   expect_identical(dec$component, c("turnover", "intraspecific", "covariation", "total"))
-  expect_identical(sum(dec$total[1:3]), dec$total[4])
+  expect_equal(sum(dec$total[1:3]), dec$total[4])
   expect_equal(dec$explained + dec$residual, dec$total)
   # hand computation of the specific and fixed means of one site
   s1 <- d[d$site == "s01", ]

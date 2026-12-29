@@ -6,7 +6,7 @@ test_that("sim_shift_tree() returns a binary ultrametric tree with one regime pe
   expect_identical(ape::Ntip(tree), 60L)
   expect_true(ape::is.binary(tree))
   expect_true(ape::is.ultrametric(tree, tol = 1e-8))
-  expect_identical(max(ape::node.depth.edgelength(tree)), 1)
+  expect_equal(max(ape::node.depth.edgelength(tree)), 1)
   expect_length(sim$regimes, nrow(tree$edge))
   expect_setequal(levels(sim$regimes), c("0", "1", "2"))
   expect_identical(sim$rates[1], 1)

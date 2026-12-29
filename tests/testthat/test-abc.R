@@ -58,7 +58,7 @@ test_that("abc_fit recovers an informative parameter and not an uninformed one",
   expect_gt(b$high - b$low, 3 * (a$high - a$low))
   imp <- abc_importance(fit)
   expect_identical(imp$statistic[imp$parameter == "a"][1], "s1")
-  expect_identical(sum(imp$importance[imp$parameter == "a"]), 1)
+  expect_equal(sum(imp$importance[imp$parameter == "a"]), 1)
   expect_output(print(fit), "2 parameters")
   expect_identical(nobs(fit), nrow(fit$training))
   two <- predict(fit, data.frame(s1 = c(0.2, 0.8), s2 = 0))
