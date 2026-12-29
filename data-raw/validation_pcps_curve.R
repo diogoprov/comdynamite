@@ -85,6 +85,13 @@
 # CRAN's mirror). The Data S1 and S2 of the 2018 article (cwm.sig) were not read; a public copy of
 # cwm.sig() uses nlme::gls() with ape::corBrownian() and normalized residuals, as here.
 #
+# RUN LOG 2026-12-29 13:41 America/Campo_Grande, pilot (seed 20261229, 16 replicates of the small size
+# and 2 of the article size): no failures; 0.13 and 0.85 s per replicate on one core of a busy
+# machine, so about 2 h on 2 cores for the full run. Checks: R2 as lm() and 1 with all axes, shares
+# as vegan, K as phytools, fourth-corner as ade4, all within 1e-15; noise gives k / (number of
+# axes). The normalized residuals of the PGLS depend on the order of the tips in the tree
+# (correlation of 0.54 between two orders of the same tree). Not compared with PCPS, not installed.
+#
 # Run from the root of the package. STAGE = checks, run or summary; N_REP, N_NULL, CORES, SIZES
 # and OUTPUT change the run; CHUNKS is the folder of finished cells, reused if it has them.
 suppressMessages(devtools::load_all(".", quiet = TRUE))
@@ -95,7 +102,7 @@ cores <- as.integer(Sys.getenv("CORES", "2"))
 sizes <- strsplit(Sys.getenv("SIZES", "small,article"), ",")[[1]]
 output <- Sys.getenv("OUTPUT", "data-raw/validation_pcps_curve.rds")
 chunks <- Sys.getenv("CHUNKS", file.path(tempdir(), "pcps_curve"))
-seed <- 20261229
+seed <- as.integer(Sys.getenv("SEED", "20261230")) # the pilot used 20261229
 clock <- function() format(Sys.time(), "%Y-%m-%d %H:%M:%S %Z", tz = "America/Campo_Grande")
 
 # 1. The curve ------------------------------------------------------------------------------------
@@ -205,7 +212,7 @@ cwm_tests <- function(comm, env, trait, n_null) {
 fourth_corner <- function(comm, env, trait, n_null) {
   trait <- cbind(trait = trait)
   env <- cbind(env = env)
-  observed <- abs(corner_correlation(comm, trait, env))
+  observed <- abs(as.numeric(corner_correlation(comm, trait, env)))
   rows <- t(replicate(n_null, sample.int(nrow(comm))))
   nulls <- corner_nulls(comm, trait, env, env, rows, n_null)
   c(max = max(permutation_p(abs(nulls$site), observed), permutation_p(abs(nulls$taxa), observed)))
