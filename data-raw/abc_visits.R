@@ -17,6 +17,13 @@
 # (ii) how the bias and coverage of the fit that ignores detection change with the number of
 #     visits, overall and in three bins of true detection (the thirds of the prior on the log
 #     scale).
+# The file keeps the scores and not the table of simulations (14 MB), which the seed remakes in
+# about 17 minutes with 8 cores; TABLE gives a path to save it, for data-raw/abc_large_test.R.
+# RUN LOG 2026-12-29 12:02 America/Campo_Grande: 20 000 + 200 simulations; simulation 17.4 min,
+# forests 14.7 min. (i) With detection in the table, the five parameters are recoverable with one
+# visit. Ignoring detection, inter_max and lambda with one, log_dispersal with five and
+# sigma_mean with none up to ten. With 2000 test cases (post hoc), log_dispersal needs seven.
+# (ii) See dev/ROADMAP.md, item 2zzzm.
 # Run from the root of the package after abc_recovery.R. N_REF, N_TEST, CORES and NTREE change
 # the size; VISITS the numbers of visits, separated by commas; OUTPUT the file.
 suppressMessages(devtools::load_all(".", quiet = TRUE))
@@ -126,10 +133,11 @@ needed <- do.call(rbind, lapply(split(overall, list(overall$fit, overall$paramet
 }))
 rownames(needed) <- NULL
 
-saveRDS(list(results = results, needed = needed, table = table,
+saveRDS(list(results = results, needed = needed,
              minutes = c(simulation = minutes_sim, forests = minutes_fit),
              settings = list(n_ref = n_ref, n_test = n_test, ntree = ntree, visits = visits)),
         output)
+if (nzchar(Sys.getenv("TABLE"))) saveRDS(table, Sys.getenv("TABLE"))
 print(overall, digits = 3, row.names = FALSE)
 print(needed, row.names = FALSE)
 print(results[results$detection != "all", ], digits = 3, row.names = FALSE)

@@ -159,8 +159,9 @@ processos de montagem com simulação e aprendizado de máquina ou ABC.
      temporais; Huang, Zelený & Chang-Yang (2023); Overcast et al. (2021).
 2. As estatísticas por sítio e por espécie (a "estrutura interna" de Leibold et al. 2022)
    aumentam o poder de recuperar parâmetros em relação às médias globais?
-   - `summary_stats()`, `abc_importance()`. **Falta:** `summary_stats()` só devolve médias
-     globais. É preciso acrescentar estatísticas por sítio e por espécie.
+   - `summary_stats(internal = TRUE)` (#339), `abc_importance()`, `data-raw/abc_internal.R`.
+   - **Respondida em 2026-12-29 (ROADMAP, 2zzzm): não, neste desenho.** O R² sobe no máximo
+     0,009 (largura de nicho), contra o critério de 0,05.
    - **Respaldo forte.** Leibold et al. (2022; trecho do preprint lido pelo Undermind, p. 12):
      "we leave a more extensive and systematic evaluation of the model's components … for future
      work". Na p. 20, sobre a parte temporal: "the limitations and challenges of such analyses
@@ -212,8 +213,11 @@ dão a base para visitas repetidas e emigração temporária.
      ocupação filogenético, mas não testam o viés dos SES.
 5. Quantas visitas por sítio são necessárias para que a ABC recupere os parâmetros de
    montagem sem modelar a detecção explicitamente? E quando vale modelá-la?
-   - `observe_detection(record = "visits")`, `abc_recovery()`. `data-raw/abc_detection.R`
-     fixa três visitas; falta variar o número.
+   - `observe_detection(record = "visits")`, `abc_recovery()`, `data-raw/abc_visits.R`.
+   - **Respondida em 2026-12-29 (ROADMAP, 2zzzm), com detecção igual entre espécies.** Sem
+     modelar a detecção, uma visita basta para competição e sinal filogenético (este no limite
+     do critério), sete para a dispersão, e nem dez para a largura de nicho. Com ela no modelo, uma visita basta para
+     todos. Falta: detecção variável entre espécies.
    - **Respaldo moderado.** A lacuna sobre o número de visitas está enunciada, mas para
      estimativas de diversidade, não para a ABC. Wang et al. (2025): "In communities with low
      average detection probability … bias persisted (20%) even after seven replicates" e "the
@@ -838,7 +842,7 @@ Conferidas no código em 2026-12-24.
   observáveis (`function_change()` e `trait_change()` com `reaction_norm` e `prn`, #332 e #334),
   as médias genéticas iniciais por sítio (`initial_mean`, #335) e a perda de habitat durante a
   corrida (`habitat_time`, #337).
-- `data-raw/abc_detection.R` fixa três visitas; a pergunta 5 pede um script que varie o número.
+- `data-raw/abc_detection.R` fixa três visitas; `data-raw/abc_visits.R` varia o número (pergunta 5).
 - O pacote não ajusta modelos de diversificação dependente da diversidade a árvores, o que
   descartou a candidata de Aguilée et al. (2018).
 
@@ -858,9 +862,10 @@ quer dizer que a ferramenta está no pacote e tem testes, não que a pergunta fo
 - [x] `initial_mean` em `evolution_control()` (#335): estudo de caso empírico da pergunta 27.
 - [x] `habitat_time` em `simulate_metacommunity()`, `mc_dynamics()` e
   `simulate_evolving_metacommunity()` (#337): H4 da pergunta 27.
-- [ ] Estatísticas por sítio e por espécie em `summary_stats()`: pergunta 2 (pacote B).
-- [ ] Script de ABC que varie o número de visitas (hoje `data-raw/abc_detection.R` fixa três):
-  pergunta 5 (pacote B).
+- [x] Estatísticas por sítio e por espécie em `summary_stats(internal = TRUE)` (#339): pergunta 2
+  (pacote B).
+- [x] Script de ABC que varia o número de visitas, `data-raw/abc_visits.R` (#339): pergunta 5
+  (pacote B).
 - [ ] `coexistence_mechanisms()` e `storage_effect()` com `evolution` e `dormancy` juntos: só se
   o pacote A for decompor os mecanismos na pergunta 13.
 - [ ] `trophic_control(trait_attack = ...)` deixar de ser experimental: pergunta 25.
