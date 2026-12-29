@@ -1866,6 +1866,11 @@ estatísticas. Candidatas, uma família por parâmetro (todas hipóteses nossas,
    0,49 s e 3,2 s, ou cerca de 7 min, 20 min e 2,2 h para 20 mil simulações em 8 núcleos, sem
    os modelos auxiliares. Os 4.096 sítios de Barbier et al. ficam fora: com 1.024 já são 16 s
    por simulação, e o alvo aqui são os momentos, não cada par.
+   *Critérios e piloto prontos em 2026-12-29* (`data-raw/abc_auxiliary.R`; critérios em commit
+   antes do piloto; nenhuma recuperação calculada). Em aberto antes da rodada: com 25 sítios e um
+   só levantamento, 6,5% a 9,5% das simulações perdem alguma estatística, acima do limite de 5%,
+   quase sempre o sinal filogenético; e o resumo rápido dos resíduos não representa o JSDM (a
+   média das associações tem correlação de -0,2 a -0,4 com a do `gllvm`).
    Fica em `data-raw/`; função no pacote só depois da 1.0.0.
 
 **Bloco D, indivíduos e traits (ponte Leibold–Januario).** (i) vários traits por indivíduo e

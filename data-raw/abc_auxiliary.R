@@ -61,6 +61,16 @@
 # The simulation and scoring of the full study are added after the pilot. The pilot may change
 # only what depends on cost or on missing values, before any recovery is computed, with a dated
 # note.
+# RUN LOG 2026-12-29 America/Campo_Grande, pilot (200, 200 and 60 runs; no recovery computed):
+#   seconds per run, 25 / 100 / 400 sites: simulation 0.15 / 0.46 / 3.3; global statistics of both
+#   detections 0.02 / 0.06 / 0.18; auxiliary of the four views 0.04 / 0.07 / 0.16; gllvm on one
+#   view 0.10 / 0.52 / 6.1.
+#   Rows with a missing statistic: 25 sites, 6.5% (survey, perfect) and 9.5% (survey, observed),
+#   above the 5% limit and mostly from aux_signal (fewer than 5 species with a concave curve);
+#   2% or less in the series; at most 3.3% with 100 and 400 sites.
+#   residual is NOT a stand-in for gllvm: over 19 or 20 runs, Spearman correlation of the mean
+#   association -0.21 / -0.26 / -0.40, and of its standard deviation 0.51 / 0.47 / 0.14.
+#   Both points are open: they need a decision before the full run.
 suppressMessages(devtools::load_all(".", quiet = TRUE))
 options(comdynamite.cite = FALSE, width = 140)
 
