@@ -75,7 +75,13 @@
 # Decision: the curve is a candidate for the package (after 1.0.0) if one null passes all of its
 #    criteria on `area` (bm: C1, C4 and C7; ts: C2, C5 and C6), or if C8 passes. Otherwise the result
 #    goes to the article whole-tree. Everything else that the script reports is descriptive, and
-#    maxdev, area_k and bmk cannot rescue a criterion.
+#    maxdev, area_k and bmk cannot rescue a criterion (but see the amendment for area_k).
+# AMENDMENT 2026-12-29, after the pilot and before the full run, approved by the author of the package:
+#    shuffling the tips also changes the eigenvalues, so with ts `area` mixes the change of R2 with
+#    that of the abscissa, and in the pilot it rejected less than area_k. C2, C5 and C6 are therefore
+#    also evaluated on area_k (C2k, C5k, C6k, same limits), and ts passes if one of the two statistics
+#    passes its three criteria. area_k stays descriptive for bm, whose abscissa is fixed. The full
+#    run uses another seed, so no replicate of the pilot enters it.
 # Reported without a criterion: R2 against k / (number of axes), the mean for a CWM unrelated to the
 #    axes; the area under the Brownian null, 0 if the 1:1 line were the Brownian expectation; the
 #    curve with a star phylogeny; rejections of the pointwise envelope per axis; the tests of CWM.
@@ -363,7 +369,8 @@ if (stage %in% c("run", "summary")) {
     mean(pick("rule", s, "filter") - pick("cor.max", s, "filter"))
   }, numeric(1)))
   criteria <- data.frame(
-    criterion = c("C1", "C2", "C3 bm", "C3 ts", "C4", "C5", "C6", "C7", "C8 type I", "C8 power"),
+    criterion = c("C1", "C2", "C3 bm", "C3 ts", "C4", "C5", "C6", "C7", "C8 type I", "C8 power",
+                  "C2k", "C5k", "C6k"),
     value = c(top(pick("bm.area", role = "neutral", trait = "1")),
               top(pick("ts.area", distribution = 0, trait = "0")),
               top(pick("bm.any", role = "neutral", trait = "1")),
@@ -371,9 +378,13 @@ if (stage %in% c("run", "summary")) {
               low(pick("bm.area", "article", "neutral", 1, c("0", "high"))),
               low(pick("ts.area", "article", "neutral", 1, "1")),
               top(pick("ts.area", role = "neutral", distribution = 1, trait = "0")),
-              top(pick("bm.area", role = "filter", distribution = 1)), excess, gain),
-    limit = c(0.07, 0.07, 0.07, 0.07, 0.80, 0.80, 0.07, 0.07, 0.02, 0.05),
-    direction = c("<=", "<=", "<=", "<=", ">=", ">=", "<=", "<=", "<=", ">="))
+              top(pick("bm.area", role = "filter", distribution = 1)), excess, gain,
+              top(pick("ts.area_k", distribution = 0, trait = "0")),
+              low(pick("ts.area_k", "article", "neutral", 1, "1")),
+              top(pick("ts.area_k", role = "neutral", distribution = 1, trait = "0"))),
+    limit = c(0.07, 0.07, 0.07, 0.07, 0.80, 0.80, 0.07, 0.07, 0.02, 0.05, 0.07, 0.80, 0.07),
+    direction = c("<=", "<=", "<=", "<=", ">=", ">=", "<=", "<=", "<=", ">=",
+                  "<=", ">=", "<="))
   criteria$pass <- ifelse(criteria$direction == "<=", criteria$value <= criteria$limit,
                           criteria$value >= criteria$limit)
   described <- grep("^(obs|star|ts|bm|chance)[1-5]$|area$|out_share$|^k_trait|^sites$|^species$|^n_axes$",
