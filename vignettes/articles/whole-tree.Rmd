@@ -90,8 +90,34 @@ plot(pcps, clades = 4, species_labels = FALSE)
 The package PCPS also draws a curve of phylogenetic signal at the metacommunity level
 (`pcps.curve()`), from regressions of community-weighted mean traits on an increasing number of
 axes. In simulations by its authors, the curve of traits with low or high phylogenetic signal
-did not depart from that expected under Brownian motion (Duarte et al. 2018), so it does not
-measure the signal of the trait, and comdynamite does not implement it.
+did not depart from that expected under Brownian motion (Duarte et al. 2018).
+
+We tested the curve in `data-raw/validation_pcps_curve.R`, with criteria set in advance: 15
+scenarios that cross the signal in the trait with the signal in the distributions, or in which the
+trait is the environmental filter, each with 30 or 100 sites and species, 1000 replicates and 199
+null draws. Each curve was summarised by its area relative to the 1:1 line. The table gives the
+rejection rate at 5% in the worst scenario of each criterion.
+
+| Null model and statistic | Type I error (at most 0.07) | Power (at least 0.80) | Rejections for another reason (at most 0.07) |
+|---|---|---|---|
+| Brownian traits (Duarte et al. 2018), area | 0.055 | 0.128 | 0.328 |
+| Tips shuffled (Debastiani & Duarte 2014), area | 0.060 | 0.181 | 0.196 |
+| Tips shuffled, mean R2 over the axes | 0.065 | 0.916 | 0.137 |
+
+Power was measured with 100 sites and species. For the Brownian null it is the lower of the powers
+against a trait without signal and against one with more signal than under Brownian motion; for the
+tips shuffled, there was signal in both the trait and the distributions. The last column refers to
+a Brownian trait that is itself the filter, for the first null, and to signal in the distributions
+but not in the trait, for the second. The third row was added after a pilot and before the full
+run, which used another seed.
+
+No row meets the three criteria, so comdynamite does not implement the curve. Shuffling the tips
+with the mean R2 detects signal well, but a rejection does not show that the signal is in the
+trait. Reading the figure axis by axis, as a departure from the 95% envelope anywhere, rejected a
+true null in up to 40% (Brownian traits) and 65% (tips shuffled) of the replicates. Using the
+curve to decide when to correct the regression of the community-weighted mean on the environment
+for phylogeny raised the type I error by up to 0.285 over always correcting. The curve does not
+replace a direct test of phylogenetic signal in the trait, which we did not compare here.
 
 When sites are neighbours and the environment and the communities are both autocorrelated, free
 permutations of sites reject far too often. `site_permutations` takes a restricted null model,
