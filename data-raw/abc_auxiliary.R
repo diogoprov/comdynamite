@@ -54,6 +54,18 @@
 # Missing statistics are never filled in. All sets are scored on the rows complete for all of them,
 # with the share left out reported; if it is above 5% in a view, that view is not interpreted.
 #
+# AMENDMENTS of 2026-12-29, after the pilot and before any simulation of the study, approved by the
+# user. No threshold changes.
+# A1 aux_signal enters only the sets that estimate lambda. The sets of a parameter are scored on
+#    the rows complete for all the sets of that parameter, and the 5% limit applies to them.
+# A2 A fifth set, gllvm (inter_max; mean, standard deviation and share of negative pairs of the
+#    residual correlations of a joint negative binomial model with two latent variables, species
+#    with 5 records or more), with 25 and 100 sites in the perfect survey view. There C2 also
+#    compares moments with gllvm, and C5 includes it. It is outside the auxiliary statistics of C1.
+# Settings fixed at the same time: the unmeasured axis has the same smoothing as the first, optima
+# without phylogenetic signal and breadth of 30 +- 2, the widest of the prior; the prior draws are
+# the same for all sizes and tables; the bootstrap has 2000 replicates.
+#
 # RUN. From the root of the package, one process per MODE:
 #   MODE=check Rscript data-raw/abc_auxiliary.R      known cases, seeds apart from the study
 #   MODE=pilot SIDE=5 Rscript ...                     cost, missing values, agreement with gllvm;
