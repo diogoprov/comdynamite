@@ -7,7 +7,7 @@ This is a new submission.
 * local Ubuntu 24.04, R 4.3.3: `R CMD check --as-cran`, without the manual and with every
   suggested package installed except `cmdstanr`; and a second check in which the examples and
   tests see only the strong dependencies and the test packages (`_R_CHECK_DEPENDS_ONLY_=true`).
-* win-builder, R release (4.6.2).
+* win-builder, R release (4.6.2) and R devel (2026-12-27 r91164).
 * GitHub Actions: macOS, Windows and Ubuntu (R release), and Ubuntu (R devel and oldrel-1).
 
 ## R CMD check results
@@ -33,5 +33,5 @@ marked UTF-8 string in the data.
 The whole test suite takes about 6 minutes on win-builder, so on CRAN only a selection of the
 test files runs (`tests/testthat.R`): the engine, its options, the analyses and the checks of
 the input. All of them run on the five platforms of GitHub Actions. With the selection,
-win-builder took 9.9 minutes, installation and manual included, and the local check with
-`--as-cran` took 7.2 minutes.
+win-builder took 9.9 minutes on R release and 9.1 minutes on R devel, installation and manual
+included, and the local check with `--as-cran` took 7.2 minutes.
