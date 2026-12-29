@@ -1859,10 +1859,14 @@ estatísticas. Candidatas, uma família por parâmetro (todas hipóteses nossas,
    Antes de rodar: fixar o critério e commitar (ponto de partida: o da pergunta 2, ganho de R²
    de 0,05 ou mais com cobertura de 0,85 ou mais), usar 2.000 ou mais casos de teste, contar os
    GLM que não convergem e fazer piloto do custo. As tabelas atuais guardam só as estatísticas,
-   então é preciso simular de novo. O número de sítios está em aberto: com 100 sítios e 100
-   espécies o R² de `inter_max` foi 0,96, contra 0,82 com 25 e 30 (`abc_lambda.R`), mas os dois
-   mudaram juntos; por simulação, 0,16 s com 25 sítios, 0,49 s com 100, 3,2 s com 400 e 16 s com
-   1.024 (uma medição, 30 espécies). Fica em `data-raw/`; função no pacote só depois da 1.0.0.
+   então é preciso simular de novo. **Número de sítios: 25, 100 e 400**
+   (decisão do usuário em 2026-12-29), sempre com 30 espécies, para isolar o efeito dos sítios.
+   Motivo: com 100 sítios e 100 espécies o R² de `inter_max` foi 0,96, contra 0,82 com 25 e 30
+   (`abc_lambda.R`), mas os dois mudaram juntos. Custo por simulação, em uma medição: 0,16 s,
+   0,49 s e 3,2 s, ou cerca de 7 min, 20 min e 2,2 h para 20 mil simulações em 8 núcleos, sem
+   os modelos auxiliares. Os 4.096 sítios de Barbier et al. ficam fora: com 1.024 já são 16 s
+   por simulação, e o alvo aqui são os momentos, não cada par.
+   Fica em `data-raw/`; função no pacote só depois da 1.0.0.
 
 **Bloco D, indivíduos e traits (ponte Leibold–Januario).** (i) vários traits por indivíduo e
 traits de indivíduos que afetem a dinâmica (hoje são sorteados depois); (ii) cruzar com
