@@ -76,9 +76,9 @@
 #    criteria on `area` (bm: C1, C4 and C7; ts: C2, C5 and C6), or if C8 passes. Otherwise the result
 #    goes to the article whole-tree. Everything else that the script reports is descriptive, and
 #    maxdev, area_k and bmk cannot rescue a criterion.
-# Reported without a criterion: R2 against k / (n - 1), the mean for a CWM unrelated to the axes; the
-#    area under the Brownian null, 0 if the 1:1 line were the Brownian expectation; the curve with
-#    a star phylogeny; rejections of the pointwise envelope per axis; the tests of CWM.
+# Reported without a criterion: R2 against k / (number of axes), the mean for a CWM unrelated to the
+#    axes; the area under the Brownian null, 0 if the 1:1 line were the Brownian expectation; the
+#    curve with a star phylogeny; rejections of the pointwise envelope per axis; the tests of CWM.
 #
 # WHAT WAS CHECKED IN THE SOURCES ---------------------------------------------------------------
 # Full texts of the four articles, and pcps.curve() and pcpc.curve.calc() of PCPS 1.0.9 (read on
@@ -177,10 +177,11 @@ curve_analysis <- function(comm, tree, trait, n_null) {
   tests <- c(ts = curve_tests(r2, area, ts_r2, ts_area),
              bm = curve_tests(r2, area, bm_r2, curve_area(bm_r2, axes$share)),
              bmk = curve_tests(r2, area, bmk_r2, curve_area(bmk_r2, axes$share)))
-  # the curves at fractions of the n - 1 axes, to compare with k / (n - 1)
-  at <- pmin(n_axes, ceiling(c(0.05, 0.1, 0.25, 0.5, 0.75) * (nrow(comm) - 1)))
+  # the curves at fractions of the axes, to compare with k / n_axes. Sites with the same species
+  # share a position, so there is one axis fewer than distinct communities, not than sites
+  at <- ceiling(c(0.05, 0.1, 0.25, 0.5, 0.75) * n_axes)
   curves <- c(obs = r2[at], star = star_r2[pmin(at, nrow(star_r2))], ts = rowMeans(ts_r2, na.rm = TRUE)[at],
-              bm = rowMeans(bm_r2)[at], chance = at / (nrow(comm) - 1))
+              bm = rowMeans(bm_r2)[at], chance = at / n_axes)
   c(tests, area = area, star_area = curve_area(star_r2, star$share), n_axes = n_axes,
     k_trait = blomberg_k(cbind(trait), cv), curves)
 }
@@ -261,12 +262,13 @@ if (stage == "checks") {
   axes <- pcps_axes(pcps_gower(weights, fuzzy_belonging(case$tree)))
   r2 <- curve_r2(axes$scores, cwm)
   n <- nrow(cwm)
-  by_lm <- vapply(seq_len(n - 2), function(k) {
+  fitted_axes <- seq_len(ncol(axes$scores) - 1)
+  by_lm <- vapply(fitted_axes, function(k) {
     summary(stats::lm(cwm ~ axes$scores[, seq_len(k)]))$r.squared
   }, numeric(1))
   noise <- curve_r2(axes$scores, matrix(stats::rnorm(n * 20000), n))
-  cat("axes", ncol(axes$scores), "of", n - 1, "; R2 with all axes - 1:", r2[nrow(r2)] - 1, "\n")
-  cat("largest difference from lm():", max(abs(r2[seq_len(n - 2)] - by_lm)), "\n")
+  cat("axes", ncol(axes$scores), "; distinct communities - 1:", nrow(unique(weights)) - 1, "; R2 with all axes - 1:", r2[nrow(r2)] - 1, "\n")
+  cat("largest difference from lm():", max(abs(r2[fitted_axes] - by_lm)), "\n")
   cat("CWM equal to axis 1, R2 from axis 1:", curve_r2(axes$scores, axes$scores[, 1, drop = FALSE])[1], "\n")
   cat("noise, largest |mean R2 - k / (n - 1)|:",
       max(abs(rowMeans(noise) - seq_len(nrow(noise)) / (n - 1))), "\n")
