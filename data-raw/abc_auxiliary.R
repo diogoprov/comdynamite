@@ -564,3 +564,141 @@ if (mode == "score") {
   }
   saveRDS(do.call(rbind, out), file.path(dir, paste0("scores_", job, ".rds")))
 }
+
+# ⚖️ Criteria ----
+if (mode == "criteria") {
+  files <- list.files(dir, "^scores_.*[.]rds$", full.names = TRUE)
+  p_all <- do.call(rbind, lapply(files, readRDS))
+  range_of <- vapply(prior, diff, numeric(1))
+  error <- function(truth, estimate) {
+    sum((truth - estimate)^2) / sum((truth - mean(truth))^2)
+  }
+  # predictions of several sets for the same rows, side by side
+  wide <- function(d, sets) {
+    parts <- lapply(sets, function(s) d[d$set == s, ])
+    rows <- Reduce(intersect, lapply(parts, `[[`, "row"))
+    parts <- lapply(parts, function(x) x[match(rows, x$row), ])
+    list(row = rows, truth = parts[[1]]$truth,
+         estimate = stats::setNames(lapply(parts, `[[`, "estimate"), sets))
+  }
+  interval <- function(n, f) {
+    set.seed(1)
+    b <- replicate(n_boot, f(sample.int(n, replace = TRUE)))
+    stats::setNames(stats::quantile(b, c(0.025, 0.975), names = FALSE), c("lo", "hi"))
+  }
+  key <- c("table", "side", "view", "parameter", "set")
+  scores <- do.call(rbind, lapply(split(p_all, p_all[key], drop = TRUE), function(d) {
+    ci <- interval(nrow(d), function(k) 1 - error(d$truth[k], d$estimate[k]))
+    data.frame(d[1, key], n = nrow(d), missing = d$missing[1],
+               r2 = 1 - error(d$truth, d$estimate), r2_lo = ci["lo"], r2_hi = ci["hi"],
+               coverage = mean(d$truth >= d$low & d$truth <= d$high),
+               bias = mean(d$estimate - d$truth) / range_of[[d$parameter[1]]], row.names = NULL)
+  }))
+  rownames(scores) <- NULL
+  scores$read <- scores$missing <= 0.05
+  find <- function(tab, s, v, p, set) {
+    scores[scores$table == tab & scores$side == s & scores$view == v & scores$parameter == p &
+             scores$set == set, ]
+  }
+  cells <- unique(p_all[p_all$table != "axis2", key[1:4]])
+  cells <- cells[order(cells$parameter, cells$table, cells$side, cells$view), ]
+  pick <- function(cell) {
+    p_all[p_all$table == cell$table & p_all$side == cell$side & p_all$view == cell$view &
+            p_all$parameter == cell$parameter, ]
+  }
+  # C1 and C4: relative fall of the error when a set is added to the global statistics
+  fall_of <- function(cell, set) {
+    w <- wide(pick(cell), c("global", set))
+    f <- function(k) {
+      1 - error(w$truth[k], w$estimate[[set]][k]) / error(w$truth[k], w$estimate$global[k])
+    }
+    s <- find(cell$table, cell$side, cell$view, cell$parameter, set)
+    g <- find(cell$table, cell$side, cell$view, cell$parameter, "global")
+    fall <- f(seq_along(w$truth))
+    ci <- interval(length(w$truth), f)
+    data.frame(cell, set = set, r2_global = g$r2, r2_set = s$r2, fall = fall, lo = ci["lo"],
+               hi = ci["hi"], coverage = s$coverage, missing = s$missing, read = s$read,
+               helps = fall >= 0.2 & ci["lo"] > 0 & s$coverage >= 0.85 & s$read, row.names = NULL)
+  }
+  each <- function(d, f) do.call(rbind, lapply(seq_len(nrow(d)), function(i) f(d[i, ])))
+  c1 <- each(cells, function(cell) fall_of(cell, "all"))
+  # C2: error of residual, and of gllvm, minus the error of moments (positive: moments better)
+  competition <- cells[cells$parameter == "inter_max", ]
+  parts <- each(competition, function(cell) {
+    sets <- intersect(c("moments", "residual", "gllvm"), pick(cell)$set)
+    do.call(rbind, lapply(sets, function(set) fall_of(cell, set)))
+  })
+  c2 <- each(competition, function(cell) {
+    rivals <- intersect(c("residual", "gllvm"), pick(cell)$set)
+    do.call(rbind, lapply(rivals, function(rival) {
+      w <- wide(pick(cell), c("moments", rival))
+      f <- function(k) {
+        error(w$truth[k], w$estimate[[rival]][k]) - error(w$truth[k], w$estimate$moments[k])
+      }
+      ci <- interval(length(w$truth), f)
+      data.frame(cell, rival = rival, difference = f(seq_along(w$truth)), lo = ci["lo"],
+                 hi = ci["hi"], best = if (ci["lo"] > 0) "moments" else if (ci["hi"] < 0) rival
+                 else "neither", row.names = NULL)
+    }))
+  })
+  # C3: fall of the error with all the statistics from one size to the next
+  c3 <- each(unique(cells[cells$table == "main" & !startsWith(cells$view, "survey_blocks") &
+                            !startsWith(cells$view, "series_blocks"), c("view", "parameter")]),
+             function(cell) {
+    e <- vapply(c(5, 10, 20), function(s) {
+      r <- 1 - find("main", s, cell$view, cell$parameter, "all")$r2
+      if (length(r)) r else NA_real_
+    }, numeric(1))
+    data.frame(cell, r2_25 = 1 - e[1], r2_100 = 1 - e[2], r2_400 = 1 - e[3],
+               fall_25_100 = 1 - e[2] / e[1], fall_100_400 = 1 - e[3] / e[2],
+               worth_100 = 1 - e[2] / e[1] >= 0.2, worth_400 = 1 - e[3] / e[2] >= 0.2)
+  })
+  # C5: the unmeasured gradient
+  c5 <- scores[scores$table == "axis2", ]
+  c5$passes <- c5$coverage >= 0.85 & abs(c5$bias) < 0.1 & c5$read
+  # C6: fall of the error with sites minus the fall with blocks, on the same simulations
+  c6 <- if (any(cells$side == 20)) do.call(rbind, lapply(c("survey", "series"), function(v) {
+    get <- function(detection) {
+      wide(pick(data.frame(table = "main", side = 20, view = paste0(v, "_", detection),
+                           parameter = "inter_max")), c("global", "all"))
+    }
+    fine <- get("perfect")
+    blocks <- get("blocks")
+    rows <- intersect(fine$row, blocks$row)
+    part <- function(w) {
+      i <- match(rows, w$row)
+      list(truth = w$truth[i], global = w$estimate$global[i], all = w$estimate$all[i])
+    }
+    a <- part(fine)
+    b <- part(blocks)
+    fall <- function(w, k) 1 - error(w$truth[k], w$all[k]) / error(w$truth[k], w$global[k])
+    f <- function(k) fall(a, k) - fall(b, k)
+    ci <- interval(length(rows), f)
+    data.frame(view = v, fall_sites = fall(a, seq_along(rows)),
+               fall_blocks = fall(b, seq_along(rows)), lo = ci["lo"], hi = ci["hi"],
+               smaller_with_blocks = ci["lo"] > 0, row.names = NULL)
+  }))
+  # coverage by thirds of dispersal, with all the statistics
+  set.seed(20270000)
+  dispersal <- draw_prior(n_ref + n_test)$log_dispersal
+  third <- cut(dispersal, seq(prior$log_dispersal[1], prior$log_dispersal[2], length.out = 4),
+               labels = c("low", "middle", "high"), include.lowest = TRUE)
+  a <- p_all[p_all$set == "all" & p_all$table != "axis2", ]
+  thirds <- stats::aggregate(list(coverage = a$truth >= a$low & a$truth <= a$high),
+                             c(a[key[1:4]], list(dispersal = third[a$row])), mean)
+  thirds$warning <- thirds$coverage < 0.8
+  out <- list(scores = scores, c1 = c1, sets = parts, c2 = c2, c3 = c3, c5 = c5, c6 = c6,
+              thirds = thirds, settings = list(n_ref = n_ref, n_test = n_test, ntree = ntree))
+  saveRDS(out, Sys.getenv("OUTPUT", "data-raw/abc_auxiliary.rds"))
+  show <- function(title, x) {
+    cat("\n", title, "\n")
+    print(x, digits = 3, row.names = FALSE)
+  }
+  show("C1 (random: C4)", c1)
+  show("each family for inter_max", parts)
+  show("C2", c2)
+  show("C3", c3)
+  show("C5", c5)
+  show("C6", c6)
+  show("coverage below 80% in a third of dispersal", thirds[thirds$warning, ])
+}
