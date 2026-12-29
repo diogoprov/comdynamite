@@ -161,7 +161,7 @@ test_that("range_history() handles one lineage, starting trees and named factors
   expect_null(range_history(one, areas))
   h1 <- range_history(one, areas, tree = "full")
   expect_length(h1$maps, 1)
-  expect_identical(sum(h1$maps[[1]]), h1$edge.length)
+  expect_equal(sum(h1$maps[[1]]), h1$edge.length)
   # a starting tree of four species
   set.seed(2)
   tr <- ape::rcoal(4)

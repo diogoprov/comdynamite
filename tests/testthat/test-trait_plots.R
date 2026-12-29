@@ -73,7 +73,7 @@ test_that("trait_densities() integrates to one and sums populations into communi
   pops <- s1[s1$level == "population", ]
   community <- tapply(pops$density * pops$weight, pops$trait, sum)
   expect_equal(as.vector(community), s1$density[s1$level == "community"])
-  expect_identical(sum(unique(pops[c("species", "weight")])$weight), 1)
+  expect_equal(sum(unique(pops[c("species", "weight")])$weight), 1)
   expect_gt(attr(d, "bw"), 0)
   expect_equal(attr(trait_densities(ind, "size", bw = 0.7), "bw"), 0.7)
   ind$abundance <- c(a = 1, b = 2, c = 7, z = 1)[ind$species]

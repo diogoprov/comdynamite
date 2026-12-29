@@ -9,6 +9,7 @@ This is a new submission.
   tests see only the strong dependencies and the test packages (`_R_CHECK_DEPENDS_ONLY_=true`).
 * win-builder, R release (4.6.2) and R devel (2026-12-27 r91164).
 * GitHub Actions: macOS, Windows and Ubuntu (R release), and Ubuntu (R devel and oldrel-1).
+* R-hub, R devel: atlas, mkl, nold, donttest and ubuntu-clang, all without notes.
 
 ## R CMD check results
 
