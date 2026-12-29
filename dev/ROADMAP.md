@@ -3161,11 +3161,11 @@ Em 2026-12-25, (a) ficou resolvido (o rótulo saiu de todas, PR #340) e a versã
       germinação por sinal ambiental segue o ótimo e a largura de nicho da espécie em `traits`,
       e não a média genética, a plasticidade nem a variância de cada população. Por isso a
       germinação não evolui, e deixa de acompanhar o crescimento onde a população se afasta do
-      ótimo da espécie. A ajuda de `dormancy_control()` já avisa. A decidir: se a germinação
-      passa a seguir o estado genético da população, e se isso entra como opção, com o
-      comportamento atual como padrão (não muda resultados anteriores), ou como novo padrão.
-      Se entrar, fixar os critérios antes de rodar e conferir: sem evolução, resultados
-      `identical()` aos de hoje; vários traits, loci e seleção de habitat com banco; e as
+      ótimo da espécie. A ajuda de `dormancy_control()` já avisa. Decidido pelo usuário
+      em 2026-12-29: seguir o estado genético da população entra como opção, e o comportamento
+      atual continua como padrão, de modo que os resultados anteriores não mudam.
+      Fixar os critérios antes de rodar e conferir: sem a opção, resultados `identical()` aos
+      de hoje; vários traits, loci e seleção de habitat com banco; e as
       validações de dormência com evolução e do efeito de armazenamento.
 
 ## Pendências e decisões
