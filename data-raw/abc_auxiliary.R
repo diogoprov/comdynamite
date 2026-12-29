@@ -70,7 +70,11 @@
 #   MODE=check Rscript data-raw/abc_auxiliary.R      known cases, seeds apart from the study
 #   MODE=pilot SIDE=5 Rscript ...                     cost, missing values, agreement with gllvm;
 #                                                     no recovery is computed
-# The simulation and scoring of the full study are added after the pilot. The pilot may change
+#   MODE=simulate TABLE=main SIDE=5 CORES=5 Rscript ...   chunks of 500 runs in DIR, resumed if
+#                                                     they exist; TABLE main, random or axis2
+#   MODE=score TABLE=main SIDE=5 CORES=5 Rscript ...  forests and scores, one file per table
+#   MODE=criteria Rscript ...                         C1 to C6 from the scores
+# The simulation and scoring of the full study were added after the pilot. The pilot may change
 # only what depends on cost or on missing values, before any recovery is computed, with a dated
 # note.
 # RUN LOG 2026-12-29 America/Campo_Grande, pilot (200, 200 and 60 runs; no recovery computed):
@@ -95,6 +99,13 @@ min_expected <- 1     # individuals expected by the GLM for a site to enter the 
 min_records <- 5      # rows with individuals for a species to enter an auxiliary model
 # spatial eigenvectors by side of the grid; on a torus they come in tied sets, never split here
 n_space <- c(`5` = 4, `10` = 8, `20` = 20)
+table_name <- Sys.getenv("TABLE", "main")
+n_ref <- as.integer(Sys.getenv("N_REF", "20000"))
+n_test <- as.integer(Sys.getenv("N_TEST", "2000"))
+chunk <- as.integer(Sys.getenv("CHUNK", "500"))
+ntree <- as.integer(Sys.getenv("NTREE", "500"))
+dir <- Sys.getenv("DIR", "data-raw/abc_auxiliary_run") # tables of simulations, not versioned
+n_boot <- 2000
 prior <- list(log_dispersal = log10(c(0.001, 0.5)), inter_max = c(0, 1), sigma_mean = c(2, 30),
               lambda = c(0, 1), log_detection = log10(c(0.02, 0.5)))
 
@@ -358,4 +369,198 @@ if (mode == "pilot") {
       round(stats::cor(joint[both, 1], mine[both, "aux_residual_mean"], method = "spearman"), 2),
       round(stats::cor(joint[both, 2], mine[both, "aux_residual_sd"], method = "spearman"), 2),
       "\n")
+}
+
+# 🔁 Simulations of the study ----
+stamp <- function(...) {
+  cat(format(Sys.time(), "%Y-%m-%d %H:%M:%S", tz = "America/Campo_Grande"), ..., "\n")
+}
+job <- paste0(table_name, "_", side)
+# summaries of the residual correlations of a joint model; NA if it cannot be fitted
+joint_summaries <- function(y, e) {
+  out <- c(gllvm_mean = NA_real_, gllvm_sd = NA_real_, gllvm_negative = NA_real_)
+  y <- y[, colSums(y > 0) >= min_records, drop = FALSE]
+  if (ncol(y) < 3) return(out)
+  fit <- tryCatch(suppressWarnings(suppressMessages(
+    gllvm::gllvm(y, data.frame(e = as.numeric(scale(e))), formula = ~ e + I(e^2),
+                 family = "negative.binomial", num.lv = 2, sd.errors = FALSE, seed = 1))),
+    error = function(cond) NULL)
+  if (is.null(fit) || !isTRUE(fit$convergence)) return(out)
+  r <- gllvm::getResidualCor(fit)
+  r <- r[upper.tri(r)]
+  c(gllvm_mean = mean(r), gllvm_sd = stats::sd(r), gllvm_negative = mean(r < 0))
+}
+# the grid in blocks of 2 x 2 sites: individuals summed, environment and position averaged
+coarsen <- function(shared, side) {
+  xy <- as.matrix(shared$landscape$coords)
+  block <- xy[, 1] %/% 2 + (side / 2) * (xy[, 2] %/% 2) + 1
+  corner <- which(xy[, 1] %% 2 == 0 & xy[, 2] %% 2 == 0)
+  corner <- corner[order(block[corner])]
+  average <- function(v) as.numeric(tapply(v, block, mean))
+  distance <- shared$landscape$dist[corner, corner]
+  out <- shared
+  out$block <- block
+  out$landscape <- list(env = average(shared$landscape$env), dist = distance,
+                        coords = data.frame(x = average(xy[, 1]), y = average(xy[, 2])))
+  out$space <- space_vectors(distance, n_space[[as.character(side / 2)]])
+  out
+}
+add_prefix <- function(x, prefix) stats::setNames(x, paste0(prefix, "__", names(x)))
+study_run <- function(i, draw, shared, coarse) {
+  set.seed(20270000 + i)
+  if (table_name == "axis2") {
+    first <- species_traits(shared$tree, draw$lambda, sigma_mean = draw$sigma_mean, sigma_sd = 2)
+    second <- species_traits(shared$tree, 0, sigma_mean = 30, sigma_sd = 2, rmax_range = c(1, 1))
+    raw <- simulate_metacommunity(shared$landscape, list(axis1 = first, axis2 = second),
+                                  competition_matrix(shared$tree, "phylo",
+                                                     inter_max = draw$inter_max),
+                                  dispersal = 10^draw$log_dispersal, n_steps = 1000,
+                                  record_steps = seq(800, 1000, by = 50))
+    # what an observer has: the first axis and the optima on it
+    sites <- rownames(raw$abundance)
+    sim <- mc_data(raw$abundance, tree = shared$tree, traits = first, series = raw$history,
+                   env = data.frame(env = shared$landscape$env, row.names = sites),
+                   coords = `rownames<-`(as.matrix(shared$landscape$coords), sites))
+    series <- raw$history
+  } else {
+    sim <- one_run(draw, shared, if (table_name == "random") "random" else "phylo")
+    series <- sim$history
+  }
+  obs <- observe_detection(sim, 10^draw$log_detection, visits = 3)
+  temporal <- c("cv_population", "cv_site", "cv_regional", "turnover")
+  views <- function(data, a, shared, detection) {
+    global <- summary_stats(data, shared$tree, n_null = 49)
+    aux <- auxiliary_views(a, shared)
+    c(add_prefix(c(global[setdiff(names(global), temporal)], aux$survey),
+                 paste0("survey_", detection)),
+      add_prefix(c(global, aux$series), paste0("series_", detection)))
+  }
+  out <- c(views(sim, series, shared, "perfect"), views(obs, obs$series, shared, "observed"))
+  if (table_name != "random" && side <= 10) {
+    out <- c(out, add_prefix(joint_summaries(series[, , dim(series)[3]], shared$landscape$env),
+                             "survey_perfect"))
+  }
+  if (!is.null(coarse)) {
+    a <- apply(series, c(2, 3), function(v) tapply(v, coarse$block, sum))
+    dimnames(a)[[1]] <- paste0("block", seq_len(dim(a)[1]))
+    block <- mc_data(a[, , dim(a)[3]], tree = shared$tree, traits = sim$traits, series = a,
+                     env = data.frame(env = coarse$landscape$env, row.names = rownames(a)),
+                     coords = `rownames<-`(as.matrix(coarse$landscape$coords), rownames(a)))
+    out <- c(out, views(block, a, coarse, "blocks"))
+  }
+  out
+}
+if (mode == "simulate") {
+  dir.create(dir, showWarnings = FALSE, recursive = TRUE)
+  shared <- make_shared(side)
+  if (table_name == "axis2") {
+    # the same tree and first axis, with a second one
+    set.seed(20261107)
+    invisible(treeshapesim::sim_tree_shape(30))
+    two <- landscape_grid(side = side, n_axes = 2)
+    stopifnot(isTRUE(all.equal(two$env, shared$landscape$env)))
+    shared$landscape <- two
+  }
+  coarse <- if (side == 20) coarsen(shared, side)
+  set.seed(20270000)
+  draws <- draw_prior(n_ref + n_test)
+  # axis2 is only a test set: the test rows of the main table
+  rows <- if (table_name == "axis2") n_ref + seq_len(n_test) else seq_len(n_ref + n_test)
+  chunks <- split(rows, ceiling(seq_along(rows) / chunk))
+  started <- Sys.time()
+  for (k in seq_along(chunks)) {
+    file <- file.path(dir, sprintf("%s_%04d.rds", job, k))
+    if (file.exists(file)) next
+    runs <- parallel::mclapply(chunks[[k]], function(i) {
+      tryCatch(study_run(i, draws[i, ], shared, coarse), error = function(cond) {
+        structure(conditionMessage(cond), class = "failed")
+      })
+    }, mc.cores = cores, mc.set.seed = FALSE)
+    ok <- vapply(runs, is.numeric, logical(1))
+    if (!all(ok)) {
+      stamp(job, "chunk", k, sum(!ok), "failed, for example run", chunks[[k]][!ok][1], ":",
+            as.character(unlist(runs[!ok][1])))
+    }
+    if (mean(ok) < 0.95) stop("more than 5% of a chunk failed")
+    saveRDS(cbind(row = chunks[[k]][ok], draws[chunks[[k]][ok], ],
+                  as.data.frame(do.call(rbind, runs[ok]))), paste0(file, ".part"))
+    invisible(file.rename(paste0(file, ".part"), file))
+    done <- as.numeric(difftime(Sys.time(), started, units = "mins"))
+    stamp(job, "chunk", k, "of", length(chunks), "at", round(done, 1), "min")
+  }
+}
+
+# 🌲 Forests and scores ----
+read_table <- function(name) {
+  files <- list.files(dir, paste0("^", name, "_[0-9]{4}[.]rds$"), full.names = TRUE)
+  do.call(rbind, lapply(files, readRDS))
+}
+four <- setdiff(names(prior), "log_detection")
+view_of <- function(d, view) {
+  columns <- startsWith(names(d), paste0(view, "__"))
+  out <- d[columns]
+  names(out) <- sub(paste0(view, "__"), "", names(out), fixed = TRUE)
+  cbind(d[c("row", names(prior))], out)
+}
+sets_of <- function(statistics, parameter) {
+  own <- grepl("^(aux|exploratory|gllvm)_", statistics)
+  global <- statistics[!own]
+  aux <- statistics[startsWith(statistics, "aux_")]
+  if (parameter != "lambda") aux <- setdiff(aux, "aux_signal")
+  sets <- list(global = global, all = c(global, aux))
+  if (parameter == "inter_max") {
+    sets$moments <- c(global, grep("^aux_moment", aux, value = TRUE))
+    sets$residual <- c(global, grep("^aux_residual", aux, value = TRUE))
+    if (any(startsWith(statistics, "gllvm_"))) {
+      sets$gllvm <- c(global, grep("^gllvm_", statistics, value = TRUE))
+    }
+  }
+  sets
+}
+complete <- function(d, columns) rowSums(!is.finite(as.matrix(d[columns]))) == 0
+# predictions for the test rows, in pieces because the weights of the forests take memory
+predictions <- function(fit, test) {
+  pieces <- split(seq_len(nrow(test)), ceiling(seq_len(nrow(test)) / 500))
+  do.call(rbind, lapply(pieces, function(k) {
+    e <- predict(fit, test[k, ], cores = cores)
+    data.frame(row = test$row[k], truth = test[[fit$parameters]][k], estimate = e$estimate,
+               low = e$low, high = e$high)
+  }))
+}
+if (mode == "score") {
+  d <- read_table(job)
+  extra <- if (table_name == "main" && side == 10) read_table("axis2_10")
+  stopifnot(nrow(d) > 0)
+  views <- unique(sub("__.*", "", grep("__", names(d), value = TRUE)))
+  out <- list()
+  for (view in views) {
+    v <- view_of(d, view)
+    v <- v[colSums(!is.na(v)) > 0]
+    statistics <- setdiff(names(v), c("row", names(prior)))
+    if (!is.null(extra)) x <- view_of(extra, view)
+    for (p in four) {
+      sets <- sets_of(statistics, p)
+      used <- unique(unlist(sets))
+      ok <- complete(v, used)
+      train <- v[ok & v$row <= n_ref, ]
+      test <- v[ok & v$row > n_ref, ]
+      for (set in names(sets)) {
+        fit <- abc_fit(structure(train[c(p, sets[[set]])], prior = prior[p], parameters = p,
+                                 statistics = sets[[set]], class = c("mc_abc_table", "data.frame")),
+                       ntree = ntree, cores = cores)
+        stopifnot(setequal(fit$statistics, sets[[set]]))
+        out[[length(out) + 1]] <- cbind(table = table_name, side = side, view = view,
+                                        parameter = p, set = set, missing = mean(!ok),
+                                        predictions(fit, test))
+        if (p == "inter_max" && !is.null(extra)) {
+          okx <- complete(x, used)
+          out[[length(out) + 1]] <- cbind(table = "axis2", side = side, view = view,
+                                          parameter = p, set = set, missing = mean(!okx),
+                                          predictions(fit, x[okx, ]))
+        }
+      }
+      stamp(job, view, p, "missing", round(mean(!ok), 4))
+    }
+  }
+  saveRDS(do.call(rbind, out), file.path(dir, paste0("scores_", job, ".rds")))
 }
