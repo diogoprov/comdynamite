@@ -1529,8 +1529,9 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    ordem e erros internos. Frente 8 (mutação, `data-raw/bughunt_mutants.R`): 1.559 trocas em
    `dynamics.R`, `trophic.R` e `evolution.R`; as lacunas reais ganharam teste calculado à mão e
    nenhuma revelou erro. Nenhuma validação foi refeita: a busca em `data-raw/` e nos artigos não
-   achou vetor com nomes fora de ordem. Em aberto, por decisão do usuário: se `env_cue` com
-   `evolution` deve seguir a média genética da população em vez do ótimo da espécie.
+   achou vetor com nomes fora de ordem. Adiado para depois da 1.0.0, por decisão do usuário: se
+   `env_cue` com `evolution` deve seguir a média genética da população em vez do ótimo da
+   espécie (seção "Depois da 1.0.0").
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.
@@ -3112,7 +3113,10 @@ Objetivo: API estável e pacote no CRAN.
       em `Suggests` com `Additional_repositories`.
 - [x] `cran-comments.md` e `R CMD check --as-cran` local, com e sem os dois `Suggests` fora do
       CRAN.
-- [ ] `rhub` e `win-builder`.
+- [x] `rhub` e `win-builder` (2026-12-28, PRs #370 e #371): só a nota de submissão nova no
+      win-builder (R release e devel); atlas, mkl, nold, donttest e ubuntu-clang sem notas no
+      R-hub. A `nosuggests` não chegou a checar o pacote (imagem sem `libRlapack.so`); no lugar
+      dela, check local só com as dependências obrigatórias, limpo.
 - [x] Conferir o tempo dos exemplos e das vignettes (check mais curto no PR #336; exemplos
       lentos encurtados no PR #340).
 - [ ] Submeter ao CRAN e criar a tag `v1.0.0`.
@@ -3150,6 +3154,19 @@ Em 2026-12-20, (c), (d) e (e) feitos, salvo `rhub` e `win-builder` (2zzu).
 Em 2026-12-25, o nome de (b) ficou decidido: `simulate_evolving_metacommunity()` não muda.
 Em 2026-12-25, (a) ficou resolvido (o rótulo saiu de todas, PR #340) e a versão passou a
 1.0.0. Restam `rhub`, `win-builder`, (f) e (g).
+
+## Depois da 1.0.0
+
+- [ ] **`env_cue` com `evolution`.** Adiado em 2026-12-29, por decisão do usuário. Hoje a
+      germinação por sinal ambiental segue o ótimo e a largura de nicho da espécie em `traits`,
+      e não a média genética, a plasticidade nem a variância de cada população. Por isso a
+      germinação não evolui, e deixa de acompanhar o crescimento onde a população se afasta do
+      ótimo da espécie. A ajuda de `dormancy_control()` já avisa. A decidir: se a germinação
+      passa a seguir o estado genético da população, e se isso entra como opção, com o
+      comportamento atual como padrão (não muda resultados anteriores), ou como novo padrão.
+      Se entrar, fixar os critérios antes de rodar e conferir: sem evolução, resultados
+      `identical()` aos de hoje; vários traits, loci e seleção de habitat com banco; e as
+      validações de dormência com evolução e do efeito de armazenamento.
 
 ## Pendências e decisões
 
