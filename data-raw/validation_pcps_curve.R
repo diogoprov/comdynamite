@@ -99,6 +99,17 @@
 # (correlation of 0.54 between two orders of the same tree).
 # RUN LOG 2026-12-29 13:46 America/Campo_Grande: against pcps.curve() of PCPS 1.0.9 (temporary
 # library), in 12 communities, observed curves and curves with the same shuffled tips equal to 1e-14.
+# RUN LOG 2026-12-29 16:41 America/Campo_Grande, full run (seed 20261230, 30 cells x 1000 replicates,
+# 199 draws of each null, no failures, no NA; 175 min on 2 cores of a busy machine). Worst cell of each:
+#   C1 0.055 pass; C2 0.060 pass; C3 bm 0.397 and ts 0.645 FAIL; C4 0.128 FAIL (0.143 against trait
+#   lambda 0, 0.128 against "high"); C5 0.181 FAIL; C6 0.196 FAIL (small 0.068); C7 0.328 FAIL (small
+#   0.116); C8 type I excess 0.285 FAIL, power gain 0.205 pass; C2k 0.065 pass; C5k 0.916 pass; C6k 0.137
+#   FAIL (small 0.057). Decision: no null passes its three criteria and C8 fails, so the curve is not a
+#   candidate for the package.
+#   Without a criterion: under Brownian motion the mean area is within 0.03 of the 1:1 line.
+#   Post hoc, not a criterion: the rule of C8 with area_k in place of area has type I excess 0.026 (small,
+#   above the limit) and 0.010 (article), and power gain 0.214 and 0.128. The correction itself reaches
+#   a type I error of 0.106 with "high" signal in the trait (article size, distribution lambda 1).
 #
 # Run from the root of the package. STAGE = checks, run or summary; N_REP, N_NULL, CORES, SIZES
 # and OUTPUT change the run; CHUNKS is the folder of finished cells, reused if it has them.
