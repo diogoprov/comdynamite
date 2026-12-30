@@ -322,6 +322,38 @@ ambiental.
       futuras: "How does the frequency of patch-level extinction events alter evolutionary
       community assembly processes?"
     - Direto: Abernethy (2021), com sequências de perturbação num modelo eco-evolutivo espacial.
+33. **(Acrescentada em 2026-12-30, pergunta do usuário.)** Qual é o papel das espécies quase
+    neutras na dinâmica de uma metacomunidade estruturada por nichos, e dá para detectá-las?
+    - **Definição a usar.** Espécies ecologicamente equivalentes não são necessariamente neutras:
+      a deriva só aparece se o efeito de cada espécie sobre si mesma for igual ao efeito sobre as
+      outras da guilda (McPeek & Siepielski 2019). Então a definição precisa de duas condições,
+      diferença de aptidão pequena e estabilização pequena (Adler et al. 2007), medidas contra a
+      força da deriva demográfica. O limiar (vantagem de rara bem menor que 1/N, por analogia com
+      a genética de populações) é proposta nossa, a verificar.
+    - **Parte A, papel (simulação).** Pôr uma guilda de espécies quase equivalentes dentro de uma
+      comunidade com nichos e variar o número delas e a distância entre elas. Comparar com a mesma
+      comunidade em que a guilda é uma espécie só, com a mesma abundância total. Respostas:
+      riqueza local e regional, substituição no tempo, estabilidade da abundância total, taxas de
+      invasão das outras espécies e tempo até a perda por deriva. A previsão de Gravel et al.
+      (2006) é que as espécies redundantes dependam da imigração, e as complementares, do ambiente.
+    - **Parte B, detecção (ABC).** O ABC pode ajudar, com uma mudança de alvo: em vez de escolher
+      entre comunidade neutra e de nicho, estimar a fração de espécies quase neutras e, depois, a
+      probabilidade de cada par ser equivalente. Começar pela recuperação com verdade conhecida.
+      O esperado (julgamento nosso) é que uma foto das abundâncias não baste para apontar espécies
+      e que séries temporais e traits ajudem. O exame crítico é o de falsos positivos: espécies
+      raras parecem neutras porque há pouco dado sobre elas.
+    - Comparar com `drift_test()` e `neutral_correlograms()`, que não classificam espécies, e com
+      experimentos de perturbação de abundância simulados, que McPeek & Siepielski (2019) indicam
+      como o teste crítico.
+    - **Trabalhos próximos.** Leibold & McPeek (2006): espécies quase equivalentes dentro de teias
+      estruturadas. Munoz & Huneman (2016): equivalência que emerge de processos de nicho.
+      Mutshinda & O'Hara (2011): índice do desvio da deriva neutra, por comunidade. Munoz et al.
+      (2018) e Ruffley et al. (2019): ABC para filtragem, competição e neutralidade, também por
+      comunidade. Nenhum achado que classifique espécies por ABC, em busca não sistemática.
+    - Difere da 8, que trata da neutralidade regional criada pela evolução; as duas podem dividir
+      as simulações. A evolução pode também criar ou desfazer a guilda (Leibold et al. 2019).
+    - Não mexe em `R/`: `simulate_metacommunity()`, `coexistence_mechanisms()`, `abc_table()`,
+      `abc_estimate()` e `abc_cv()`.
 
 ## 4. Dormência, banco de sementes e efeito de armazenamento
 
@@ -962,6 +994,8 @@ Os trechos de texto completo foram lidos pelo Undermind (`ask_references`). Em L
 
 - Abernethy, G. M. 2021. Sequences of patch disturbance in a spatial eco-evolutionary model.
   Commun. Nonlinear Sci. Numer. Simul. doi:10.1016/j.cnsns.2021.105746
+- Adler, P. B., HilleRisLambers, J. & Levine, J. M. 2007. A niche for neutrality. Ecol. Lett.
+  doi:10.1111/j.1461-0248.2006.00996.x
 - Aguilée, R., Gascuel, F., Lambert, A. & Ferriere, R. 2018. Clade diversification dynamics and
   the biotic and abiotic controls of speciation and extinction rates. Nat. Commun.
   doi:10.1038/s41467-018-05419-7
@@ -1036,6 +1070,8 @@ Os trechos de texto completo foram lidos pelo Undermind (`ask_references`). Em L
   local communities. Annu. Rev. Ecol. Evol. Syst. doi:10.1146/annurev-ecolsys-110617-062348
 - Godoy, O., Kraft, N. J. B. & Levine, J. M. 2014. Phylogenetic relatedness and the
   determinants of competitive outcomes. Ecol. Lett. doi:10.1111/ele.12289
+- Gravel, D., Canham, C. D., Beaudet, M. & Messier, C. 2006. Reconciling niche and neutrality: the
+  continuum hypothesis. Ecol. Lett. doi:10.1111/j.1461-0248.2006.00884.x
 - Götzenberger, L. et al. 2016. Which randomizations detect convergence and divergence in
   trait-based community assembly? A test of commonly used null models. J. Veg. Sci.
   doi:10.1111/jvs.12452
@@ -1103,6 +1139,8 @@ Os trechos de texto completo foram lidos pelo Undermind (`ask_references`). Em L
 - Kraft, N. J. B., Cornwell, W. K., Webb, C. O. & Ackerly, D. D. 2007. Trait evolution,
   community assembly, and the phylogenetic structure of ecological communities. Am. Nat.
   doi:10.1086/519400
+- Leibold, M. A. & McPeek, M. A. 2006. Coexistence of the niche and neutral perspectives in
+  community ecology. Ecology. doi:10.1890/0012-9658(2006)87[1399:cotnan]2.0.co;2
 - Leibold, M. A., Urban, M. C., De Meester, L., Klausmeier, C. A. & Vanoverbeke, J. 2019.
   Regional neutrality evolves through local adaptive niche evolution. PNAS.
   doi:10.1073/pnas.1808615116
@@ -1128,6 +1166,9 @@ Os trechos de texto completo foram lidos pelo Undermind (`ask_references`). Em L
   doi:10.3389/fmicb.2022.1011269
 - Mayfield, M. M. & Levine, J. M. 2010. Opposing effects of competitive exclusion on the
   phylogenetic structure of communities. Ecol. Lett. doi:10.1111/j.1461-0248.2010.01509.x
+- McPeek, M. A. & Siepielski, A. M. 2019. Disentangling ecologically equivalent from neutral
+  species: the mechanisms of population regulation matter. J. Anim. Ecol.
+  doi:10.1111/1365-2656.13072
 - Miller, E. T., Farine, D. R. & Trisos, C. H. 2016. Phylogenetic community structure metrics
   and null models: a review with new methods and software. Ecography. doi:10.1111/ecog.02070
 - Moisset de Espanés, P., Borthagaray, A. I., Arim, M. & Ramos-Jiliberto, R. 2026. Dispersal
@@ -1138,6 +1179,12 @@ Os trechos de texto completo foram lidos pelo Undermind (`ask_references`). Em L
   doi:10.1098/rspb.2024.2145
 - Muneepeerakul, R. et al. 2008. Neutral metacommunity models predict fish diversity
   patterns in Mississippi–Missouri basin. Nature. doi:10.1038/nature06813
+- Munoz, F. & Huneman, P. 2016. From the neutral theory to a comprehensive and multiscale theory
+  of ecological equivalence. Q. Rev. Biol. doi:10.1086/688098
+- Munoz, F. et al. 2018. ecolottery: simulating and assessing community assembly with environmental
+  filtering and neutral dynamics in R. Methods Ecol. Evol. doi:10.1111/2041-210x.12918
+- Mutshinda, C. M. & O'Hara, R. B. 2011. Integrating the niche and neutral perspectives on
+  community structure and dynamics. Oecologia. doi:10.1007/s00442-010-1831-x
 - Münkemüller, T. et al. 2011. From diversity indices to community assembly processes: a test
   with simulated data. Ecography. doi:10.1111/j.1600-0587.2011.07259.x
 - O'Connor, L. M. J., Fugère, V. & Gonzalez, A. 2020. Evolutionary rescue is mediated by the

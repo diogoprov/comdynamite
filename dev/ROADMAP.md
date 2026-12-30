@@ -61,7 +61,8 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    *Alta:* pacote A de monopolização (16, 7, 13, 30).
    *Média:* continuação da 10 (competição dependente dos traits, que permite deslocamento de
    caracteres); 5 com detecção variável entre espécies, com 29 (transferência entre paisagens) e 6
-   (emigração temporária) no mesmo artigo; 8, neutralidade evoluída; 3, modelo errado; 18,
+   (emigração temporária) no mesmo artigo; 33, papel e detecção de espécies quase neutras (nova,
+   sem escore; divide simulações com a 8); 8, neutralidade evoluída; 3, modelo errado; 18,
    hierarquia de aptidão; 14, modo de dispersão em rios; 21, persistência e especiação; 15, piloto
    de cheias; 32, especiação prolongada; continuação da 23 (pool externo grande e constante, poder
    do `damocles_test()` com vários sítios, e por que `point` lento e `full` superestimam as taxas).
