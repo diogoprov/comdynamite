@@ -93,6 +93,13 @@ ranks, \eqn{(r + 1) / (n + 1)}{(r + 1) / (n + 1)}, with \eqn{r} the number of nu
 or below the observed one and \eqn{n} the number of valid null values; values near one point
 to
 overdispersion.
+
+The estimated rates are biased when widespread species colonise more often (see
+\code{\link[=damocles_fit]{damocles_fit()}}). In metacommunities simulated with endogenous speciation
+(\code{data-raw/q23_evolving_rates.R}), the test on one community still rejected in at most 5.5\% of
+200 replicates per scenario without competition or environmental filtering (two-sided, 5\%
+nominal). It also rejected in at most 5.1\% with only one of the two, so a non-significant
+result is not evidence that they are absent.
 }
 \examples{
 \dontshow{if (requireNamespace("treeshapesim", quietly = TRUE)) withAutoprint(\{ # examplesIf}
