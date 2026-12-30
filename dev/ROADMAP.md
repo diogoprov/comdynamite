@@ -1,6 +1,6 @@
 # comdynamite: estado e próximos passos
 
-Atualizado em 2026-12-25. Última versão publicada: 0.19.0 (tag `v0.19.0`, release, DOI
+Atualizado em 2026-12-29. Última versão publicada: 0.19.0 (tag `v0.19.0`, release, DOI
 `10.5281/zenodo.25438534`), após a 0.18.0 (tag `v0.18.0`,
 release, DOI `10.5281/zenodo.25108602`), a 0.17.0 (tag
 `v0.17.0`, release, DOI `10.5281/zenodo.24958608`), a 0.16.0 (tag
@@ -50,8 +50,21 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    #315 e #319).
    **Abertos, em ordem sugerida:** submissão ao CRAN e tag `v1.0.0`; extensões do pacote B
    (rodado em 2026-12-29, 2zzzm; as estatísticas de modelos auxiliares, bloco C, xiv, também,
-   2zzzn); pergunta 27: fase 0 (vinheta curta), piloto de tempo e o fatorial; o E6 das funções que
-   perderam o rótulo conta a partir da 1.0.0.
+   2zzzn); o E6 das funções que perderam o rótulo conta a partir da 1.0.0. A pergunta 27 já teve
+   as fases 0 a 3, a H4 e a sensibilidade às definições rodadas (2026-12-25 a 28, resultados em
+   `dev/plano-pergunta-27.md`); restam a escrita (fase 4) e, como extensão, um bloco com variância
+   genética dinâmica.
+   **Estudos em aberto que não mexem em `R/` nem na API, por prioridade (2026-12-29).** Ordem pelo
+   escore de `dev/perguntas-em-aberto.md`; desempates por julgamento nosso.
+   *Alta:* pergunta 4, detecção com sinal filogenético (critérios fixados e rodada iniciada em
+   2026-12-29, branch `phylo-detection`, `data-raw/detection_phylo_signal.R`); 23, o DAMOCLES com
+   especiação endógena; 10, coexistência com evolução; pacote A de monopolização (16, 7, 13, 30).
+   *Média:* extensões da ABC (detecção variável entre espécies; 29 e 6); 8, neutralidade evoluída;
+   3, modelo errado; 18, hierarquia de aptidão; 14, modo de dispersão em rios; 21, persistência e
+   especiação; 15, piloto de cheias; 32, especiação prolongada.
+   *Baixa:* o bloco de variância dinâmica da 27; DAMOCLES S5 (blocos desiguais), S7 e a escala da
+   Mata Atlântica; a deriva regional com G constante, H-U2 e H-U7 (00, v); posterior conjunto por
+   cópula (bloco C, xv); comparação com gen3sis e MESS; perguntas 12, 19, 20, 24 e 31.
 
 00. **Motores individual e de populações depois da 0.16.0 (levantamento de 2026-12-07).**
    Itens abertos reunidos de 2zl a 2zv, em ordem sugerida. Os três primeiros formam um marco
@@ -2775,18 +2788,22 @@ Estado em 2026-11-11: as funções estão prontas (PRs #77, #78, #80, #81 e #82)
 
 - [x] Vignette com dados reais, do ajuste à avaliação: `vignette("abc")`, com os anuros de 40
       poças urbanas em duas cidades (`anurans`), pools regionais do GBIF e filtro urbano (PR 84).
-- [ ] PPC com um modelo de fato mal especificado (por exemplo, filtragem ambiental forte
-      nos dados e ajuste sem ela), já que o teste com o modelo neutro foi fraco por desenho.
-- [ ] Repetir a validação cruzada por blocos numa paisagem maior e sem toro.
-- [ ] Desempenho com árvore e paisagem variando entre simulações (hoje são fixas).
-- [ ] Filtro urbano conservado na filogenia nos anuros: tolerância como trait evoluído na
+- [x] PPC com um modelo de fato mal especificado (por exemplo, filtragem ambiental forte
+      nos dados e ajuste sem ela), já que o teste com o modelo neutro foi fraco por desenho
+      (2026-11-24, ver 2d: poder de 23% a 39% no MPD).
+- [x] Repetir a validação cruzada por blocos numa paisagem maior e sem toro (2026-11-24, ver 2f:
+      ganho de 1,9 pp, abaixo do critério).
+- [x] Desempenho com árvore e paisagem variando entre simulações (2026-11-24, ver 2g: só `lambda`
+      perde).
+- [x] Filtro urbano conservado na filogenia nos anuros: tolerância como trait evoluído na
       árvore (por exemplo, `lambda` próprio) em vez de limiares sorteados ao acaso. Na
       `vignette("abc")`, o modelo escolhido (competição filogenética, 0,994) não reproduz o MPD
       observado, que fica entre aleatório e agrupado (PPC p = 0,004 e 0,028; cobertura 0,25 na
       validação por blocos). Comparar os três modelos (competição, filtro conservado, os dois)
       e ver se a falha some; serve também como o PPC com modelo mal especificado acima.
-- [ ] Colonização limitada a partir do pool regional (a maioria das espécies rara), a outra
-      explicação da riqueza baixa que hoje só a competição consegue gerar.
+      Feito em 2026-11-24 (ver 2d): a falha do MPD não some.
+- [x] Colonização limitada a partir do pool regional (a maioria das espécies rara), a outra
+      explicação da riqueza baixa que hoje só a competição consegue gerar (2026-11-24, ver 2e).
 - [x] DOI de download do GBIF para os pools de `anurans` (2026-11-25, 10.15468/dl.g4gz8u;
       `data-raw/anurans_pool/06_download.R`; ver 2i).
 
@@ -3283,7 +3300,8 @@ Objetivo: API estável e pacote no CRAN.
       pacote: `traits_ou()`, `fit_damocles()` e os argumentos renomeados (lista no `NEWS.md`).
 - [x] Congelar a API (2zzzh, 2026-12-28): `tests/testthat/test-api.R` compara as assinaturas
       com `api.txt`.
-- [ ] Busca de bugs antes de submeter (`dev/estrategia-bugs.md`).
+- [x] Busca de bugs antes de submeter (`dev/estrategia-bugs.md`): frentes 1 a 8 fechadas em
+      2026-12-28 (2zzzi e 2zzzl, PRs #361 e #368).
 - [x] Tirar `Remotes` do `DESCRIPTION` (2zzu, PR #300): `treeshapesim` e `cmdstanr` ficam
       em `Suggests` com `Additional_repositories`.
 - [x] `cran-comments.md` e `R CMD check --as-cran` local, com e sem os dois `Suggests` fora do

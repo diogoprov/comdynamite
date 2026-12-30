@@ -851,7 +851,7 @@ Conferidas no código em 2026-12-24.
 
 ## Checklist do ecólogo virtual
 
-Estado em 2026-12-25. As frentes seguem a ordem do ranqueamento e dos pacotes de artigo. "Pronto"
+Estado em 2026-12-29. As frentes seguem a ordem do ranqueamento e dos pacotes de artigo. "Pronto"
 quer dizer que a ferramenta está no pacote e tem testes, não que a pergunta foi respondida.
 
 ### Ferramentas do pacote
@@ -879,15 +879,17 @@ quer dizer que a ferramenta está no pacote e tem testes, não que a pergunta fo
 
 As fases são as de [`plano-pergunta-27.md`](plano-pergunta-27.md).
 
-- [ ] Fase 0: vinheta curta com a definição formal e os casos-limite verificados.
+- [x] Fase 0: definição formal e casos-limite verificados, no artigo `rescue-partition`.
 - [x] Fase 1: implementação (#331, #332, #334, #335, #337).
-- [ ] Fase 1: piloto para medir o tempo de uma corrida e dimensionar o fatorial.
-- [ ] Fase 2: o fatorial (topologia, dispersão, variância genética, ritmo da mudança, riqueza,
-  competição), com H1 a H3.
-- [ ] H4: perda de habitat durante a corrida com `habitat_time`, depois de testada com
-  fragmentação fixa, como pede a ordem da issue #329.
-- [ ] Fase 3: recuperação dos φ verdadeiros a partir de dados observados, com os estimadores de
-  Govaert et al. (2016) e Fox & Kerr (2012) e uma regressão ABC.
+- [x] Fase 1: piloto para medir o tempo de uma corrida e dimensionar o fatorial (2026-12-25).
+- [x] Fase 2: o fatorial (topologia, dispersão, variância genética, ritmo da mudança, riqueza,
+  competição): H1 a H3 sustentadas (2026-12-26). Sensibilidade em 90 células (2026-12-27): os
+  vereditos não mudam entre as três definições, mas nesse subconjunto H2 não é sustentada.
+- [x] H4: perda de habitat durante a corrida com `habitat_time`: sustentada (2026-12-28).
+- [ ] Extensão da H4 com variância genética dinâmica (`mutation_var` e deriva).
+- [x] Fase 3: recuperação dos φ verdadeiros a partir de dados observados, com os estimadores de
+  Govaert et al. (2016) e Fox & Kerr (2012) e uma regressão ABC (2026-12-26): φ_A é recuperado;
+  φ_T, só dentro da mesma topologia; φ_D reflete sobretudo o cenário; φ_F não.
 - [ ] Estudo de caso empírico com `initial_mean`, se houver dados (as fontes estão na seção 4
   do plano).
 - [ ] Fase 4: decidir entre artigo de métodos e artigo de teoria, e escrever.
@@ -899,8 +901,9 @@ As fases são as de [`plano-pergunta-27.md`](plano-pergunta-27.md).
   - [ ] Desenho dos experimentos das quatro perguntas.
   - [ ] Rodadas e manuscrito.
 - **B. O que dá para inferir de dados de metacomunidade** (1, 2, 3, 5; 31 se houver fôlego)
-  - [ ] Estatísticas por sítio e por espécie (pergunta 2).
-  - [ ] Script que varie o número de visitas (pergunta 5), com a pergunta 6 como apêndice.
+  - [x] Estatísticas por sítio e por espécie (pergunta 2; rodado em 2026-12-29, 2zzzm).
+  - [x] Script que varie o número de visitas (pergunta 5; rodado em 2026-12-29, 2zzzm).
+  - [ ] Pergunta 5 com detecção variável entre espécies, e a pergunta 6 como apêndice.
   - [ ] Validação entre paisagens: ajustar numa e prever outra (pergunta 29, script novo).
   - [ ] Rodadas e manuscrito.
 - **C. Validação da inferência filogenética com especiação endógena** (20, 21, 23, 32)
@@ -912,6 +915,7 @@ As fases são as de [`plano-pergunta-27.md`](plano-pergunta-27.md).
   - [ ] Rodadas e manuscrito.
 - **E. Confiabilidade dos testes filogenéticos** (4, 18, 19)
   - [x] `phylo_probabilities()` para a pergunta 4.
+  - [ ] Pergunta 4: critérios fixados e rodada iniciada em 2026-12-29 (branch `phylo-detection`).
   - [ ] Rodadas e manuscrito.
 - **Avulsa: pergunta 15** (cheias e estrutura filogenética)
   - [ ] Piloto barato: um pulso de cheia em `river_floods()` e `phylo_beta_test()` antes e
