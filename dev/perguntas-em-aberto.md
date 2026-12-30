@@ -476,6 +476,10 @@ outro.
       e "the parameters inferred using the nonspatial tool bear some relationship to the real
       processes, but should not be interpreted too literally."
     - Nenhuma validação direta achada.
+    - **Respondida em 2026-12-30 (ROADMAP, 2zzzr): não, com colonizadores vindos só da própria
+      metacomunidade.** γ é recuperada em 3 de 15 células informativas, μ em 0 de 10, e a razão
+      γ/(γ+μ) em 2 de 17. A causa principal (post hoc) é a colonização crescer com o número de
+      sítios ocupados. O `damocles_test()` mantém o erro tipo I num sítio (no máximo 0,055).
 32. **(Acrescentada em 2026-12-25.)** As assimetrias entre espécies incipientes e boas, que
     Scherrer, Janzen & Etienne (2026, preprint) impõem ao modelo de nascimento e morte com
     especiação prolongada, emergem da dinâmica de uma metacomunidade? Em que regiões de
@@ -915,7 +919,8 @@ As fases são as de [`plano-pergunta-27.md`](plano-pergunta-27.md).
 - **C. Validação da inferência filogenética com especiação endógena** (20, 21, 23, 32)
   - [x] Simulador com especiação e DAMOCLES disponíveis.
   - [x] Forma da árvore e taxas por estado (issue #341), para a pergunta 32.
-  - [ ] Rodadas e manuscrito.
+  - [x] Pergunta 23: rodada em 2026-12-30 (2zzzr).
+  - [ ] Rodadas das perguntas 20, 21 e 32, e manuscrito.
 - **D. Coexistência com evolução** (10, com 12 como apêndice)
   - [x] `coexistence_mechanisms()` com `evolution`.
   - [ ] Rodadas e manuscrito.

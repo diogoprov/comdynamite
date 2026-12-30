@@ -56,7 +56,7 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    genética dinâmica.
    **Estudos em aberto que não mexem em `R/` nem na API, por prioridade (2026-12-29).** Ordem pelo
    escore de `dev/perguntas-em-aberto.md`; desempates por julgamento nosso.
-   *Alta:* 23, o DAMOCLES com especiação endógena (a pergunta 4 foi rodada em 2026-12-29, 2zzzp); 10, coexistência com evolução; pacote A de monopolização (16, 7, 13, 30).
+   *Alta:* (as perguntas 4 e 23 foram rodadas: 2zzzp e 2zzzr) 10, coexistência com evolução; pacote A de monopolização (16, 7, 13, 30).
    *Média:* extensões da ABC (detecção variável entre espécies; 29 e 6); 8, neutralidade evoluída;
    3, modelo errado; 18, hierarquia de aptidão; 14, modo de dispersão em rios; 21, persistência e
    especiação; 15, piloto de cheias; 32, especiação prolongada.
@@ -1694,6 +1694,36 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    média do MPD, sem alegar novidade do mecanismo.
    *Limites:* só MPD, comunidades neutras e nulo de pontas. De Miller et al. (2017) e Tsang &
    Cadotte foram lidos trechos do texto; dos outros, o resumo ou a leitura feita pelo Undermind.
+2zzzr. **DAMOCLES com especiação endógena (pergunta 23), em 2026-12-30: não recupera as taxas.**
+   `data-raw/q23_evolving_rates.R`, com desenho e critérios no commit dd0fec26, antes da rodada:
+   17 células (7 cenários, até 3 níveis de turnover), 200 metacomunidades por célula, 30 sítios, 500
+   gerações, árvores de 30 a 250 espécies. Ajuste principal com 10 sítios e taxas compartilhadas;
+   3400 réplicas, nenhum erro, todos os ajustes convergidos.
+   *Critérios.* Q0: o controle (`simulate_damocles()` na mesma árvore, com as taxas verdadeiras)
+   é informativo para γ em 15 células e para μ em 10. Q1, recuperar cada taxa: γ em 3 de 15, μ em
+   0 de 10 (exigido 80%). Q2, recuperar γ/(γ+μ): 2 de 17 (exigido 80%). Q3, correlação de Spearman
+   entre estimado e verdadeiro: 0,55 (γ) e 0,41 (μ), exigido 0,8. Q4, cobertura do IC de 95% de ao
+   menos 90% com dez sítios, onde o controle a alcança: nunca para γ; para μ em 4 células, nas
+   quais a estimativa mediana é praticamente zero. Q5, `damocles_test()` num sítio, sem competição
+   nem nicho: passa, com rejeição de no máximo 0,055. Resposta pela regra fixada: "não".
+   *Direção.* Em geral as duas taxas saem subestimadas: em `base`, a mediana de estimado/verdadeiro
+   vai de 0,50 (turnover rápido) a 0,82 (lento) para γ, e de 0,28 a praticamente zero para μ.
+   `point` lento e `full` superestimam as duas; a causa não foi investigada. Outras definições da
+   taxa verdadeira (linhagens extintas, perdas ocultas, sem populações efêmeras) não mudam a
+   conclusão.
+   *Causa (post hoc, `data-raw/q23_causes.R`, 60 réplicas em 6 células).* Processo de dois estados
+   nas mesmas árvores, com uma violação por vez. Em `base` médio, a mediana de estimado/verdadeiro
+   (γ; μ) é 1,03; 1,00 com taxas constantes, 0,99; 0,99 se a linhagem nunca perde o último sítio,
+   0,64; 0,07 quando a colonização é proporcional à ocupação, e 0,64; 0,06 com extinção dependente
+   da idade da população; na metacomunidade, 0,65; 0,10. Logo, a colonização que cresce com o
+   número de sítios ocupados basta para o viés em `base`; o modelo supõe a mesma γ para todas as
+   espécies, e ali as que ocupam 23 a 30 sítios colonizam cerca de 12 vezes mais que as de até 3.
+   Com competição, explica só parte (γ 0,53 contra 0,25).
+   *Limites:* colonizadores só da própria metacomunidade (um pool externo grande e constante não foi
+   testado); árvores pequenas foram rejeitadas, o que seleciona réplicas; os limiares são escolha
+   nossa. O teste rejeita no máximo 0,051 com competição ou nicho isolados e 0,158 em `full`, mas foi
+   aplicado a um sítio por réplica, e isso não mede o poder com vários sítios.
+   As réplicas não são versionadas; a semente as refaz.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.
