@@ -881,7 +881,8 @@ quer dizer que a ferramenta está no pacote e tem testes, não que a pergunta fo
   (pacote B).
 - [ ] `coexistence_mechanisms()` e `storage_effect()` com `evolution` e `dormancy` juntos: só se
   o pacote A for decompor os mecanismos na pergunta 13.
-- [ ] `trophic_control(trait_attack = ...)` deixar de ser experimental: pergunta 25.
+- [x] `trophic_control(trait_attack = ...)` deixar de ser experimental (2026-12-25, PR #340):
+  pergunta 25.
 - [x] Forma da árvore (com o `treeshapesim`) e taxas de linhagens incipientes e boas
   (`incipient_rates()`, issue #341): pergunta 32.
 
@@ -920,6 +921,7 @@ As fases são as de [`plano-pergunta-27.md`](plano-pergunta-27.md).
   - [x] Simulador com especiação e DAMOCLES disponíveis.
   - [x] Forma da árvore e taxas por estado (issue #341), para a pergunta 32.
   - [x] Pergunta 23: rodada em 2026-12-30 (2zzzr).
+  - [ ] Continuação da 23: pool externo grande e constante, e poder do teste com vários sítios.
   - [ ] Rodadas das perguntas 20, 21 e 32, e manuscrito.
 - **D. Coexistência com evolução** (10, com 12 como apêndice)
   - [x] `coexistence_mechanisms()` com `evolution`.

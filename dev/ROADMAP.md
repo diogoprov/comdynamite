@@ -25,8 +25,9 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    antigos removidos (PR #336); o rótulo de experimental sai de `dormancy_control()`,
    `trophic_control()`, `trophic_levels()`, `trophic_stats()`, `adaptive_dynamics()` e
    `dispersal_lineages()`, e a versão passa a 1.0.0 (PR #340). Testes independentes de
-   ape >= 5.8, abcrf e ggplot2 < 3.5.0 (PR #325). Faltam `rhub`, `win-builder`, a submissão e
-   a tag (seção v1.0.0).
+   ape >= 5.8, abcrf e ggplot2 < 3.5.0 (PR #325). `rhub` e `win-builder` sem
+   problemas (2026-12-28, PRs #370 e #371). Faltam a submissão, a partir de 2027-01-07, quando o
+   CRAN reabre, e a tag (seção v1.0.0).
    (ii) *Perguntas em aberto* (`dev/perguntas-em-aberto.md`): revisão de literatura com
    perguntas numeradas até a 32, refeita com os conectores (OpenAlex, Undermind) e ranqueada por risco e retorno
    (PRs #320, #326, #327); tema 11, resgate evolutivo; checklist do ecólogo virtual (PR #338);
@@ -54,15 +55,21 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    as fases 0 a 3, a H4 e a sensibilidade às definições rodadas (2026-12-25 a 28, resultados em
    `dev/plano-pergunta-27.md`); restam a escrita (fase 4) e, como extensão, um bloco com variância
    genética dinâmica.
-   **Estudos em aberto que não mexem em `R/` nem na API, por prioridade (2026-12-29).** Ordem pelo
-   escore de `dev/perguntas-em-aberto.md`; desempates por julgamento nosso.
-   *Alta:* (as perguntas 4 e 23 foram rodadas: 2zzzp e 2zzzr) 10, coexistência com evolução; pacote A de monopolização (16, 7, 13, 30).
-   *Média:* extensões da ABC (detecção variável entre espécies; 29 e 6); 8, neutralidade evoluída;
-   3, modelo errado; 18, hierarquia de aptidão; 14, modo de dispersão em rios; 21, persistência e
-   especiação; 15, piloto de cheias; 32, especiação prolongada.
-   *Baixa:* o bloco de variância dinâmica da 27; DAMOCLES S5 (blocos desiguais), S7 e a escala da
-   Mata Atlântica; a deriva regional com G constante, H-U2 e H-U7 (00, v); posterior conjunto por
-   cópula (bloco C, xv); comparação com gen3sis e MESS; perguntas 12, 19, 20, 24 e 31.
+   **Estudos em aberto que não mexem em `R/` nem na API, por prioridade (2026-12-30).** Ordem pelo
+   escore de `dev/perguntas-em-aberto.md`; desempates e itens sem escore por julgamento nosso. Já
+   rodadas e fora da lista: 2 e 5 (2zzzm), 4 (2zzzp) e 23 (2zzzr).
+   *Alta:* 10, coexistência com evolução; pacote A de monopolização (16, 7, 13, 30).
+   *Média:* 5 com detecção variável entre espécies, com 29 (transferência entre paisagens) e 6
+   (emigração temporária) no mesmo artigo; 8, neutralidade evoluída; 3, modelo errado; 18,
+   hierarquia de aptidão; 14, modo de dispersão em rios; 21, persistência e especiação; 15, piloto
+   de cheias; 32, especiação prolongada; continuação da 23 (pool externo grande e constante, poder
+   do `damocles_test()` com vários sítios, e por que `point` lento e `full` superestimam as taxas).
+   *Baixa:* o resto da 1 (séries curtas; as estatísticas já foram testadas em 2zzzm e 2zzzn); o
+   bloco de variância dinâmica da 27; DAMOCLES S5 (só falta o ajuste com blocos desiguais), S7
+   (incerteza da árvore) e a escala da Mata Atlântica; a deriva regional com G constante, H-U2 e
+   H-U7 (00, v); posterior conjunto por cópula (bloco C, xv); comparação com gen3sis e MESS;
+   perguntas 9, 11, 12, 17, 19, 20, 24, 25, 26, 28 e 31.
+   *Só escrita:* 27, fase 4 (artigo de métodos ou de teoria); bloco J, o artigo-vitrine do site.
 
 00. **Motores individual e de populações depois da 0.16.0 (levantamento de 2026-12-07).**
    Itens abertos reunidos de 2zl a 2zv, em ordem sugerida. Os três primeiros formam um marco
@@ -225,7 +232,7 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
 2. **Preprint reescrito para a 0.9.0** (PR #112, mesclado em 2026-11-18, cb65a09): preprint
    postado e artigo submetido ao Journal of Biogeography (Methods and Tools, double blind) em
    2026-11-18. Os arquivos renderizados ficam no Box (`Meus Artigos/2026 - comdynamite JBI`),
-   fora do git. Falta registrar o DOI do preprint em `CITATION` e no README quando sair.
+   fora do git. O DOI do preprint (`10.32942/X2PH68`) está em `inst/CITATION` e no README.
    As limitações resolvíveis do manuscrito entraram nos blocos A, B, C e H (ver "Limitações do
    manuscrito" abaixo), para que a revisão já encontre parte delas feitas.
 2b. **Bloco C (viii) feito em 2026-11-23** (branch `abc-identifiability`): `population_stats()`
@@ -2040,8 +2047,9 @@ inferior (0,068 contra 0,04): sortear médias de população com o denominador o
 como `mvOU()`, e taxas por ramo vezes uma matriz.
 
 **Bloco E, DAMOCLES.** Segue o plano do artigo (`dev/plano-artigo-damocles.md`): S1 e S3 feitos,
-verossimilhança integrada no pacote (PR #161), S4 fechado com o S1; seguem S2 (poder), S5
-(dependência espacial) e S6. Variantes ainda não feitas: colonização dependente do tempo (`gamma_td`),
+verossimilhança integrada no pacote (PR #161), S4 fechado com o S1; S2, S6 e S8 feitos; do S5
+(dependência espacial) falta só o ajuste com blocos desiguais, e o S7 (incerteza da árvore) não
+foi rodado. Variantes ainda não feitas: colonização dependente do tempo (`gamma_td`),
 modelos com traits discretos (`model = 1, 2` do pacote), amostragem incompleta do pool, taxas
 por época, ligação com a saída de `simulate_metacommunity()`. A suspeita de que o teste contra
 partições aleatórias fosse liberal foi resolvida no S1 (calibrado com o qui-quadrado e o
@@ -3440,6 +3448,8 @@ Em 2026-12-20, (c), (d) e (e) feitos, salvo `rhub` e `win-builder` (2zzu).
 Em 2026-12-25, o nome de (b) ficou decidido: `simulate_evolving_metacommunity()` não muda.
 Em 2026-12-25, (a) ficou resolvido (o rótulo saiu de todas, PR #340) e a versão passou a
 1.0.0. Restam `rhub`, `win-builder`, (f) e (g).
+Em 2026-12-28, `rhub` e `win-builder` feitos (PRs #370 e #371). Restam (f), que não bloqueia o
+CRAN, e (g).
 
 ## Depois da 1.0.0
 
