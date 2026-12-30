@@ -234,7 +234,8 @@ de trait, de ambiente ou de abundância.
 - **Limites dos 100 riachos**: identificação em gênero (um gênero junta espécies com ótimos
   diferentes, o que esconde a troca de espécies), e todos os riachos são muito pequenos; o
   contraste possível é a distância acumulada de fluxo, não cabeceira contra canal principal.
-- Critérios próprios desta parte serão fixados depois da simulação e antes de abrir os dados.
+- Critérios da pergunta 7: `dev/criterios-comparacao-empirica.md`, fixados depois da simulação e antes
+  de abrir os dados. Os da pergunta 16 ainda não foram escritos.
 
 ### Fora do Brasil (busca de 2026-12-30)
 
