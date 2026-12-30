@@ -26,7 +26,7 @@
 # Null models (199 draws):
 #   tips_regional  species shuffled over the tips, pool = all the species of the tree.
 #   tips_recorded  the same, pool = the species recorded at least once in the survey.
-#   strata         candidate remedy (ours): species recorded, shuffled only within classes of about 6
+#   strata         candidate remedy: species recorded, shuffled only within classes of about 6
 #                  species with similar recorded occupancy, so that a clade that is hard to find
 #                  is exchanged only with species as rarely recorded.
 #   swap           curveball of vegan: richness of sites and occupancy of species fixed. The other
@@ -86,6 +86,12 @@
 # 12 cores, no chunk failed, about 4 h expected for the full run. SES as in summary_stats(). Used for
 # the cost and for failures only; the criteria did not change after it. pcps_test() and node_test()
 # refuse empty sites (up to 6% of the sites with little effort), which leave only those two tests.
+#
+# PRECEDENT OF strata, found on 2026-12-30, after the run: it is a variant of null model 1a of Hardy
+# (2008, J. Ecol. 96: 914-926, 10.1111/j.1365-2745.2008.01421.x), resamp.1a() in spacodiR, which
+# permutes species within classes of abundance. Lososova et al. (2015, J. Veg. Sci. 26: 1080-1089,
+# 10.1111/jvs.12308) used it with occurrence frequencies. They set the classes by a ratio of
+# maximum to minimum of 4; here each class has about 6 species. The header called it "ours" before.
 #
 # RUN LOG 2026-12-30 01:07 America/Campo_Grande, full run (1000 replicates per cell): 176.8 min on 12
 # cores, 600 of 600 chunks, none failed. C0, C1 and C7 pass. C2 not met: spurious clustering with
