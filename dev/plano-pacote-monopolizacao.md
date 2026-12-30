@@ -56,7 +56,8 @@ ambiente. O sítio está **monopolizado** se as três condições valem:
 A condição 3 separa a monopolização do simples fato de b ainda não ter chegado. Os sítios em que b
 está ausente mas poderia invadir são contados à parte ("abertos": limitação de dispersão). O
 crescimento de b usa a densidade que compete de fato; com banco (germinação g, sobrevivência s) é
-log[(1 - g)s + g r / (1 + alfa g N)], com N = ativos + banco. Com ambiente flutuante, é a média de
+log[(1 - g)s + g(1 - d) r / (1 + alfa g N)], com N = ativos + banco e d = fração que emigra (uma
+espécie rara perde os emigrantes e não recebe ninguém de volta). Com ambiente flutuante, é a média de
 100 passos.
 
 - **M** = fração de sítios monopolizados. É perto de 0 sem evolução **por construção** (piloto:
@@ -137,26 +138,28 @@ atribuiríamos à dormência o que é efeito do tempo de geração.
   dos extremos em pelo menos 95% das reamostragens e supera os dois extremos em 0,05. O piloto
   sugere queda lenta e monótona; então a hipótese pode bem falhar.
 - **H30b**: M do sítio aumenta com o tempo desde a última extinção e satura mais cedo com h2 alta.
-- **H30c**: extinção agrupada aumenta M, porque a recolonização demora mais.
+- **H30c**: extinção agrupada (grupos de sítios próximos no mesmo passo) aumenta M, porque a recolonização demora mais.
 - Regional: riqueza gama com e sem evolução ao longo da frequência.
 
 ## Estudo 7: rastro nos dados
 
-4 cenários x 2000 comunidades = 8000 simulações, com dispersão, largura de nicho, h2,
+5 cenários x 2000 comunidades = 10000 simulações, com dispersão, largura de nicho, h2,
 heterogeneidade do ambiente e sinal filogenético dos ótimos sorteados de priors:
 
 1. evolução ligada, com chegada e adaptação;
 2. sem evolução, competição igual (sorting e limitação de dispersão);
 3. sem evolução, competição entre espécies maior que dentro (prioridade **ecológica**);
-4. sem evolução, nichos largos (perto do neutro).
+4. sem evolução, nichos largos (perto do neutro);
+5. sem evolução, plasticidade adaptativa: o trait de cada população segue o ambiente do sítio.
 
-O cenário 3 é o teste difícil: a prioridade ecológica também separa composição e ambiente.
+Os cenários 3 e 5 são os testes difíceis. A prioridade ecológica também separa composição e
+ambiente, e a plasticidade também faz as populações da mesma espécie diferirem entre sítios.
 
 Conjuntos de estatísticas, do mais barato ao mais caro no campo: (a) composição; (b) mais ambiente
 e espaço; (c) mais filogenia; (d) mais o trait médio da espécie; (e) mais o trait medido em cada
 população. Random forest treinado em 70% das comunidades e avaliado em 30%.
 
-- **H7a**: distinguir 1 de 2, 3 e 4. Detectável se AUC de teste >= 0,80; fraco entre 0,65 e 0,80;
+- **H7a**: distinguir 1 de 2, 3, 4 e 5. Detectável se AUC de teste >= 0,80; fraco entre 0,65 e 0,80;
   senão, sem rastro. Relatado para cada conjunto e para cada par.
 - **H7b**: prever M do sítio e da paisagem (R2 de teste >= 0,5 é útil).
 - **H7c**: o salto está no trait por população (e), não em (a) a (c). Se for assim, a conclusão
@@ -165,8 +168,9 @@ população. Random forest treinado em 70% das comunidades e avaliado em 30%.
 
 ## Validade (antes de olhar as hipóteses)
 
-- V1: a condição 2 bate com invasão simulada. Introduzir 20 indivíduos de b em 300 sítios
-  sorteados, 20 repetições; concordância de pelo menos 90% entre "não invade" e não crescer.
+- V1: a condição 2 bate com invasão simulada. 20 indivíduos de b tomam o lugar de 20 residentes
+  em um sítio, com 200 repetições; concordância de pelo menos 90% no sinal do crescimento, entre
+  os sítios em que b está abaixo de 1% e o crescimento previsto dista mais de 0,005 de zero.
 - V2: M <= 0,03 sem evolução em toda célula.
 - V3: M estável: diferença entre os passos 1000 e 3000 menor que 0,05 nas células centrais de
   ambiente constante. Se falhar, M é relatada como transitória, com a trajetória.
@@ -174,6 +178,48 @@ população. Random forest treinado em 70% das comunidades e avaliado em 30%.
   de 1% trocado por 5%.
 - Fluxo: piloto novo de cada estudo com sementes próprias, leitura só da validade, ajuste
   registrado, critérios no git, e então a rodada.
+
+## Emendas antes da rodada (2026-12-30)
+
+Feitas depois do primeiro commit deste plano e antes de qualquer rodada completa; os pilotos novos
+(sementes próprias) foram lidos só na validade.
+
+1. **O índice foi corrigido.** V1 falhou duas vezes. Na primeira (concordância de 0,81 a 0,99), o
+   erro era do teste: os invasores entravam por cima dos residentes, e 20 repetições eram poucas.
+   Na segunda (0,88 a 1,00), os erros tinham todos o mesmo sinal: o índice esquecia os invasores
+   que emigram. Com o fator (1 - d), V1 passa: 629 sítios, concordância de 0,95 a 1,00 por
+   combinação de dispersão e banco, 0,967 no total. Os erros que sobram estão perto do limiar.
+2. Entrou o quinto modelo da pergunta 7, a plasticidade adaptativa.
+3. Saíram quatro estatísticas da pergunta 7 que precisam de várias visitas ao mesmo sítio.
+4. O número de espécies que restam na paisagem é gravado, para os contrastes de persistência.
+
+## Comparação empírica
+
+Nada foi baixado. Descrição, arquivos e licença conferidos nos repositórios, salvo onde dito.
+
+| Pergunta | Dados | O que têm | O que falta |
+|---|---|---|---|
+| 7 (principal) | Odonata adultos, bacia do Capim, PA (Calvão et al. 2026, doi:10.5281/zenodo.25292350, CC0) | 49 riachos, medidas morfológicas **por indivíduo**, abundância, coordenadas, três regimes de manejo | ambiente medido além do manejo não consta da descrição; manuscrito submetido |
+| 16 (principal) | insetos de tributários pareados (Milesi & Melo 2026, doi:10.1002/oik.12160; dados doi:10.6084/m9.figshare.29314493) | 9 bacias; tributários de 1a e 2a ordem que deságuam em riacho pequeno ou grande; abundância e ambiente | traits; o registro **não declara licença**: pedir aos autores antes de usar |
+| 16 (apoio) | insetos de 100 riachos brasileiros, 5 em cada bacia (Siqueira et al. 2020, doi:10.1002/ecy.3014; dados doi:10.5281/zenodo.5650136, CC BY 4.0) | abundância, ambiente local e da bacia, espaço; protocolo igual em 100 riachos finlandeses | traits; posição na rede a derivar das coordenadas |
+| 16 (outro grupo) | peixes de 66 riachos do Cerrado, 1a a 3a ordem (doi:10.1002/ece3.6804; dados doi:10.5061/dryad.m63xsj3z7, CC0) | abundância, ambiente | traits por população |
+| 7 (outro grupo) | girinos da Mata Atlântica (Jordani et al. 2019, doi:10.1002/ece3.5031; dados doi:10.5061/dryad.n410g85, CC0) | 678 indivíduos, 22 espécies, 43 poças, 8 traits | ambiente e composição talvez em doi:10.5061/dryad.51c59zwd4; correspondência das poças não conferida |
+| 13, 30 | nenhum conjunto brasileiro aberto serve | | bancos de ovos sem série nem trait; rio intermitente com só 6 pontos |
+
+- **Descartado: girinos da Amazônia Central** (doi:10.5281/zenodo.24662991). Parecia o melhor, mas
+  a morfometria tem 100 populações de 20 espécies em 68 poças com **mediana de 1 indivíduo por
+  população** (máximo 6), e só 6 espécies em 5 ou mais poças. Não estima trait por população.
+- O desenho de Milesi & Melo é o mais próximo da H16a: compara riachos do **mesmo tamanho** com
+  isolamento diferente. Cabeceira contra canal principal mistura isolamento e ambiente.
+- **O que se compara**: as mesmas estatísticas nos dados e nas simulações com o desenho amostral dos
+  dados (número de sítios, indivíduos medidos, espécies). Pergunta 7: o conjunto (e), com o
+  classificador treinado nesse desenho. Pergunta 16: o quanto a composição se afasta da prevista
+  pelo ambiente, dentro de cada par de tributários.
+- **O que não se conclui**: os dados não provam monopolização. Morfologia não é o ótimo ambiental, o
+  ambiente larval não é o do adulto, plasticidade dá o mesmo padrão, e um sítio isolado sem a melhor
+  espécie pode ser só limitação de dispersão. O teste é se os dados são **compatíveis** com cada
+  modelo.
+- Critérios próprios desta parte serão fixados depois da simulação e antes de abrir os dados.
 
 ## Limites conhecidos
 
