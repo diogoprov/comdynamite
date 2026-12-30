@@ -36,7 +36,8 @@
 #   community is the unit, so sites that share species do not count as independent.
 # pcps_test(): p_max of the whole dissimilarity against the environment (199 permutations).
 # node_test(): small size, neutral, p 0.05 and 3 visits only (999
-#   permutations, and only the first 500 replicates, for its cost); error = any node with Holm-adjusted p_max <= 0.05.
+#   permutations, and only the first 500 replicates, for its cost); error = any node with
+#   Holm-adjusted p_max <= 0.05.
 #
 # CALIBRATION on TRUE communities only, before the criteria and without looking at any survey (60
 #   communities of the large size per setting): with dispersal 0.05 and breadths N(10, 10) the filter
@@ -85,6 +86,13 @@
 # 12 cores, no chunk failed, about 4 h expected for the full run. SES as in summary_stats(). Used for
 # the cost and for failures only; the criteria did not change after it. pcps_test() and node_test()
 # refuse empty sites (up to 6% of the sites with little effort), which leave only those two tests.
+#
+# RUN LOG 2026-12-30 01:07 America/Campo_Grande, full run (1000 replicates per cell): 176.8 min on 12
+# cores, 600 of 600 chunks, none failed. C0, C1 and C7 pass. C2 not met: spurious clustering with
+# signal in detection only at low effort (MPD, tips_recorded: 0.227, 0.137, 0.087 for p 0.05 and
+# 1, 3, 10 visits; 0.089, 0.072, 0.059 for p 0.20). C3 not met (ratio at most 0.166). C5: strata
+# solves it, swap does not. C6 not met. With little effort in the small size, 178 of 1000 surveys of
+# the competition cell had too few species for any test. Table in detection_phylo_signal.rds.
 
 # ⚙️ Settings ------------------------------------------------------------------------------------
 # =================================================================================================
