@@ -13,9 +13,11 @@
 #   sampling): 25 sites, 6 species, Beverton-Holt competition. The community (landscape,
 #   optima, r_max) is the replicate, and every comparison is paired within it.
 # * Invasion growth rate (IGR) of each species into the community that the other five form
-#   in 1000 steps, evolving or not. The invader starts at 1e-150 individuals per site and
+#   in 1500 steps, evolving or not. The invader starts at 1e-60 individuals per site and
 #   has 200 steps to reach its own distribution among sites and its own adaptation to the
-#   residents; IGR = mean log growth of its whole population over the next 100. Invader and
+#   residents; IGR = mean log growth of its whole population over the next 300. Every 50
+#   steps its total goes back to the initial one, with the same distribution and genetic
+#   means, so that it stays rare; the first step of each block is not measured. Invader and
 #   residents are thus both adapted to the resident state, the eco-evolutionary IGR of
 #   Yamamichi, Gibbs & Levine (2022, doi:10.1111/ele.14078). Secondary: the "naive" IGR of
 #   steps 2 to 6, before the invader adapts.
@@ -49,13 +51,23 @@
 #   C5 whose evolution: S with only R or only I evolving, and the interaction. No threshold.
 # VALIDITY (a cell that fails is reported and leaves C1 to C4):
 #   V1 components add up to the realised growth (1e-8).
-#   V2 residents at equilibrium: |mean log growth| of the residents below 1e-3.
-#   V3 invaders stay rare and representable (total between 1e-290 and 1e-3).
-#   V4 the sign of the IGR agrees with persistence (total abundance above 1 after 3000 steps of
-#      the community of six) in at least 90% of species with |IGR| > 0.005. With several
-#      species mutual invasibility is neither necessary nor sufficient for coexistence
-#      (Spaak & Schreiber 2023, doi:10.1111/ele.14302), so this is checked, not assumed.
-#   V2 and V3 hold in at least 95% of the communities of the cell.
+#   V2 residents at equilibrium: |mean log growth| of the residents below 0.01 per step.
+#   V3 invaders stay rare and representable (total between 1e-140 and 1e-3).
+#   V4 at least 90% of the species with IGR > 0.005 persist (total abundance above 1) after
+#      3000 steps of the community of six. With several species mutual invasibility and
+#      coexistence are not equivalent (Spaak & Schreiber 2023, doi:10.1111/ele.14302), so
+#      this is checked, not assumed.
+#   V2 and V3 hold in at least 95% of the invasions of the cell.
+#   C6 (secondary, no threshold) persistence without invasibility: species with IGR < -0.005
+#      that persist in the community of six and do not decline (log growth above -0.001 per
+#      step over its last 1000 steps), that is, an advantage of having arrived together.
+# AMENDMENTS after a first pilot of 48 communities, of which only the validity checks were
+# read, not the effects of evolution. (a) The invader started at 1e-150 without the return to
+# rarity: fast invaders stopped being rare, and slow ones fell below 1e-160, where a product
+# in the engine underflows and emigrants vanish (V1 and V3 failed). (b) 1000 steps before the
+# invasion and a window of 100 were short for V2, whose limit was 1e-3: in a fluctuating
+# environment the mean growth over a window is not exactly 0. (c) V4 asked for agreement in
+# both directions; persistence with a negative IGR is a result (C6), not an error.
 # LIMITS known in advance: competition does not depend on the traits, so evolution cannot
 # create niche differences by character displacement in competition, only through the
 # environment; the genetic variance is constant; there is no drift.
@@ -75,11 +87,12 @@ sigma <- 10
 var_p <- 20
 h2_levels <- c(0, 0.1, 0.5)
 alpha_intra <- 0.01
-n_resident <- 1000
-n_settle <- 200
-n_window <- 100
+n_resident <- 1500
+n_block <- 50
+blocks_settle <- 4
+blocks_window <- 6
 n_full <- 3000
-rare <- 1e-150
+rare <- 1e-60
 cells <- expand.grid(dispersal = c(0.001, 0.01, 0.1), landscape = c("implicit", "grid"),
                      environment = c("constant", "fluctuating"), r_max = c("equal", "uneven"),
                      inter = c(1, 0.5), stringsAsFactors = FALSE)
@@ -132,45 +145,54 @@ invade <- function(com, cell, i, h_res) {
   g_res <- rep(h_res * var_p, n_sp - 1)
   base <- run(com, cell, residents, g_res, matrix(1, n_sites, n_sp - 1),
               seq_len(n_resident), n_resident)
-  n_end <- base$history[, , 1]
+  now <- base$history[, , 1]
+  now[, colSums(now) < 1] <- 0  # species that the community of five lost
   # without evolution in the residents, invaders of every heritability; otherwise 0 and h_res
   h_inv <- if (h_res == 0) h2_levels else c(0, h_res)
   invaders <- com$traits[rep(i, length(h_inv)), ]
   rownames(invaders) <- paste0(rownames(com$traits)[i], "_", h_inv)
   traits <- rbind(residents, invaders)
-  means <- if (h_res > 0) {
-    z <- base$evolution$genetic
-    z[!is.finite(z)] <- NA
-    cbind(z, matrix(NA_real_, n_sites, length(h_inv),
-                    dimnames = list(NULL, rownames(invaders))))
+  g <- c(g_res, h_inv * var_p)
+  inv <- n_sp - 1 + seq_along(h_inv)
+  now <- cbind(now, matrix(rare, n_sites, length(h_inv)))
+  means <- cbind(base$evolution$genetic, matrix(NA_real_, n_sites, length(h_inv)))
+  dimnames(means) <- list(NULL, rownames(traits))
+  comp <- realised <- log_growth <- 0
+  low <- Inf
+  high <- error <- 0
+  for (b in seq_len(blocks_settle + blocks_window)) {
+    means[!is.finite(means) | now == 0] <- NA
+    means[, g == 0] <- NA
+    steps <- n_resident + (b - 1) * n_block + seq_len(n_block)
+    sim <- run(com, cell, traits, g, now, steps, seq_len(n_block), means)
+    total <- apply(sim$history, c(2, 3), sum)
+    low <- pmin(low, apply(total[inv, ], 1, min))
+    high <- pmax(high, apply(total[inv, ], 1, max))
+    if (b == 1) naive <- log(total[inv, 6] / total[inv, 1]) / 5
+    if (b > blocks_settle) {
+      cm <- coexistence_mechanisms(sim, com$env_time[, steps], steps = 2:n_block,
+                                   scale = "spatial")
+      ratio <- total[, -1] / total[, -n_block]
+      grown <- rowMeans(ratio) - 1
+      comp <- comp + as.matrix(as.data.frame(unclass(cm))[, parts]) / blocks_window
+      realised <- realised + grown / blocks_window
+      log_growth <- log_growth + rowMeans(log(ratio)) / blocks_window
+      error <- max(error, abs(cm$growth - grown), na.rm = TRUE)
+    }
+    now <- sim$history[, , n_block]
+    now[, inv] <- sweep(now[, inv, drop = FALSE], 2, colSums(now[, inv, drop = FALSE]),
+                        "/") * rare * n_sites
+    means <- sim$evolution$genetic
   }
-  n_step <- n_settle + n_window
-  sim <- run(com, cell, traits, c(g_res, h_inv * var_p),
-             cbind(n_end, matrix(rare, n_sites, length(h_inv))),
-             n_resident + seq_len(n_step), seq_len(n_step), means)
-  env_time <- com$env_time[, n_resident + seq_len(n_step)]
-  window <- n_settle + seq_len(n_window)
-  cm <- coexistence_mechanisms(sim, env_time, steps = window, scale = "spatial")
-  total <- apply(sim$history, c(2, 3), sum)
-  log_growth <- log(total[, n_step] / total[, n_settle]) / n_window
-  realised <- rowMeans(total[, window] / total[, window - 1]) - 1
-  is_res <- seq_len(nrow(traits)) < n_sp
   # residents: the species that the community of five kept
-  kept <- is_res & total[, n_step] > 1
-  inv <- which(!is_res)
-  comp <- as.matrix(as.data.frame(unclass(cm))[, parts])
+  kept <- which(total[, n_block] > 1 & !seq_len(nrow(traits)) %in% inv)
   delta <- sweep(comp[inv, , drop = FALSE], 2, colMeans(comp[kept, , drop = FALSE]))
   temporal <- log_growth - realised
-  data.frame(species = i, h_res = h_res, h_inv = h_inv, igr = log_growth[inv],
-             naive = log(total[inv, 6] / total[inv, 1]) / 5, delta,
-             temporal = temporal[inv] - mean(temporal[kept]),
+  data.frame(species = i, h_res = h_res, h_inv = h_inv, igr = log_growth[inv], naive = naive,
+             delta, temporal = temporal[inv] - mean(temporal[kept]),
              resident_growth = mean(log_growth[kept]),
-             resident_max = max(abs(log_growth[kept])), n_resident = sum(kept),
-             low = apply(total[inv, , drop = FALSE], 1, min),
-             high = apply(total[inv, , drop = FALSE], 1, max),
-             sum_error = max(abs(cm$growth[c(which(kept), inv)] -
-                                   realised[c(which(kept), inv)])),
-             row.names = NULL)
+             resident_max = max(abs(log_growth[kept])), n_resident = length(kept),
+             low = low, high = high, sum_error = error, row.names = NULL)
 }
 
 one_community <- function(id, cell_id, rep) {
@@ -183,8 +205,10 @@ one_community <- function(id, cell_id, rep) {
   # the community of six, to compare the sign of the IGR with persistence
   full <- do.call(rbind, lapply(h2_levels, function(h) {
     sim <- run(com, cell, com$traits, rep(h * var_p, n_sp), matrix(1, n_sites, n_sp),
-               seq_len(n_full), n_full)
-    data.frame(species = seq_len(n_sp), h = h, total = colSums(sim$history[, , 1]))
+               seq_len(n_full), c(n_full - 1000, n_full))
+    total <- colSums(sim$history)
+    data.frame(species = seq_len(n_sp), h = h, total = total[, 2],
+               late_growth = log(total[, 2] / total[, 1]) / 1000)
   }))
   tag <- data.frame(cell = cell_id, rep = rep)
   list(invasions = cbind(tag, invasions), full = cbind(tag, full),
