@@ -2243,6 +2243,35 @@ pré-computados em `data-raw/`, para o pkgdown não rodar simulações longas; (
 de navegação como porta de entrada da seção "Simulating data". Depende de a API do bloco A
 estar estável; recomendação: escrever depois do bloco A e antes da 1.0.0, e usar o texto
 também no preprint.
+(vi) *Comparação de velocidade com pacotes parecidos (pedido pelo usuário em 2026-12-30).* Quanto
+tempo cada um leva para fazer a mesma coisa. Uma tarefa por tipo de modelo, e só entra no par quem
+de fato a faz; o que não tem equivalente fica como "não faz", sem tempo:
+- metacomunidade com nicho, competição e dispersão (Thompson et al. 2020): `mcomsimr`, cuja
+  equivalência já foi conferida (`data-raw/validation_mcomsimr.R`), e o `mrangr` (preprint,
+  doi:10.32942/x2fq0w; Lotka-Volterra em grade), se der para igualar o modelo;
+- loteria com nicho, do neutro à filtragem: `MCSim` (Sokol et al. 2017, doi:10.1111/oik.03690);
+- comunidades locais com imigração filtrada de um pool: `ecolottery` (Munoz et al. 2018,
+  doi:10.1111/2041-210x.12918). Usa coalescência, sem simular o tempo, então deve ser mais rápido
+  nesse caso; dizer isso no texto;
+- montagem por traits na filogenia (filtragem e exclusão competitiva) e escolha de modelo por ABC:
+  `CAMI` (Ruffley et al. 2019, doi:10.1002/ece3.5773), contra `assemble_community()` e
+  `abc_choose()`;
+- só se houver tarefa em comum: `roleR`, `gen3sis` e `MESS` (este em Python) para o modelo com
+  especiação, e `rcoalescence` (Thompson et al. 2020, doi:10.1111/2041-210x.13451) para o neutro
+  espacial.
+*Regras, fixadas antes de medir:* (1) conferir primeiro que os dois dão o mesmo resultado, na média
+e na variação entre réplicas (riqueza alfa, beta e gama, abundância total), senão o tempo não se
+compara; (2) mesmos sítios, espécies, passos ou gerações, e mesma saída guardada; (3) três tamanhos
+(25 × 6, 100 × 20 e 400 × 50 sítios × espécies), um núcleo, mediana de várias repetições, sem contar
+a instalação nem a compilação; (4) mostrar também a memória e o tempo de 1000 simulações, que é o
+que pesa na ABC, com e sem paralelo; (5) informar versão, commit, data e máquina; (6) publicar os
+casos em que o comdynamite perde; (7) ao lado do tempo, uma tabela do que cada pacote faz, porque
+um motor mais geral custa mais por passo.
+*Cuidados:* os outros pacotes só são instalados e rodados, em `data-raw/`; nada do código deles é
+copiado, e nenhum vira dependência. Em 2026-12-30, `mcomsimr` e `CAMI` não
+declaram licença (só ler e rodar), e o `rcoalescence` não está no CRAN. Medir depois de "Passo dos
+motores mais leve, em R puro" (seção "Depois da 1.0.0"), ou medir antes e depois, para o número do
+artigo não envelhecer logo. Por isso esta parte pode sair depois da 1.0.0, sem segurar o resto.
 
 **Bloco K, projeto FUNDECT/CNPq "Reconciling phenotypic evolution with metacommunity theory" (fechado em 2026-11-29: (i), (ii) e (iv) feitos, (iii) coberto; ver 2n, 2w e 2x)
 (pedido em 2026-11-21).** Objetivos em
