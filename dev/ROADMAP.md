@@ -57,9 +57,10 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    genética dinâmica.
    **Estudos em aberto que não mexem em `R/` nem na API, por prioridade (2026-12-30).** Ordem pelo
    escore de `dev/perguntas-em-aberto.md`; desempates e itens sem escore por julgamento nosso. Já
-   rodadas e fora da lista: 2 e 5 (2zzzm), 4 (2zzzp) e 23 (2zzzr).
-   *Alta:* 10, coexistência com evolução; pacote A de monopolização (16, 7, 13, 30).
-   *Média:* 5 com detecção variável entre espécies, com 29 (transferência entre paisagens) e 6
+   rodadas e fora da lista: 2 e 5 (2zzzm), 4 (2zzzp), 10 (2zzzs) e 23 (2zzzr).
+   *Alta:* pacote A de monopolização (16, 7, 13, 30).
+   *Média:* continuação da 10 (competição dependente dos traits, que permite deslocamento de
+   caracteres); 5 com detecção variável entre espécies, com 29 (transferência entre paisagens) e 6
    (emigração temporária) no mesmo artigo; 8, neutralidade evoluída; 3, modelo errado; 18,
    hierarquia de aptidão; 14, modo de dispersão em rios; 21, persistência e especiação; 15, piloto
    de cheias; 32, especiação prolongada; continuação da 23 (pool externo grande e constante, poder
@@ -1731,6 +1732,38 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    nossa. O teste rejeita no máximo 0,051 com competição ou nicho isolados e 0,158 em `full`, mas foi
    aplicado a um sítio por réplica, e isso não mede o poder com vários sítios.
    As réplicas não são versionadas; a semente as refaz.
+2zzzs. **Coexistência com evolução (pergunta 10), em 2026-12-30: a evolução desestabiliza.**
+   `data-raw/q10_coexistence_evolution.R`, com desenho e critérios no commit af3f3d6f e as emendas
+   de validade registradas no cabeçalho, feitas depois de um piloto do qual só se leram as checagens
+   de validade; análise em `data-raw/q10_analysis.R`, escrita antes dos resultados. 48 células
+   (dispersão 0,001, 0,01 ou 0,1; paisagem implícita ou grade; ambiente constante ou flutuante;
+   `r_max` igual ou desigual; competição inter/intra 1 ou 0,5), 50 comunidades por célula, 25 sítios,
+   6 espécies, h² de 0, 0,1 ou 0,5 com a mesma variância fenotípica. Medida: taxa de crescimento de
+   cada espécie quando rara, com invasor e residentes já adaptados aos residentes (Yamamichi, Gibbs
+   & Levine 2022), decomposta por `coexistence_mechanisms(scale = "spatial")`. 2400 comunidades,
+   nenhum erro.
+   *Validade.* 47 de 48 células; a excluída (dispersão 0,001, grade, flutuante, `r_max` desigual,
+   competição 1) teve residentes em equilíbrio em 94% das comunidades, contra 95% exigidos.
+   *Critérios* (94 casos: 47 células × 2 valores de h²). C1, taxa média de invasão: cai em 94,
+   "desestabiliza". C2, desvio-padrão entre espécies: cai em 89, "iguala". C3, menor taxa: cai em 94,
+   "prejudica"; todas as espécies invadem: cai em 40, "depende". C4: a covariância entre fitness e
+   densidade é o componente que mais muda nos 94.
+   *O que decide o "depende" é a competição.* Com 0,5, a taxa média cai de 0,92 para 0,42 (h² 0,5),
+   mas todas invadem em 99,5% das comunidades (98,5% sem evolução). Com 1, cai de 0,73 para 0,02,
+   todas invadem em 9% (88% sem evolução) e persistem 4,99 de 6 espécies (5,86 sem evolução).
+   *De quem é o efeito (C5).* Da evolução dos residentes (−0,47 a −0,78 na taxa média); a do invasor
+   compensa pouco (+0,11 a +0,15). Interpretação nossa: monopolização, os residentes adaptados a
+   todos os sítios tiram do invasor os sítios em que ele cresceria melhor. Coerente com isso (C6),
+   com competição 1 e evolução, 3% a 13% das espécies persistem quando chegam juntas e não invadem
+   quando raras.
+   *Conferência (post hoc, `data-raw/q10_checks.R`).* A taxa média cai em mais de 99% das
+   comunidades; dar ao invasor 1200 passos para se adaptar, em vez de 200, muda a taxa em no máximo
+   0,015 (18 comunidades).
+   *Limites:* "iguala" vale em termos absolutos: com competição 1, o desvio-padrão cai de 0,38 para
+   0,09, menos que a taxa média, e a desigualdade relativa aumenta. A competição não depende dos
+   traits, então a evolução não pode criar diferença de nicho por deslocamento de caracteres, e isso
+   favorece a resposta; ela vale para a adaptação ao ambiente. Variância genética constante, sem
+   deriva; os limiares são escolha nossa. As comunidades não são versionadas; a semente as refaz.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.

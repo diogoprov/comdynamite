@@ -292,6 +292,12 @@ ambiental.
       evolutionary processes within individual coexistence mechanisms."
     - Os trabalhos achados são com duas espécies e sem espaço (Yamamichi et al. 2022; Morita &
       Yamamichi 2024). Nenhum direto com várias espécies numa metacomunidade.
+    - **Respondida em 2026-12-30 (ROADMAP, 2zzzs): desestabiliza, quando a competição não depende
+      dos traits.** A taxa média de invasão cai nos 94 casos válidos, por causa da evolução dos
+      residentes; a invasão mútua só se perde quando a competição entre espécies é igual à
+      intraespecífica. Falta testar competição dependente dos traits, que permite deslocamento de
+      caracteres: `simulate_evolving_metacommunity(niche_overlap = TRUE)` já a simula, mas falta
+      conferir como medir ali a taxa de invasão e se a decomposição se aplica.
 13. A dormência, ao tamponar a seleção, desacelera a adaptação local e com isso enfraquece
     a monopolização?
     - `dormancy_control()` com `evolution_control()` em `simulate_metacommunity()`; o banco
@@ -925,7 +931,9 @@ As fases são as de [`plano-pergunta-27.md`](plano-pergunta-27.md).
   - [ ] Rodadas das perguntas 20, 21 e 32, e manuscrito.
 - **D. Coexistência com evolução** (10, com 12 como apêndice)
   - [x] `coexistence_mechanisms()` com `evolution`.
-  - [ ] Rodadas e manuscrito.
+  - [x] Pergunta 10: rodada em 2026-12-30 (2zzzs).
+  - [ ] Continuação da 10: competição dependente dos traits.
+  - [ ] Pergunta 12 como apêndice, e manuscrito.
 - **E. Confiabilidade dos testes filogenéticos** (4, 18, 19)
   - [x] `phylo_probabilities()` para a pergunta 4.
   - [x] Pergunta 4: rodada em 2026-12-29/30 (2zzzp).
