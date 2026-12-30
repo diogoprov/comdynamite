@@ -90,8 +90,10 @@
 # PRECEDENT OF strata, found on 2026-12-30, after the run: it is a variant of null model 1a of Hardy
 # (2008, J. Ecol. 96: 914-926, 10.1111/j.1365-2745.2008.01421.x), resamp.1a() in spacodiR, which
 # permutes species within classes of abundance. Lososova et al. (2015, J. Veg. Sci. 26: 1080-1089,
-# 10.1111/jvs.12308) used it with occurrence frequencies. They set the classes by a ratio of
-# maximum to minimum of 4; here each class has about 6 species. The header called it "ours" before.
+# 10.1111/jvs.12308) used it with occurrence frequencies. Hardy sets the classes by a ratio of
+# maximum to minimum (3 in his simulations, 4 in his example) and advises moving the limits from one
+# permutation to the next; here each class has about 6 species. His model 1a was not exact for the
+# mean MPD over sites (his Table 4). The header called it "ours" before.
 #
 # RUN LOG 2026-12-30 01:07 America/Campo_Grande, full run (1000 replicates per cell): 176.8 min on 12
 # cores, 600 of 600 chunks, none failed. C0, C1 and C7 pass. C2 not met: spurious clustering with

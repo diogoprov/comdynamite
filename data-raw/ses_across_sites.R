@@ -9,6 +9,8 @@
 #   indep  each site takes its value from a different shuffle, which removes the dependence only.
 #   If the dependence is the cause, joint is inflated and indep is near 0.05.
 #   perm is the alternative: the mean SES of the community against the means of the joint shuffles.
+# Precedent: Hardy (2008, J. Ecol. 96: 914-926, 10.1111/j.1365-2745.2008.01421.x) shows the same kind
+#   of error for the mean MPD over sites when the null model draws each site independently.
 # Inputs: none (the generator comes from detection_phylo_signal.R). Outputs: printed table.
 # Run from the root of the package: Rscript data-raw/ses_across_sites.R (about 1 min on 12 cores)
 
