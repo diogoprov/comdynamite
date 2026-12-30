@@ -233,6 +233,22 @@ de trait, de ambiente ou de abundância.
   contraste possível é a distância acumulada de fluxo, não cabeceira contra canal principal.
 - Critérios próprios desta parte serão fixados depois da simulação e antes de abrir os dados.
 
+### Fora do Brasil (busca de 2026-12-30)
+
+Insetos aquáticos servem **só à pergunta 16**, por decisão do usuário; a tabela acima usa Odonata na
+pergunta 7, e isso fica como alternativa, não como plano. Conferido nas páginas dos repositórios
+e, para Abrego et al. e Dubart et al., também em trechos do artigo. Nada baixado.
+
+| Pergunta | Dados | O que têm | O que falta |
+|---|---|---|---|
+| 16 (principal, com Milesi & Melo) | invertebrados de riachos da Sierra Nevada, EUA (Green et al. 2022, doi:10.1002/ecm.1520; dados doi:10.5061/dryad.2fqz612qw, CC0) | 118 pontos em 5 redes independentes (11 a 36 por rede), da cabeceira para baixo, com ambiente local | sítios altos com lagos no meio da rede; posição e ambiente mudam juntos |
+| 16 (outro grupo) | peixes de 28 bacias francesas (Henriques-Silva et al. 2018, doi:10.1111/ecog.03908; dados doi:10.5061/dryad.bp31rm7, CC0) | teste da própria hipótese da posição na rede, com réplica de bacias | não são insetos |
+| 7 (principal) | plantas da tundra, Kilpisjärvi (Abrego et al. 2025, doi:10.1002/ecy.70174; dados doi:10.5281/zenodo.15280766, CC BY 4.0) | 65 espécies, 325 parcelas, 3 traits medidos **por espécie e parcela** (3 indivíduos), abundância e microclima | parcelas de 1 m2; plasticidade não separada |
+| 7 (genética) | cladóceros de 83 comunidades, urbanização na Bélgica (Brans et al. 2017, doi:10.1098/rstb.2016.0030; dados doi:10.5061/dryad.237hs, CC0) | tamanho do corpo por espécie e comunidade, abundância relativa, e **criação comum** de 12 populações de Daphnia magna | genética em uma só espécie |
+| 30 | moluscos de Guadalupe (Dubart et al. 2022, doi:10.1111/oik.09157; dados doi:10.5061/dryad.pk0p2ngr0) | 250 sítios, 21 espécies, 17 anos, ambiente; colonização e extinção observadas | só ocorrência, sem trait |
+| 30 (insetos) | rios que secam na Europa e América do Sul (Escobar-Camacho et al. 2025, doi:10.1111/gcb.70068; dados doi:10.5061/dryad.n5tb2rc5w, CC0) | 43 metacomunidades, 696 trechos, 2505 amostras, antes e depois da seca | família e gênero; sem trait |
+| 13 | zooplâncton dormente e ativo, Chile e Espanha (López-Allendes et al. 2024, doi:10.1111/fwb.14322) | 20 poças, banco e ativos | dados abertos não encontrados; sem evolução |
+
 ## Limites conhecidos
 
 A variância genética é constante (não se esgota com a seleção); a competição não depende do trait,
