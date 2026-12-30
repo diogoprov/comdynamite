@@ -71,6 +71,11 @@
 #   V2 |mean log growth| of the residents below 0.01 per step in at least 95% of the invasions.
 #   V4 at least 90% of the species with IGR > 0.005 persist in the community of six.
 #   V5 (stage 2) SD of the IGR among copies of the invader; no threshold, reported.
+# AMENDMENT after a pilot of 72 communities, of which only validity and cost were read, not the
+# effects of evolution. (a) V2 failed where a resident was still being excluded, slowly, by the
+# others: its decline entered the mean although it had almost no individuals. The residents of
+# V2 and of the comparison of components are now those with at least 1% of all individuals.
+# Combinations that still fail leave the criteria, and the answers are also given with them.
 # LIMITS known in advance: abundances are deterministic (no demographic stochasticity: a rare
 # invader does not die by chance); the traits stay normal in each population, so there is no
 # branching and competition does not widen the genetic variance; one trait for the environment
@@ -81,7 +86,8 @@ source("data-raw/q10b_engine.R")
 
 # Settings ----
 stage <- as.integer(Sys.getenv("STAGE", "1"))
-jobs_dir <- Sys.getenv("JOBS", sprintf("data-raw/q10_jobs/b%d%s", stage, if (pilot) "_pilot" else ""))
+jobs_dir <- Sys.getenv("JOBS", sprintf("data-raw/q10_jobs/b%d%s", stage,
+                                       if (pilot) "_pilot" else ""))
 seed0 <- if (pilot) 98e6 else 20e6  # both stages see the same communities
 n_settle <- 200
 n_window <- 300
@@ -109,9 +115,9 @@ settings$setting <- seq_len(nrow(settings))
 
 # Invasions ----
 go <- function(state, traits, alpha, com, cell, steps, s, size = NULL, record = NULL) {
-  engine(state, traits, alpha, com$env_time, cell$dispersal, steps, var_p, omega = s$omega,
-         selects = s$selects, nu = s$nu, vm = if (!is.na(s$vm)) rep(s$vm, nrow(traits)),
-         size = size, record = record)
+  engine_cpp(state, traits, alpha, com$env_time, cell$dispersal, steps, var_p, omega = s$omega,
+             selects = s$selects, nu = s$nu, vm = if (!is.na(s$vm)) rep(s$vm, nrow(traits)),
+             size = size, record = record)
 }
 start_state <- function(traits, g) {
   k <- nrow(traits)
@@ -126,7 +132,7 @@ invade_b <- function(com, cell, i, s) {
   base <- go(start_state(residents, s$h2 * var_p), residents, alpha_of(k), com, cell,
              seq_len(n_resident), s)$state
   base$n[, colSums(base$n) < 1] <- 0  # species that the community of five lost
-  kept <- which(colSums(base$n) > 0)
+  kept <- which(colSums(base$n) >= 0.01 * sum(base$n))  # amendment (a)
   # kinds of invader: `own` evolves as the residents do and starts at the optimum of its species;
   # `fixed` does not evolve; `adapted` starts at the environment of each site
   drifts <- is.finite(s$nu)

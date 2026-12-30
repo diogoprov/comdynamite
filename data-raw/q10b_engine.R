@@ -92,3 +92,16 @@ engine <- function(state, traits, alpha, env_time, dispersal, steps, var_p, omeg
   }
   list(state = list(n = n, p = p, g = g), growth = growth, local = local, kept = kept)
 }
+
+# the same in C++ (data-raw/q10b_engine.cpp), for the study
+Rcpp::sourceCpp("data-raw/q10b_engine.cpp")
+engine_cpp <- function(state, traits, alpha, env_time, dispersal, steps, var_p, omega = Inf,
+                       selects = FALSE, nu = Inf, vm = NULL, fixed_p = TRUE, ne_floor = 1,
+                       size = NULL, record = NULL) {
+  k <- ncol(state$n)
+  engine_loop(state$n, state$p, state$g, traits$sigma^2, traits$r_max, alpha, env_time, steps,
+              dispersal, var_p, omega, selects && is.finite(omega), nu, !is.null(vm),
+              if (is.null(vm)) numeric(k) else vm, fixed_p, ne_floor,
+              if (is.null(size)) rep(NA_real_, k) else size,
+              if (is.null(record)) integer(0) else as.integer(record))
+}

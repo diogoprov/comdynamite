@@ -103,3 +103,27 @@ large <- go(start, com$traits, al, c(rep(NA, 5), 1e4))
 alone <- go(drop6, com$traits[-6, ], al[-6, -6], NULL)
 e4 <- max(abs(small$state$n[, -6] - alone$state$n), abs(small$growth[6, ] - large$growth[6, ]))
 cat("E4 largest difference:", e4, if (e4 < 1e-8) "PASS" else "FAIL", "\n")
+
+# E5: the version in C++, in every combination of the options, with the same seed ----
+worst <- 0
+set.seed(5)
+com <- make_community(cells[33, ])
+al <- matrix(alpha_intra * 0.7, 8, 8)
+al[1:5, 1:5] <- (matrix(0.7, 5, 5) + diag(0.3, 5)) * alpha_intra
+tr <- com$traits[c(1:5, 6, 6, 6), ]
+start <- list(n = matrix(1, n_sites, 8), p = matrix(tr$optimum, n_sites, 8, byrow = TRUE),
+              g = matrix(c(rep(10, 7), 0), n_sites, 8, byrow = TRUE))
+for (omega in c(Inf, 10)) for (selects in c(FALSE, TRUE)) for (nu in c(Inf, 0.1)) {
+  for (vm in list(NULL, rep(0.05, 8))) for (fixed_p in c(TRUE, FALSE)) {
+    both <- lapply(list(engine, engine_cpp), function(f) {
+      set.seed(9)
+      f(start, tr, al, com$env_time, 0.01, 1:200, var_p, omega, selects && is.finite(omega), nu, vm,
+        fixed_p, size = c(rep(NA, 5), 10, 1000, 10), record = 50)
+    })
+    d <- unlist(Map(function(a, b) max(abs(a - b) / pmax(abs(b), 1e-8)),
+                    unlist(list(both[[1]]$state, both[[1]][2:3], both[[1]]$kept[[1]]), FALSE),
+                    unlist(list(both[[2]]$state, both[[2]][2:3], both[[2]]$kept[[1]]), FALSE)))
+    worst <- max(worst, d)
+  }
+}
+cat("E5 largest relative difference:", worst, if (worst < 1e-6) "PASS" else "FAIL", "\n")
