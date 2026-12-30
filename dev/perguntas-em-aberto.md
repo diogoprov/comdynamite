@@ -162,6 +162,9 @@ processos de montagem com simulação e aprendizado de máquina ou ABC.
    - `summary_stats(internal = TRUE)` (#339), `abc_importance()`, `data-raw/abc_internal.R`.
    - **Respondida em 2026-12-29 (ROADMAP, 2zzzm): não, neste desenho.** O R² sobe no máximo
      0,009 (largura de nicho), contra o critério de 0,05.
+     Já os coeficientes de modelos simples ajustados a cada simulação (GLM de nicho, momentos de
+     interação, partição de variação) ajudam nicho, dispersão e, com 100 sítios ou mais,
+     competição (ROADMAP, 2zzzn).
    - **Respaldo forte.** Leibold et al. (2022; trecho do preprint lido pelo Undermind, p. 12):
      "we leave a more extensive and systematic evaluation of the model's components … for future
      work". Na p. 20, sobre a parte temporal: "the limitations and challenges of such analyses
