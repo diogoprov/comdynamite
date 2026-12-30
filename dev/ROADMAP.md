@@ -57,11 +57,11 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    genética dinâmica.
    **Estudos em aberto que não mexem em `R/` nem na API, por prioridade (2026-12-30).** Ordem pelo
    escore de `dev/perguntas-em-aberto.md`; desempates e itens sem escore por julgamento nosso. Já
-   rodadas e fora da lista: 2 e 5 (2zzzm), 4 (2zzzp), 10 (2zzzs) e 23 (2zzzr).
+   rodadas e fora da lista: 2 e 5 (2zzzm), 4 (2zzzp), 10 (2zzzs e 2zzzt) e 23 (2zzzr).
    *Alta:* pacote A de monopolização (16, 7, 13, 30).
-   *Média:* continuação da 10 (competição dependente dos traits, que permite deslocamento de
-   caracteres); 5 com detecção variável entre espécies, com 29 (transferência entre paisagens) e 6
-   (emigração temporária) no mesmo artigo; 8, neutralidade evoluída; 3, modelo errado; 18,
+   *Média:* 5 com detecção variável entre espécies, com 29 (transferência entre paisagens) e 6
+   (emigração temporária) no mesmo artigo; 33, papel e detecção de espécies quase neutras (nova,
+   sem escore; divide simulações com a 8); 8, neutralidade evoluída; 3, modelo errado; 18,
    hierarquia de aptidão; 14, modo de dispersão em rios; 21, persistência e especiação; 15, piloto
    de cheias; 32, especiação prolongada; continuação da 23 (pool externo grande e constante, poder
    do `damocles_test()` com vários sítios, e por que `point` lento e `full` superestimam as taxas).
@@ -1764,6 +1764,37 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    traits, então a evolução não pode criar diferença de nicho por deslocamento de caracteres, e isso
    favorece a resposta; ela vale para a adaptação ao ambiente. Variância genética constante, sem
    deriva; os limiares são escolha nossa. As comunidades não são versionadas; a semente as refaz.
+2zzzt. **Coexistência com evolução, duas extensões da pergunta 10, em 2026-12-30: a evolução segue
+   desestabilizando.** `data-raw/q10b_run.R`, com desenho, critérios e literatura no cabeçalho,
+   no commit fa6b51fd, antes de qualquer rodada; a emenda (a), de validade, saiu depois de um piloto
+   do qual só se leram validade e custo. Motor próprio (`q10b_engine.R`, com versão em C++ conferida
+   contra ele), validado contra o do pacote (`q10b_validation.R`, E1 a E5 passam) e contra as
+   taxas da pergunta 10 (`q10b_against_q10.R`: 300 taxas, diferença máxima 0,0085). Análise em
+   `q10b_analysis.R`, conferência post hoc em `q10b_checks.R`. 24 células × 50 comunidades por
+   etapa, só paisagem implícita, nenhum erro; 423 de 432 e 604 de 624 combinações válidas. Incluir
+   as inválidas não muda a resposta principal.
+   *Etapa 1, competição que depende dos traits e os seleciona.* D1, taxa média de invasão com
+   evolução: cai em 46 de 46 casos (ω = 20; 0,88 para 0,29), 47 de 47 (ω = 10; 0,96 para 0,30) e 48
+   de 48 (ω = 5; 1,05 para 0,39): "desestabiliza". Todas invadem: "depende". D2: a seleção por
+   competição atenua sem reverter; com ω = 5 e competição 1, todas invadem em 73% das comunidades,
+   contra 42% só com o kernel e 98% sem evolução. D3 não cumprido: a ordem prevista entre as
+   larguras não apareceu em nenhum de 47 casos. **D4 não cumprido:** a distância entre as
+   espécies do sítio aumentou em 21 de 46 casos (ω = 10) e 26 de 46 (ω = 5), abaixo dos 80%; pelo
+   critério, D1 não é um teste limpo de deslocamento de caracteres. Post hoc: onde as seis espécies
+   persistem nos dois cenários, a distância média aumenta em todas as combinações, então a falha
+   parece vir da perda de espécies com competição 1. D5 não cumprido: o ponto de partida do invasor
+   muda a taxa em cerca de um terço dos casos, quase sempre para cima.
+   *Etapa 2, deriva e variância genética dinâmica.* E1, com Ne/N de 0,1 e variância dinâmica: a taxa
+   média cai em 47 de 47 casos (0,82 para 0,41); a resposta da pergunta 10 se mantém. E5, com
+   ω = 10: cai em 48 de 48 (0,95 para 0,47). E2 não cumprido: a deriva só atenua o efeito com pouca
+   mutação (20 de 24 casos com Vm de 0,01), e quase nada muda com variância constante. E3 não
+   cumprido: a variância dinâmica atenua em 27 de 46 casos (ω infinito) e 30 de 46 (ω = 10). E4 ao
+   contrário do previsto: o invasor de 10 indivíduos perde igual ou mais que o de 1000, nunca menos.
+   Descritivo, sem critério prévio: com h² de 0,5, sem kernel e competição 1, as espécies que
+   persistem e não invadem quando raras passam de 5% para 29% com deriva.
+   *Limites:* abundância determinística, então o invasor raro não morre por acaso; traits normais em
+   cada população, sem ramificação; um só trait para o ambiente e a competição; competição
+   simétrica. As comunidades não são versionadas; a semente as refaz.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.
@@ -2212,6 +2243,35 @@ pré-computados em `data-raw/`, para o pkgdown não rodar simulações longas; (
 de navegação como porta de entrada da seção "Simulating data". Depende de a API do bloco A
 estar estável; recomendação: escrever depois do bloco A e antes da 1.0.0, e usar o texto
 também no preprint.
+(vi) *Comparação de velocidade com pacotes parecidos (pedido pelo usuário em 2026-12-30).* Quanto
+tempo cada um leva para fazer a mesma coisa. Uma tarefa por tipo de modelo, e só entra no par quem
+de fato a faz; o que não tem equivalente fica como "não faz", sem tempo:
+- metacomunidade com nicho, competição e dispersão (Thompson et al. 2020): `mcomsimr`, cuja
+  equivalência já foi conferida (`data-raw/validation_mcomsimr.R`), e o `mrangr` (preprint,
+  doi:10.32942/x2fq0w; Lotka-Volterra em grade), se der para igualar o modelo;
+- loteria com nicho, do neutro à filtragem: `MCSim` (Sokol et al. 2017, doi:10.1111/oik.03690);
+- comunidades locais com imigração filtrada de um pool: `ecolottery` (Munoz et al. 2018,
+  doi:10.1111/2041-210x.12918). Usa coalescência, sem simular o tempo, então deve ser mais rápido
+  nesse caso; dizer isso no texto;
+- montagem por traits na filogenia (filtragem e exclusão competitiva) e escolha de modelo por ABC:
+  `CAMI` (Ruffley et al. 2019, doi:10.1002/ece3.5773), contra `assemble_community()` e
+  `abc_choose()`;
+- só se houver tarefa em comum: `roleR`, `gen3sis` e `MESS` (este em Python) para o modelo com
+  especiação, e `rcoalescence` (Thompson et al. 2020, doi:10.1111/2041-210x.13451) para o neutro
+  espacial.
+*Regras, fixadas antes de medir:* (1) conferir primeiro que os dois dão o mesmo resultado, na média
+e na variação entre réplicas (riqueza alfa, beta e gama, abundância total), senão o tempo não se
+compara; (2) mesmos sítios, espécies, passos ou gerações, e mesma saída guardada; (3) três tamanhos
+(25 × 6, 100 × 20 e 400 × 50 sítios × espécies), um núcleo, mediana de várias repetições, sem contar
+a instalação nem a compilação; (4) mostrar também a memória e o tempo de 1000 simulações, que é o
+que pesa na ABC, com e sem paralelo; (5) informar versão, commit, data e máquina; (6) publicar os
+casos em que o comdynamite perde; (7) ao lado do tempo, uma tabela do que cada pacote faz, porque
+um motor mais geral custa mais por passo.
+*Cuidados:* os outros pacotes só são instalados e rodados, em `data-raw/`; nada do código deles é
+copiado, e nenhum vira dependência. Em 2026-12-30, `mcomsimr` e `CAMI` não
+declaram licença (só ler e rodar), e o `rcoalescence` não está no CRAN. Medir depois de "Passo dos
+motores mais leve, em R puro" (seção "Depois da 1.0.0"), ou medir antes e depois, para o número do
+artigo não envelhecer logo. Por isso esta parte pode sair depois da 1.0.0, sem segurar o resto.
 
 **Bloco K, projeto FUNDECT/CNPq "Reconciling phenotypic evolution with metacommunity theory" (fechado em 2026-11-29: (i), (ii) e (iv) feitos, (iii) coberto; ver 2n, 2w e 2x)
 (pedido em 2026-11-21).** Objetivos em
@@ -3496,6 +3556,22 @@ CRAN, e (g).
       Fixar os critérios antes de rodar e conferir: sem a opção, resultados `identical()` aos
       de hoje; vários traits, loci e seleção de habitat com banco; e as
       validações de dormência com evolução e do efeito de armazenamento.
+- [ ] **Passo dos motores mais leve, em R puro.** Pedido pelo usuário em 2026-12-30, depois da
+      avaliação do motor em C++ de 2zzzt. Parte do tempo de cada passo não é conta, é custo do
+      próprio R, maior em matrizes pequenas. Dois ajustes medidos em 2026-12-30 sem mexer em `R/`
+      (`data-raw/step_overhead.R`), com resultados idênticos nos quatro casos:
+      (i) os blocos `eval(quote({...}), st)` são interpretados a cada passo, porque o R compila
+      funções e não código citado; compilar cada bloco uma vez, ou passá-los a funções;
+      (ii) `sweep()` transpõe a matriz duas vezes (`aperm()`); trocar por
+      `x * rep(v, each = nrow(x))` nas chamadas por coluna.
+      Juntos, em ms por passo: 0,079 para 0,057 (25 sítios × 6 espécies, sem evolução), 0,29 para
+      0,17 (o mesmo com evolução), 0,77 para 0,60 a 0,71 (100 × 20) e 5,8 para 4,8 (400 × 50): de
+      1,1 a 1,7 vezes. Critérios: resultados `identical()` com a mesma semente em todas as opções
+      dos três motores, testes sem mudança e o tempo por passo medido antes e depois.
+- [ ] **Núcleo opcional em C++, só se o item acima não bastar.** O motor de 2zzzt em C++ é 4 a 9
+      vezes mais rápido que o mesmo motor em R, mas é bem mais simples que o do pacote (sem
+      estocasticidade demográfica nem as outras opções), e o ganho não se transfere direto. Custo:
+      compilador, `src/` e validar de novo. Recomendação: não levar para o pacote antes da 1.0.0.
 
 ## Pendências e decisões
 

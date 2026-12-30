@@ -295,10 +295,11 @@ ambiental.
     - **Respondida em 2026-12-30 (ROADMAP, 2zzzs): desestabiliza, quando a competição não depende
       dos traits.** A taxa média de invasão cai nos 94 casos válidos, por causa da evolução dos
       residentes; a invasão mútua só se perde quando a competição entre espécies é igual à
-      intraespecífica. Falta testar competição dependente dos traits, que permite deslocamento de
-      caracteres: `simulate_evolving_metacommunity(niche_overlap = TRUE)` reduz a competição entre
-      fenótipos distantes, mas ela não seleciona os traits; o estudo precisa de um motor próprio em
-      `data-raw/`.
+      intraespecífica.
+    - **Extensões, 2026-12-30 (ROADMAP, 2zzzt):** a resposta se mantém com competição que depende dos
+      traits e os seleciona, e com deriva e variância genética dinâmica. O critério que confere se
+      houve deslocamento de caracteres não foi cumprido, em parte pela perda de espécies. Falta
+      a estocasticidade demográfica do invasor raro.
 13. A dormência, ao tamponar a seleção, desacelera a adaptação local e com isso enfraquece
     a monopolização?
     - `dormancy_control()` com `evolution_control()` em `simulate_metacommunity()`; o banco
@@ -322,6 +323,55 @@ ambiental.
       futuras: "How does the frequency of patch-level extinction events alter evolutionary
       community assembly processes?"
     - Direto: Abernethy (2021), com sequências de perturbação num modelo eco-evolutivo espacial.
+33. **(Acrescentada em 2026-12-30, pergunta do usuário.)** Qual é o papel das espécies quase
+    neutras na dinâmica de uma metacomunidade estruturada por nichos, e dá para detectá-las?
+    - **Definição a usar.** Espécies ecologicamente equivalentes não são necessariamente neutras:
+      a deriva só aparece se o efeito de cada espécie sobre si mesma for igual ao efeito sobre as
+      outras da guilda (McPeek & Siepielski 2019). Então a definição precisa de duas condições,
+      diferença de aptidão pequena e estabilização pequena (Adler et al. 2007), medidas contra a
+      força da deriva demográfica. O limiar (vantagem de rara bem menor que 1/N, por analogia com
+      a genética de populações) é proposta nossa, a verificar.
+    - **Parte A, papel (simulação).** Pôr uma guilda de espécies quase equivalentes dentro de uma
+      comunidade com nichos e variar o número delas e a distância entre elas. Comparar com a mesma
+      comunidade em que a guilda é uma espécie só, com a mesma abundância total. Respostas:
+      riqueza local e regional, substituição no tempo, estabilidade da abundância total, taxas de
+      invasão das outras espécies e tempo até a perda por deriva. A previsão de Gravel et al.
+      (2006) é que as espécies redundantes dependam da imigração, e as complementares, do ambiente.
+    - **Parte B, detecção (ABC).** O ABC pode ajudar, com uma mudança de alvo: em vez de escolher
+      entre comunidade neutra e de nicho, estimar a fração de espécies quase neutras e, depois, a
+      probabilidade de cada par ser equivalente. Começar pela recuperação com verdade conhecida.
+      O esperado (julgamento nosso) é que uma foto das abundâncias não baste para apontar espécies
+      e que séries temporais e traits ajudem. O exame crítico é o de falsos positivos: espécies
+      raras parecem neutras porque há pouco dado sobre elas.
+    - **Traits como evidência: neutralidade emergente.** Scheffer & van Nes (2006) preveem grupos de
+      espécies parecidas, espaçados ao longo do eixo de nicho: coexistem as bem diferentes e as bem
+      parecidas. Em besouros aquáticos (Dytiscidae), Scheffer et al. (2015) acharam distribuições
+      multimodais do tamanho do corpo em todas as regiões zoogeográficas (4168 espécies) e, em 1507
+      amostras de valas holandesas, pares de espécies ou de tamanho parecido ou com razão de 1,35 ou
+      mais, com poucas diferenças de 10% a 20%. Vergnon et al. (2012) ligam o mesmo processo a
+      distribuições de abundância multimodais.
+      *Uso aqui:* dar ao ABC estatísticas da distribuição dos traits: número de grupos, razão entre o
+      espaçamento dos grupos e a largura dentro deles, e pares com diferença intermediária, por
+      sítio e na região. D'Andrea et al. (2019) dão medidas de agrupamento sem parâmetros livres e
+      ponderadas pela abundância, testadas com deriva e imigração.
+      *Cuidados:* grupo não prova neutralidade. Os próprios Scheffer et al. (2015) dizem que pode
+      haver dimensões de nicho não medidas, e Martínez-Blancas et al. (2022) acharam competição mais
+      fraca dentro dos grupos que entre eles, sinal de nicho oculto. Falta controlar a filogenia, já
+      que parentes próximos têm tamanho parecido, e usar um nulo informativo (D'Andrea & Ostling
+      2016). Por isso a simulação precisa de um cenário com segundo trait não medido, para ver se o
+      ABC chama de neutras espécies que não são.
+    - Comparar com `drift_test()` e `neutral_correlograms()`, que não classificam espécies, e com
+      experimentos de perturbação de abundância simulados, que McPeek & Siepielski (2019) indicam
+      como o teste crítico.
+    - **Trabalhos próximos.** Leibold & McPeek (2006): espécies quase equivalentes dentro de teias
+      estruturadas. Munoz & Huneman (2016): equivalência que emerge de processos de nicho.
+      Mutshinda & O'Hara (2011): índice do desvio da deriva neutra, por comunidade. Munoz et al.
+      (2018) e Ruffley et al. (2019): ABC para filtragem, competição e neutralidade, também por
+      comunidade. Nenhum achado que classifique espécies por ABC, em busca não sistemática.
+    - Difere da 8, que trata da neutralidade regional criada pela evolução; as duas podem dividir
+      as simulações. A evolução pode também criar ou desfazer a guilda (Leibold et al. 2019).
+    - Não mexe em `R/`: `simulate_metacommunity()`, `coexistence_mechanisms()`, `abc_table()`,
+      `abc_fit()` e `abc_cv()`.
 
 ## 4. Dormência, banco de sementes e efeito de armazenamento
 
@@ -932,8 +982,8 @@ As fases são as de [`plano-pergunta-27.md`](plano-pergunta-27.md).
   - [ ] Rodadas das perguntas 20, 21 e 32, e manuscrito.
 - **D. Coexistência com evolução** (10, com 12 como apêndice)
   - [x] `coexistence_mechanisms()` com `evolution`.
-  - [x] Pergunta 10: rodada em 2026-12-30 (2zzzs).
-  - [ ] Continuação da 10: competição dependente dos traits.
+  - [x] Pergunta 10: rodada em 2026-12-30 (2zzzs), com duas extensões (2zzzt).
+  - [x] Continuação da 10: competição dependente dos traits, deriva e variância dinâmica (2zzzt).
   - [ ] Pergunta 12 como apêndice, e manuscrito.
 - **E. Confiabilidade dos testes filogenéticos** (4, 18, 19)
   - [x] `phylo_probabilities()` para a pergunta 4.
@@ -962,6 +1012,8 @@ Os trechos de texto completo foram lidos pelo Undermind (`ask_references`). Em L
 
 - Abernethy, G. M. 2021. Sequences of patch disturbance in a spatial eco-evolutionary model.
   Commun. Nonlinear Sci. Numer. Simul. doi:10.1016/j.cnsns.2021.105746
+- Adler, P. B., HilleRisLambers, J. & Levine, J. M. 2007. A niche for neutrality. Ecol. Lett.
+  doi:10.1111/j.1461-0248.2006.00996.x
 - Aguilée, R., Gascuel, F., Lambert, A. & Ferriere, R. 2018. Clade diversification dynamics and
   the biotic and abiotic controls of speciation and extinction rates. Nat. Commun.
   doi:10.1038/s41467-018-05419-7
@@ -1006,6 +1058,10 @@ Os trechos de texto completo foram lidos pelo Undermind (`ask_references`). Em L
   Proc. R. Soc. B. doi:10.1098/rspb.2022.1909
 - Csilléry, K., Blum, M. G. B., Gaggiotti, O. E. & François, O. 2010. Approximate Bayesian
   Computation (ABC) in practice. Trends Ecol. Evol. doi:10.1016/j.tree.2010.04.001
+- D'Andrea, R. & Ostling, A. 2016. Challenges in linking trait patterns to niche differentiation.
+  Oikos. doi:10.1111/oik.02979
+- D'Andrea, R., Riolo, M. & Ostling, A. M. 2019. Generalizing clusters of similar species as a
+  signature of coexistence under competition. PLoS Comput. Biol. doi:10.1371/journal.pcbi.1006688
 - Dahirel, M., Dierick, J., De Cock, M. & Bonte, D. 2017. Intraspecific variation shapes
   community-level behavioral responses to urbanization in spiders. Ecology.
   doi:10.1002/ecy.1915
@@ -1036,6 +1092,8 @@ Os trechos de texto completo foram lidos pelo Undermind (`ask_references`). Em L
   local communities. Annu. Rev. Ecol. Evol. Syst. doi:10.1146/annurev-ecolsys-110617-062348
 - Godoy, O., Kraft, N. J. B. & Levine, J. M. 2014. Phylogenetic relatedness and the
   determinants of competitive outcomes. Ecol. Lett. doi:10.1111/ele.12289
+- Gravel, D., Canham, C. D., Beaudet, M. & Messier, C. 2006. Reconciling niche and neutrality: the
+  continuum hypothesis. Ecol. Lett. doi:10.1111/j.1461-0248.2006.00884.x
 - Götzenberger, L. et al. 2016. Which randomizations detect convergence and divergence in
   trait-based community assembly? A test of commonly used null models. J. Veg. Sci.
   doi:10.1111/jvs.12452
@@ -1103,6 +1161,8 @@ Os trechos de texto completo foram lidos pelo Undermind (`ask_references`). Em L
 - Kraft, N. J. B., Cornwell, W. K., Webb, C. O. & Ackerly, D. D. 2007. Trait evolution,
   community assembly, and the phylogenetic structure of ecological communities. Am. Nat.
   doi:10.1086/519400
+- Leibold, M. A. & McPeek, M. A. 2006. Coexistence of the niche and neutral perspectives in
+  community ecology. Ecology. doi:10.1890/0012-9658(2006)87[1399:cotnan]2.0.co;2
 - Leibold, M. A., Urban, M. C., De Meester, L., Klausmeier, C. A. & Vanoverbeke, J. 2019.
   Regional neutrality evolves through local adaptive niche evolution. PNAS.
   doi:10.1073/pnas.1808615116
@@ -1126,8 +1186,14 @@ Os trechos de texto completo foram lidos pelo Undermind (`ask_references`). Em L
 - Ma, K. & Tu, Q. 2022. Random sampling associated with microbial profiling leads to
   overestimated stochasticity inference in community assembly. Front. Microbiol.
   doi:10.3389/fmicb.2022.1011269
+- Martínez-Blancas, A., Belaustegui, I. X. & Martorell, C. 2022. Species alliances and hidden niche
+  dimensions drive species clustering along a hydric gradient in a semiarid grassland. Ecol. Lett.
+  doi:10.1111/ele.14122
 - Mayfield, M. M. & Levine, J. M. 2010. Opposing effects of competitive exclusion on the
   phylogenetic structure of communities. Ecol. Lett. doi:10.1111/j.1461-0248.2010.01509.x
+- McPeek, M. A. & Siepielski, A. M. 2019. Disentangling ecologically equivalent from neutral
+  species: the mechanisms of population regulation matter. J. Anim. Ecol.
+  doi:10.1111/1365-2656.13072
 - Miller, E. T., Farine, D. R. & Trisos, C. H. 2016. Phylogenetic community structure metrics
   and null models: a review with new methods and software. Ecography. doi:10.1111/ecog.02070
 - Moisset de Espanés, P., Borthagaray, A. I., Arim, M. & Ramos-Jiliberto, R. 2026. Dispersal
@@ -1138,6 +1204,12 @@ Os trechos de texto completo foram lidos pelo Undermind (`ask_references`). Em L
   doi:10.1098/rspb.2024.2145
 - Muneepeerakul, R. et al. 2008. Neutral metacommunity models predict fish diversity
   patterns in Mississippi–Missouri basin. Nature. doi:10.1038/nature06813
+- Munoz, F. & Huneman, P. 2016. From the neutral theory to a comprehensive and multiscale theory
+  of ecological equivalence. Q. Rev. Biol. doi:10.1086/688098
+- Munoz, F. et al. 2018. ecolottery: simulating and assessing community assembly with environmental
+  filtering and neutral dynamics in R. Methods Ecol. Evol. doi:10.1111/2041-210x.12918
+- Mutshinda, C. M. & O'Hara, R. B. 2011. Integrating the niche and neutral perspectives on
+  community structure and dynamics. Oecologia. doi:10.1007/s00442-010-1831-x
 - Münkemüller, T. et al. 2011. From diversity indices to community assembly processes: a test
   with simulated data. Ecography. doi:10.1111/j.1600-0587.2011.07259.x
 - O'Connor, L. M. J., Fugère, V. & Gonzalez, A. 2020. Evolutionary rescue is mediated by the
@@ -1176,6 +1248,10 @@ Os trechos de texto completo foram lidos pelo Undermind (`ask_references`). Em L
   data or point counts. Ecology. doi:10.1890/0012-9658(2003)084[0777:EAFRPA]2.0.CO;2
 - Ruffley, M. et al. 2019. Identifying models of trait-mediated community assembly using
   random forests and approximate Bayesian computation. Ecol. Evol. doi:10.1002/ece3.5773
+- Scheffer, M. & van Nes, E. H. 2006. Self-organized similarity, the evolutionary emergence of
+  groups of similar species. PNAS. doi:10.1073/pnas.0508024103
+- Scheffer, M. et al. 2015. The evolution of functionally redundant species; evidence from
+  beetles. PLoS ONE. doi:10.1371/journal.pone.0137974
 - Scherrer, R., Janzen, T. & Etienne, R. S. 2026. Protracted speciation explains
   phylogenetic imbalance, overbalance, and lineage-accumulation slowdowns. EcoEvoRxiv
   (preprint; sem DOI no PDF). https://ecoevorxiv.org/repository/view/16857/
@@ -1215,6 +1291,8 @@ Os trechos de texto completo foram lidos pelo Undermind (`ask_references`). Em L
 - Vanoverbeke, J., Urban, M. C. & De Meester, L. 2015. Community assembly is a race between
   immigration and adaptation: eco-evolutionary interactions across spatial scales.
   Ecography. doi:10.1111/ecog.01394
+- Vergnon, R., van Nes, E. H. & Scheffer, M. 2012. Emergent neutrality leads to multimodal species
+  abundance distributions. Nat. Commun. doi:10.1038/ncomms1663
 - Wang, Y. et al. 2025. Imperfect detection biases β diversity estimates based on whether
   species are shared between sites. Zool. Res. doi:10.24272/j.issn.2095-8137.2025.479
 - Wisnoski, N. I. 2026. Dormancy strategy, dispersal, and environmental predictability
