@@ -1655,8 +1655,12 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    compartilham espécies e não são réplicas independentes.
    *Limites:* uma intensidade de variação da detectabilidade (dp 1,5), uma dispersão, árvores de
    Yule, detecção igual entre sítios; dispersão, largura de nicho e competição foram calibradas nas
-   comunidades verdadeiras antes dos critérios. O nulo `strata` é proposta nossa, sem busca de
-   precedentes. As réplicas não são versionadas; a semente as refaz.
+   comunidades verdadeiras antes dos critérios. O nulo `strata`
+   não é novo (busca de 2026-12-30, depois da rodada): é uma variante do modelo 1a de Hardy (2008,
+   10.1111/j.1365-2745.2008.01421.x), que permuta espécies de abundância parecida e já era o mais
+   confiável naquele estudo quando a abundância tem sinal filogenético; Lososová et al. (2015,
+   10.1111/jvs.12308) o usaram com frequência de ocorrência. Lá as classes têm razão máximo/mínimo
+   de 4; aqui, cerca de 6 espécies cada. Não achamos uso contra detecção com sinal. As réplicas não são versionadas; a semente as refaz.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.
