@@ -195,7 +195,10 @@ Feitas depois do primeiro commit deste plano e antes de qualquer rodada completa
 
 ## Comparação empírica
 
-Nada foi baixado. Descrição, arquivos e licença conferidos nos repositórios, salvo onde dito.
+Descrição, arquivos e licença conferidos nos repositórios, salvo onde dito. Odonata do Capim e os
+100 riachos foram baixados em 2026-12-30 (md5 confere) para `data-raw/mono_empirical/`, fora do
+git. Até agora foram lidos só a documentação, os cabeçalhos e as contagens de amostra; nenhum valor
+de trait, de ambiente ou de abundância.
 
 | Pergunta | Dados | O que têm | O que falta |
 |---|---|---|---|
@@ -219,6 +222,15 @@ Nada foi baixado. Descrição, arquivos e licença conferidos nos repositórios,
   ambiente larval não é o do adulto, plasticidade dá o mesmo padrão, e um sítio isolado sem a melhor
   espécie pode ser só limitação de dispersão. O teste é se os dados são **compatíveis** com cada
   modelo.
+- **Tamanho real dos dados de Odonata**: 686 machos com riacho identificado (1 rótulo de riacho não
+  bate com a tabela de riachos e precisa ser resolvido), 276 populações de 21 espécies, mediana de
+  2 indivíduos por população. Com pelo menos 3 indivíduos: 105 populações, e 10 espécies em 3 ou
+  mais riachos. As simulações da comparação devem usar essa amostragem, não os 10 indivíduos por
+  população da pergunta 7. Não há variável ambiental além do regime de manejo, então o conjunto
+  (e) só pode ser calculado contra o regime ou contra um ambiente obtido de outra fonte.
+- **Limites dos 100 riachos**: identificação em gênero (um gênero junta espécies com ótimos
+  diferentes, o que esconde a troca de espécies), e todos os riachos são muito pequenos; o
+  contraste possível é a distância acumulada de fluxo, não cabeceira contra canal principal.
 - Critérios próprios desta parte serão fixados depois da simulação e antes de abrir os dados.
 
 ## Limites conhecidos
