@@ -209,7 +209,8 @@ dão a base para visitas repetidas e emigração temporária.
      imperfeita sozinha não cria agrupamento. Com sinal filogenético na detectabilidade, cria, mas
      só com pouco esforço (rejeição de até 0,24, contra 0,05 nominal), e o critério fixado antes
      não foi cumprido. Embaralhar espécies de ocorrência parecida corrige
-     (variante do modelo nulo 1a de Hardy 2008).
+     (variante do modelo nulo 1a de Hardy 2008). À parte: o teste t do SES entre sítios é inflado
+     porque os sítios compartilham espécies (2zzzq).
    - **Respaldo forte.** Wang et al. (2025, Introdução): os métodos atuais "treat both detected
      and undetected species as randomly distributed, potentially misrepresenting true diversity
      patterns when non-detection is non-random with respect to species traits or phylogenetic

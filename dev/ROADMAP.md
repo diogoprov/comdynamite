@@ -1651,8 +1651,8 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    *Sem critério:* na comunidade pequena o efeito é menor (até 0,091 no MPD), mas o poder contra
    competição cai de 0,565 para 0,433 com o menor esforço, em que 178 de 1000 réplicas não têm
    espécies para o teste. O teste t do SES entre sítios rejeita 0,62 (grande) e 0,34 (pequena) das
-   comunidades neutras verdadeiras, sem erro de detecção; interpretação nossa: os sítios
-   compartilham espécies e não são réplicas independentes.
+   comunidades neutras verdadeiras, sem erro de detecção; a causa é a dependência
+   entre sítios que compartilham espécies (2zzzq).
    *Limites:* uma intensidade de variação da detectabilidade (dp 1,5), uma dispersão, árvores de
    Yule, detecção igual entre sítios; dispersão, largura de nicho e competição foram calibradas nas
    comunidades verdadeiras antes dos critérios. O nulo `strata`
@@ -1660,7 +1660,26 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    10.1111/j.1365-2745.2008.01421.x), que permuta espécies de abundância parecida e já era o mais
    confiável naquele estudo quando a abundância tem sinal filogenético; Lososová et al. (2015,
    10.1111/jvs.12308) o usaram com frequência de ocorrência. Lá as classes têm razão máximo/mínimo
-   de 4; aqui, cerca de 6 espécies cada. Não achamos uso contra detecção com sinal. As réplicas não são versionadas; a semente as refaz.
+   de 4; aqui, cerca de 6 espécies cada. Não achamos uso contra detecção com sinal.
+   As réplicas não são versionadas; a semente as refaz.
+2zzzq. **Teste t do SES entre sítios: causa e precedentes, em 2026-12-30 (post hoc).**
+   `data-raw/ses_across_sites.R`, sem critérios prévios: 1000 comunidades neutras por tamanho, com
+   as espécies embaralhadas nas pontas, de modo que a hipótese nula vale por construção. O teste t
+   do SES do MPD rejeita 0,596 (98 sítios) e 0,314 (23) quando o embaralhamento é o mesmo para
+   todos os sítios, e 0,053 e 0,060 quando cada sítio tem o seu. A correlação média do SES entre
+   sítios é de só 0,11 e 0,10. Comparar a média observada com as médias dos embaralhamentos
+   conjuntos dá 0,049 e 0,044. Logo, a inflação vem da dependência entre sítios.
+   *Precedentes (OpenAlex, Consensus, Scholar Gateway e Undermind):* não achamos a demonstração
+   para o SES. Miller, Farine & Trisos (2017, 10.1111/ecog.02070) usaram Wilcoxon do SES entre
+   parcelas e acharam cerca de 22% de erro tipo I com o nulo de pontas (1s) nas métricas alfa,
+   contra cerca de 5% nas beta, que têm um só valor por metacomunidade; atribuem o erro ao nulo.
+   Interpretação nossa: boa parte vem do teste entre parcelas. O mecanismo é conhecido em CWM e
+   regressões: Hawkins et al. (2017, 10.1111/jbi.12953), Zelený (2018, 10.1111/jvs.12688), Miller,
+   Damschen & Ives (2019, 10.1111/2041-210X.13119) e Tsang & Cadotte (2025, 10.1111/ele.70267).
+   No manuscrito, apresentar como extensão ao SES de um problema conhecido.
+   *Limites:* só MPD, comunidades neutras e nulo de pontas. De Miller et al. (2017) e Tsang &
+   Cadotte foram lidos trechos do texto; dos outros, o resumo ou a leitura feita pelo Undermind.
+   Falta ler o texto completo de Hardy (2008), que não foi obtido.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.
