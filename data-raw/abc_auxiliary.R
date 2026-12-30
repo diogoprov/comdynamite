@@ -86,7 +86,21 @@
 #   2% or less in the series; at most 3.3% with 100 and 400 sites.
 #   residual is NOT a stand-in for gllvm: over 19 or 20 runs, Spearman correlation of the mean
 #   association -0.21 / -0.26 / -0.40, and of its standard deviation 0.51 / 0.47 / 0.14.
-#   Both points are open: they need a decision before the full run.
+#   Both points were settled by the amendments A1 and A2.
+# RUN LOG 2026-12-29 America/Campo_Grande, full study (22 000 runs per table, 2000 for axis2, none
+#   failed; 5.7 h of simulation and 1.2 h of forests on a shared laptop). Fall of the error when the
+#   auxiliary statistics are added, range over the four views with 25 / 100 / 400 sites:
+#     sigma_mean     0.35-0.45 / 0.42-0.56 / 0.39-0.54   C1 met in every view
+#     log_dispersal  0.08-0.37 / 0.14-0.44 / 0.16-0.56   met except in survey_perfect
+#     inter_max      0.09-0.15 / 0.20-0.26 / 0.23-0.31   not met / 3 of 4 views / met
+#     lambda         0.00-0.01 at every size             never met
+#   In absolute terms the gains are small: R2 rises by at most 0.08.
+#   C2: moments beat residual in the 20 comparisons and gllvm in the two it enters.
+#   C3: 25 to 100 sites is worth it for log_dispersal (4 views), sigma_mean (3) and inter_max (2);
+#       100 to 400 only for log_dispersal in survey_observed.
+#   C4 met (0.28-0.36). C5 met (coverage 0.88-0.93, bias below 0.05). C6 met.
+#   POST HOC: with the unmeasured gradient R2 of inter_max falls from about 0.90 to 0.77, and the
+#   gain of the auxiliary statistics is told apart from zero only in survey_observed (0.12).
 suppressMessages(devtools::load_all(".", quiet = TRUE))
 options(comdynamite.cite = FALSE, width = 140)
 
@@ -678,6 +692,24 @@ if (mode == "criteria") {
                fall_blocks = fall(b, seq_along(rows)), lo = ci["lo"], hi = ci["hi"],
                smaller_with_blocks = ci["lo"] > 0, row.names = NULL)
   }))
+  # POST HOC, added after the results: C5 says nothing about the gain itself. Does the fall of the
+  # error for inter_max survive the unmeasured gradient? Same test draws with and without it.
+  post_hoc <- do.call(rbind, lapply(c("main", "axis2"), function(tab) {
+    d <- p_all[p_all$table == tab & p_all$side == 10 & p_all$parameter == "inter_max", ]
+    grid <- expand.grid(set = c("all", "moments", "residual"), view = unique(d$view),
+                        stringsAsFactors = FALSE)
+    each(grid, function(cell) {
+      w <- wide(d[d$view == cell$view, ], c("global", cell$set))
+      f <- function(k) {
+        1 - error(w$truth[k], w$estimate[[cell$set]][k]) / error(w$truth[k], w$estimate$global[k])
+      }
+      ci <- interval(length(w$truth), f)
+      data.frame(table = tab, view = cell$view, set = cell$set,
+                 r2_global = 1 - error(w$truth, w$estimate$global),
+                 r2_set = 1 - error(w$truth, w$estimate[[cell$set]]),
+                 fall = f(seq_along(w$truth)), lo = ci["lo"], hi = ci["hi"], row.names = NULL)
+    })
+  }))
   # coverage by thirds of dispersal, with all the statistics
   set.seed(20270000)
   dispersal <- draw_prior(n_ref + n_test)$log_dispersal
@@ -688,7 +720,8 @@ if (mode == "criteria") {
                              c(a[key[1:4]], list(dispersal = third[a$row])), mean)
   thirds$warning <- thirds$coverage < 0.8
   out <- list(scores = scores, c1 = c1, sets = parts, c2 = c2, c3 = c3, c5 = c5, c6 = c6,
-              thirds = thirds, settings = list(n_ref = n_ref, n_test = n_test, ntree = ntree))
+              thirds = thirds, post_hoc = post_hoc,
+              settings = list(n_ref = n_ref, n_test = n_test, ntree = ntree))
   saveRDS(out, Sys.getenv("OUTPUT", "data-raw/abc_auxiliary.rds"))
   show <- function(title, x) {
     cat("\n", title, "\n")
@@ -700,5 +733,7 @@ if (mode == "criteria") {
   show("C3", c3)
   show("C5", c5)
   show("C6", c6)
+  show("post hoc: fall for inter_max with 100 sites, without and with the unmeasured gradient",
+       post_hoc)
   show("coverage below 80% in a third of dispersal", thirds[thirds$warning, ])
 }

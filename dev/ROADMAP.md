@@ -49,8 +49,8 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    #318); E2 e checagens S6, S8 e S8b do DAMOCLES (PRs #306, #307, #309, #310, #312, #313,
    #315 e #319).
    **Abertos, em ordem sugerida:** submissão ao CRAN e tag `v1.0.0`; extensões do pacote B
-   (rodado em 2026-12-29, 2zzzm), a começar pelas estatísticas de modelos auxiliares (bloco C,
-   xiv); pergunta 27: fase 0 (vinheta curta), piloto de tempo e o fatorial; o E6 das funções que
+   (rodado em 2026-12-29, 2zzzm; as estatísticas de modelos auxiliares, bloco C, xiv, também,
+   2zzzn); pergunta 27: fase 0 (vinheta curta), piloto de tempo e o fatorial; o E6 das funções que
    perderam o rótulo conta a partir da 1.0.0.
 
 00. **Motores individual e de populações depois da 0.16.0 (levantamento de 2026-12-07).**
@@ -1565,6 +1565,37 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    ignora a detecção usa 50 mil simulações e o outro 20 mil. Extensões, em ordem sugerida:
    detecção variável entre espécies, transferência entre paisagens (pergunta 29) e emigração
    temporária (pergunta 6).
+2zzzn. **Estatísticas de modelos auxiliares na ABC (bloco C, xiv), em 2026-12-29.**
+   `data-raw/abc_auxiliary.R`: 25, 100 e 400 sítios, 30 espécies, 20 mil simulações e 2.000 casos
+   de teste por tamanho, quatro vistas (um ou cinco levantamentos, detecção perfeita ou três
+   visitas). Critérios em commit antes do piloto; duas emendas depois dele e antes da rodada, com o
+   ok do usuário (sinal filogenético só para `lambda`; `gllvm` como quinto conjunto).
+   *C1, queda do erro (1 - R²) de 20% ou mais ao somar as auxiliares às globais.* Faixa entre as
+   vistas, com 25, 100 e 400 sítios:
+   `sigma_mean` 35 a 45%, 42 a 56% e 39 a 54% (cumprido em todas);
+   `log_dispersal` 8 a 37%, 14 a 44% e 16 a 56% (só não com um levantamento e detecção perfeita);
+   `inter_max` 9 a 15%, 20 a 26% e 23 a 31% (não com 25; 3 de 4 vistas com 100; todas com 400);
+   `lambda` 0 a 1% (nunca; R² de 0,51 a 0,52). Cobertura de 0,90 a 0,99. Em termos absolutos o
+   ganho é pequeno, porque o R² já era alto: no máximo 0,08.
+   *C2:* os momentos de interação (adaptados de Barbier et al. 2025) vencem os resíduos nas 20
+   comparações e o `gllvm` nas duas em que ele entra (25 e 100 sítios). Com competição filogenética,
+   resíduos e `gllvm` baixam o erro em 6% no máximo.
+   *C3:* de 25 para 100 sítios compensa para `log_dispersal` (4 vistas), `sigma_mean` (3) e
+   `inter_max` (2); de 100 para 400, só para `log_dispersal` com um levantamento e detecção
+   imperfeita. *C4:* o ganho de `inter_max` vale com competição aleatória (28 a 36%). *C5, gradiente
+   não medido:* cumprido por todos os conjuntos (cobertura de 0,88 a 0,93, viés abaixo de 5% da
+   amplitude do prior). *C6:* em blocos de 2 × 2 sítios o ganho de `inter_max` cai de 31 para 20%
+   (um levantamento) e de 23 para 14% (série).
+   *Post hoc:* o C5 não mede se o ganho se mantém. Com o gradiente não medido, o R² de `inter_max`
+   cai de cerca de 0,90 para 0,77, e o ganho das auxiliares só se distingue de zero em uma de
+   quatro vistas (12%, IC 95% de 7 a 18%; um levantamento, detecção imperfeita).
+   *Uso sugerido (interpretação):* auxiliares com 100 sítios ou mais; para competição, os momentos,
+   e só com os principais gradientes medidos.
+   *Limites:* só `inter_max` teve as famílias separadas, então não se sabe qual gera o ganho em
+   `sigma_mean` e `log_dispersal`; o gradiente não medido foi testado só com 100 sítios e para
+   `inter_max`; uma árvore e uma paisagem por tamanho; o modelo que gerou os dados é o ajustado; os
+   intervalos cobrem o sorteio dos casos de teste, não o das simulações de treino. As tabelas de
+   simulações não são versionadas; a semente as refaz.
 2zzzo. **Validação da curva de PCPS (`pcps.curve()`), em 2026-12-29: não entra no pacote.**
    `data-raw/validation_pcps_curve.R`: 15 cenários em dois tamanhos (30 e 100 sítios e
    espécies), 1000 réplicas, 199 sorteios de cada nulo, critérios no cabeçalho antes de rodar.
@@ -1830,8 +1861,8 @@ largura de nicho) e para sortear o `abc_ppc()`. Não melhora o R² de cada parâ
 rodar: medir a cobertura conjunta com o que se usa hoje (`abc_ppc()` combina os pesos das florestas por linha da tabela, uma aproximação) e comparar com o piloto
 de `neuralsbi` (xiii), que já dá posterior conjunto.
 
-**(xiv) Estatísticas de modelos auxiliares (próximo passo da ABC, aprovado pelo usuário em
-2026-12-29; não rodado).** Ajustar modelos simples a cada simulação e usar os coeficientes como
+**(xiv) Estatísticas de modelos auxiliares (aprovado pelo usuário e rodado em
+2026-12-29; resultado em 2zzzn).** O texto abaixo é o plano, escrito antes da rodada. Ajustar modelos simples a cada simulação e usar os coeficientes como
 estatísticas. Candidatas, uma família por parâmetro (todas hipóteses nossas, não testadas):
    - `sigma_mean`: resposta quadrática de cada espécie ao ambiente (GLM), resumida pela média e
      pelo desvio da curvatura entre espécies; com visitas repetidas, o mesmo num modelo de
@@ -1888,11 +1919,10 @@ estatísticas. Candidatas, uma família por parâmetro (todas hipóteses nossas,
    0,49 s e 3,2 s, ou cerca de 7 min, 20 min e 2,2 h para 20 mil simulações em 8 núcleos, sem
    os modelos auxiliares. Os 4.096 sítios de Barbier et al. ficam fora: com 1.024 já são 16 s
    por simulação, e o alvo aqui são os momentos, não cada par.
-   *Critérios e piloto prontos em 2026-12-29* (`data-raw/abc_auxiliary.R`; critérios em commit
-   antes do piloto; nenhuma recuperação calculada). Em aberto antes da rodada: com 25 sítios e um
-   só levantamento, 6,5% a 9,5% das simulações perdem alguma estatística, acima do limite de 5%,
-   quase sempre o sinal filogenético; e o resumo rápido dos resíduos não representa o JSDM (a
-   média das associações tem correlação de -0,2 a -0,4 com a do `gllvm`).
+   *Feito em 2026-12-29* (`data-raw/abc_auxiliary.R`, 2zzzn): `inter_max` pelos momentos (a), não
+   pelos resíduos (b); `sigma_mean` e `log_dispersal` também melhoram, `lambda` não. Não testados:
+   o modelo de ocupação com visitas repetidas, a autorregressão das séries e a separação entre
+   média e desvio dos coeficientes.
    Fica em `data-raw/`; função no pacote só depois da 1.0.0.
 
 **Bloco D, indivíduos e traits (ponte Leibold–Januario).** (i) vários traits por indivíduo e
