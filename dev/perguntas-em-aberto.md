@@ -353,7 +353,7 @@ ambiental.
     - Difere da 8, que trata da neutralidade regional criada pela evolução; as duas podem dividir
       as simulações. A evolução pode também criar ou desfazer a guilda (Leibold et al. 2019).
     - Não mexe em `R/`: `simulate_metacommunity()`, `coexistence_mechanisms()`, `abc_table()`,
-      `abc_estimate()` e `abc_cv()`.
+      `abc_fit()` e `abc_cv()`.
 
 ## 4. Dormência, banco de sementes e efeito de armazenamento
 
