@@ -1651,16 +1651,49 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    *Sem critério:* na comunidade pequena o efeito é menor (até 0,091 no MPD), mas o poder contra
    competição cai de 0,565 para 0,433 com o menor esforço, em que 178 de 1000 réplicas não têm
    espécies para o teste. O teste t do SES entre sítios rejeita 0,62 (grande) e 0,34 (pequena) das
-   comunidades neutras verdadeiras, sem erro de detecção; interpretação nossa: os sítios
-   compartilham espécies e não são réplicas independentes.
+   comunidades neutras verdadeiras, sem erro de detecção; a causa é a dependência
+   entre sítios que compartilham espécies (2zzzq).
    *Limites:* uma intensidade de variação da detectabilidade (dp 1,5), uma dispersão, árvores de
    Yule, detecção igual entre sítios; dispersão, largura de nicho e competição foram calibradas nas
    comunidades verdadeiras antes dos critérios. O nulo `strata`
    não é novo (busca de 2026-12-30, depois da rodada): é uma variante do modelo 1a de Hardy (2008,
-   10.1111/j.1365-2745.2008.01421.x), que permuta espécies de abundância parecida e já era o mais
-   confiável naquele estudo quando a abundância tem sinal filogenético; Lososová et al. (2015,
-   10.1111/jvs.12308) o usaram com frequência de ocorrência. Lá as classes têm razão máximo/mínimo
-   de 4; aqui, cerca de 6 espécies cada. Não achamos uso contra detecção com sinal. As réplicas não são versionadas; a semente as refaz.
+   10.1111/j.1365-2745.2008.01421.x, texto completo lido), que permuta espécies de abundância
+   parecida, ou de frequência de ocorrência parecida se o dado é de presença, e que ele recomenda
+   quando a abundância tem sinal filogenético. Lososová et al. (2015, 10.1111/jvs.12308) o usaram
+   com frequência de ocorrência. Hardy define as classes pela razão máximo/mínimo (3 nas
+   simulações, 4 no exemplo) e aconselha mudar os limites a cada permutação; aqui são cerca de 6
+   espécies por classe. *Ressalva:* para o MPD médio entre sítios, o 1a não foi exato em Hardy
+   (tabela 4, 1000 réplicas): rejeita 0 com abundância sem sinal e 0,130 e 0,133 com abundância
+   agrupada, contra 0,996 e 0,997 do nulo de pontas. O bom resultado do `strata` aqui (0,044 a
+   0,060) vale para os nossos cenários. Hardy não trata de detecção, e não achamos uso contra
+   detecção com sinal.
+   As réplicas não são versionadas; a semente as refaz.
+2zzzq. **Teste t do SES entre sítios: causa e precedentes, em 2026-12-30 (post hoc).**
+   `data-raw/ses_across_sites.R`, sem critérios prévios: 1000 comunidades neutras por tamanho, com
+   as espécies embaralhadas nas pontas, de modo que a hipótese nula vale por construção. O teste t
+   do SES do MPD rejeita 0,596 (98 sítios) e 0,314 (23) quando o embaralhamento é o mesmo para
+   todos os sítios, e 0,053 e 0,060 quando cada sítio tem o seu. A correlação média do SES entre
+   sítios é de só 0,11 e 0,10. Comparar a média observada com as médias dos embaralhamentos
+   conjuntos dá 0,049 e 0,044. Logo, a inflação vem da dependência entre sítios.
+   *Precedente principal, lido no texto completo:* Hardy (2008, 10.1111/j.1365-2745.2008.01421.x)
+   já alerta que a independência estatística entre amostras precisa ser avaliada e mostra o mesmo
+   tipo de erro no MPD médio entre sítios. Com 100 sítios e abundância sem sinal, o nulo que
+   sorteia as espécies em cada sítio de forma independente (2s) rejeita 0,721 (0,362 agrupamento
+   mais 0,359 sobredispersão), e o que embaralha a árvore uma vez para todos (1s), 0,039 (tabela
+   4). Ele atribui o erro à variância subestimada da média. Para um sítio só, o 2s é satisfatório
+   sem sinal forte na abundância. Ele não usa teste t nem SES; a média observada é comparada com
+   as médias aleatorizadas, como na alternativa acima.
+   *Outros (OpenAlex, Consensus, Scholar Gateway e Undermind):* não achamos a demonstração para o
+   teste t do SES. Miller, Farine & Trisos (2017, 10.1111/ecog.02070) usaram Wilcoxon do SES entre
+   parcelas e acharam cerca de 22% de erro tipo I com o nulo de pontas (1s) nas métricas alfa,
+   contra cerca de 5% nas beta, que têm um só valor por metacomunidade; atribuem o erro ao nulo.
+   Interpretação nossa: boa parte vem do teste entre parcelas. O mecanismo é conhecido em CWM e
+   regressões: Hawkins et al. (2017, 10.1111/jbi.12953), Zelený (2018, 10.1111/jvs.12688), Miller,
+   Damschen & Ives (2019, 10.1111/2041-210X.13119) e Tsang & Cadotte (2025, 10.1111/ele.70267).
+   No manuscrito, apresentar como extensão ao teste t do SES do que Hardy (2008) mostrou para a
+   média do MPD, sem alegar novidade do mecanismo.
+   *Limites:* só MPD, comunidades neutras e nulo de pontas. De Miller et al. (2017) e Tsang &
+   Cadotte foram lidos trechos do texto; dos outros, o resumo ou a leitura feita pelo Undermind.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.
