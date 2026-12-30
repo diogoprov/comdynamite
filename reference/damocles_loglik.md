@@ -139,7 +139,16 @@ surface is flat and the estimates are poor. In
 `gamma = mu = 1` on trees of 60 tips gave estimates of `mu` from zero to
 several thousand, with the same likelihoods as
 `DAMOCLES::DAMOCLES_ML()`; the ratio of the two rates is better
-estimated than each one.
+estimated than each one when the data follow the model.
+
+The model gives every species the same rate of colonisation. When
+colonists come from the occupied sites themselves, widespread species
+colonise more often, and the estimates are biased, usually downwards,
+even with ten communities pooled. In metacommunities simulated with
+endogenous speciation (`data-raw/q23_evolving_rates.R`), neither the
+rates nor their balance, `gamma / (gamma + mu)`, were recovered in most
+scenarios. `gamma` and `mu` should be interpreted as parameters of the
+null model.
 
 With `shared = TRUE`, `damocles_fit()` estimates one pair of rates for
 all communities by maximising the sum of their log-likelihoods, which

@@ -60,6 +60,14 @@ a deprecation warning.
   more than the model allows, and says how to check for this and what to
   do instead.
 
+- The help page of
+  [`damocles_fit()`](https://provetelab.org/comdynamite/reference/damocles_loglik.md)
+  warns that its rates are biased when widespread species colonise more
+  often, and should be interpreted as parameters of the null model. That
+  of
+  [`damocles_test()`](https://provetelab.org/comdynamite/reference/damocles_test.md)
+  reports how the test behaved in the same simulations.
+
 - [`mc_dynamics()`](https://provetelab.org/comdynamite/reference/mc_dynamics.md)
   stops when `disp_matrix` (in
   [`simulate_metacommunity()`](https://provetelab.org/comdynamite/reference/simulate_metacommunity.md),

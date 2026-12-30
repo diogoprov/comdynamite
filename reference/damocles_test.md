@@ -134,6 +134,16 @@ with \\r\\ the number of null values at or below the observed one and
 \\n\\ the number of valid null values; values near one point to
 overdispersion.
 
+The estimated rates are biased when widespread species colonise more
+often (see
+[`damocles_fit()`](https://provetelab.org/comdynamite/reference/damocles_loglik.md)).
+In metacommunities simulated with endogenous speciation
+(`data-raw/q23_evolving_rates.R`), the test on one community still
+rejected in at most 5.5% of 200 replicates per scenario without
+competition or environmental filtering (two-sided, 5% nominal). It also
+rejected in at most 5.1% with only one of the two, so a non-significant
+result is not evidence that they are absent.
+
 ## References
 
 Pigot, A. L., & Etienne, R. S. (2015). A new dynamic null model for
