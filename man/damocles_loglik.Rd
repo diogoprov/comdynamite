@@ -99,7 +99,15 @@ their pattern on the tree, so with few species, or with a community holding near
 nearly none of them, the likelihood surface is flat and the estimates are poor. In
 \code{data-raw/validation_damocles.R}, ten communities simulated with \code{gamma = mu = 1} on trees of
 60 tips gave estimates of \code{mu} from zero to several thousand, with the same likelihoods as
-\code{DAMOCLES::DAMOCLES_ML()}; the ratio of the two rates is better estimated than each one.
+\code{DAMOCLES::DAMOCLES_ML()}; the ratio of the two rates is better estimated than each one when
+the data follow the model.
+
+The model gives every species the same rate of colonisation. When colonists come from the
+occupied sites themselves, widespread species colonise more often, and the estimates are
+biased, usually downwards, even with ten communities pooled. In metacommunities simulated
+with endogenous speciation (\code{data-raw/q23_evolving_rates.R}), neither the rates nor their
+balance, \code{gamma / (gamma + mu)}, were recovered in most scenarios. \code{gamma} and \code{mu} should
+be interpreted as parameters of the null model.
 
 With \code{shared = TRUE}, \code{damocles_fit()} estimates one pair of rates for all communities by
 maximising the sum of their log-likelihoods, which treats the communities as independent

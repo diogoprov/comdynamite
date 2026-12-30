@@ -104,7 +104,15 @@ simulate_damocles <- function(tree, gamma, mu, n = 1, root = c("both", "absent",
 #' nearly none of them, the likelihood surface is flat and the estimates are poor. In
 #' `data-raw/validation_damocles.R`, ten communities simulated with `gamma = mu = 1` on trees of
 #' 60 tips gave estimates of `mu` from zero to several thousand, with the same likelihoods as
-#' `DAMOCLES::DAMOCLES_ML()`; the ratio of the two rates is better estimated than each one.
+#' `DAMOCLES::DAMOCLES_ML()`; the ratio of the two rates is better estimated than each one when
+#' the data follow the model.
+#'
+#' The model gives every species the same rate of colonisation. When colonists come from the
+#' occupied sites themselves, widespread species colonise more often, and the estimates are
+#' biased, usually downwards, even with ten communities pooled. In metacommunities simulated
+#' with endogenous speciation (`data-raw/q23_evolving_rates.R`), neither the rates nor their
+#' balance, `gamma / (gamma + mu)`, were recovered in most scenarios. `gamma` and `mu` should
+#' be interpreted as parameters of the null model.
 #'
 #' With `shared = TRUE`, `damocles_fit()` estimates one pair of rates for all communities by
 #' maximising the sum of their log-likelihoods, which treats the communities as independent
@@ -298,6 +306,13 @@ print.mc_damocles_fit <- function(x, ...) {
 #' or below the observed one and \eqn{n} the number of valid null values; values near one point
 #' to
 #' overdispersion.
+#'
+#' The estimated rates are biased when widespread species colonise more often (see
+#' [damocles_fit()]). In metacommunities simulated with endogenous speciation
+#' (`data-raw/q23_evolving_rates.R`), the test on one community still rejected in at most 5.5% of
+#' 200 replicates per scenario without competition or environmental filtering (two-sided, 5%
+#' nominal). It also rejected in at most 5.1% with only one of the two, so a non-significant
+#' result is not evidence that they are absent.
 #'
 #' @inheritParams damocles_loglik
 #' @param n_sim Number of null communities of each model. One whole number, 2 or more.
