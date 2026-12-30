@@ -1565,6 +1565,28 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    ignora a detecção usa 50 mil simulações e o outro 20 mil. Extensões, em ordem sugerida:
    detecção variável entre espécies, transferência entre paisagens (pergunta 29) e emigração
    temporária (pergunta 6).
+2zzzo. **Validação da curva de PCPS (`pcps.curve()`), em 2026-12-29: não entra no pacote.**
+   `data-raw/validation_pcps_curve.R`: 15 cenários em dois tamanhos (30 e 100 sítios e
+   espécies), 1000 réplicas, 199 sorteios de cada nulo, critérios no cabeçalho antes de rodar.
+   Nenhum nulo cumpre os seus três critérios com a área entre a curva e a linha 1:1 (pior
+   cenário de cada um; limites de 0,07 para erro e especificidade e 0,80 para poder):
+   *nulo browniano (Duarte et al. 2018):* erro tipo I de 0,055, poder de 0,143 contra trait sem
+   sinal e 0,128 contra sinal alto, e 0,328 de rejeição quando o trait browniano é o filtro;
+   *nulo que embaralha pontas (Debastiani & Duarte 2014):* erro de 0,060, poder de 0,181 e 0,196
+   de rejeição quando só as distribuições têm sinal. O R² médio por eixo, com o segundo nulo, tem
+   erro de 0,065 e poder de 0,916, mas rejeita 0,137 das vezes quando só as distribuições têm
+   sinal (100 sítios; 0,057 com 30). Essa estatística entrou nos critérios depois do piloto e
+   antes da rodada, com o ok do usuário. Ler a figura pelo envelope eixo a eixo rejeita até 0,40
+   (browniano) e 0,65 (pontas) sob H0. Como regra para decidir quando corrigir o CWM pela
+   filogenia, a curva sobe o erro em até 0,285 sobre corrigir sempre (limite de 0,02), com ganho
+   de poder de 0,21. *Post hoc:* a mesma regra com o R² médio por eixo sobe o erro em 0,026 (30) e
+   0,010 (100), com ganho de 0,21 e 0,13; só um estudo novo, com critérios próprios, confirmaria.
+   Essa regra usa o nulo de pontas e é nossa: o artigo de 2018 não dá regra operacional. *Post hoc*,
+   com o nulo browniano (corrigir se a curva fica dentro do envelope), o erro sobe até 0,275.
+   *Conferido:* curva igual à do PCPS 1.0.9 em 12 comunidades (1e-14). *Achado à parte:* os
+   resíduos normalizados do PGLS (correção de 2018) dependem da ordem das pontas na árvore.
+   *Limites:* os Data S1 e S2 do artigo de 2018 não foram lidos; não houve comparação com um teste
+   direto do sinal do trait (K). Resultado no artigo `whole-tree`.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.
@@ -2092,7 +2114,8 @@ ecológico e em paisagens estáticas, e o gen3sis e o BioGEEM cobrem o tempo pro
 "Visão" e o posicionamento modular).
 
 **Bloco G, validação do `pcps.curve()`.** Estudo em `data-raw/validation_pcps_curve.R`, como
-descrito na seção de métodos; só entra no pacote se tiver poder.
+descrito na seção de métodos; só entra no pacote se tiver poder. Feito em 2026-12-29 (2zzzo):
+não passou nos critérios e não entra. Bloco fechado.
 
 **v1.0.0 (CRAN).** Depois do bloco A e da Fase 4, que são os que ainda mexem na API. Os blocos
 C a H são estudos e artigos que podem seguir depois do CRAN, sem mudar assinaturas. O bloco I
@@ -2219,7 +2242,8 @@ base sem dinâmica.
 - [x] `plot()` de `pcps_test()` com `clades` (pedido em 2026-11-10): os k clados mais
       profundos ou grupos dados por nome (famílias), em estrelas com envoltório e nome, como na
       Fig. 1 de Debastiani & Duarte (2014).
-- [ ] Validação do `pcps.curve()` do PCPS (pedido em 2026-11-10; não implementado). Debastiani &
+- [x] Validação do `pcps.curve()` do PCPS (pedido em 2026-11-10; feita em 2026-12-29, 2zzzo: não
+      passou, não implementado). Debastiani &
       Duarte (2014) o descrevem com a linha 1:1 da curva PSR (Diniz-Filho et al. 2012) e um nulo
       que embaralha pontas, sem validação. Duarte et al. (2018, *Ecology* 99:385–398) o
       reformularam como curva NTDR, com nulo de traits simulados por BM na árvore real e
