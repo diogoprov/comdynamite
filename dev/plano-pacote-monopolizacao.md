@@ -237,7 +237,9 @@ de trait, de ambiente ou de abundância.
 
 Insetos aquáticos servem **só à pergunta 16**, por decisão do usuário; a tabela acima usa Odonata na
 pergunta 7, e isso fica como alternativa, não como plano. Conferido nas páginas dos repositórios
-e, para Abrego et al. e Dubart et al., também em trechos do artigo. Nada baixado.
+e, para Abrego et al. e Dubart et al., também em trechos do artigo. Os dados da
+tundra foram baixados em 2026-12-30 (md5 confere) para `data-raw/mono_empirical/`, fora do git; só
+nomes de coluna e contagens foram lidos. Green e Brans estão no Dryad, que exige login para baixar.
 
 | Pergunta | Dados | O que têm | O que falta |
 |---|---|---|---|
