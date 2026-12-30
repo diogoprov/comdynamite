@@ -296,8 +296,9 @@ ambiental.
       dos traits.** A taxa média de invasão cai nos 94 casos válidos, por causa da evolução dos
       residentes; a invasão mútua só se perde quando a competição entre espécies é igual à
       intraespecífica. Falta testar competição dependente dos traits, que permite deslocamento de
-      caracteres: `simulate_evolving_metacommunity(niche_overlap = TRUE)` já a simula, mas falta
-      conferir como medir ali a taxa de invasão e se a decomposição se aplica.
+      caracteres: `simulate_evolving_metacommunity(niche_overlap = TRUE)` reduz a competição entre
+      fenótipos distantes, mas ela não seleciona os traits; o estudo precisa de um motor próprio em
+      `data-raw/`.
 13. A dormência, ao tamponar a seleção, desacelera a adaptação local e com isso enfraquece
     a monopolização?
     - `dormancy_control()` com `evolution_control()` em `simulate_metacommunity()`; o banco
