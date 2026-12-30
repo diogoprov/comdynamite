@@ -1,6 +1,6 @@
 # comdynamite: estado e próximos passos
 
-Atualizado em 2026-12-29. Última versão publicada: 0.19.0 (tag `v0.19.0`, release, DOI
+Atualizado em 2026-12-30. Última versão publicada: 0.19.0 (tag `v0.19.0`, release, DOI
 `10.5281/zenodo.25438534`), após a 0.18.0 (tag `v0.18.0`,
 release, DOI `10.5281/zenodo.25108602`), a 0.17.0 (tag
 `v0.17.0`, release, DOI `10.5281/zenodo.24958608`), a 0.16.0 (tag
@@ -56,9 +56,7 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    genética dinâmica.
    **Estudos em aberto que não mexem em `R/` nem na API, por prioridade (2026-12-29).** Ordem pelo
    escore de `dev/perguntas-em-aberto.md`; desempates por julgamento nosso.
-   *Alta:* pergunta 4, detecção com sinal filogenético (critérios fixados e rodada iniciada em
-   2026-12-29, branch `phylo-detection`, `data-raw/detection_phylo_signal.R`); 23, o DAMOCLES com
-   especiação endógena; 10, coexistência com evolução; pacote A de monopolização (16, 7, 13, 30).
+   *Alta:* 23, o DAMOCLES com especiação endógena (a pergunta 4 foi rodada em 2026-12-29, 2zzzp); 10, coexistência com evolução; pacote A de monopolização (16, 7, 13, 30).
    *Média:* extensões da ABC (detecção variável entre espécies; 29 e 6); 8, neutralidade evoluída;
    3, modelo errado; 18, hierarquia de aptidão; 14, modo de dispersão em rios; 21, persistência e
    especiação; 15, piloto de cheias; 32, especiação prolongada.
@@ -1631,6 +1629,34 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    resíduos normalizados do PGLS (correção de 2018) dependem da ordem das pontas na árvore.
    *Limites:* os Data S1 e S2 do artigo de 2018 não foram lidos; não houve comparação com um teste
    direto do sinal do trait (K). Resultado no artigo `whole-tree`.
+2zzzp. **Detecção com sinal filogenético e agrupamento espúrio (pergunta 4), em 2026-12-29/30.**
+   `data-raw/detection_phylo_signal.R`: 6 mil comunidades (25 sítios e 30 espécies ou 100 e 60;
+   neutras, com filtragem ou com competição), 24 levantamentos em cada uma, critérios no cabeçalho
+   antes de rodar. A mesma comunidade é analisada como é e como foi registrada. Só a rejeição de
+   MPD e MNTD na metacomunidade; nominal de 0,05. Os números abaixo são da comunidade grande.
+   *C0 e C1:* cumpridos. Sem sinal na detectabilidade, a rejeição fica em no máximo 0,068, mesmo
+   com 53% das ocorrências registradas.
+   *C2, principal:* **não cumprido** (pedia 0,10 ou mais em 3 dos 6 esforços). Com sinal, a
+   rejeição do MPD no nulo de espécies registradas é de 0,227, 0,137 e 0,087 (p 0,05 por
+   indivíduo; 1, 3 e 10 visitas) e 0,089, 0,072 e 0,059 (p 0,20); a do MNTD vai de 0,167 a 0,051.
+   Com o nulo do pool regional, o terceiro esforço fica em 0,099, no limite. Há agrupamento
+   espúrio, portanto, só com pouco esforço.
+   *C3:* não cumprido: o desvio do SES é de no máximo 17% do efeito da filtragem (limite de 25%).
+   *C4:* com p 0,05, nem 10 visitas bastam para o MPD; com p 0,20, 3 (pool regional) ou 10.
+   *C5:* embaralhar só dentro de classes de cerca de 6 espécies de ocorrência registrada parecida
+   (`strata`) resolve: rejeição de 0,044 a 0,060 e poder contra filtragem de 0,88 ou mais. O nulo
+   de `swap` não: rejeita 0,26 (MPD) e 0,28 (MNTD) já nas comunidades verdadeiras.
+   *C6:* não cumprido: a detecção não esconde a sobredispersão (de 0,933 para 0,839 no pior caso).
+   *C7:* `pcps_test()` (até 0,052) e `node_test()` (0,026, uma só célula) não erram.
+   *Sem critério:* na comunidade pequena o efeito é menor (até 0,091 no MPD), mas o poder contra
+   competição cai de 0,565 para 0,433 com o menor esforço, em que 178 de 1000 réplicas não têm
+   espécies para o teste. O teste t do SES entre sítios rejeita 0,62 (grande) e 0,34 (pequena) das
+   comunidades neutras verdadeiras, sem erro de detecção; interpretação nossa: os sítios
+   compartilham espécies e não são réplicas independentes.
+   *Limites:* uma intensidade de variação da detectabilidade (dp 1,5), uma dispersão, árvores de
+   Yule, detecção igual entre sítios; dispersão, largura de nicho e competição foram calibradas nas
+   comunidades verdadeiras antes dos critérios. O nulo `strata` é proposta nossa, sem busca de
+   precedentes. As réplicas não são versionadas; a semente as refaz.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.

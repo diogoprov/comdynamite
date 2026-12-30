@@ -205,6 +205,10 @@ dão a base para visitas repetidas e emigração temporária.
    tem sinal filogenético?
    - `phylo_probabilities()` (#322, já implementada) com `observe_detection()`,
      `summary_stats()`, `pcps_test()`, `node_test()`.
+   - **Respondida em 2026-12-30 (ROADMAP, 2zzzp), numa só intensidade de variação.** A detecção
+     imperfeita sozinha não cria agrupamento. Com sinal filogenético na detectabilidade, cria, mas
+     só com pouco esforço (rejeição de até 0,24, contra 0,05 nominal), e o critério fixado antes
+     não foi cumprido. Embaralhar espécies de ocorrência parecida corrige.
    - **Respaldo forte.** Wang et al. (2025, Introdução): os métodos atuais "treat both detected
      and undetected species as randomly distributed, potentially misrepresenting true diversity
      patterns when non-detection is non-random with respect to species traits or phylogenetic
@@ -851,7 +855,7 @@ Conferidas no código em 2026-12-24.
 
 ## Checklist do ecólogo virtual
 
-Estado em 2026-12-29. As frentes seguem a ordem do ranqueamento e dos pacotes de artigo. "Pronto"
+Estado em 2026-12-30. As frentes seguem a ordem do ranqueamento e dos pacotes de artigo. "Pronto"
 quer dizer que a ferramenta está no pacote e tem testes, não que a pergunta foi respondida.
 
 ### Ferramentas do pacote
@@ -915,8 +919,8 @@ As fases são as de [`plano-pergunta-27.md`](plano-pergunta-27.md).
   - [ ] Rodadas e manuscrito.
 - **E. Confiabilidade dos testes filogenéticos** (4, 18, 19)
   - [x] `phylo_probabilities()` para a pergunta 4.
-  - [ ] Pergunta 4: critérios fixados e rodada iniciada em 2026-12-29 (branch `phylo-detection`).
-  - [ ] Rodadas e manuscrito.
+  - [x] Pergunta 4: rodada em 2026-12-29/30 (2zzzp).
+  - [ ] Perguntas 18 e 19, e manuscrito.
 - **Avulsa: pergunta 15** (cheias e estrutura filogenética)
   - [ ] Piloto barato: um pulso de cheia em `river_floods()` e `phylo_beta_test()` antes e
     depois. Só segue se o efeito aparecer acima do ruído entre réplicas.
