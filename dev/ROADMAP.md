@@ -57,8 +57,9 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    genética dinâmica.
    **Estudos em aberto que não mexem em `R/` nem na API, por prioridade (2026-12-30).** Ordem pelo
    escore de `dev/perguntas-em-aberto.md`; desempates e itens sem escore por julgamento nosso. Já
-   rodadas e fora da lista: 2 e 5 (2zzzm), 4 (2zzzp), 10 (2zzzs e 2zzzt) e 23 (2zzzr).
-   *Alta:* pacote A de monopolização (16, 7, 13, 30).
+   rodadas e fora da lista: 2 e 5 (2zzzm), 4 (2zzzp), 10 (2zzzs e 2zzzt), 23 (2zzzr) e as
+   simulações do pacote A, 16, 13, 30 e 7 (2zzzu).
+   *Alta:* comparação empírica do pacote A (critérios antes de abrir os dados; ver o plano).
    *Média:* 5 com detecção variável entre espécies, com 29 (transferência entre paisagens) e 6
    (emigração temporária) no mesmo artigo; 33, papel e detecção de espécies quase neutras (nova,
    sem escore; divide simulações com a 8); 8, neutralidade evoluída; 3, modelo errado; 18,
@@ -1795,6 +1796,44 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    *Limites:* abundância determinística, então o invasor raro não morre por acaso; traits normais em
    cada população, sem ramificação; um só trait para o ambiente e a competição; competição
    simétrica. As comunidades não são versionadas; a semente as refaz.
+2zzzu. **Monopolização no espaço e no tempo (pacote A: perguntas 16, 13, 30 e 7), em 2026-12-30.**
+   `data-raw/mono_run.R`, com desenho, literatura, critérios e emendas em
+   `dev/plano-pacote-monopolizacao.md`, commitados antes da rodada completa. Análise em
+   `mono_analysis.R`, conferência post hoc em `mono_checks.R`. Cinco estudos, nenhum erro. M é a
+   fração de sítios em que a espécie de melhor ótimo original está ausente, não invade, e invadiria se
+   os residentes não tivessem evoluído; um efeito conta se passa de 0,05 e o IC 95% exclui 0.
+   *Validade: tudo passa.* V1, invasão simulada: concordância de 0,967. V2, M sem evolução: no
+   máximo 0,027. V3, dos passos 1000 a 3000: 0,009 e 0,029. Controle implícito da 16: 0,023. V4: M
+   é menor com 100 sítios (0,29 contra 0,39, com h² de 0,1), então vale para contrastes, não como
+   valor absoluto.
+   *16, cabeceiras: "depende" (H16a em 2 de 6 células).* +0,07 com dispersão de 0,01; +0,02 a
+   +0,04 com 0,001 e 0,1. H16b (gradiente longitudinal) e H16d (dispersão por terra): nenhuma
+   mudança chega a 0,05. H16c depende da dispersão: a deriva para jusante soma 0,11 com 0,1, nada
+   detectável com 0,01, e tira 0,04 a 0,07 com 0,001. Mais imigrantes, menos M, em todas as células.
+   *13, dormência: H13a cumprida.* Sob mudança direcional o banco reduz M em 10 de 16 células; na
+   mais forte, de 0,55 para 0,06. Quase tudo é a evolução mais lenta: o controle sem banco, com a
+   evolução igualmente desacelerada, cai para 0,10. **H13b e H13c não cumpridas, com sinal
+   contrário:** o banco reduz M em 5 de 8 células sob flutuação e em 2 de 8 em ambiente constante,
+   contra Wisnoski et al. (2019) e Lin et al. (2024, preprint). H13d não cumprida: o efeito próprio
+   do banco passa de 0,05 em 5 de 32 células, **sempre para cima** (+0,07 a +0,09, com germinação de
+   0,2; quatro delas com h² de 0,1 e ambiente constante ou flutuante). Interpretação nossa: o banco
+   favorece um pouco a monopolização, e o tempo de geração mais longo pesa mais.
+   *30, extinção de manchas: H30a não cumprida.* M fica estável até 0,0003 a 0,001 por sítio e passo e
+   depois cai; não há máximo intermediário. H30b cumprida: M fica abaixo de 0,08 nos 100 primeiros
+   passos depois da extinção, sobe e satura mais cedo com h² de 0,5. H30c não cumprida: agrupar as
+   extinções não muda M em 0,05.
+   *7, rastro: H7a cumprida, H7c não.* AUC de 0,95 só com composição, 0,98 com o ambiente e com o
+   trait médio da espécie, 1,00 com o trait por população. O salto previsto não aparece porque a
+   composição já basta. H7b: o R² de M vai de 0,62 a 0,88. Post hoc, porque 1,00 é bom demais: só com
+   medidas de trait que não dependem da escala do ambiente, o AUC contra plasticidade cai para 0,87
+   (0,60 só com a correlação trait-ambiente), mas volta a 0,997 com a composição junto. O
+   classificador reconhece **que houve evolução**, não a monopolização em si.
+   *Limites:* na 7 o ambiente é medido sem erro, em todos os sítios e com 10 indivíduos por
+   população, e os modelos vêm do mesmo simulador; o AUC é teto, não o que se espera no campo. 105 das
+   10000 comunidades, 102 delas do modelo plástico, saíram por ter menos de 20 sítios ou de 3
+   espécies. Variância genética constante; competição igual entre espécies e independente do trait.
+   Falta a comparação empírica, cujos critérios serão fixados antes de abrir os dados. As comunidades
+   não são versionadas; a semente as refaz.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.

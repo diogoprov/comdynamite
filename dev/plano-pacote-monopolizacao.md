@@ -1,5 +1,8 @@
 # Pacote A: monopolização no espaço e no tempo (perguntas 16, 7, 13 e 30)
 
+**Rodado em 2026-12-30; resultados em `ROADMAP.md`, 2zzzu.** O texto abaixo é o desenho, como foi
+fixado antes da rodada; só a seção da comparação empírica continua a ser atualizada.
+
 Desenho de 2026-12-30. Nada do estudo completo foi rodado; só três pilotos curtos (sementes
 901 a 924), que serviram para escolher a medida, os tamanhos e o custo. **Os pilotos já deixam
 ver a direção de alguns efeitos.** Por isso o estudo usa outras sementes, e as previsões abaixo
@@ -239,7 +242,8 @@ Insetos aquáticos servem **só à pergunta 16**, por decisão do usuário; a ta
 pergunta 7, e isso fica como alternativa, não como plano. Conferido nas páginas dos repositórios
 e, para Abrego et al. e Dubart et al., também em trechos do artigo. Os dados da
 tundra foram baixados em 2026-12-30 (md5 confere) para `data-raw/mono_empirical/`, fora do git; só
-nomes de coluna e contagens foram lidos. Green e Brans estão no Dryad, que exige login para baixar.
+nomes de coluna e contagens foram lidos. Os de Green foram baixados no mesmo dia (sha-256
+confere). Os de Brans estão no Dryad, que exige login, e faltam.
 
 | Pergunta | Dados | O que têm | O que falta |
 |---|---|---|---|
@@ -250,6 +254,12 @@ nomes de coluna e contagens foram lidos. Green e Brans estão no Dryad, que exig
 | 30 | moluscos de Guadalupe (Dubart et al. 2022, doi:10.1111/oik.09157; dados doi:10.5061/dryad.pk0p2ngr0) | 250 sítios, 21 espécies, 17 anos, ambiente; colonização e extinção observadas | só ocorrência, sem trait |
 | 30 (insetos) | rios que secam na Europa e América do Sul (Escobar-Camacho et al. 2025, doi:10.1111/gcb.70068; dados doi:10.5061/dryad.n5tb2rc5w, CC0) | 43 metacomunidades, 696 trechos, 2505 amostras, antes e depois da seca | família e gênero; sem trait |
 | 13 | zooplâncton dormente e ativo, Chile e Espanha (López-Allendes et al. 2024, doi:10.1111/fwb.14322) | 20 poças, banco e ativos | dados abertos não encontrados; sem evolução |
+
+- **Tamanho real dos dados de Green**: 125 pontos na tabela de espécies e 101 na de ambiente, com 93
+  códigos em comum. Os 24 pontos da rede Kern não têm linha de ambiente, e 8 códigos de RLS e YLS
+  diferem entre as tabelas (por exemplo, `YLS2_1` e `YLS2_1_3`): resolver com os autores ou pelas
+  coordenadas, sem adivinhar. Insetos em gênero ou espécie, Chironomidae sem separar. As redes
+  foram amostradas em anos diferentes (2011, 2018 e 2019), então ano e rede se confundem.
 
 ## Limites conhecidos
 
