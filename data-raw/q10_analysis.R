@@ -83,8 +83,9 @@ use <- changes[changes$valid, ]
 rule <- function(v, up, down) {
   x <- table(factor(use$verdict[use$measure == v], c("falls", "no change", "rises")))
   share <- x / sum(x)
-  answer <- if (share["falls"] >= share_needed) down else if (share["rises"] >= share_needed) up else
-    "it depends"
+  answer <- "it depends"
+  if (share["falls"] >= share_needed) answer <- down
+  if (share["rises"] >= share_needed) answer <- up
   cat(sprintf("%-11s falls %d, no change %d, rises %d of %d: %s\n", v, x[1], x[2], x[3], sum(x),
               answer))
   answer
@@ -122,7 +123,8 @@ print(stats::aggregate(cbind(none, residents, invader, interaction, both) ~ h2 +
 
 # C6: persistence without invasibility ----
 matched$held <- matched$igr < -0.005 & matched$total > 1 & matched$late_growth > -0.001
-matched <- merge(matched, cells, by = "cell")
+# the component `environment` would clash with the factor of the same name
+matched <- merge(matched[setdiff(names(matched), parts)], cells, by = "cell")
 cat("\nC6, share of species that persist and cannot invade\n")
 print(stats::aggregate(held ~ h_res + inter + environment, matched, mean), digits = 3)
 cat("\nspecies that persist, of 6\n")
