@@ -4,7 +4,8 @@ jobs_dir <- commandArgs(TRUE)[1]
 res <- lapply(list.files(jobs_dir, "[.]rds$", full.names = TRUE), readRDS)
 inv <- do.call(rbind, lapply(res, `[[`, "invasions"))
 full <- do.call(rbind, lapply(res, `[[`, "full"))
-cat("communities", length(res), " NA in the IGR", sum(!is.finite(inv$igr)), " seconds per community",
+cat("communities", length(res), " NA in the IGR", sum(!is.finite(inv$igr)),
+    " seconds per community",
     round(mean(vapply(res, `[[`, 0, "seconds")), 1), "\n")
 inv$v2 <- abs(inv$resident_growth) < 0.01
 v2 <- stats::aggregate(v2 ~ cell + setting, inv, mean)

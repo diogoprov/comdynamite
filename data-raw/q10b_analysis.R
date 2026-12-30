@@ -184,16 +184,19 @@ gen <- c("h0.1", "h0.5", "vm0.01", "vm0.1")
 cat("\nE1 and E5, evolution against none\n")
 for (omega in c(Inf, 10)) for (nu in c(Inf, 1, 0.1)) for (g in list(gen[1:2], gen[3:4])) {
   for (v in c("S", "M", "all_invade")) {
-    d <- do.call(rbind, lapply(g, function(k) compare(x, id(omega, k, nu), id(omega, "none", Inf), v)))
+    d <- do.call(rbind, lapply(g, function(k) {
+      compare(x, id(omega, k, nu), id(omega, "none", Inf), v)
+    }))
+    kind_g <- if (g[1] == "h0.1") "constant G" else "dynamic G"
     out$tally <- rbind(out$tally, tally(d, sprintf("%s, omega %g, Ne/N %g, %s", v, omega, nu,
-                                                   if (g[1] == "h0.1") "constant G" else "dynamic G")))
+                                                   kind_g)))
     if (v == "S" && nu == 0.1 && g[1] != "h0.1") by_factor(d, x, c("inter", "dispersal"))
   }
 }
 m <- merge(merge(x$meas, x$settings), x$cells)
 m <- merge(m, x$validity[c("cell", "setting", "valid")])
-out$means2 <- stats::aggregate(cbind(S, M, all_invade, g_res, distance) ~ size + nu + genetics + omega +
-                                 inter, m[m$valid & m$kind == "own", ], mean)
+out$means2 <- stats::aggregate(cbind(S, M, all_invade, g_res, distance) ~ size + nu + genetics +
+                                 omega + inter, m[m$valid & m$kind == "own", ], mean)
 cat("\nMeans\n")
 print(out$means2[out$means2$size %in% c(1, 100), ], digits = 3)
 # |change in S| of setting a against that of b, both from no evolution
@@ -219,12 +222,12 @@ cat("\nE2, effect of evolution on S with Ne/N 0.1 against Inf; E3, dynamic again
     "E4, invader of 10 against 1000 (falls = weaker)\n")
 for (omega in c(Inf, 10)) {
   none <- id(omega, "none", Inf)
-  for (k in gen) out$tally <- rbind(out$tally, tally(weaker(id(omega, k, 0.1), id(omega, k, Inf), none),
-                                                     sprintf("E2, omega %g, %s", omega, k)))
-  for (k in gen[3:4]) out$tally <- rbind(out$tally, tally(weaker(id(omega, k, Inf), id(omega, "h0.5", Inf),
-                                                                none), sprintf("E3, omega %g, %s", omega, k)))
-  for (k in gen) out$tally <- rbind(out$tally, tally(weaker(id(omega, k, 0.1), id(omega, k, 0.1), none,
-                                                           c(10, 1000)), sprintf("E4, omega %g, %s", omega, k)))
+  add <- function(d, label, k) {
+    out$tally <<- rbind(out$tally, tally(d, sprintf("%s, omega %g, %s", label, omega, k)))
+  }
+  for (k in gen) add(weaker(id(omega, k, 0.1), id(omega, k, Inf), none), "E2", k)
+  for (k in gen[3:4]) add(weaker(id(omega, k, Inf), id(omega, "h0.5", Inf), none), "E3", k)
+  for (k in gen) add(weaker(id(omega, k, 0.1), id(omega, k, 0.1), none, c(10, 1000)), "E4", k)
 }
 cat("\nV5, median SD of the IGR among copies\n")
 dr <- merge(x$inv[x$inv$size > 1, ], x$settings)

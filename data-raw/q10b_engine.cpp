@@ -13,8 +13,8 @@ List engine_loop(NumericMatrix n0, NumericMatrix p0, NumericMatrix g0, NumericVe
   const int m = n.nrow(), k = n.ncol(), len = steps.size();
   const bool kernel = R_finite(omega), drifts = R_finite(nu);
   const double w2 = omega * omega + 2 * var_p;
-  std::vector<double> env_var(k), grown(m * k), rate(m * k), width(m * k), grad(m * k), crowd(m * k),
-    ne(m * k), em(m);
+  std::vector<double> env_var(k), grown(m * k), rate(m * k), width(m * k), grad(m * k),
+    crowd(m * k), ne(m * k), em(m);
   for (int j = 0; j < k; j++) env_var[j] = var_p - g(0, j);
   NumericMatrix growth(k, len), local(k, len);
   List kept;

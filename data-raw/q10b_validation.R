@@ -40,7 +40,8 @@ for (id in c(2, 9, 26, 33)) {  # implicit landscapes, constant and fluctuating
     a <- package(com, cell, g, steps, s$nu, s$vm)
     set.seed(1)
     alpha <- (matrix(cell$inter, k, k) + diag(1 - cell$inter, k)) * alpha_intra
-    start <- list(n = matrix(1, n_sites, k), p = matrix(com$traits$optimum, n_sites, k, byrow = TRUE),
+    start <- list(n = matrix(1, n_sites, k),
+                  p = matrix(com$traits$optimum, n_sites, k, byrow = TRUE),
                   g = matrix(g, n_sites, k, byrow = TRUE))
     b <- engine(start, com$traits, alpha, com$env_time, cell$dispersal, steps, var_p,
                 nu = s$nu, vm = if (!is.null(s$vm)) rep(s$vm, k), fixed_p = FALSE,
@@ -57,7 +58,7 @@ for (id in c(2, 9, 26, 33)) {  # implicit landscapes, constant and fluctuating
 }
 cat("E1 largest relative difference:", worst, if (worst < 1e-6) "PASS" else "FAIL", "\n")
 
-# E2: crowding with the kernel, against niche_crowding() of the package (omega^2 + 2 P = 2 sigma^2) ----
+# E2: the crowding against niche_crowding() of the package (omega^2 + 2 P is 2 sigma^2) ----
 set.seed(2)
 n <- matrix(stats::rexp(30, 0.02), 5)
 p <- matrix(stats::runif(30, 0, 100), 5)
