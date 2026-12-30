@@ -1,0 +1,183 @@
+# Pacote A: monopolização no espaço e no tempo (perguntas 16, 7, 13 e 30)
+
+Desenho de 2026-12-30. Nada do estudo completo foi rodado; só três pilotos curtos (sementes
+901 a 924), que serviram para escolher a medida, os tamanhos e o custo. **Os pilotos já deixam
+ver a direção de alguns efeitos.** Por isso o estudo usa outras sementes, e as previsões abaixo
+que já vimos no piloto estão marcadas com (P): elas são confirmação, não descoberta.
+
+Só `data-raw/` e `dev/`. Nada muda em `R/` nem na API.
+
+## Pergunta do pacote
+
+Onde, quando e com que rastro a adaptação local dos residentes fecha um sítio para uma espécie
+que seria melhor ali?
+
+| Pergunta | O que varia |
+|---|---|
+| 16. Cabeceiras isoladas monopolizam mais? | posição na rede e tipo de rede |
+| 13. A dormência enfraquece a monopolização? | banco, ambiente parado, direcional ou flutuante |
+| 30. Como a extinção de manchas a altera? | frequência e arranjo das extinções |
+| 7. Ela deixa rastro nos dados? | o que o ecólogo mede, em comunidades com parâmetros sorteados |
+
+## Literatura que orienta o desenho
+
+- Urban & De Meester (2009, doi:10.1098/rspb.2009.1382): a adaptação do primeiro a chegar
+  reduz o estabelecimento de um competidor equivalente.
+- Loeuille & Leibold (2008, doi:10.1086/587745): monopolização local quando a dispersão é muito
+  baixa, global quando dispersão e evolução são altas, e local quando o ambiente oscila muito
+  rápido. Só três manchas.
+- Leibold et al. (2019, doi:10.1073/pnas.1808615116): perturbação e colonização repetidas levam
+  à monopolização local e à neutralidade regional.
+- Thompson & Fronhofer (2019, doi:10.1073/pnas.1911796116): sob mudança, quem se adapta rápido
+  segura a área e impede as outras de acompanhar o clima.
+- Fielding & Pantel (2020, doi:10.3390/genes11121433): monopolização só com mudança muito rápida.
+- Wisnoski et al. (2019, doi:10.1086/704168): o banco inibiria a monopolização sob mudança
+  direcional e a facilitaria sob flutuação. Lin et al. (2024, preprint,
+  doi:10.1101/2024.11.03.621703): o banco reforça a monopolização. Godineau et al. (2024,
+  doi:10.1086/731402), uma espécie: o banco aumenta o atraso e também a persistência.
+- Brown & Swan (2010, doi:10.1111/j.1365-2656.2010.01668.x) e a hipótese da posição na rede:
+  seleção local nas cabeceiras, efeito de massa no canal principal. O suporte é misto (Schmera et
+  al. 2017, doi:10.1111/fwb.12973; Henriques-Silva et al. 2018, doi:10.1111/ecog.03908).
+  Nenhum dos dois lados considera evolução.
+- Pantel & Hermann (2026, doi:10.1111/ele.70270): a evolução é detectável em dados de comunidade
+  com modelos conjuntos, menos com dispersão e herdabilidade altas. Não testam monopolização.
+
+Lidos por resumo ou por trecho nesta etapa; ler os métodos completos antes do manuscrito.
+
+## Medida comum
+
+Para cada sítio no fim da simulação, b é a espécie cujo ótimo **original** é o mais próximo do
+ambiente. O sítio está **monopolizado** se as três condições valem:
+
+1. b é menos de 1% dos indivíduos (ativos mais banco);
+2. b, rara e com o ótimo original, não consegue invadir (crescimento abaixo de 0,005 por passo);
+3. b invadiria se os residentes tivessem o ótimo original deles (crescimento acima de 0,005).
+
+A condição 3 separa a monopolização do simples fato de b ainda não ter chegado. Os sítios em que b
+está ausente mas poderia invadir são contados à parte ("abertos": limitação de dispersão). O
+crescimento de b usa a densidade que compete de fato; com banco (germinação g, sobrevivência s) é
+log[(1 - g)s + g r / (1 + alfa g N)], com N = ativos + banco. Com ambiente flutuante, é a média de
+100 passos.
+
+- **M** = fração de sítios monopolizados. É perto de 0 sem evolução **por construção** (piloto:
+  0 a 0,02), então "M sobe com a evolução" não é resultado; os resultados são os contrastes entre
+  lugares, ambientes e regimes.
+- Secundárias: fração de sítios abertos, fração em que b domina, riqueza local e regional, atraso
+  da adaptação, e contingência histórica (dissimilaridade no mesmo sítio entre histórias de
+  chegada diferentes, sem descontar nada).
+- Alternativa descartada no piloto: dissimilaridade entre histórias menos dissimilaridade entre
+  repetições da mesma história. A evolução também aumenta a segunda, pela ordem aleatória das
+  chegadas, e a diferença esconde o efeito.
+
+## Base comum
+
+50 sítios, 10 espécies com ótimos espalhados em 0 a 100, sigma 10, r_max 5, competição igual entre
+todas (alfa 0,01, cerca de 400 indivíduos por sítio), variância fenotípica 20, h2 0, 0,1 e 0,5,
+1000 passos, cada sítio fundado por 10 indivíduos de uma espécie sorteada, sem entrada de fora.
+As mesmas comunidades passam por todas as células (contrastes pareados).
+
+## Estudo 16: posição na rede
+
+| Fator | Níveis |
+|---|---|
+| Paisagem | rio, ambiente sorteado; rio, ambiente em gradiente longitudinal; rio com deriva para jusante, ambiente sorteado; rio com 20% de dispersão por terra; implícita (controle) |
+| Dispersão | 0,001; 0,01; 0,1 |
+| h2 | 0; 0,1; 0,5 |
+
+45 células x 200 comunidades = 9000 simulações. O ambiente sorteado separa o isolamento do
+ambiente: no gradiente longitudinal a cabeceira difere nos dois.
+
+- **H16a (P)**: M maior nas cabeceiras que no resto, no rio com ambiente sorteado. "Sim" se o
+  IC 95% exclui 0 e a diferença é de pelo menos 0,05 em 4 das 6 células com evolução. "Depende"
+  se em 2 ou 3, com os fatores.
+- **H16b**: o gradiente longitudinal muda a diferença (contraste pareado com o ambiente sorteado).
+- **H16c**: a deriva para jusante aumenta a diferença, porque as cabeceiras recebem menos gente.
+- **H16d**: a dispersão por terra a reduz.
+- **Controle**: na paisagem implícita, com o mesmo rótulo de cabeceira, a diferença fica abaixo de
+  0,03. Se não ficar, a comparação está errada e nada se conclui.
+- Mecanismo: M contra o número esperado de imigrantes do sítio, dentro de cada comunidade.
+
+## Estudo 13: dormência
+
+| Fator | Níveis |
+|---|---|
+| Ambiente | constante; direcional lento (10 unidades em 500 passos); direcional rápido (20 em 500); flutuante (AR(1), DP 5, autocorrelação 0,9) |
+| Banco | nenhum; germinação 0,5; germinação 0,2 (sobrevivência 0,9); e dois controles **sem banco**, com a evolução desacelerada na mesma medida (gerações de 1/[1 - (1 - g)s] passos) |
+| Dispersão | 0,001; 0,01 |
+| h2 | 0; 0,1; 0,5 |
+
+120 células x 100 comunidades = 12000 simulações. Os sítios começam em 0 a 80, para que a mudança
+não saia da faixa de ótimos das espécies.
+
+O controle desacelerado é o ponto do desenho. No piloto, sob mudança direcional e h2 = 0,1, M caiu
+de 0,36 para 0,09 com o banco **e** para 0,11 só com a evolução mais lenta. Sem o controle,
+atribuiríamos à dormência o que é efeito do tempo de geração.
+
+- **H13a (P)**: sob mudança direcional, o banco reduz M em relação a nenhum banco.
+- **H13b**: sob flutuação, o banco aumenta M (Wisnoski et al. 2019). O piloto sugere o contrário.
+- **H13c**: em ambiente constante, o banco aumenta M (Lin et al. 2024).
+- **H13d**: o banco difere do controle desacelerado, ou seja, há efeito próprio da dormência.
+- Cada uma vale se o IC 95% exclui 0 e a mudança é de pelo menos 0,05 na maioria das células
+  (h2 > 0) do ambiente. Efeito menor que 0,05 é descrito como ausente ou pequeno.
+- Persistência: extinções regionais, porque o banco pode reduzir M e ainda assim salvar espécies.
+
+## Estudo 30: extinção de manchas
+
+| Fator | Níveis |
+|---|---|
+| Frequência por sítio e passo | 0; 0,0001; 0,0003; 0,001; 0,003; 0,01; 0,03 |
+| Arranjo | independente; e agrupado (sítios vizinhos juntos) em 0,001, 0,003 e 0,01, com a mesma média |
+| Dispersão | 0,001; 0,01; 0,1 |
+| h2 | 0; 0,1; 0,5 |
+
+90 células x 100 comunidades = 9000 simulações, em rio com ambiente sorteado.
+
+- **H30a**: M é máxima em frequência intermediária: reabrir o sítio repete a corrida entre
+  chegada e adaptação, mas extinção demais não deixa tempo de adaptar. Vale se o máximo cai fora
+  dos extremos em pelo menos 95% das reamostragens e supera os dois extremos em 0,05. O piloto
+  sugere queda lenta e monótona; então a hipótese pode bem falhar.
+- **H30b**: M do sítio aumenta com o tempo desde a última extinção e satura mais cedo com h2 alta.
+- **H30c**: extinção agrupada aumenta M, porque a recolonização demora mais.
+- Regional: riqueza gama com e sem evolução ao longo da frequência.
+
+## Estudo 7: rastro nos dados
+
+4 cenários x 2000 comunidades = 8000 simulações, com dispersão, largura de nicho, h2,
+heterogeneidade do ambiente e sinal filogenético dos ótimos sorteados de priors:
+
+1. evolução ligada, com chegada e adaptação;
+2. sem evolução, competição igual (sorting e limitação de dispersão);
+3. sem evolução, competição entre espécies maior que dentro (prioridade **ecológica**);
+4. sem evolução, nichos largos (perto do neutro).
+
+O cenário 3 é o teste difícil: a prioridade ecológica também separa composição e ambiente.
+
+Conjuntos de estatísticas, do mais barato ao mais caro no campo: (a) composição; (b) mais ambiente
+e espaço; (c) mais filogenia; (d) mais o trait médio da espécie; (e) mais o trait medido em cada
+população. Random forest treinado em 70% das comunidades e avaliado em 30%.
+
+- **H7a**: distinguir 1 de 2, 3 e 4. Detectável se AUC de teste >= 0,80; fraco entre 0,65 e 0,80;
+  senão, sem rastro. Relatado para cada conjunto e para cada par.
+- **H7b**: prever M do sítio e da paisagem (R2 de teste >= 0,5 é útil).
+- **H7c**: o salto está no trait por população (e), não em (a) a (c). Se for assim, a conclusão
+  prática é medir variação intraespecífica.
+- Em que combinações de h2, dispersão e heterogeneidade o rastro aparece: acerto por faixa.
+
+## Validade (antes de olhar as hipóteses)
+
+- V1: a condição 2 bate com invasão simulada. Introduzir 20 indivíduos de b em 300 sítios
+  sorteados, 20 repetições; concordância de pelo menos 90% entre "não invade" e não crescer.
+- V2: M <= 0,03 sem evolução em toda célula.
+- V3: M estável: diferença entre os passos 1000 e 3000 menor que 0,05 nas células centrais de
+  ambiente constante. Se falhar, M é relatada como transitória, com a trajetória.
+- V4: sensibilidade nas células centrais: sigma 7 e 15, 100 sítios, ramificação 0,1 e 0,6, limiar
+  de 1% trocado por 5%.
+- Fluxo: piloto novo de cada estudo com sementes próprias, leitura só da validade, ajuste
+  registrado, critérios no git, e então a rodada.
+
+## Limites conhecidos
+
+A variância genética é constante (não se esgota com a seleção); a competição não depende do trait,
+então não há deslocamento de caráter; os resultados são de um motor de populações, não de
+indivíduos. As duas primeiras foram variadas na extensão da pergunta 10 (2zzzt) e entram na
+discussão, ou como bloco extra se o resultado central depender delas.
