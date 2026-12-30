@@ -13,8 +13,8 @@
 #     act on an invader of that size while it stays without effect on the residents;
 #   - a constant phenotypic variance when the genetic variance changes (`fixed_p`), as between
 #     the heritabilities of question 10: the load does not change with G;
-#   - `ne_floor`, the least number of individuals behind the effective size: with expected
-#     abundances, a population of 0.01 is a chance of one individual, not 0.01 individuals.
+#   - `ne_floor`, the least effective size: with expected abundances, a population of 0.01 is a
+#     chance of one individual, not 0.01 individuals, and the mean of one founder has variance G.
 # With omega = Inf, fixed_p = FALSE and ne_floor = 0 it is the engine of the package
 # (data-raw/q10b_validation.R).
 
@@ -61,7 +61,7 @@ engine <- function(state, traits, alpha, env_time, dispersal, steps, var_p, omeg
     if (selects) shift <- shift + g * gradient / (1 + crowding)
     p[live] <- p[live] + shift[live]
     if (is.finite(nu)) {
-      ne <- nu * pmax(grown, ne_floor)
+      ne <- pmax(nu * grown, ne_floor)
       drift <- live & g > 0
       p[drift] <- p[drift] + stats::rnorm(sum(drift), 0, sqrt(g[drift] / ne[drift]))
     }
