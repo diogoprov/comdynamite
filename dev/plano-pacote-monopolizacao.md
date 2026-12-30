@@ -242,8 +242,9 @@ Insetos aquáticos servem **só à pergunta 16**, por decisão do usuário; a ta
 pergunta 7, e isso fica como alternativa, não como plano. Conferido nas páginas dos repositórios
 e, para Abrego et al. e Dubart et al., também em trechos do artigo. Os dados da
 tundra foram baixados em 2026-12-30 (md5 confere) para `data-raw/mono_empirical/`, fora do git; só
-nomes de coluna e contagens foram lidos. Os de Green foram baixados no mesmo dia (sha-256
-confere). Os de Brans estão no Dryad, que exige login, e faltam.
+nomes de coluna e contagens foram lidos. Os de Green e os de Brans foram baixados no
+mesmo dia. O sha-256 dos de Green confere; o zip de Brans chegou já extraído, então o md5 publicado
+não pôde ser conferido.
 
 | Pergunta | Dados | O que têm | O que falta |
 |---|---|---|---|
@@ -260,6 +261,14 @@ confere). Os de Brans estão no Dryad, que exige login, e faltam.
   diferem entre as tabelas (por exemplo, `YLS2_1` e `YLS2_1_3`): resolver com os autores ou pelas
   coordenadas, sem adivinhar. Insetos em gênero ou espécie, Chironomidae sem separar. As redes
   foram amostradas em anos diferentes (2011, 2018 e 2019), então ano e rede se confundem.
+
+- **Tamanho real dos dados de Brans**: 27 espécies, 84 poças (uma, `PL4_GRE`, sem nenhum cladócero), 337
+  populações com tamanho médio do corpo, 15 espécies em 5 ou mais poças e 12 em 10 ou mais.
+  Ausência está escrita como 0 também na tabela de tamanho: converter para NA antes de qualquer
+  conta. Em 2 casos há tamanho sem frequência, e em outros 2 o contrário. A tabela traz só a média, sem
+  número de indivíduos nem variância, então `itv_share` exige supor o erro de medida. Criação comum:
+  356 linhas, 59 clones, 13 códigos de poça (o artigo fala em 12 populações), 3 tratamentos. O
+  ambiente é só a urbanização em sete raios.
 
 ## Limites conhecidos
 
