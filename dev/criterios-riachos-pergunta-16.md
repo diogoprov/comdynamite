@@ -253,3 +253,22 @@ por lado nas simulações com evolução, a ausência de padrão não é evidên
 
 **B4 falha em todos os seis modelos** (acima do percentil 99), com poucas medidas fora do intervalo de 95% uma a
 uma (t_lcbd em todos). A revisão de priors permitida não foi usada, porque B1 e B2 já impedem a atribuição.
+
+## Portões de Milesi & Melo, de 2026-12-31, antes de abrir a composição
+
+Rodada completa: 600 jobs, nenhuma falha; 104 de 6000 simulações sem medidas válidas.
+
+- **B1 falha, com o sinal contrário a H16a:** M em HT menos em MT = -0,020 (IC 95%: -0,024 a -0,016); 7,5% das
+  simulações com diferença de 0,05 ou mais, contra 18,3% com -0,05 ou menos.
+- **B2 passa:** AUC das medidas pareadas de 0,73 contra todos e 0,71 contra a plasticidade.
+- **B3 passa.**
+
+Com B1 reprovado, não há atribuição a evolução; resta a parte A.
+
+**Poder da parte A:** baixo. D sai do intervalo do controle em 1 a 4% das simulações por lado, exceto com
+efeitos de prioridade (13% acima, 9% abaixo).
+
+**Ressalva notada aqui, sem mudar o critério:** no controle sem posição, D tem mediana -0,28 (95% central: -0,64 a
+0,10), porque o ambiente dos HT e dos MT não se distribui igual em torno dos centros. As trocas de sinal testam
+D = 0, que não é o esperado sem efeito de posição: um D perto de -0,28 pode ser significativo nelas sem
+significar nada. Quem decide é o p do controle; o critério de exigir os dois protege contra esse caso.
