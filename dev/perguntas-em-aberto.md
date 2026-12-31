@@ -267,6 +267,9 @@ ambiental.
      com modelos conjuntos de distribuição (15 espécies, 50 manchas). Acham que a importância
      estimada da evolução cai quando a dispersão e a herdabilidade sobem, ou seja, a evolução
      rápida pode deixar menos rastro. Eles não testam a monopolização.
+   - **Respondida em 2026-12-30 (ROADMAP, 2zzzu), em condições ideais: sim.** AUC de 0,95 só com
+     composição e 1,00 com o trait por população. O que se reconhece é a evolução, não a
+     monopolização em si. Falta testar com o desenho amostral de dados reais.
 8. A ABC consegue distinguir "neutralidade regional evoluída" (Leibold et al. 2019) de
    neutralidade verdadeira, usando só dados de ocorrência e de traits?
    - `abc_choose()`, `abc_cv()`, `drift_test()`, `niche_correlation()`.
@@ -313,6 +316,8 @@ ambiental.
     - Direto: Lin et al. (2024, preprint) acharam que os bancos *reforçam* a monopolização,
       ao contrário da hipótese original. Ninguém testou o caso direcional da previsão de
       Wisnoski et al.; é por aí que a pergunta deve ser reformulada.
+    - **Respondida em 2026-12-30 (ROADMAP, 2zzzu): sim, sob mudança direcional**, quase toda pela
+      evolução mais lenta. O banco também não facilita a monopolização sob flutuação.
 30. **(Nova.)** Como a frequência de extinção de manchas (perturbação) altera a montagem
     evolutiva da comunidade?
     - `simulate_metacommunity(disturbance = , disturbance_sensitivity = , evolution =
@@ -323,6 +328,8 @@ ambiental.
       futuras: "How does the frequency of patch-level extinction events alter evolutionary
       community assembly processes?"
     - Direto: Abernethy (2021), com sequências de perturbação num modelo eco-evolutivo espacial.
+    - **Respondida em 2026-12-30 (ROADMAP, 2zzzu), para a monopolização:** estável com extinção
+      rara, cai com extinção frequente, sem máximo intermediário.
 33. **(Acrescentada em 2026-12-30, pergunta do usuário.)** Qual é o papel das espécies quase
     neutras na dinâmica de uma metacomunidade estruturada por nichos, e dá para detectá-las?
     - **Definição a usar.** Espécies ecologicamente equivalentes não são necessariamente neutras:
@@ -442,6 +449,8 @@ mostraram que a perturbação inverte o gradiente clássico entre cabeceira e fo
       com a monopolização não aparece enunciada; Blanchet et al. (2020), sobre diversidade
       intraespecífica em rios, não a menciona.
     - Direto só com uma espécie: Fronhofer & Altermatt (2017). Nenhum com várias espécies.
+    - **Respondida em 2026-12-30 (ROADMAP, 2zzzu): depende da dispersão.** +0,07 com dispersão
+      intermediária; menos de 0,05 com dispersão baixa ou alta.
 
 ## 6. Estrutura filogenética e funcional como evidência de montagem
 
@@ -966,8 +975,9 @@ As fases são as de [`plano-pergunta-27.md`](plano-pergunta-27.md).
 
 - **A. Monopolização no espaço e no tempo** (7, 13, 16, 30)
   - [x] Simulador e contrafactual disponíveis.
-  - [ ] Desenho dos experimentos das quatro perguntas.
-  - [ ] Rodadas e manuscrito.
+  - [x] Desenho dos experimentos das quatro perguntas.
+  - [x] Rodadas (2026-12-30, 2zzzu).
+  - [ ] Comparação empírica e manuscrito.
 - **B. O que dá para inferir de dados de metacomunidade** (1, 2, 3, 5; 31 se houver fôlego)
   - [x] Estatísticas por sítio e por espécie (pergunta 2; rodado em 2026-12-29, 2zzzm).
   - [x] Script que varie o número de visitas (pergunta 5; rodado em 2026-12-29, 2zzzm).

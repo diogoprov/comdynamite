@@ -47,3 +47,6 @@ data-raw/s8c_jobs/
 data-raw/q10_jobs/
 data-raw/q23_jobs/
 data-raw/q23_jobs_pilot/
+
+# Package A, monopolization (data-raw/mono_run.R): rebuilt from the seeds
+data-raw/mono_jobs/
