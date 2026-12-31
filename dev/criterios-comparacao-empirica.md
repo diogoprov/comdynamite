@@ -209,3 +209,13 @@ processos fora do modelo.
    intraespecífica adaptativa, origem não resolvida", com a nota de que o apoio vem só da composição.
 
 Vale para os dois conjuntos de dados. Script: `data-raw/mono_empirical_stress.R`.
+
+## Emenda 5, de 2026-12-30, depois de P1 a P3 da tundra e antes de abrir o SLA
+
+São **58 espécies** na tundra, não 57. A regra (SLA em 10 ou mais parcelas) não mudou. O 57 veio de uma
+contagem que usava só a primeira de cada par de linhas repetidas; com a fusão que a seção de limpeza já
+mandava fazer, *Trichophorum cespitosum* passa de 9 para 10 parcelas. As simulações usaram 57, diferença
+sem importância prática. O resultado principal é com 58; ele é repetido sem essa espécie, à parte da conta
+dos 75% de robustez, e se o veredito mudar isso é dito junto dele.
+
+Lido até aqui: composição, ambiente e em quais linhas falta SLA. Nenhum valor de SLA ou altura.

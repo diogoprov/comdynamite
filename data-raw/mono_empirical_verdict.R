@@ -115,6 +115,19 @@ print(robust, digits = 3, row.names = FALSE)
 cat("Same verdict in", round(mean(robust$verdict == result), 2), "of the runs:",
     if (mean(robust$verdict == result) >= 0.75) "robust" else "sensitive", "\n")
 
+# Amendment 5: without the species that has 10 measured plots only after merging repeated rows
+without <- NULL
+if (data_set == "tundra") {
+  sp <- colnames(field$y) != "Trichophorum cespitosum"
+  stopifnot(sum(!sp) == 1)
+  f <- list(y = field$y[, sp], z = field$z[, sp], e = field$e)
+  keep <- rowSums(f$y) > 0
+  f <- lapply(f, function(m) m[keep, ])
+  p <- three(f$y, f$z, axis1(f$e))
+  without <- list(p = p, verdict = verdict(p, top_model(f$y, f$z, axis1(f$e))))
+  cat("\nWithout Trichophorum cespitosum:", round(p, 3), without$verdict, "\n")
+}
+
 saveRDS(list(observed = observed, p4 = p4, prob = prob, main = main, verdict = result,
-             perm = perm, robust = robust),
+             perm = perm, robust = robust, without = without),
         sprintf("data-raw/mono_empirical_verdict_%s.rds", data_set))
