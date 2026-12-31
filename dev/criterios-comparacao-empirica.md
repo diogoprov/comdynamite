@@ -192,3 +192,20 @@ evolução), em que se leram custo, medidas ausentes, riqueza e M. Nenhum dado f
 
 Scripts: `data-raw/mono_empirical_stats.R` (as medidas, a mesma função para simulações e dados) e
 `data-raw/mono_empirical_run.R`. Custo estimado: 1,9 h com 16 núcleos.
+
+## Emenda 4, de 2026-12-30, depois de P1 e P2 de Brans e antes de abrir os dados
+
+Aprovada pelo usuário. Motivo: em Brans o AUC contra plasticidade é 0,95 só com composição e gradiente e
+0,77 só com o trait. O que separa os modelos é sobretudo a dominância, menor com evolução. Isso pode vir
+de uma simplificação, a plasticidade igual em todas as espécies, e a dominância real depende de
+processos fora do modelo.
+
+1. **Plasticidade diferente entre espécies.** 500 comunidades plásticas em cada desenho, com b médio de
+   U(0,1; 0,6) e o b de cada espécie de U(0; 2 x b médio), no máximo 1. São classificadas pelos
+   classificadores já treinados. Se mais de 5% receberem o veredito "evolução" (os dois números
+   >= 0,90), simular outras 1500, incluí-las no treino como plasticidade e repetir P1 e P2.
+2. **Veredito só com o trait.** Um terceiro número, P(E | E ou plástico) de um classificador com as cinco
+   medidas do trait. O veredito a favor de evolução exige que ele passe de 0,5; senão, vira "variação
+   intraespecífica adaptativa, origem não resolvida", com a nota de que o apoio vem só da composição.
+
+Vale para os dois conjuntos de dados. Script: `data-raw/mono_empirical_stress.R`.
