@@ -132,3 +132,47 @@ Qualquer mudança depois do commit entra como emenda datada, com o que já se ti
    (Freedman-Lane), porque o resíduo girado deixa de ser ortogonal a eles. Com ruído puro o teste rejeita
    4% a 5%; com ruído autocorrelacionado ao longo do rio (AR(1) de 0,6), 10%. É, portanto, um pouco liberal,
    mais uma razão para exigir também o p do controle.
+
+## Emenda 2, de 2026-12-31: entram os tributários pareados de Milesi & Melo
+
+O usuário decidiu usar os dados antes da resposta dos autores: são públicos no Figshare
+(doi:10.6084/m9.figshare.29314493), e o registro só não preenche o campo de licença. Uso local, com
+citação do artigo (doi:10.1002/oik.12160); os dados não entram no repositório.
+
+**Papel: análise principal da H16a.** São 9 bacias, cada uma com um tributário que deságua em riacho
+pequeno (HT) e outro, do mesmo tamanho, que deságua em rio maior (MT). Pelo teste dos autores, as condições
+abióticas não diferem (p = 0,37). Isolamento e ambiente ficam separados, ao contrário de Green et al.
+18 pontos, 102 táxons de Elmidae, Ephemeroptera, Plecoptera e Trichoptera.
+
+**Não é cego.** O resumo e os comentários do script publicado já dizem: HT tem menos espécies, fauna
+aninhada na de MT e beta maior. Li também riqueza média (25,8), total por ponto (49 a 318) e o ambiente. O
+**desajuste**, medida principal, não aparece no que li. Os três padrões publicados não contam como
+confirmação; servem para ver que modelos os reproduzem.
+
+**Previsões opostas.** Isolamento, por limitação de dispersão ou monopolização: desajuste maior em HT (D > 0).
+Efeito de massa vindo do rio maior, a explicação dos autores para a fauna mista: desajuste maior em MT (D < 0).
+
+**Medidas,** todas HT menos MT na mesma bacia: D, o desajuste, com os centros de nicho calculados sem o
+ponto; log da riqueza; dominância; singularidade da composição; beta (Sørensen) entre os 9 HT menos entre os
+9 MT; parte da fauna compartilhada no par (aninhamento). Mais as 8 de composição e gradiente. Gradiente:
+primeiro eixo da PCA de temperatura, oxigênio, condutividade, velocidade, pH, profundidade e largura.
+
+**Simulações:** 9 bacias de 20 pontos; HT e MT sorteados pela definição dos autores (ordem 1 ou 2, receptor de
+ordem até 2, ou 3 ou mais). Ambiente real nos 18 tributários e nos 18 receptores, que os autores também
+mediram. Total de indivíduos por ponto igual ao real. Mesmos seis modelos, 600 jobs, e o controle sem
+posição em todos (1200 simulações). Priors como acima, menos: escala da dispersão ao longo do rio
+log-uniforme de 0,5 a 5 trechos; **voo dos adultos** para qualquer ponto de qualquer bacia, 1% a 50% dos
+emigrantes, log-uniforme; competição entre espécies U(0,2; 1). Os dois últimos foram escolhidos depois
+de um piloto em que, sem voo, sobravam 3 a 4 espécies por ponto e muitos ficavam vazios.
+
+**Parte A:** p do controle, bicaudal, e p das 512 trocas de sinal dos 9 pares. Padrão só com os dois < 0,05.
+**Parte B:** portões B1 a B4 e veredito como acima, com D no lugar de T, as 6 medidas pareadas no lugar das de
+posição, e M de HT menos M de MT em B1.
+**Robustez da parte A:** sem cada bacia; com o segundo eixo da PCA; com as 5 variáveis sem tamanho
+(profundidade e largura fora); só táxons em 3 ou mais pontos; presença e ausência. Mesma regra dos 75%.
+
+**Se os dois conjuntos divergirem,** vale o de Milesi & Melo para a H16a, porque o de Green confunde posição
+e ambiente; a divergência é relatada.
+
+**Limite próprio:** com 9 pares e centros de nicho estimados em 17 pontos, o poder pode ser baixo. Ele é
+relatado antes de abrir a composição.

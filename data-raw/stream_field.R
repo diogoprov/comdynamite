@@ -12,7 +12,7 @@ field_dir <- Sys.getenv("FIELD", "data-raw/mono_empirical")
 jobs_dir <- file.path(Sys.getenv("JOBS", "data-raw/mono_jobs"), "streams")
 n_rot <- 4999L
 seed <- 1L
-gates <- readRDS("data-raw/stream_power.rds")
+gates <- readRDS("data-raw/stream_power_streams.rds")
 f <- read_streams(field_dir, composition = TRUE)
 cat(nrow(f$y), "sites;", ncol(f$y), "genera; mean richness", round(mean(rowSums(f$y > 0)), 1),
     "; sites per network:", table(f$network), "\n")

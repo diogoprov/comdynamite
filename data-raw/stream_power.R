@@ -2,16 +2,19 @@
 # distribution and power of T, and gates B1 to B3. Criteria:
 # dev/criterios-riachos-pergunta-16.md. No field composition is read here.
 #
-#   Rscript data-raw/stream_power.R      PILOT=1 to test the script (writes nothing)
-source("data-raw/stream_design.R")
+#   DATA=streams Rscript data-raw/stream_power.R      streams (Green et al.) or tributaries
+#                                                     (Milesi and Melo); PILOT=1 only tests it
+source("data-raw/tributary_design.R")
 
 # Settings ----
+data_set <- Sys.getenv("DATA", "streams")
+position <- list(streams = position_names, tributaries = pair_names)[[data_set]]
 pilot <- Sys.getenv("PILOT", "0") == "1"
 cores <- as.integer(Sys.getenv("CORES", "4"))
 seed <- 1L
 trees <- 1000L
 jobs_dir <- file.path(Sys.getenv("JOBS", "data-raw/mono_jobs"),
-                      paste0("streams", if (pilot) "_pilot" else ""))
+                      paste0(data_set, if (pilot) "_pilot" else ""))
 
 auc <- function(score, positive) {
   r <- rank(score)
@@ -19,22 +22,23 @@ auc <- function(score, positive) {
 }
 files <- list.files(jobs_dir, "^job_.*rds$", full.names = TRUE)
 x <- do.call(rbind, lapply(files, readRDS))
-v <- c(position_names, stat_groups$composition, stat_groups$gradient)
+v <- c(position, stat_groups$composition, stat_groups$gradient)
 full <- stats::complete.cases(x[v])
 cat(length(files), "jobs;", sum(!full), "of", nrow(x), "simulations left out\n")
 print(table(paste(x$model, ifelse(x$implicit, "control", "river")), left_out = !full))
+x$t_main <- x[[position[1]]]
 control <- x[full & x$implicit, ]
 x <- x[full & !x$implicit, ]
 x$evolves <- x$model %in% c("evolution", "both")
 
 # Part A: T without an effect of position, and its power on the river ----
-limits <- stats::quantile(control$t_mismatch, c(0.025, 0.975))
-cat("\nT in the control: median", round(stats::median(control$t_mismatch), 3), "; central 95%",
+limits <- stats::quantile(control$t_main, c(0.025, 0.975))
+cat("\nT in the control: median", round(stats::median(control$t_main), 3), "; central 95%",
     round(limits, 3), "\n")
-print(round(tapply(control$t_mismatch, control$model, stats::median), 3))
+print(round(tapply(control$t_main, control$model, stats::median), 3))
 part_a <- do.call(rbind, lapply(split(x, x$model), function(d) {
-  data.frame(model = d$model[1], median_t = stats::median(d$t_mismatch),
-             above = mean(d$t_mismatch > limits[2]), below = mean(d$t_mismatch < limits[1]))
+  data.frame(model = d$model[1], median_t = stats::median(d$t_main),
+             above = mean(d$t_main > limits[2]), below = mean(d$t_main < limits[1]))
 }))
 cat("\nT on the river: share detected above and below the control\n")
 print(part_a, digits = 3, row.names = FALSE)
@@ -45,7 +49,7 @@ b1 <- c(mean = mean(d_m), low = mean(d_m) - 1.96 * stats::sd(d_m) / sqrt(length(
         high = mean(d_m) + 1.96 * stats::sd(d_m) / sqrt(length(d_m)),
         share_005 = mean(d_m >= 0.05), share_minus_005 = mean(d_m <= -0.05),
         mean_m = mean(x$m[x$evolves]))
-cat("\nB1, M of the upper third minus the rest, with evolution\n")
+cat("\nB1, M near the headwaters minus the rest, with evolution\n")
 print(round(b1, 3))
 print(round(tapply(x$d_m, x$model, mean), 3))
 pass_b1 <- b1[["low"]] > 0 && b1[["share_005"]] >= 0.05
@@ -76,7 +80,7 @@ fit_both <- function(vars) {
 set.seed(seed + 1L)
 te <- x[test, ]
 te_pair <- pair(te)
-sets <- list(all_14 = v, position = position_names, composition_gradient = v[-(1:6)])
+sets <- list(all_14 = v, position = position, composition_gradient = v[-(1:6)])
 fits <- lapply(sets, fit_both)
 b2 <- do.call(rbind, lapply(names(sets), function(n) {
   data.frame(set = n, e_vs_all = auc(p_all(fits[[n]]$all, te), te$evolves),
@@ -97,7 +101,7 @@ pass_b3 <- isTRUE(b3[["e_in_high"]] >= 0.85 || b3[["n_high"]] == 0) &&
 cat("B3:", if (pass_b3) "PASS" else "RECALIBRATE", "\n")
 
 if (!pilot) {
-  saveRDS(list(control = control$t_mismatch, part_a = part_a, b1 = b1, b2 = b2, b3 = b3,
+  saveRDS(list(control = control$t_main, part_a = part_a, b1 = b1, b2 = b2, b3 = b3,
                passes = c(b1 = pass_b1, b2 = pass_b2, b3 = pass_b3), jobs = length(files)),
-          "data-raw/stream_power.rds")
+          sprintf("data-raw/stream_power_%s.rds", data_set))
 }
