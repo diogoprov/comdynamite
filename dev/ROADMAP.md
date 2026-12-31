@@ -3546,6 +3546,8 @@ Objetivo: API estável e pacote no CRAN.
 - [x] Conferir o tempo dos exemplos e das vignettes (check mais curto no PR #336; exemplos
       lentos encurtados no PR #340).
 - [ ] Submeter ao CRAN e criar a tag `v1.0.0`.
+- [ ] Depois de aceito no CRAN: acrescentar ao README o badge de downloads do CRAN (cranlogs). Até lá,
+      só o do Zenodo tem contagem; o do CRAN mostraria "null".
 - [ ] Artigo de software. Periódico e momento a definir; depende do manuscrito do
       pcps-sim (ver abaixo).
 
