@@ -175,3 +175,20 @@ resolvida".
 3. P1 e P2, commitados. Depois P3, commitado. Depois P4 e vereditos, Brans antes da tundra.
 
 Qualquer mudança depois deste commit entra como emenda datada, com o que já se tinha lido.
+
+## Emendas de 2026-12-30, antes da rodada completa
+
+Aprovado pelo usuário no mesmo dia. Feitas depois de um piloto de 16 rodadas por modelo (32 nos dois com
+evolução), em que se leram custo, medidas ausentes, riqueza e M. Nenhum dado foi aberto.
+
+1. **São 13 medidas, não 14.** A ocupação média é idêntica à riqueza local dividida pelo total de
+   espécies; ficou só uma.
+2. **Ruído do trait medido.** A parte que não vem do trait adaptativo tem de se dividir entre e dentro
+   das espécies: a fração dentro é sorteada de U(0; 0,5). O texto acima não dizia isso.
+3. **M quase não existe neste desenho.** No piloto, M médio foi de até 0,04 em todos os modelos: com 27
+   a 114 espécies no pool e competição entre espécies menor que dentro delas, raramente um sítio se
+   fecha. Um veredito a favor de evolução nestes dados **não** será, portanto, indício de monopolização.
+   A previsão de M segue a regra já fixada (R² >= 0,5), e o provável é que não seja feita.
+
+Scripts: `data-raw/mono_empirical_stats.R` (as medidas, a mesma função para simulações e dados) e
+`data-raw/mono_empirical_run.R`. Custo estimado: 1,9 h com 16 núcleos.
