@@ -1,6 +1,6 @@
 # comdynamite: estado e próximos passos
 
-Atualizado em 2026-12-30. Última versão publicada: 0.19.0 (tag `v0.19.0`, release, DOI
+Atualizado em 2026-12-31. Última versão publicada: 0.19.0 (tag `v0.19.0`, release, DOI
 `10.5281/zenodo.25438534`), após a 0.18.0 (tag `v0.18.0`,
 release, DOI `10.5281/zenodo.25108602`), a 0.17.0 (tag
 `v0.17.0`, release, DOI `10.5281/zenodo.24958608`), a 0.16.0 (tag
@@ -16,9 +16,9 @@ Tags: `v0.1.0`, `v0.2.0`, `v0.5.0`, `v0.5.1`, `v0.5.2`, `v0.6.0` a `v0.6.3`, `v0
 `v0.9.0`, `v0.10.0`, `v0.11.0`, `v0.12.0`, `v0.13.0`, `v0.14.0`, `v0.15.0`, `v0.16.0`, `v0.17.0`, `v0.18.0` e `v0.19.0`.
 O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
 
-## Próximos passos (2026-12-25)
+## Próximos passos (2026-12-31)
 
-000. **Depois da 0.19.0 (2026-12-20 a 2026-12-25), rumo à 1.0.0.**
+000. **Depois da 0.19.0 (2026-12-20 a 2026-12-31), rumo à 1.0.0.**
    (i) *CRAN:* bloqueadores técnicos (2zzu, PR #300: sem `Remotes`, `treeshapesim` e `cmdstanr`
    em `Suggests` com `Additional_repositories`); check mais curto, reescrita das traduções do
    MATLAB em `node_contrasts()`, `node_test()`, `phylo_vector()` e `trait_partition()`, e nomes
@@ -29,7 +29,7 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    problemas (2026-12-28, PRs #370 e #371). Faltam a submissão, a partir de 2027-01-07, quando o
    CRAN reabre, e a tag (seção v1.0.0).
    (ii) *Perguntas em aberto* (`dev/perguntas-em-aberto.md`): revisão de literatura com
-   perguntas numeradas até a 32, refeita com os conectores (OpenAlex, Undermind) e ranqueada por risco e retorno
+   perguntas numeradas até a 33, refeita com os conectores (OpenAlex, Undermind) e ranqueada por risco e retorno
    (PRs #320, #326, #327); tema 11, resgate evolutivo; checklist do ecólogo virtual (PR #338);
    pergunta 32, assimetrias emergentes da especiação prolongada (PR #342, a partir de Scherrer,
    Janzen & Etienne 2026, preprint).
@@ -49,22 +49,29 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    `adaptive_dynamics()` e `dispersal_lineages()` (2zzv a 2zzz; PRs #302, #304, #305, #316 a
    #318); E2 e checagens S6, S8 e S8b do DAMOCLES (PRs #306, #307, #309, #310, #312, #313,
    #315 e #319).
+   (v) *Estudos rodados com a API congelada* (2026-12-29 a 31): pacote B e modelos auxiliares do ABC
+   (2zzzm e 2zzzn, PRs #373 e #375); validação da curva de PCPS (2zzzo, PR #374); detecção com sinal
+   filogenético e teste t do SES entre sítios (2zzzp e 2zzzq, PRs #377 a #379); pergunta 23 (2zzzr, PR
+   #380); pergunta 10 e extensões (2zzzs e 2zzzt, PRs #383 e #384); pacote A, monopolização (2zzzu, PR
+   #385), com as comparações empíricas da 7 (2zzzv, PR #387) e da 16 (2zzzw, PR #388).
    **Abertos, em ordem sugerida:** submissão ao CRAN e tag `v1.0.0`; extensões do pacote B
    (rodado em 2026-12-29, 2zzzm; as estatísticas de modelos auxiliares, bloco C, xiv, também,
    2zzzn); o E6 das funções que perderam o rótulo conta a partir da 1.0.0. A pergunta 27 já teve
    as fases 0 a 3, a H4 e a sensibilidade às definições rodadas (2026-12-25 a 28, resultados em
    `dev/plano-pergunta-27.md`); restam a escrita (fase 4) e, como extensão, um bloco com variância
    genética dinâmica.
-   **Estudos em aberto que não mexem em `R/` nem na API, por prioridade (2026-12-30).** Ordem pelo
+   **Estudos em aberto que não mexem em `R/` nem na API, por prioridade (2026-12-31).** Ordem pelo
    escore de `dev/perguntas-em-aberto.md`; desempates e itens sem escore por julgamento nosso. Já
    rodadas e fora da lista: 2 e 5 (2zzzm), 4 (2zzzp), 10 (2zzzs e 2zzzt), 23 (2zzzr) e as
-   simulações do pacote A, 16, 13, 30 e 7 (2zzzu), e a comparação empírica da 7 (2zzzv).
-   *Alta:* comparação empírica da pergunta 16, riachos (critérios próprios, depois da resposta dos
-   autores sobre os dados).
+   simulações do pacote A, 16, 13, 30 e 7 (2zzzu), e as comparações empíricas da 7 (2zzzv) e da 16
+   (2zzzw).
+   *Alta (sem escore, por julgamento nosso: é barato e resolve uma contradição entre resultados):* por
+   que a monopolização é maior na cabeceira em 2zzzu e menor em 2zzzw. Trocar um fator por vez entre os
+   dois desenhos: rede, ambiente, voo dos adultos, priors e definição de cabeceira. Junto com a 14.
    *Média:* 5 com detecção variável entre espécies, com 29 (transferência entre paisagens) e 6
    (emigração temporária) no mesmo artigo; 33, papel e detecção de espécies quase neutras (nova,
    sem escore; divide simulações com a 8); 8, neutralidade evoluída; 3, modelo errado; 18,
-   hierarquia de aptidão; 14, modo de dispersão em rios; 21, persistência e especiação; 15, piloto
+   hierarquia de aptidão; 14, modo de dispersão em rios (com o item acima); 21, persistência e especiação; 15, piloto
    de cheias; 32, especiação prolongada; continuação da 23 (pool externo grande e constante, poder
    do `damocles_test()` com vários sítios, e por que `point` lento e `full` superestimam as taxas).
    *Baixa:* o resto da 1 (séries curtas; as estatísticas já foram testadas em 2zzzm e 2zzzn); o
@@ -1833,7 +1840,7 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    população, e os modelos vêm do mesmo simulador; o AUC é teto, não o que se espera no campo. 105 das
    10000 comunidades, 102 delas do modelo plástico, saíram por ter menos de 20 sítios ou de 3
    espécies. Variância genética constante; competição igual entre espécies e independente do trait.
-   A comparação empírica da 7 está em 2zzzv; falta a da 16. As comunidades não são versionadas; a
+   A comparação empírica da 7 está em 2zzzv, e a da 16 em 2zzzw. As comunidades não são versionadas; a
    semente as refaz.
 2zzzv. **Comparação empírica da pergunta 7: evolução ou plasticidade em dois conjuntos de campo, em
    2026-12-30 e 31.** Critérios e cinco emendas em `dev/criterios-comparacao-empirica.md`, cada portão
@@ -1861,6 +1868,25 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    0,02 a 0,03), então nada aqui trata de monopolização, e M não foi previsto. Um só gradiente, paisagem
    implícita. Só jardim comum, transplante ou dados genéticos separam as duas origens. Dados de campo e
    comunidades simuladas não são versionados.
+2zzzw. **Comparação empírica da pergunta 16: riachos de cabeceira, em 2026-12-31.** Critérios e quatro
+   emendas em `dev/criterios-riachos-pergunta-16.md`; os portões foram commitados antes de abrir cada
+   composição. Scripts `data-raw/stream_*.R` e `data-raw/tributary_*`. Medida: desajuste entre o sítio
+   e os centros de nicho das espécies, calculados sem ele. Seis modelos simulados com o desenho de cada
+   conjunto (999 e 600 jobs), mais um controle sem efeito de posição.
+   *Sem padrão nos dois.* Green et al. (2022), 79 riachos em 4 redes: T = -0,16 (p = 0,19 no controle e
+   0,24 nas rotações). Milesi & Melo (2026), 9 pares de tributários de mesmo porte: D = -0,60
+   (p = 0,086 no controle e 0,090 nas trocas de sinal), na direção do efeito de massa, mas dependente
+   do gradiente (-0,07 sem as variáveis de tamanho; +0,31 no segundo eixo).
+   *Sem atribuição a evolução.* B1 falha nos dois, com sinal contrário a H16a: com evolução, M é menor na
+   cabeceira (-0,019 e -0,020). B2 falha em Green (AUC de 0,63 e 0,62) e passa em Milesi & Melo (0,73 e
+   0,71). B4: nenhum modelo reproduz Green; quatro reproduzem Milesi & Melo, mas nenhum dá a riqueza
+   menor e o aninhamento publicados para as cabeceiras.
+   *Não combina com 2zzzu,* em que a cabeceira tinha M maior com dispersão intermediária (+0,07) e mais
+   imigrantes davam menos M. Diferem a rede, o ambiente, o voo e os priors; a causa está em aberto.
+   *Limites:* poder baixo (o teste detecta cerca de 2% por lado nas simulações com evolução), então a
+   ausência de padrão não é evidência contra H16a. Em Milesi & Melo o esperado sem efeito é D = -0,28, não
+   zero, e as trocas de sinal testam zero. A ordem das bacias na tabela foi inferida pelas altitudes; só
+   afeta as simulações. Coordenadas e drenagem foram cedidas por A. S. Melo e não são versionadas.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.

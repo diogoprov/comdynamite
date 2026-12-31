@@ -451,6 +451,8 @@ mostraram que a perturbação inverte o gradiente clássico entre cabeceira e fo
     - Direto só com uma espécie: Fronhofer & Altermatt (2017). Nenhum com várias espécies.
     - **Respondida em 2026-12-30 (ROADMAP, 2zzzu): depende da dispersão.** +0,07 com dispersão
       intermediária; menos de 0,05 com dispersão baixa ou alta.
+    - **Comparação empírica em 2026-12-31 (ROADMAP, 2zzzw): sem padrão** em dois conjuntos de
+      riachos, com poder baixo; nas simulações com esses desenhos, M é menor na cabeceira (-0,02).
 
 ## 6. Estrutura filogenética e funcional como evidência de montagem
 
