@@ -1,0 +1,127 @@
+# Comparação empírica do pacote A, pergunta 16 (cabeceiras): critérios
+
+Escrito em 2026-12-31, **antes de abrir a composição**. Complementa `plano-pacote-monopolizacao.md`
+(H16a) e segue o fluxo de `criterios-comparacao-empirica.md` (pergunta 7).
+
+## Pergunta
+
+Nas cabeceiras, a composição se afasta mais da prevista pelo ambiente local, como se espera de
+isolamento com monopolização? A hipótese da posição na rede (Brown & Swan 2010) prevê o contrário:
+seleção local mais forte nas cabeceiras, logo menos desajuste ali. E, se houver desajuste, os dados
+separam evolução de simples limitação de dispersão?
+
+## Dados
+
+**Green et al. (2022, doi:10.1002/ecm.1520; dados doi:10.5061/dryad.2fqz612qw, CC0):** 4 redes, 79 pontos ao
+longo do canal: Cascade (11), Evolution (21), Rae (11) e Rock Creek (36). Ficam fora:
+
+- Kern, sem tabela de ambiente; os pontos YLS e RLS1, cujos códigos diferem entre as tabelas;
+- os pontos `Outlet.*` de Bubbs: visitas repetidas (2003 a 2012) às mesmas saídas de lago, com códigos
+  de tratamento de peixes.
+
+Só gêneros de insetos. Saem famílias e grupos acima (Capniidae, Chironomidae, Muscidae,
+Blephariceridae) e os não insetos (Arachnida, Euhirudinea, Hirudinea, Hydra, Hypsibius, Nematomorpha,
+Nemertea, Oligochaeta, Ostracoda, Pisidium, Planorbidae, Pleuroceridae, Turbellaria).
+
+**Fora desta análise:** Milesi & Melo (2026), o melhor desenho para a H16a, fica fechado até os autores
+responderem sobre o uso (email enviado pelo usuário em 2026-12-30). Siqueira et al. (2020): os arquivos não
+trazem a posição na rede, e as coordenadas só dariam distância geográfica entre riachos pequenos.
+
+**Já lido:** documentação, coordenadas, distâncias, nomes de táxons, número de táxons e riqueza média
+dos pontos (12,8, com todos os grupos). Uma inspeção de cabeçalhos mostrou também algumas linhas de
+Siqueira et al. e duas de ambiente de Green et al. Nada foi resumido nem usado aqui.
+
+O ambiente é aberto agora, porque as simulações são condicionadas a ele: nelas, posição e ambiente se
+confundem exatamente como no campo.
+
+## Simulações
+
+As quatro redes, isoladas entre si, com os pontos na distância real da cabeceira, pontos não amostrados
+a cada 400 m no canal e tributários curtos sorteados (30% dos pontos). Motor de `mono_engine.R`, 1000
+passos. Os seis modelos da pergunta 7, com os mesmos priors de h², plasticidade, dispersão, nicho,
+amplitude, competição e pool (1 a 2 x os táxons observados), mais:
+
+| Parâmetro | Prior |
+|---|---|
+| escala da dispersão rio abaixo | log-uniforme, 200 m a 5 km |
+| razão entre rio abaixo e rio acima | log-uniforme, 1 a 4 |
+| correlação do gradiente medido com o ambiente real | U(0,5; 1) |
+
+Gradiente medido: primeiro eixo da PCA de temperatura, condutividade, pH, vazão (raiz quadrada, porque
+um ponto tem vazão zero) e clorofila (logaritmo). Elevação fica fora, porque é posição. O oxigênio também:
+a mediana na rede Rae é de 26 mg/L, impossível em água, o que sugere outra unidade ou erro. 1000 jobs de 8 simulações
+(sorting, priority, broad, plastic, 2 x evolution, 2 x both).
+
+**Controle sem posição:** outras 500 simulações de sorting e 500 de evolution com os mesmos pontos e
+ambiente e dispersão igual entre todos os pontos (paisagem implícita). Nelas a posição não tem efeito
+por construção.
+
+## Medidas
+
+- **Desajuste** de um ponto: distância, no gradiente medido, entre o ponto e a média dos centros de
+  nicho das suas espécies, ponderada pela abundância relativa, com os centros calculados **sem** aquele
+  ponto.
+- **Posição:** proximidade da cabeceira, o posto da distância à cabeceira dentro da rede, com sinal
+  trocado.
+- **T, medida principal:** correlação parcial entre desajuste e posição, descontando a rede e o
+  gradiente (linear e quadrático). T > 0: mais desajuste nas cabeceiras.
+- Outras medidas de posição: correlação parcial, do mesmo modo, da riqueza, da dominância e da
+  singularidade da composição (LCBD) com a posição; correlação entre a posição e a dissimilaridade para o
+  vizinho rio abaixo; diferença do R² do gradiente entre a metade de cima e a de baixo.
+- Composição e gradiente: as 8 medidas da pergunta 7.
+
+## Parte A: o padrão (roda sempre)
+
+O p de T vem da distribuição de T no **controle sem posição** (as 1000 simulações, bicaudal), que
+carrega a confusão entre posição e ambiente. Porque depende de priors, vem também o p de 4999 rotações
+circulares do desajuste residual dentro das redes. Padrão só com os dois p < 0,05.
+
+| Resultado | Leitura |
+|---|---|
+| T > 0 | desajuste maior nas cabeceiras: compatível com isolamento, por limitação de dispersão **ou** monopolização |
+| T < 0 | compatível com a hipótese da posição na rede |
+| sem padrão | relatado com o poder: fração das simulações de cada modelo em que T seria detectado |
+
+Se o poder for menor que 0,5 em todos os modelos, "sem padrão" não é evidência de ausência.
+
+## Parte B: atribuição a evolução (com portões)
+
+- **B1. Existe o que detectar?** Diferença de M (monopolização) entre o terço de cima e o resto dos
+  pontos, nas simulações com evolução. Passa se a média é positiva, com IC 95% que exclui 0, **e** a
+  diferença é de 0,05 ou mais em pelo menos 5% delas. Senão, o próprio modelo não prevê mais monopolização
+  nas cabeceiras destas redes, e a H16a não pode ser testada com estes dados; isso é o resultado da
+  parte B. A exigência da média positiva foi escrita depois do piloto, que já a mostrava negativa.
+- **B2. Poder.** AUC de evolução contra os quatro modelos sem evolução, e contra a plasticidade, só com as
+  6 medidas de posição. Menor que 0,65 em qualquer dos dois: os dados não atribuem o padrão da posição a
+  evolução, e não há veredito.
+- **B3. Calibração** e **B4. ajuste:** como P2 e P3 da pergunta 7 (percentil 99 da distância de
+  Mahalanobis, 14 medidas; uma revisão de priors permitida).
+- **Veredito "indício de evolução":** B1 a B4 passam, T > 0 com padrão, P(E) >= 0,90 com todas as medidas e
+  P(E) > 0,5 só com as de posição. Sem trait, "indício" é o máximo. Senão, "não resolvido".
+
+## Robustez da parte A
+
+Sem cada rede; com o logaritmo da distância ao lago rio acima como covariável; com o segundo eixo da
+PCA somado ao desconto; com o ambiente centrado dentro de cada rede antes da PCA; só com táxons em 5 ou mais pontos; com presença e ausência. "Robusto" se o
+sinal de T se mantém em todas e o p de rotação fica < 0,05 em 75% ou mais; se não há padrão, robusto se
+ele também falta em 75% ou mais.
+
+## O que não se conclui
+
+- Compatível não é demonstrado; sem trait nem experimento, nada separa monopolização de outras causas.
+- Quatro redes, um só ano em cada (2011, 2018, 2019): ano e rede se confundem.
+- Os lagos no meio do canal reiniciam a fauna e o motor não os representa; daí a covariável.
+- Gênero junta espécies com ótimos diferentes, o que esconde trocas entre elas.
+- Um só gradiente. Desajuste também mede o que falta no gradiente.
+
+## Piloto (16 jobs, sementes próprias)
+
+Lidos custo, valores ausentes, riqueza, M e, só do ambiente real, o eixo da PCA. São 80 gêneros de
+insetos. O primeiro eixo explica só 31% da variação do ambiente. A posição se correlaciona com ele em
+-0,71 a -0,86 em três redes (0,15 em Cascade), então o desconto do gradiente tira boa parte da posição, e o
+poder pode ser baixo. M médio de 0,03 a 0,05 com evolução; a diferença entre cabeceira e resto foi
+**negativa** (-0,02 e -0,04). O modelo de nichos largos dá M de 0,16 sem evolução: ali o índice falha,
+porque muitas espécies somadas, e não a adaptação, barram a melhor. M só é usado nos modelos com
+evolução, de nicho estreito. Custo: 1,6 h com 16 núcleos.
+
+Qualquer mudança depois do commit entra como emenda datada, com o que já se tinha lido.
