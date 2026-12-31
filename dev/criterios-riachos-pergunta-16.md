@@ -272,3 +272,20 @@ efeitos de prioridade (13% acima, 9% abaixo).
 0,10), porque o ambiente dos HT e dos MT não se distribui igual em torno dos centros. As trocas de sinal testam
 D = 0, que não é o esperado sem efeito de posição: um D perto de -0,28 pode ser significativo nelas sem
 significar nada. Quem decide é o p do controle; o critério de exigir os dois protege contra esse caso.
+
+## Parte A de Milesi & Melo, de 2026-12-31
+
+**Sem padrão.** D = -0,595 (p do controle = 0,086; p das trocas de sinal = 0,090; 9 pares, 3 com mais desajuste em HT).
+Robusto pela regra: nenhuma das 13 variações tem p < 0,05 nas trocas de sinal. A direção é a do efeito de massa
+(mais desajuste em MT), mas depende do gradiente: perto de zero sem as variáveis de tamanho (-0,07) e
+positiva no segundo eixo (0,31; p do controle = 0,010; p das trocas = 0,14). O p do controle também fica
+abaixo de 0,05 sem as bacias 1, 4 ou 7.
+
+**B4:** quatro modelos passam (percentis 94 a 97: both, broad, evolution, plastic); sorting e priority não. Nenhum
+reproduz, no intervalo de 95%, a menor riqueza de HT (log da razão = -0,62) e o aninhamento (0,27) publicados.
+
+**Os dois conjuntos concordam:** sem padrão na parte A, e M menor na cabeceira nas simulações com evolução (B1).
+
+**Exploratório, sem critério prévio:** nos dois conjuntos simulados, M e a diferença negativa de M crescem com a
+dispersão e com a competição. Leitura possível: monopolizar exige que chegue um colonizador para ser
+barrado, e à cabeceira chegam menos. Não foi testado.
