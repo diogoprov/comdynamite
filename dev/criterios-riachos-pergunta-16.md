@@ -232,3 +232,15 @@ ou mais. A menos de 2 km há em média 0,1 ponto de rio grande perto dos HT e 4,
 
 **Limites:** o Rio Pelotas, divisa do estado, não está na base; as bacias que deságuam nele em pontos
 diferentes só se ligam pelo voo. Os arquivos dos autores não são versionados.
+
+## Portões de Green et al., de 2026-12-31, antes de abrir a composição
+
+Rodada completa: 999 de 1000 jobs. O job 425 falhou no cálculo das medidas (modelo de plasticidade, covariável
+indefinida em `position_stats()`), não no motor; fica de fora inteiro.
+
+- **B1 falha, com o sinal contrário a H16a:** M na cabeceira menos o resto = -0,019 (IC 95%: -0,021 a -0,016);
+  6,8% das simulações com diferença de 0,05 ou mais, contra 16,1% com -0,05 ou menos.
+- **B2 falha:** AUC das medidas de posição de 0,63 contra todos e 0,62 contra a plasticidade (mínimo 0,65).
+- **B3 passa.** T quase não detecta nada nas simulações: 1 a 4% por lado, em todos os modelos.
+
+Em Green só resta a parte A, sem atribuição a evolução.
