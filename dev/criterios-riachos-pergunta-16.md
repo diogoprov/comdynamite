@@ -206,3 +206,29 @@ ponderada pela distância, mais variação própria.
 **Limites:** 180 pontos representam cerca de 4000 km de canal, então a dispersão é entre vizinhos mais
 distantes que os reais; todos os pontos comportam o mesmo número de indivíduos, o que subestima os rios
 grandes como fonte. Coordenadas e rede vêm de uma figura publicada e não são versionadas.
+
+## Emenda 4, de 2026-12-31: coordenadas e drenagem enviadas pelos autores
+
+Adriano Melo enviou as coordenadas dos 18 pontos e um KMZ com a drenagem vetorial de São José dos Ausentes
+e Bom Jesus. Feita antes da rodada dos tributários, que não havia começado, e com a composição sem analisar.
+Substitui o traçado da Figura S1 (emenda 3); medidas, partes A e B, robustez, priors e os 180 pontos por
+rodada não mudam. Preparo em `data-raw/tributary_network.py`.
+
+**Corrige a emenda 3: as bacias 6 e 8 não estão trocadas.** A numeração da figura difere da ordem do arquivo de
+coordenadas (Divisa, Lajeadinho, Marcos, Santa Rosa, Sepultura, Cerquinha, Touros, Patos, Manuel Leão) em
+seis das nove bacias. Nessa ordem, as altitudes do relevo e da tabela diferem em 30 m (p = 0,0002
+contra ordens ao acaso; correlação de 0,95); na numeração da figura, em 57 m. A troca 6-8 daria 33 m, quase o
+mesmo, porque várias bacias têm altitudes parecidas: a ordem do arquivo é adotada por ser a dos autores e
+a de menor erro das três. É inferência, não informação deles. A análise dos dados não usa essa ordem.
+
+**Dois pontos usam o UTM da planilha**, que diverge da latitude e longitude: Lajeadinho1 (1,8 km) e Manuel1
+(181 m). O UTM fica mais perto de um riacho nos dois casos; no primeiro, a latitude e longitude cai em
+outra bacia, e o UTM coincide com a figura.
+
+**Encaixe:** cada ponto vai para o canal mais próximo de até 8 nascentes, a até 60 m. Em Marcos2 e Santa Rosa2
+só há um rio grande por perto: o tributário não está na base e vira uma nascente que deságua nele. O
+receptor começa na primeira confluência com um ramo de pelo menos metade do tamanho. Rio grande: 50 nascentes
+ou mais. A menos de 2 km há em média 0,1 ponto de rio grande perto dos HT e 4,7 perto dos MT.
+
+**Limites:** o Rio Pelotas, divisa do estado, não está na base; as bacias que deságuam nele em pontos
+diferentes só se ligam pelo voo. Os arquivos dos autores não são versionados.

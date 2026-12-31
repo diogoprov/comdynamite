@@ -1,5 +1,5 @@
 # Package A, question 16: simulations of nine basins with a headwater tributary (HT) and a
-# mainstem tributary (MT) of the same size, on the real network traced from their Figure S1, with
+# mainstem tributary (MT) of the same size, on the real network sent by the authors, with
 # the real environment of the tributaries and of the streams that receive them. Criteria: dev/criterios-riachos-pergunta-16.md.
 #
 #   FIELD=<folder with the data> Rscript data-raw/tributary_run.R     PILOT=1 for its own seeds
