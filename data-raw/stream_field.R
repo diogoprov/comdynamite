@@ -28,6 +28,8 @@ test_t <- function(y, x, head, network, more = NULL) {
   b <- residual(up, network, covariates)[ok]
   a <- a[ok]
   sites <- split(seq_along(a), network[ok])
+  # each rotation is adjusted again for the network and the gradient (Freedman-Lane)
+  design <- qr(stats::model.matrix(~ network + covariates)[ok, ])
   t0 <- stats::cor(a, b)
   set.seed(seed)
   rot <- replicate(n_rot, {
@@ -36,7 +38,7 @@ test_t <- function(y, x, head, network, more = NULL) {
     }))
     r <- a
     r[unlist(sites)] <- a[i]
-    stats::cor(r, b)
+    stats::cor(qr.resid(design, r), b)
   })
   null <- gates$control
   c(t = t0, p_control = min(1, 2 * min(mean(null >= t0), mean(null <= t0))),

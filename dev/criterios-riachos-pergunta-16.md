@@ -125,3 +125,10 @@ porque muitas espécies somadas, e não a adaptação, barram a melhor. M só é
 evolução, de nicho estreito. Custo: 1,6 h com 16 núcleos.
 
 Qualquer mudança depois do commit entra como emenda datada, com o que já se tinha lido.
+
+## Emenda 1, de 2026-12-31, com as simulações em andamento e a composição fechada
+
+1. **Rotações.** Depois de girar o resíduo, a rede e o gradiente são descontados de novo
+   (Freedman-Lane), porque o resíduo girado deixa de ser ortogonal a eles. Com ruído puro o teste rejeita
+   4% a 5%; com ruído autocorrelacionado ao longo do rio (AR(1) de 0,6), 10%. É, portanto, um pouco liberal,
+   mais uma razão para exigir também o p do controle.
