@@ -49,3 +49,64 @@ pair_stats <- function(y, x) {
     d_beta = beta(ht) - beta(mt),
     d_nested = mean(shared / s[ht] - shared / s[mt]))
 }
+
+# The real network, traced from Figure S1 by tributary_map.py: a pool of points of the channels
+# with the distances travelled downstream between them (metres) and the straight-line distances.
+# Basins 6 and 8 have their labels changed between the figure and the table of the environment:
+# with the change the altitudes agree (error of 28 m instead of 54 m) ----
+map_basin <- c(1:5, 8, 7, 6, 9)                      # basin of the map of each basin of the table
+read_network <- function(dir, n_pool = 1500L, seed = 1L) {
+  dir <- file.path(dir, "tributaries_milesi2026", "map")
+  s <- utils::read.csv(file.path(dir, "sites.csv"))
+  n <- utils::read.csv(file.path(dir, "nodes.csv"))
+  down <- match(n$down, n$node)
+  depth <- n$to_outlet_m
+  own <- match(s$node[match(paste0(rep(c("HT", "MT"), each = 9), map_basin), s$site)], n$node)
+  # receiving stream: the one of the map for HT; for MT, the first at least 4 pixels wide
+  into <- match(s$receiver[match(n$node[own], s$node)], n$node)
+  for (k in 10:18) while (n$width_px[into[k]] < 4) into[k] <- down[into[k]]
+  xy <- cbind(n$utm_e, n$utm_n)                               # SIRGAS 2000, UTM 22S
+  near <- apply(vapply(own, function(k) sqrt((xy[, 1] - xy[k, 1])^2 + (xy[, 2] - xy[k, 2])^2),
+                       numeric(nrow(n))), 1, min)
+  set.seed(seed)
+  # half of the points close to the sites, where the immigrants come from, half anywhere up to
+  # 15 km
+  other <- setdiff(which(near < 15000), c(own, into))
+  half <- (n_pool - 36L) %/% 2L
+  a <- sample(other, half, prob = exp(-near[other] / 1500))
+  pool <- c(own, into, a, sample(setdiff(other, a), n_pool - 36L - half))
+  # confluence where the paths of two points meet, from the numbering of the subtrees
+  children <- split(seq_len(nrow(n)), factor(down, seq_len(nrow(n))))
+  first <- last <- integer(nrow(n))
+  clock <- 0L
+  stack <- which(is.na(down))
+  while (length(stack)) {
+    i <- stack[length(stack)]
+    if (first[i] == 0L) {
+      clock <- clock + 1L
+      first[i] <- clock
+      stack <- c(stack, children[[i]])
+    } else {
+      stack <- stack[-length(stack)]
+      if (last[i] == 0L) last[i] <- clock
+    }
+  }
+  fork <- lengths(children) > 1L
+  meet <- matrix(NA_real_, n_pool, n_pool)                    # NA: different outlets
+  for (r in seq_len(n_pool)) {
+    i <- pool[r]
+    path <- i
+    while (!is.na(down[i])) {
+      i <- down[i]
+      if (fork[i] || i %in% pool || is.na(down[i])) path <- c(path, i)
+    }
+    for (k in rev(path)) {
+      meet[r, first[pool] >= first[k] & first[pool] <= last[k]] <- depth[k]
+    }
+  }
+  travel <- depth[pool] - meet
+  travel[is.na(travel)] <- Inf
+  list(own = 1:18, into = 19:36, near = near[pool], large = n$width_px[pool] >= 4,
+       down = travel, straight = as.matrix(stats::dist(xy[pool, ])), lon = n$lon[pool],
+       lat = n$lat[pool])
+}

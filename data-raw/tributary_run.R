@@ -1,6 +1,6 @@
 # Package A, question 16: simulations of nine basins with a headwater tributary (HT) and a
-# mainstem tributary (MT) of the same size, with the real environment of the tributaries and of
-# the streams that receive them. Criteria: dev/criterios-riachos-pergunta-16.md.
+# mainstem tributary (MT) of the same size, on the real network traced from their Figure S1, with
+# the real environment of the tributaries and of the streams that receive them. Criteria: dev/criterios-riachos-pergunta-16.md.
 #
 #   FIELD=<folder with the data> Rscript data-raw/tributary_run.R     PILOT=1 for its own seeds
 #
@@ -14,59 +14,43 @@ pilot <- Sys.getenv("PILOT", "0") == "1"
 cores <- as.integer(Sys.getenv("CORES", "16"))
 reps <- as.integer(Sys.getenv("REPS", if (pilot) "4" else "600"))
 field_dir <- Sys.getenv("FIELD", "data-raw/mono_empirical")
-n_basin <- 20L                       # sites per basin
+n_sites <- 180L                      # points of the network in each simulation
 models <- c("sorting", "priority", "broad", "plastic", "evolution", "evolution", "both", "both")
 seed0 <- 9e6 + if (pilot) 5e5 else 0
 jobs_dir <- file.path(Sys.getenv("JOBS", "data-raw/mono_jobs"),
                       paste0("tributaries", if (pilot) "_pilot" else ""))
 dir.create(jobs_dir, recursive = TRUE, showWarnings = FALSE)
 field <- read_tributaries(field_dir)
+net <- read_network(field_dir)
 
-# A river with a first or second order site that joins a stream of order 1 or 2 (HT) and
-# another that joins one of order 3 or more (MT) ----
-make_basin <- function() {
-  repeat {
-    net <- river_network(n_basin, branching = 0.6)
-    into <- net$order[net$downstream]
-    # a tributary joins a confluence: it is not the only reach upstream of its receiver
-    joins <- net$downstream %in% which(tabulate(net$downstream, n_basin) > 1)
-    ht <- which(net$order <= 2 & into <= 2 & joins)
-    mt <- which(net$order <= 2 & into >= 3 & joins)
-    if (!length(ht) || !length(mt)) next
-    pick <- c(ht[sample.int(length(ht), 1)], mt[sample.int(length(mt), 1)])
-    if (net$downstream[pick[1]] != net$downstream[pick[2]] &&
-        !any(net$downstream[pick] %in% pick)) return(list(net = net, pick = pick))
-  }
-}
-
+# The 18 tributaries, the 18 streams that receive them and other points of the real network,
+# drawn anew in each simulation, more often close to the tributaries ----
 make_streams <- function(par, implicit) {
-  n <- 9L * n_basin
-  kernel <- matrix(0, n, n)
-  env <- numeric(n)
-  sites <- integer(18)
-  m <- mean(field$x)
-  s <- stats::sd(field$x)
-  for (b in 1:9) {
-    basin <- make_basin()
-    i <- (b - 1L) * n_basin + seq_len(n_basin)
-    kernel[i, i] <- landscape_river(basin$net, env = rep(0, n_basin), scale_down = par$scale,
-                                    scale_up = par$scale / par$asymmetry)$dispersal
-    # sites not sampled resemble the receiving stream of their size, with variation of their own
-    small <- (field$x_into[b] - m) / s
-    large <- (field$x_into[9 + b] - m) / s
-    v <- ifelse(basin$net$order >= 3, large, small) + stats::rnorm(n_basin, 0, 0.7)
-    v[basin$net$downstream[basin$pick]] <- c(small, large)
-    v[basin$pick] <- (field$x[c(b, 9 + b)] - m) / s
-    env[i] <- v
-    sites[c(b, 9 + b)] <- i[basin$pick]
-  }
-  real <- par$rho_env * env + sqrt(1 - par$rho_env^2) * stats::rnorm(n)
-  env <- 50 + real * par$width / sqrt(12)
-  # adults that fly reach any site of any basin
-  kernel <- (1 - par$flight) * kernel + par$flight * (1 - diag(n)) / (n - 1)
-  land <- if (implicit) landscape_implicit(n) else landscape_matrix(kernel, env)
+  others <- sample(seq_along(net$near)[-(1:36)], n_sites - 36L,
+                   prob = exp(-net$near[-(1:36)] / 5000))
+  i <- c(1:36, others)
+  straight <- net$straight[i, i] / 1000                               # km
+  down <- net$down[i, i] / 1000
+  along <- exp(-down / par$scale - t(down) * par$asymmetry / par$scale)
+  fly <- exp(-straight / par$fly_scale)
+  diag(along) <- diag(fly) <- 0
+  empty <- rowSums(along) < 1e-300                        # no other point of its drainage near
+  along[empty, ] <- fly[empty, ]
+  kernel <- (1 - par$flight) * along / rowSums(along) + par$flight * fly / rowSums(fly)
+  # environment: measured in the 36 sites; elsewhere that of the measured sites of the same size,
+  # weighted by distance, with variation of its own
+  z <- c(field$x, field$x_into)
+  z <- (z - mean(field$x)) / stats::sd(field$x)
+  known <- list(small = 1:27, large = 28:36)
+  v <- c(z, vapply(37:n_sites, function(k) {
+    j <- if (net$large[i[k]]) known$large else known$small
+    stats::weighted.mean(z[j], exp(-straight[k, j] / 5) + 1e-9) + stats::rnorm(1, 0, 0.7)
+  }, 1))
+  real <- par$rho_env * v + sqrt(1 - par$rho_env^2) * stats::rnorm(n_sites)
+  env <- unname(50 + real * par$width / sqrt(12))
+  land <- if (implicit) landscape_implicit(n_sites) else landscape_matrix(kernel, env)
   land$env <- env
-  list(land = land, sites = sites, n = n)
+  list(land = land, sites = 1:18, n = n_sites)
 }
 
 draw <- function(model) {
@@ -79,8 +63,8 @@ draw <- function(model) {
        width = stats::runif(1, 40, 100),
        inter = if (model == "priority") stats::runif(1, 1.1, 1.5) else stats::runif(1, 0.2, 1),
        pool = round(stats::runif(1, 1, 2) * field$n_taxa),
-       scale = 0.5 * 10^stats::runif(1), asymmetry = 4^stats::runif(1),
-       flight = 0.01 * 50^stats::runif(1),
+       scale = 0.2 * 25^stats::runif(1), asymmetry = 4^stats::runif(1),      # km
+       flight = 0.01 * 50^stats::runif(1), fly_scale = 20^stats::runif(1),        # km
        rho_env = stats::runif(1, 0.5, 1))
 }
 

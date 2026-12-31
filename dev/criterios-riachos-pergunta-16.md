@@ -176,3 +176,33 @@ e ambiente; a divergência é relatada.
 
 **Limite próprio:** com 9 pares e centros de nicho estimados em 17 pontos, o poder pode ser baixo. Ele é
 relatado antes de abrir a composição.
+
+## Emenda 3, de 2026-12-31: a rede real de Milesi & Melo, a pedido do usuário
+
+Feita antes de qualquer rodada completa dos tributários e com a composição sem analisar. Substitui as bacias
+sorteadas da emenda 2; medidas, partes A e B e robustez não mudam.
+
+**Traçado** (`data-raw/tributary_map.py`), a partir da Figura S1 do artigo: coordenadas pelo graticulado (um
+pixel = 41 x 47 m; datum não informado, tratado como SIRGAS 2000), canais por afinamento da imagem, sentido
+do fluxo por inundação a partir das saídas, com o relevo do Copernicus GLO-30. Conferências:
+
+- 99% dos trechos descem no relevo, cerca de 1 km a jusante;
+- os 18 pontos ficam a até 205 m da ponta da seta e caem em canais finos; conferidos a olho;
+- a menos de 2 km há em média 5,4 pontos de rio grande (4 pixels ou mais) perto dos HT e 11,6 perto dos MT,
+  como o desenho dos autores exige;
+- a altitude do mapa e a da tabela têm correlação de 0,81.
+
+**Bacias 6 e 8 parecem trocadas** entre a figura e a tabela de ambiente: com a troca, o erro das altitudes
+cai de 54 para 28 m, a melhor das 36 trocas de duas bacias. As simulações usam a troca. Isso só decide onde fica
+o ambiente de cada bacia na rede simulada; a análise dos dados não usa o mapa. Confirmar com os autores.
+
+**Simulações:** 180 pontos por rodada: os 18 tributários, os 18 receptores e 144 pontos do canal a até 15 km,
+sorteados a cada rodada, mais densos perto dos tributários. Distâncias reais ao longo do canal, separando rio
+abaixo e rio acima, e em linha reta para o voo. A bacia 6 sai do mapa antes de encontrar as outras: a ela
+só se chega voando. Priors novos: escala ao longo do canal, log-uniforme de 0,2 a 5 km; escala do voo,
+log-uniforme de 1 a 20 km. Ambiente medido nos 36 pontos; nos outros, média dos medidos de mesmo porte
+ponderada pela distância, mais variação própria.
+
+**Limites:** 180 pontos representam cerca de 4000 km de canal, então a dispersão é entre vizinhos mais
+distantes que os reais; todos os pontos comportam o mesmo número de indivíduos, o que subestima os rios
+grandes como fonte. Coordenadas e rede vêm de uma figura publicada e não são versionadas.
