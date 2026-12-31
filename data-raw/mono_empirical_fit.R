@@ -7,6 +7,7 @@
 # FIELD is the folder with the downloaded data, which are not versioned. Writes
 # data-raw/mono_empirical_fit_<data>.rds.
 source("data-raw/mono_empirical_stats.R")
+source("data-raw/mono_empirical_data.R")
 
 # Settings ----
 data_set <- Sys.getenv("DATA", "brans")
@@ -14,24 +15,8 @@ field_dir <- Sys.getenv("FIELD", "data-raw/mono_empirical")
 jobs_dir <- file.path(Sys.getenv("JOBS", "data-raw/mono_jobs"), paste0("empirical_", data_set))
 limit <- 0.99
 
-# Field data: y sites x species, and the first axis of a PCA of the standardized gradients ----
-read_brans <- function() {
-  find <- function(k) {
-    list.files(file.path(field_dir, "cladocera_brans2017"), paste0("data", k, "_"),
-               full.names = TRUE)
-  }
-  freq <- utils::read.delim(find(2), check.names = FALSE)
-  y <- t(as.matrix(freq[-1]))
-  colnames(y) <- freq$Species
-  y <- y[rownames(y) != "PL4_GRE", ]                        # no cladoceran in this pond
-  stopifnot(!anyNA(y), all(y >= 0), nrow(y) == 83)
-  cat("Sum of the frequencies per pond:", range(rowSums(y)), "\n")
-  urban <- utils::read.delim(find(3), check.names = FALSE)
-  e <- as.matrix(urban[match(rownames(y), urban$PONDCODE), -1])
-  stopifnot(!anyNA(e))
-  list(y = y[, colSums(y) > 0], e = e)
-}
-field <- switch(data_set, brans = read_brans(), stop("no reader yet for ", data_set))
+# Composition and gradients ----
+field <- read_field(data_set, field_dir)
 pca <- stats::prcomp(field$e, scale. = TRUE)
 cat("Variance of the gradients on the first axis:", round(summary(pca)$importance[2, 1], 3), "\n")
 observed <- empirical_stats(field$y, NULL, pca$x[, 1])
