@@ -58,8 +58,9 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    **Estudos em aberto que não mexem em `R/` nem na API, por prioridade (2026-12-30).** Ordem pelo
    escore de `dev/perguntas-em-aberto.md`; desempates e itens sem escore por julgamento nosso. Já
    rodadas e fora da lista: 2 e 5 (2zzzm), 4 (2zzzp), 10 (2zzzs e 2zzzt), 23 (2zzzr) e as
-   simulações do pacote A, 16, 13, 30 e 7 (2zzzu).
-   *Alta:* comparação empírica do pacote A (critérios antes de abrir os dados; ver o plano).
+   simulações do pacote A, 16, 13, 30 e 7 (2zzzu), e a comparação empírica da 7 (2zzzv).
+   *Alta:* comparação empírica da pergunta 16, riachos (critérios próprios, depois da resposta dos
+   autores sobre os dados).
    *Média:* 5 com detecção variável entre espécies, com 29 (transferência entre paisagens) e 6
    (emigração temporária) no mesmo artigo; 33, papel e detecção de espécies quase neutras (nova,
    sem escore; divide simulações com a 8); 8, neutralidade evoluída; 3, modelo errado; 18,
@@ -1832,8 +1833,34 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    população, e os modelos vêm do mesmo simulador; o AUC é teto, não o que se espera no campo. 105 das
    10000 comunidades, 102 delas do modelo plástico, saíram por ter menos de 20 sítios ou de 3
    espécies. Variância genética constante; competição igual entre espécies e independente do trait.
-   Falta a comparação empírica, cujos critérios serão fixados antes de abrir os dados. As comunidades
-   não são versionadas; a semente as refaz.
+   A comparação empírica da 7 está em 2zzzv; falta a da 16. As comunidades não são versionadas; a
+   semente as refaz.
+2zzzv. **Comparação empírica da pergunta 7: evolução ou plasticidade em dois conjuntos de campo, em
+   2026-12-30 e 31.** Critérios e cinco emendas em `dev/criterios-comparacao-empirica.md`, cada portão
+   commitado antes de abrir o dado seguinte. Seis modelos simulados com o desenho de cada conjunto,
+   12000 comunidades cada, 13 medidas sem unidade e random forest; scripts `data-raw/mono_empirical_*.R`.
+   "Evolução" exige P >= 0,90 contra os seis modelos e contra a plasticidade, e > 0,5 só com o trait.
+   *Portões: todos passam nos dois.* AUC contra plasticidade de 0,95 (Brans) e 0,97 (tundra); só com o
+   trait, 0,77 e 0,85. Nenhuma de 500 comunidades com plasticidade diferente entre espécies recebeu
+   "evolução".
+   *Cladóceros urbanos (Brans et al. 2017), teste do método: não resolvido.* P(evolução) de 0,53; 0,70
+   contra plasticidade; 0,73 só com o trait; igual em 9 de 9 repetições. A correlação entre tamanho e
+   urbanização dentro das espécies é de 0,03, e a urbanização explica 1% da composição. A concordância
+   com os autores, que atribuem a mudança sobretudo a causas não genéticas, é fraca: não resolver não é
+   acertar.
+   *Tundra (Abrego et al. 2025), SLA: variação intraespecífica adaptativa, origem não resolvida, e
+   sensível.* 0,94; 0,84 contra plasticidade; 0,81 só com o trait. O 0,94 passa das 200 permutações, e
+   os três modelos sem variação dentro das espécies não reproduzem os dados. O veredito vale em 6 de 12
+   repetições (o critério pedia 75%): quatro gradientes sozinhos (radiação, neve, umidade, graus-dia)
+   dão "não resolvido"; tirar a variância dentro das espécies, ou usar altura (110 espécies, fora do
+   desenho simulado), dá "evolução".
+   *A inclinação para evolução contra plasticidade vem da composição, não do trait.* Com o trait
+   embaralhado a mediana é de 0,68 em Brans e 0,87 na tundra, perto ou acima do observado.
+   *Limites:* mesmo quando a evolução é verdadeira, só 28% a 36% das comunidades simuladas com o desenho
+   da tundra recebem "evolução"; AUC alto não garante veredito. M é quase nulo neste desenho (média de
+   0,02 a 0,03), então nada aqui trata de monopolização, e M não foi previsto. Um só gradiente, paisagem
+   implícita. Só jardim comum, transplante ou dados genéticos separam as duas origens. Dados de campo e
+   comunidades simuladas não são versionados.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.
