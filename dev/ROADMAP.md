@@ -58,9 +58,9 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    **Estudos em aberto que não mexem em `R/` nem na API, por prioridade (2026-12-30).** Ordem pelo
    escore de `dev/perguntas-em-aberto.md`; desempates e itens sem escore por julgamento nosso. Já
    rodadas e fora da lista: 2 e 5 (2zzzm), 4 (2zzzp), 10 (2zzzs e 2zzzt), 23 (2zzzr) e as
-   simulações do pacote A, 16, 13, 30 e 7 (2zzzu), e a comparação empírica da 7 (2zzzv).
-   *Alta:* comparação empírica da pergunta 16, riachos (critérios próprios, depois da resposta dos
-   autores sobre os dados).
+   simulações do pacote A, 16, 13, 30 e 7 (2zzzu), e as comparações empíricas da 7 (2zzzv) e da 16
+   (2zzzw).
+   *Alta:* nenhum no momento.
    *Média:* 5 com detecção variável entre espécies, com 29 (transferência entre paisagens) e 6
    (emigração temporária) no mesmo artigo; 33, papel e detecção de espécies quase neutras (nova,
    sem escore; divide simulações com a 8); 8, neutralidade evoluída; 3, modelo errado; 18,
@@ -1833,7 +1833,7 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    população, e os modelos vêm do mesmo simulador; o AUC é teto, não o que se espera no campo. 105 das
    10000 comunidades, 102 delas do modelo plástico, saíram por ter menos de 20 sítios ou de 3
    espécies. Variância genética constante; competição igual entre espécies e independente do trait.
-   A comparação empírica da 7 está em 2zzzv; falta a da 16. As comunidades não são versionadas; a
+   A comparação empírica da 7 está em 2zzzv, e a da 16 em 2zzzw. As comunidades não são versionadas; a
    semente as refaz.
 2zzzv. **Comparação empírica da pergunta 7: evolução ou plasticidade em dois conjuntos de campo, em
    2026-12-30 e 31.** Critérios e cinco emendas em `dev/criterios-comparacao-empirica.md`, cada portão
@@ -1861,6 +1861,25 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    0,02 a 0,03), então nada aqui trata de monopolização, e M não foi previsto. Um só gradiente, paisagem
    implícita. Só jardim comum, transplante ou dados genéticos separam as duas origens. Dados de campo e
    comunidades simuladas não são versionados.
+2zzzw. **Comparação empírica da pergunta 16: riachos de cabeceira, em 2026-12-31.** Critérios e quatro
+   emendas em `dev/criterios-riachos-pergunta-16.md`; os portões foram commitados antes de abrir cada
+   composição. Scripts `data-raw/stream_*.R` e `data-raw/tributary_*`. Medida: desajuste entre o sítio
+   e os centros de nicho das espécies, calculados sem ele. Seis modelos simulados com o desenho de cada
+   conjunto (999 e 600 jobs), mais um controle sem efeito de posição.
+   *Sem padrão nos dois.* Green et al. (2022), 79 riachos em 4 redes: T = -0,16 (p = 0,19 no controle e
+   0,24 nas rotações). Milesi & Melo (2026), 9 pares de tributários de mesmo porte: D = -0,60
+   (p = 0,086 no controle e 0,090 nas trocas de sinal), na direção do efeito de massa, mas dependente
+   do gradiente (-0,07 sem as variáveis de tamanho; +0,31 no segundo eixo).
+   *Sem atribuição a evolução.* B1 falha nos dois, com sinal contrário a H16a: com evolução, M é menor na
+   cabeceira (-0,019 e -0,020). B2 falha em Green (AUC de 0,63 e 0,62) e passa em Milesi & Melo (0,73 e
+   0,71). B4: nenhum modelo reproduz Green; quatro reproduzem Milesi & Melo, mas nenhum dá a riqueza
+   menor e o aninhamento publicados para as cabeceiras.
+   *Não combina com 2zzzu,* em que a cabeceira tinha M maior com dispersão intermediária (+0,07) e mais
+   imigrantes davam menos M. Diferem a rede, o ambiente, o voo e os priors; a causa está em aberto.
+   *Limites:* poder baixo (o teste detecta cerca de 2% por lado nas simulações com evolução), então a
+   ausência de padrão não é evidência contra H16a. Em Milesi & Melo o esperado sem efeito é D = -0,28, não
+   zero, e as trocas de sinal testam zero. A ordem das bacias na tabela foi inferida pelas altitudes; só
+   afeta as simulações. Coordenadas e drenagem foram cedidas por A. S. Melo e não são versionadas.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.

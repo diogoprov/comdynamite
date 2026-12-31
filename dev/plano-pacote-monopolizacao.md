@@ -235,7 +235,7 @@ de trait, de ambiente ou de abundância.
   diferentes, o que esconde a troca de espécies), e todos os riachos são muito pequenos; o
   contraste possível é a distância acumulada de fluxo, não cabeceira contra canal principal.
 - Critérios da pergunta 7: `dev/criterios-comparacao-empirica.md`, fixados depois da simulação e antes
-  de abrir os dados. Os da pergunta 16 ainda não foram escritos.
+  de abrir os dados. Os da pergunta 16: `dev/criterios-riachos-pergunta-16.md`.
 
 ### Fora do Brasil (busca de 2026-12-30)
 

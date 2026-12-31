@@ -289,3 +289,7 @@ reproduz, no intervalo de 95%, a menor riqueza de HT (log da razão = -0,62) e o
 **Exploratório, sem critério prévio:** nos dois conjuntos simulados, M e a diferença negativa de M crescem com a
 dispersão e com a competição. Leitura possível: monopolizar exige que chegue um colonizador para ser
 barrado, e à cabeceira chegam menos. Não foi testado.
+
+**Correção, no registro:** essa leitura não combina com as simulações de 2zzzu, em rede ideal, onde mais imigrantes
+dão menos M em todas as células e a cabeceira tem M maior com dispersão intermediária (+0,07). A causa da
+diferença de sinal entre os dois estudos fica em aberto.
