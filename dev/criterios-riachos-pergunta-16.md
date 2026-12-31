@@ -244,3 +244,12 @@ indefinida em `position_stats()`), não no motor; fica de fora inteiro.
 - **B3 passa.** T quase não detecta nada nas simulações: 1 a 4% por lado, em todos os modelos.
 
 Em Green só resta a parte A, sem atribuição a evolução.
+
+## Parte A de Green et al., de 2026-12-31
+
+**Sem padrão.** T = -0,155 (p do controle = 0,19; p das rotações = 0,24; 79 riachos, 80 gêneros). Robusto: nenhuma
+das nove variações tem p < 0,05; o sinal muda numa delas (ambiente centrado por rede). Como T detecta de 1 a 4%
+por lado nas simulações com evolução, a ausência de padrão não é evidência contra H16a.
+
+**B4 falha em todos os seis modelos** (acima do percentil 99), com poucas medidas fora do intervalo de 95% uma a
+uma (t_lcbd em todos). A revisão de priors permitida não foi usada, porque B1 e B2 já impedem a atribuição.
