@@ -59,7 +59,7 @@ adaptada.
 O piloto teve 8 réplicas e outras sementes. Nele a previsão acertou 100% (M1; a melhor regra, 95%) e 92%
 (M2). M3 deu 100% e M4, 99%. M5 falhava (4 de 6), porque com pouca imigração o efeito é pequeno e o
 cruzamento não aparecia; o cálculo também ignorava que a competição sem dependência do trait é o nível
-1 de todo formato, e isso foi corrigido. Com mais réplicas, mais casos perto do limiar ficam definidos, e
+1 de todo formato. Corrigido isso, M5 dá 6 de 6 no mesmo piloto. Com mais réplicas, mais casos perto do limiar ficam definidos, e
 o acerto de M1 pode cair.
 
 Os três erros do piloto estavam nos assimétricos com pouca imigração e D = 10. Não ajustei a previsão
