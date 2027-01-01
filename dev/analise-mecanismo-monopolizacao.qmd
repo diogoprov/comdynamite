@@ -1,0 +1,411 @@
+---
+title: "Por que mais imigrantes às vezes impedem e às vezes favorecem a monopolização"
+subtitle: "Fluxo completo da análise, para revisão"
+lang: pt
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    number-sections: true
+    code-fold: true
+    code-summary: "Ver o código"
+    embed-resources: true
+    fig-width: 11
+    fig-height: 9
+execute:
+  echo: true
+  warning: false
+  message: false
+params:
+  rds_dir: "data-raw"   # pasta dos resumos versionados
+  figure: ""            # se preenchido, grava o gráfico-resumo neste arquivo PNG
+---
+
+<!-- Render:  quarto render dev/analise-mecanismo-monopolizacao.qmd
+     Lê só os resumos versionados (.rds). As simulações se refazem com os comandos da seção 3. -->
+
+```{r}
+#| label: setup
+library(ggplot2)
+library(patchwork)
+root <- here::here()
+mech <- readRDS(file.path(root, params$rds_dir, "monopolization_mechanism.rds"))
+dil <- readRDS(file.path(root, params$rds_dir, "genetic_dilution.rds"))
+
+# números com vírgula decimal, e valor com IC 95%
+num <- function(x, d = 3) {
+  formatC(x, digits = d, format = "f", decimal.mark = ",") |>
+    sub(pattern = "^-(0,0*)$", replacement = "\\1")
+}
+with_ci <- function(v, d = 3) paste0(num(v[1], d), " (", num(v[2], d), " a ", num(v[3], d), ")")
+yes <- function(x) ifelse(x, "sim", "não")
+networks <- c(river = "Rio ideal", plane = "Plano", green = "Green", milesi = "Milesi & Melo")
+
+# mostra um trecho de um script versionado, entre duas linhas que casam com os padrões
+show_code <- function(file, from, to) {
+  x <- readLines(file.path(root, "data-raw", file))
+  i <- grep(from, x)[1]
+  j <- i + grep(to, x[-seq_len(i)])[1]
+  cat("```r\n", paste(x[i:j], collapse = "\n"), "\n```\n", sep = "")
+}
+```
+
+# A pergunta
+
+Um sítio está **monopolizado** quando a espécie mais bem adaptada a ele, pelo ótimo original, fica de fora porque os
+residentes evoluíram antes. M é a fração de sítios monopolizados.
+
+Com 10 espécies no pool e competição entre espécies igual à de dentro, M cai com o número de imigrantes. Com 100 espécies e
+competição mais fraca, M sobe (`dev/ROADMAP.md`, 2zzzx). Este documento segue o teste do porquê e o de um segundo achado, a
+diluição genética.
+
+Os critérios foram commitados antes das rodadas completas, depois de pilotos com outras sementes:
+
+- `dev/criterios-mecanismo-monopolizacao.md`
+- `dev/criterios-diluicao-genetica.md`
+
+# Como M se decompõe
+
+Um sítio conta como monopolizado se passa por três etapas. M é o produto das três probabilidades:
+
+1. **chegada**: a melhor espécie está ausente;
+2. **bloqueio**: ela não cresce entre os residentes como eles são;
+3. **fundadores**: cresceria se eles tivessem os ótimos originais.
+
+O bloqueio depende do peso dos residentes sobre uma invasora rara, $L = 1 + a\,c\,N$. Aqui $N$ é o número de residentes, $a$ a
+competição dentro da espécie, $c$ a competição entre espécies relativa a ela, $S$ o número efetivo de espécies, $d$ a
+emigração e $\bar r$ o crescimento médio dos residentes. Sem aproximação,
+
+$$
+L - 1 = \underbrace{\frac{c}{c + (1 - c)/S}}_{\text{empacotamento}}
+\left(\underbrace{\frac{\ell}{(1-d)\,\bar r}}_{\text{subsídio}} (1-d)\,
+\underbrace{\bar r}_{\text{adaptação}} - 1\right),
+\qquad \ell = 1 + a N \left(c + \frac{1-c}{S}\right).
+$$
+
+```{r}
+#| label: identity
+# confere a identidade com números ao acaso
+set.seed(1)
+a <- 0.01; d <- 0.1
+c_rel <- runif(1000, 0.1, 1); n <- runif(1000, 10, 500)
+s <- runif(1000, 1, 20); r_bar <- runif(1000, 1, 5)
+ell <- 1 + a * n * (c_rel + (1 - c_rel) / s)
+right <- c_rel / (c_rel + (1 - c_rel) / s) * (ell / ((1 - d) * r_bar) * (1 - d) * r_bar - 1)
+stopifnot(all.equal(a * c_rel * n, right))
+```
+
+# Simulações
+
+| Parte | Script | O que varia | Réplicas |
+|---|---|---|---|
+| Ilhas, mecanismo | `data-raw/monopolization_mechanism.R` | imigrantes, espécies entre eles, chegada da melhor, competição, evolução | `r mech$jobs` |
+| Redes | o mesmo | rede, pool, competição, dispersão, evolução | `r mech$jobs` |
+| Ilhas, diluição | `data-raw/genetic_dilution.R` | imigrantes por espécie, número de espécies, competição | `r dil$jobs` |
+
+Para refazer tudo a partir das sementes, na raiz do repositório (horas em 16 núcleos):
+
+```bash
+FIELD=<pasta com os dados de campo> PART=networks Rscript data-raw/monopolization_mechanism.R
+PART=islands Rscript data-raw/monopolization_mechanism.R
+Rscript data-raw/monopolization_mechanism_analysis.R
+Rscript data-raw/genetic_dilution.R
+Rscript data-raw/genetic_dilution_analysis.R
+```
+
+`FIELD` só é preciso nas redes de Green e de Milesi & Melo, cujos dados não são versionados.
+
+Os componentes do peso, calculados no último passo:
+
+```{r}
+#| echo: false
+#| output: asis
+show_code("monopolization_mechanism.R", "^components <- function", "^}")
+```
+
+O índice M vem de `site_index()`, em `data-raw/mono_engine.R`.
+
+# Portões
+
+```{r}
+#| label: gates
+corner <- function(net, case) mech$corners[[paste(net, case)]]
+p1 <- data.frame(
+  Rede = networks,
+  cai = vapply(names(networks), \(k) with_ci(corner(k, "falls")["change", ]), ""),
+  sobe = vapply(names(networks), \(k) with_ci(corner(k, "rises")["change", ]), ""),
+  passa = vapply(names(networks), \(k) {
+    yes(corner(k, "falls")["change", "high"] < 0 && corner(k, "rises")["change", "low"] > 0)
+  }, ""))
+knitr::kable(p1, row.names = FALSE, col.names = c("Rede", "Canto \"cai\"", "Canto \"sobe\"", "P1"),
+             caption = "P1. Diferença de M entre os sítios com mais e com menos imigrantes (IC 95%).")
+no_evo <- mech$cells[mech$cells$h2 == 0, ]
+p2 <- max(no_evo$m_low, no_evo$m_low + no_evo$change)
+```
+
+"Cai" é pool de 10 e competição 1; "sobe", pool de 100 e competição menor que 1. O portão que decide é o do rio ideal.
+
+**P2, sem evolução não há monopolização:** maior M nas células com h² = 0, `r num(p2, 4)` (limite 0,01). Passa:
+`r yes(p2 < 0.01)`.
+
+# Qual etapa explica o sinal
+
+```{r}
+#| label: h1
+gates <- c(absent = "Chegada", blocked = "Bloqueio", founders = "Fundadores")
+cases <- c(falls = "M cai", middle = "intermediário", rises = "M sobe")
+long <- do.call(rbind, lapply(names(networks), \(k) do.call(rbind, lapply(names(cases), \(z) {
+  m <- corner(k, z)
+  data.frame(net = networks[[k]], case = cases[[z]], gate = gates, m[names(gates), ],
+             change = m["change", "value"], share = m[paste0("share_", names(gates)), "value"],
+             row.names = NULL)
+}))))
+# regra: mesmo sinal da diferença, IC sem o zero e metade ou mais dela
+long$explains <- with(long, sign(value) == sign(change) & low * high > 0 & share >= 0.5)
+tab <- transform(long, efeito = mapply(\(a, b, c) with_ci(c(a, b, c)), value, low, high),
+                 parte = paste0(num(100 * share, 0), "%"), explica = yes(explains))
+knitr::kable(tab[c("net", "case", "gate", "efeito", "parte", "explica")],
+             col.names = c("Rede", "Caso", "Etapa", "Efeito em M (IC 95%)", "Parte", "Explica"),
+             row.names = FALSE)
+```
+
+O caso intermediário é pool de 100 com competição 1. A parte pode passar de 100% quando as etapas têm sinais contrários, e não
+quer dizer nada quando a diferença total é próxima de zero.
+
+# O que aumenta o bloqueio
+
+```{r}
+#| label: h0
+parts <- c(packing = "Empacotamento", subsidy = "Subsídio", adaptation = "Adaptação")
+h0 <- do.call(rbind, lapply(names(networks), \(k) {
+  m <- corner(k, "rises")
+  data.frame(Rede = networks[[k]], t(vapply(names(parts), \(p) with_ci(m[p, ]), "")),
+             net = num(m["subsidy", "value"] + m["adaptation", "value"]),
+             share = with_ci(100 * m["share_packing", ], 0))
+}))
+knitr::kable(h0, col.names = c("Rede", parts, "Subsídio + adaptação", "Empacotamento, % da soma"),
+             caption = "Efeito de mais imigrantes sobre a probabilidade de bloqueio, no canto \"sobe\".")
+```
+
+Subsídio e adaptação vêm dos mesmos imigrantes e têm sinais opostos, por isso a soma dos dois é mais segura que cada um.
+
+O peso dos residentes também aumenta onde M cai? Diferença de log L, no rio ideal: `r with_ci(corner("river", "falls")["d_log_load", ], 4)`
+no canto "cai" e `r with_ci(corner("river", "rises")["d_log_load", ], 4)` no canto "sobe".
+
+# Experimento nas ilhas
+
+```{r}
+#| label: islands
+labels <- c("Peso, 1 a 16 espécies, competição 1", "Peso, 1 a 16 espécies, competição 0,8",
+            "Empacotamento, 1 a 16 espécies, competição 0,8, 0,4 imigrante",
+            "Peso, 1 a 16 espécies, competição 1, sem evolução",
+            "Ausência da melhor, 0,1 a 25,6 imigrantes, competição 1, 16 espécies",
+            "Ausência da melhor, 1 a 16 espécies, competição 1, 0,1 imigrante",
+            "Ausência da melhor, competição 1 a 0,8, 0,1 imigrante, 16 espécies")
+stopifnot(length(labels) == nrow(mech$tests))
+knitr::kable(data.frame(labels, apply(mech$tests, 1, with_ci)), row.names = FALSE,
+             col.names = c("Contraste (peso e empacotamento em log)", "Diferença (IC 95%)"))
+```
+
+Na ilha só muda o que o tratamento muda, então estes contrastes são causais dentro do modelo.
+
+# Diluição genética
+
+O fluxo gênico só ocorre dentro da espécie. A carga de cada uma deve depender de $m = I/N$, os seus imigrantes por passo sobre os
+seus residentes. A **defasagem** vai de 0 (adaptada ao sítio) a 1 (igual à fonte).
+
+```{r}
+#| label: d1
+fit <- transform(dil$fit, ok = yes(r2 >= 0.9 & abs(bias) <= 0.05))
+knitr::kable(data.frame(num(fit$inter, 1), fit$cells, num(fit$r2), num(fit$bias), num(fit$worst),
+                        fit$ok),
+             col.names = c("Competição", "Tratamentos", "R²", "Viés", "Maior desvio", "D1"),
+             caption = "A curva de uma espécie prevê a defasagem em ilhas com várias?")
+```
+
+```{r}
+#| label: contrasts
+names_dil <- c("Total fixo (25,6): dominante, 1 a 16 espécies",
+               "Por espécie fixo (6,4): dominante, 1 a 16 espécies",
+               "Total fixo, 16 espécies: dominante menos divisão por igual",
+               "Total fixo, 16 espécies: outras menos divisão por igual",
+               "Focal com 0,4 imigrante: outras em 1 a 15 espécies",
+               "Focal com 6,4 imigrantes: outras em 1 a 15 espécies (sem critério)")
+x <- dil$tests
+x$text <- mapply(\(a, b, c) with_ci(c(a, b, c)), x$value, x$low, x$high)
+wide <- vapply(c(1, 0.8, 0.5), \(a) x$text[x$inter == a], character(6))
+knitr::kable(data.frame(names_dil, wide), col.names = c("Diferença de defasagem", "Competição 1",
+                                                       "0,8", "0,5"))
+```
+
+# Veredito de cada hipótese
+
+As regras são as dos dois documentos de critérios. A tabela é calculada dos resumos, não escrita à mão.
+
+```{r}
+#| label: verdicts
+ex <- function(net, case, gate) {
+  long$explains[long$net == networks[[net]] & long$case == cases[[case]] & long$gate == gates[[gate]]]
+}
+gate_ok <- p1$passa[p1$Rede == networks[["river"]]] == "sim"
+h1 <- c(ex("river", "falls", "absent"), ex("river", "rises", "blocked"))
+share <- vapply(names(networks), \(k) corner(k, "rises")["share_packing", "value"], 0)
+pack_low <- vapply(names(networks), \(k) corner(k, "rises")["packing", "low"], 0)
+h0_yes <- share[["river"]] >= 0.5 && sum(share[-1] >= 0.5) >= 2
+h2 <- corner("river", "falls")["d_log_load", "low"] > 0 && corner("river", "rises")["d_log_load", "low"] > 0
+t_i <- mech$tests
+h3 <- t_i[1, "low"] > 0 && (t_i[4, "low"] * t_i[4, "high"] <= 0 || abs(t_i[4, 1]) < t_i[1, 1] / 4)
+mid <- corner("river", "middle")["change", ]
+h4 <- mid["high"] < 0 && ex("river", "middle", "founders")
+arrival <- t_i[5, "high"] < 0 && t_i[7, "high"] < 0
+ct <- function(i, a) unlist(x[x$inter == a, ][i, c("value", "low", "high")])
+d1 <- all(fit$ok == "sim")
+d2 <- ct(1, 1)[["high"]] < 0
+d3 <- ct(2, 1)[["low"]] > 0
+d4 <- ct(3, 1)[["high"]] < 0 && ct(4, 1)[["low"]] > 0
+d5 <- all(vapply(c(1, 0.8), \(a) ct(5, a)[["low"]] > -0.05 && ct(5, a)[["high"]] < 0.05, TRUE))
+partly <- function(all_ok, some_ok) ifelse(all_ok, "sim", ifelse(some_ok, "em parte", "não"))
+verdict <- data.frame(
+  Hipótese = c("P1, há inversão no rio ideal", "P2, sem evolução M é nulo", "H1, muda a etapa limitante",
+               "H0, empacotamento", "H2, o efeito sobre o peso não se inverte",
+               "H3, diluição genética (ilhas do mecanismo)", "H4, fundadores no caso intermediário",
+               "Experimento de chegada", "D1, só m importa", "D2, total fixo: a dominante ganha",
+               "D3, por espécie fixo: a dominante perde", "D4, o ganho exige dominância",
+               "D5, a diversidade das outras não age por si"),
+  Veredito = c(yes(gate_ok), yes(p2 < 0.01), partly(all(h1), any(h1)),
+               partly(h0_yes, all(pack_low > 0)), yes(h2), yes(h3), yes(h4), yes(arrival), yes(d1),
+               yes(d2), yes(d3), yes(d4), yes(d5)), check.names = FALSE)
+knitr::kable(verdict)
+```
+
+# Gráfico-resumo
+
+```{r}
+#| label: fig-summary
+#| fig-cap: "Resumo dos dois testes. Dados simulados. Barras: IC 95%."
+#| code-fold: true
+blue <- "#257de0"; orange <- "#f47230"; aqua <- "#00b894"
+ink <- "#1a1a1a"; grey <- "#6b6b6b"
+look <- theme_minimal(base_size = 11) +
+  theme(panel.grid.minor = element_blank(), panel.grid.major = element_line(colour = "#ececec"),
+        text = element_text(colour = ink), axis.text = element_text(colour = grey),
+        plot.title = element_text(size = 11.5, face = "bold"),
+        plot.subtitle = element_text(size = 9.5, colour = grey),
+        plot.title.position = "plot", legend.position = "top", legend.justification = "left",
+        legend.title = element_blank(), legend.margin = margin(0, 0, 0, 0))
+comma <- function(x) format(x, decimal.mark = ",", trim = TRUE, drop0trailing = TRUE)
+
+z <- long[long$case != "intermediário", ]
+z$net <- factor(z$net, rev(networks))
+z$gate <- factor(z$gate, gates)
+z$case <- factor(z$case, c("M cai", "M sobe"),
+                 c("Pool de 10, competição 1", "Pool de 100, competição < 1"))
+pa <- ggplot(z, aes(value, net, colour = gate, shape = gate)) +
+  geom_vline(xintercept = 0, colour = grey, linewidth = 0.4) +
+  geom_linerange(aes(xmin = low, xmax = high), position = position_dodge(0.6, reverse = TRUE),
+                 linewidth = 0.8) +
+  geom_point(position = position_dodge(0.6, reverse = TRUE), size = 2.6) +
+  facet_wrap(~case, axes = "all_y", axis.labels = "margins") +
+  scale_colour_manual(values = c(blue, orange, aqua)) +
+  scale_x_continuous(labels = comma) +
+  labs(title = "A. A etapa que limita a monopolização muda",
+       subtitle = "Efeito de mais imigrantes sobre M, por etapa", x = "Mudança em M", y = NULL) +
+  look + theme(panel.spacing = unit(1.5, "lines"))
+
+b <- do.call(rbind, lapply(names(networks), \(k) {
+  data.frame(net = networks[[k]], t(100 * corner(k, "rises")["share_packing", ]))
+}))
+b$net <- factor(b$net, rev(networks))
+pb <- ggplot(b, aes(value, net)) +
+  geom_vline(xintercept = 50, colour = grey, linetype = 2, linewidth = 0.4) +
+  geom_linerange(aes(xmin = low, xmax = high), colour = blue, linewidth = 0.8) +
+  geom_point(colour = blue, size = 2.6) +
+  scale_x_continuous(limits = c(0, NA)) +
+  labs(title = "B. Ter mais espécies explica parte do bloqueio",
+       subtitle = "Parte do empacotamento, onde M sobe; tracejado: metade",
+       x = "% do efeito sobre o bloqueio", y = NULL) +
+  look + theme(panel.spacing = unit(1.5, "lines"))
+
+e <- dil$cells
+e$who <- factor(ifelse(e$dominant, "Dominante", "Outras"), c("Dominante", "Outras"))
+pc <- ggplot(e, aes(predicted, lag, colour = who, shape = who)) +
+  geom_abline(colour = grey, linewidth = 0.4) +
+  geom_point(size = 2.2, alpha = 0.8) +
+  scale_colour_manual(values = c(blue, orange)) +
+  scale_x_continuous(labels = comma) + scale_y_continuous(labels = comma) +
+  coord_equal(xlim = c(0, 1), ylim = c(0, 1)) +
+  labs(title = "C. Só contam os imigrantes da própria espécie",
+       subtitle = "Cada ponto, um tratamento com várias espécies",
+       x = "Defasagem prevista pela curva de uma espécie", y = "Defasagem simulada") +
+  look + theme(panel.spacing = unit(1.5, "lines"))
+
+g <- dil$means
+g <- g[g$dominant & g$inter == 1 & g$set %in% c("total", "each"), ]
+g <- g[abs(ifelse(g$set == "total", g$focal * g$species - 25.6, g$focal - 6.4)) < 1e-9, ]
+g$what <- factor(ifelse(g$set == "total", "Total fixo (25,6)", "Por espécie fixo (6,4)"),
+                 c("Total fixo (25,6)", "Por espécie fixo (6,4)"))
+pd <- ggplot(g, aes(species, lag, colour = what, shape = what)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 2.6) +
+  scale_x_continuous(trans = "log2", breaks = c(1, 2, 4, 8, 16)) +
+  scale_y_continuous(limits = c(0, 1), labels = comma) +
+  scale_colour_manual(values = c(blue, orange)) +
+  labs(title = "D. O sinal depende do que se mantém fixo",
+       subtitle = "Espécie dominante, competição 1", x = "Espécies entre os imigrantes",
+       y = "Defasagem (0 = adaptada)") +
+  look + theme(panel.spacing = unit(1.5, "lines"))
+fig <- (pa + pb + plot_layout(widths = c(1.9, 1))) / (pc + pd) + plot_layout(heights = c(1, 1.15))
+fig
+if (nzchar(params$figure)) ggsave(params$figure, fig, width = 11, height = 9, dpi = 160, bg = "white")
+```
+
+# O que se conclui
+
+1. **Muda a etapa que limita a monopolização.** Com poucas espécies e competição forte, falta a melhor espécie, e os imigrantes
+   a trazem: M cai. Com muitas espécies e competição mais fraca, ela quase sempre chega, e os imigrantes reforçam
+   quem a bloqueia: M sobe. Vale nas quatro redes, inclusive fora de rios.
+2. **O efeito dos imigrantes sobre o peso dos residentes não se inverte.** O que se inverte é a consequência.
+3. **O empacotamento, a hipótese que motivou o estudo, só vale em parte.** É mais da metade do efeito nas duas redes ideais, e menos nas
+   duas reais.
+4. **A diversidade dos imigrantes reduz a carga migratória da dominante quando o total é fixo, e a aumenta quando o número por
+   espécie é fixo.** Só conta a razão entre os imigrantes e os residentes da mesma espécie. O ganho exige
+   dominância.
+
+A conclusão 4 é a parte com menos precedentes: não achei trabalho que fixe o total de imigrantes e varie o número de espécies.
+
+# Limites
+
+- Variância genética constante e competição que não depende do trait. Por isso D1 é quase uma consequência das premissas: ela
+  mostra que nada mais age **no modelo**.
+- A explicação de Alzate et al. (2017), competição que seleciona contra imigrantes, não pode surgir aqui.
+- Só a hipótese do empacotamento veio antes dos pilotos. As outras foram confirmadas com sementes novas, mas não são previsões
+  cegas.
+- Nas redes, sítios com mais imigrantes diferem também em posição. Só as ilhas isolam a causa.
+- Um componente do peso é desligado tirando a sua tendência sobre os imigrantes. É uma conta, não um experimento.
+- D1 usa populações de 20 ou mais indivíduos, com m dentro da curva: 24348 de 117789, ou 21%. As que ficam de fora são
+  quase só imigrantes recentes. Os maiores desvios são de tratamentos com poucas populações acima desse corte.
+- Nas redes ideais, o aumento de M é pequeno em valor absoluto, perto de 0,01.
+
+# O que conferir na revisão
+
+1. A definição de M e a terceira etapa (`site_index()`): a referência `igr0` supõe um só residente, o melhor.
+2. Os cantos "cai" e "sobe" fazem média das dispersões. As células estão em `mech$cells`.
+3. A comparação é entre metades dos sítios de cada paisagem, pela mediana de imigrantes.
+4. O limiar de 1% para ausência e o de 0,005 para crescimento, herdados de 2zzzu.
+5. A distância ambiental de 15 das fontes e de 5 da invasora, nas ilhas.
+
+# Referências
+
+- Alzate, A. et al. 2017. Interspecific competition counteracts negative effects of dispersal on adaptation of an arthropod
+  herbivore to a new host. J. Evol. Biol. doi:10.1111/jeb.13123
+- Case, T. J. & Taper, M. L. 2000. Interspecific competition, environmental gradients, gene flow, and the coevolution of
+  species' borders. Am. Nat. doi:10.1086/303351 (só o resumo lido)
+- Yamaguchi, R., Iwasa, Y. & Tachiki, Y. 2021. Recurrent speciation rates on islands decline with species number. Proc. R. Soc.
+  B. doi:10.1098/rspb.2021.0255
+
+# Sessão
+
+```{r}
+#| echo: false
+sessionInfo()
+```

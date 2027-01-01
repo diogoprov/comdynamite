@@ -1,6 +1,6 @@
 # comdynamite: estado e próximos passos
 
-Atualizado em 2026-12-31. Última versão publicada: 0.19.0 (tag `v0.19.0`, release, DOI
+Atualizado em 2027-01-01. Última versão publicada: 0.19.0 (tag `v0.19.0`, release, DOI
 `10.5281/zenodo.25438534`), após a 0.18.0 (tag `v0.18.0`,
 release, DOI `10.5281/zenodo.25108602`), a 0.17.0 (tag
 `v0.17.0`, release, DOI `10.5281/zenodo.24958608`), a 0.16.0 (tag
@@ -49,12 +49,13 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    `adaptive_dynamics()` e `dispersal_lineages()` (2zzv a 2zzz; PRs #302, #304, #305, #316 a
    #318); E2 e checagens S6, S8 e S8b do DAMOCLES (PRs #306, #307, #309, #310, #312, #313,
    #315 e #319).
-   (v) *Estudos rodados com a API congelada* (2026-12-29 a 31): pacote B e modelos auxiliares do ABC
+   (v) *Estudos rodados com a API congelada* (2026-12-29 a 2027-01-01): pacote B e modelos auxiliares do ABC
    (2zzzm e 2zzzn, PRs #373 e #375); validação da curva de PCPS (2zzzo, PR #374); detecção com sinal
    filogenético e teste t do SES entre sítios (2zzzp e 2zzzq, PRs #377 a #379); pergunta 23 (2zzzr, PR
    #380); pergunta 10 e extensões (2zzzs e 2zzzt, PRs #383 e #384); pacote A, monopolização (2zzzu, PR
    #385), com as comparações empíricas da 7 (2zzzv, PR #387) e da 16 (2zzzw, PR #388), e o sinal da
-   cabeceira (2zzzx, PR #389).
+   cabeceira (2zzzx, PR #389) e o mecanismo por trás dele (2zzzy, PR
+   #390).
    **Abertos, em ordem sugerida:** submissão ao CRAN e tag `v1.0.0`; extensões do pacote B
    (rodado em 2026-12-29, 2zzzm; as estatísticas de modelos auxiliares, bloco C, xiv, também,
    2zzzn); o E6 das funções que perderam o rótulo conta a partir da 1.0.0. A pergunta 27 já teve
@@ -65,12 +66,12 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    escore de `dev/perguntas-em-aberto.md`; desempates e itens sem escore por julgamento nosso. Já
    rodadas e fora da lista: 2 e 5 (2zzzm), 4 (2zzzp), 10 (2zzzs e 2zzzt), 23 (2zzzr) e as
    simulações do pacote A, 16, 13, 30 e 7 (2zzzu), as comparações empíricas da 7 (2zzzv) e da 16
-   (2zzzw), e o sinal da cabeceira (2zzzx).
+   (2zzzw), o sinal da cabeceira (2zzzx) e o seu mecanismo (2zzzy).
    *Média:* 5 com detecção variável entre espécies, com 29 (transferência entre paisagens) e 6
    (emigração temporária) no mesmo artigo; 33, papel e detecção de espécies quase neutras (nova,
    sem escore; divide simulações com a 8); 8, neutralidade evoluída; 3, modelo errado; 18,
-   hierarquia de aptidão; 14, modo de dispersão em rios, junto com o mecanismo que ficou aberto em
-   2zzzx (por que o efeito dos imigrantes sobre M muda de sinal); 21, persistência e especiação; 15,
+   hierarquia de aptidão; 14, modo de dispersão em rios (o mecanismo que ficou aberto em 2zzzx foi
+   respondido em 2zzzy); 21, persistência e especiação; 15,
    piloto de cheias; 32, especiação prolongada; continuação da 23 (pool externo grande e constante, poder
    do `damocles_test()` com vários sítios, e por que `point` lento e `full` superestimam as taxas).
    *Baixa:* o resto da 1 (séries curtas; as estatísticas já foram testadas em 2zzzm e 2zzzn); o
@@ -1912,6 +1913,37 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    0,1 (-0,12 e -0,10 nos cantos de campo) e quase nulo com 0,01 (-0,003, IC inclui zero, e -0,007).
    Rede e definição de cabeceira só se separam na rede ideal. O desenho mostra quando o efeito dos
    imigrantes se inverte, não por quê. As comunidades não são versionadas; a semente as refaz.
+2zzzy. **Por que o efeito dos imigrantes sobre M muda de sinal, e a diluição genética, em 2027-01-01.**
+   Critérios em `dev/criterios-mecanismo-monopolizacao.md` e `dev/criterios-diluicao-genetica.md`,
+   commitados depois de pilotos com sementes próprias e antes das rodadas completas. Fluxo comentado, com o
+   gráfico-resumo, em `dev/analise-mecanismo-monopolizacao.qmd`. Scripts
+   `data-raw/monopolization_mechanism.R` e `genetic_dilution.R`, cada um com o seu `_analysis.R`; 224
+   réplicas, sem falhas.
+   *Mecanismo.* M é o produto de três etapas: a melhor espécie está ausente (chegada), não cresce entre os
+   residentes (bloqueio) e cresceria se eles tivessem os ótimos originais (fundadores). Diferença de M entre
+   os sítios com mais e com menos imigrantes, no rio ideal: -0,071 (IC 95%: -0,084 a -0,058) com pool de 10 e
+   competição 1, e +0,015 (0,012 a 0,018) com pool de 100 e competição menor que 1. O sinal se inverte nas
+   quatro redes (rio, plano, Green e Milesi & Melo). Sem evolução, M de no máximo 0,001.
+   *H1, muda a etapa limitante: sim.* A chegada explica 95% a 98% da queda, e o bloqueio 96% a 106% da subida,
+   nas quatro redes. *H0, empacotamento (mais espécies residentes bloqueiam mais): em parte.* Responde por
+   63% do efeito sobre o bloqueio no rio e 64% no plano, mas 44% em Green e 27% em Milesi & Melo. *H2, sim:*
+   mais imigrantes aumentam o peso dos residentes também onde M cai. *H4, sim:* com pool de 100 e competição
+   1, M cai (-0,027) pela etapa dos fundadores.
+   *H3, diluição genética: sim.* Nas ilhas, com o mesmo total de imigrantes, log(L - 1) sobe 0,57 (0,56 a
+   0,59) de 1 para 16 espécies com evolução, e -0,004 (IC inclui zero) sem ela.
+   *Por que há diluição.* O fluxo gênico só ocorre dentro da espécie, então a carga depende dos imigrantes
+   sobre os residentes da mesma espécie. D1, sim: a curva de ilhas com uma espécie prevê a defasagem nas
+   ilhas com várias, sem ajuste (R2 de 0,993 a 0,998, viés de até 0,004). D2 e D3, sim: a defasagem da
+   espécie dominante cai 0,68 de 1 para 16 espécies com o total fixo, e sobe 0,57 com o número por espécie
+   fixo. D4, sim: o ganho exige dominância; a dominante fica 0,55 abaixo do que daria uma divisão por
+   igual, e as outras 0,29 acima. D5, sim: a diversidade das outras não age por si.
+   *Precedentes (busca de 2027-01-01).* Nenhum achado que fixe o total e varie o número de espécies. D3
+   concorda com Yamaguchi et al. (2021, doi:10.1098/rspb.2021.0255), que fixam os imigrantes por espécie.
+   *Limites:* só H0 veio antes dos pilotos. D1 é quase consequência das premissas (G constante, competição que
+   não depende do trait), e usa 21% das populações, as de 20 ou mais indivíduos. Por isso a explicação de
+   Alzate et al. (2017, doi:10.1111/jeb.13123), competição que seleciona contra imigrantes, não pode surgir
+   aqui. Nas redes ideais a subida de M é pequena. As comunidades não são versionadas; a semente as refaz, mas as de
+   Green e de Milesi & Melo exigem os dados de campo.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.
