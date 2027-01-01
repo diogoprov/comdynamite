@@ -65,3 +65,7 @@ porque a competição não distingue genótipos. Populações pequenas são quas
 ## Resultado (2027-01-01)
 
 D1 a D5, sim. Números e limites em `ROADMAP.md`, 2zzzy, e em `dev/analise-mecanismo-monopolizacao.qmd`.
+
+**Correção (2027-01-01):** os imigrantes por passo são 11% mais que os rótulos (6,4 é 7,1). Os emigrantes foram calculados pelo
+tamanho das fontes depois da dispersão, mas saem antes dela. Vale igual para a curva de referência e para os tratamentos, e
+D1 a D5 não mudam. Teoria em `dev/teoria-diluicao-genetica.qmd`.

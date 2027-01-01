@@ -55,7 +55,7 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    #380); pergunta 10 e extensões (2zzzs e 2zzzt, PRs #383 e #384); pacote A, monopolização (2zzzu, PR
    #385), com as comparações empíricas da 7 (2zzzv, PR #387) e da 16 (2zzzw, PR #388), e o sinal da
    cabeceira (2zzzx, PR #389) e o mecanismo por trás dele (2zzzy, PR
-   #390).
+   #390); a teoria da diluição genética (2zzzz).
    **Abertos, em ordem sugerida:** submissão ao CRAN e tag `v1.0.0`; extensões do pacote B
    (rodado em 2026-12-29, 2zzzm; as estatísticas de modelos auxiliares, bloco C, xiv, também,
    2zzzn); o E6 das funções que perderam o rótulo conta a partir da 1.0.0. A pergunta 27 já teve
@@ -1944,6 +1944,20 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    Alzate et al. (2017, doi:10.1111/jeb.13123), competição que seleciona contra imigrantes, não pode surgir
    aqui. Nas redes ideais a subida de M é pequena. As comunidades não são versionadas; a semente as refaz, mas as de
    Green e de Milesi & Melo exigem os dados de campo.
+2zzzz. **Teoria da diluição genética, em 2027-01-01. Exploratório: sem critérios commitados antes.**
+   Derivação em `dev/teoria-diluicao-genetica.qmd`; `data-raw/genetic_dilution_theory.R` a compara com simulações, sem
+   parâmetro ajustado. Com G constante, a defasagem é m / (m + s(1 - m)), com m os imigrantes sobre os residentes da
+   mesma espécie e s = G / V. *Dividir por igual não muda a carga* entre espécies idênticas, com competição 1. *A
+   dominância surge sozinha* quando D^2 x(1 - x)(1 - x + sx) > G, com D a distância ambiental às fontes e x a defasagem:
+   só é possível com D^2 acima de cerca de 27G / 4. Com G = 6, D = 6,28; nas simulações, a fração da mais abundante de
+   4 espécies vai de 0,55 (D = 6) a 0,82 (D = 8). *R2 das previsões:* 0,99995 com uma espécie; 0,992, 0,945 e 0,846 com
+   várias e competição 1, 0,8 e 0,5. *G dinâmica, motor individual: a diluição continua.* Com D = 15 e 64 imigrantes ao todo,
+   a defasagem da dominante é 0,28, 0,09 e 0,03 com 1, 4 e 16 espécies. Seguir a distribuição inteira dos valores
+   genéticos explica 0,981; supor G constante, 0,403.
+   *Correção a 2zzzy:* os níveis de imigração de `genetic_dilution.R` estão 11% acima do rótulo (6,4 é 7,1), porque os
+   emigrantes saem antes da perda por dispersão. Vale igual para a referência e os tratamentos; D1 a D5 não mudam.
+   *Falta:* competição que depende do trait; quantas espécies adaptadas coexistem com competição menor que 1; deriva
+   ecológica perto do limiar; simular deriva e mutação; busca de precedentes; rodada confirmatória.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.
