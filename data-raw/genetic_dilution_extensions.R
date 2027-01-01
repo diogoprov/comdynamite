@@ -10,6 +10,8 @@
 #   coexistence  competition between species below 1: how many species stay adapted
 #   drift        ecological drift around the threshold of dominance, two species
 #   mutation     genetic variance lost by drift and renewed by mutation, engine of the package
+#   routes       exploratory: which effect of trait-dependent competition changes the sign
+#   start        exploratory: immigrants per species fixed, from a dominant already adapted
 # Each writes dilution_ext_PART.rds in JOBS. genetic_dilution_extensions_analysis.R joins them.
 
 # Settings ----
@@ -37,8 +39,9 @@ flow_high <- 25.6 / (1 - d)
 # The lag x is 0 when adapted to the island and 1 as in the sources, at distance `dist`.
 # Competition between species is inter * exp(-difference^2 / (2 w^2)), with w = Inf for none.
 # It also selects: the mean moves away from those of the competitors, by G times the gradient of
-# the log of mean fitness. Sources are implicit: `flow` immigrants with lag 1
-island_step <- function(n, x, flow, dist, w, inter, drift) {
+# the log of mean fitness. Sources are implicit: `flow` immigrants with lag 1. `w_select` gives
+# selection a width of its own, to separate the two effects (part routes)
+island_step <- function(n, x, flow, dist, w, inter, drift, w_select = w) {
   k <- ncol(n)
   crowd <- gradient <- matrix(0, nrow(n), k)
   for (j in seq_len(k)) {
@@ -46,7 +49,9 @@ island_step <- function(n, x, flow, dist, w, inter, drift) {
     a <- inter * exp(-gap^2 / (2 * w^2))
     a[, j] <- 1
     crowd <- crowd + alpha_intra * n[, j] * a
-    gradient <- gradient + alpha_intra * n[, j] * a * gap / w^2
+    b <- inter * exp(-gap^2 / (2 * w_select^2))
+    b[, j] <- 1
+    gradient <- gradient + alpha_intra * n[, j] * b * gap / w_select^2
   }
   away <- var_g * gradient / (1 + crowd) / dist      # a matrix: one value per species
   away[dist == 0, ] <- 0
@@ -200,6 +205,36 @@ part_coexistence <- function(reps) {
   }, mc.cores = cores))
 }
 
+# Exploratory, written after the criteria: why the sign changes with competition by trait ----
+# Deterministic, D = 15, immigrants per species fixed. The width acts on density, selection or both
+part_routes <- function(reps) {
+  plan <- expand.grid(route = c("nada", "densidade", "seleção", "densidade e seleção"),
+                      species = c(1, 8), stringsAsFactors = FALSE)
+  cbind(plan, t(mapply(function(route, k) {
+    w <- if (route %in% c("densidade", "densidade e seleção")) 10 else Inf
+    w_select <- if (route %in% c("seleção", "densidade e seleção")) 10 else Inf
+    n <- matrix(c(250, rep(0, k - 1)), 1)
+    x <- matrix(c(0.1, rep(1, k - 1)), 1)
+    for (t in 1:4000) {
+      new <- island_step(n, x, matrix(flow_low, 1, k), 15, w, 1, FALSE, w_select)
+      n <- new$n
+      x <- new$x
+    }
+    c(lag = x[1], n = n[1])
+  }, plan$route, plan$species)))
+}
+
+# Exploratory, after E3 failed: the population engine from a dominant that is already adapted, as in
+# the engine of individuals, and not from ten maladapted individuals
+part_start <- function(reps) {
+  cells <- expand.grid(k = c(1, 8, 16), w = c(Inf, 20, 10))
+  do.call(rbind, lapply(seq_len(nrow(cells)), function(i) {
+    k <- cells$k[i]
+    plan <- data.frame(rep = seq_len(reps), dist = 15, w = cells$w[i], inter = 1, flow = flow_low)
+    run_islands(plan, k, c(300, rep(0, k - 1)), 1000, TRUE, c(0, rep(1, k - 1)))
+  }))
+}
+
 # Ecological drift, two species: the share of one follows a Markov chain ----
 # Given its share p, each lag is at the equilibrium of its immigrants over its residents; the
 # next share is a binomial draw among all the individuals of the island
@@ -283,12 +318,14 @@ part_mutation <- function(reps) {
 }
 
 # Run ----
-reps <- c(trait = 224, individuals = 64, coexistence = 224, drift = 224, mutation = 32)
+reps <- c(trait = 224, individuals = 64, coexistence = 224, drift = 224, mutation = 32,
+          routes = 1, start = 224)
 stopifnot(part %in% names(reps))
 n_rep <- if (pilot) max(4, reps[[part]] %/% 8) else reps[[part]]
 set.seed(seed0 + match(part, names(reps)) * 1000)
 stamp("start", n_rep, "replicates")
 save_part(switch(part, trait = part_trait(n_rep), individuals = part_individuals(n_rep),
                  coexistence = part_coexistence(n_rep), drift = part_drift(n_rep),
-                 mutation = part_mutation(n_rep)))
+                 mutation = part_mutation(n_rep), routes = part_routes(n_rep),
+                 start = part_start(n_rep)))
 stamp("end")

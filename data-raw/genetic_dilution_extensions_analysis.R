@@ -117,8 +117,21 @@ cat("\nE5\n"); print_all(drift)
 cat("\nE6\n"); print(round(e6, 3))
 cat("\n"); print(verdict)
 if (!pilot) {
+  routes <- part("routes")                     # exploratory, no criterion
+  rownames(routes) <- NULL
+  # post hoc, after E3 failed: islands where the dominant ends closer to the sources (lag > 0.5)
+  collapse <- do.call(rbind, lapply(split(trait$supply, trait$supply[c("set", "species", "w")]),
+                                    function(z) {
+    fell <- z$lag > 0.5
+    data.frame(z[1, c("set", "species", "w")], n = nrow(z), collapsed = sum(fell),
+               lag_others = if (all(fell)) NA else mean(z$lag[!fell]))
+  }))
+  start <- do.call(rbind, lapply(split(part("start"), ~ species + w), function(z) {
+    data.frame(z[1, c("species", "w")], t(ci(z$lag)), collapsed = sum(z$lag > 0.5), n = nrow(z))
+  }))
   saveRDS(list(threshold = threshold, threshold_cells = cells, threshold_fit = e1, supply = supply,
                supply_cells = supply_cells, supply_fit = e2_fit, individuals = individual_cells,
                stable = stable, by_state = by_state, states_fit = e4, drift = drift, mutation = e6,
+               routes = routes, collapse = collapse, start = start,
                verdict = verdict), "data-raw/genetic_dilution_extensions.rds")
 }

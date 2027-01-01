@@ -17,19 +17,21 @@ execute:
 ---
 
 <!-- Render: quarto render dev/teoria-diluicao-genetica.qmd
-     Lê só data-raw/genetic_dilution_theory.rds, feito por data-raw/genetic_dilution_theory.R -->
+     Lê data-raw/genetic_dilution_theory.rds (feito por genetic_dilution_theory.R) e
+     data-raw/genetic_dilution_extensions.rds (feito por genetic_dilution_extensions_analysis.R) -->
 
 ```{r}
 library(ggplot2)
 library(patchwork)
 th <- readRDS(here::here("data-raw", "genetic_dilution_theory.rds"))
+ex <- readRDS(here::here("data-raw", "genetic_dilution_extensions.rds"))
 num <- function(x, d = 2) formatC(x, digits = d, format = "f", decimal.mark = ",")
 tab <- function(x, d = 3) knitr::kable(x, digits = d, row.names = FALSE,
                                        format.args = list(decimal.mark = ","))
 ```
 
-**Estado: exploratório.** As contas vieram antes das simulações, mas não houve critérios commitados. Nenhuma
-previsão abaixo tem parâmetro ajustado.
+**Estado.** A teoria e sua conferência são exploratórias: as contas vieram antes das simulações, mas não houve critérios
+commitados. As extensões tiveram critérios commitados antes da rodada, salvo o que está marcado. Nenhuma previsão abaixo tem parâmetro ajustado.
 
 # Em resumo
 
@@ -39,6 +41,9 @@ previsão abaixo tem parâmetro ajustado.
    limiar: $D^2$ maior que cerca de $27G/4$. As simulações confirmam o lugar do limiar.
 3. Com dominância e total de imigrantes fixo, a defasagem da dominante cai com o número de espécies.
 4. Isso continua com G dinâmica. Só que os imigrantes trazem variância, e a defasagem fica menor do que com G constante.
+5. Se a competição cai com a diferença de trait, o limiar diminui e a diluição continua. Com imigrantes **por espécie** fixos,
+   o efeito de mais espécies pode inverter: elas passam a ajudar a dominante. A inversão é clara no motor de
+   indivíduos e **não passou no critério** no motor de população, em que algumas ilhas colapsam.
 
 # O modelo
 
@@ -193,9 +198,9 @@ tab(data.frame(D = k$dist, Total = k$offspring, Espécies = k$species, Defasagem
 - **Perto do limiar e abaixo dele, a deriva ecológica pesa.** A fração da mais abundante passa do valor uniforme mesmo com
   $D = 0$. Essa dominância do acaso também dilui um pouco a carga. A regra 1 da abertura vale para o modelo determinístico.
 - **Com competição menor que 1, mais de uma espécie pode ficar adaptada.** A previsão parte de uma só dominante, e o ajuste cai
-  nas ilhas em que várias coexistem. Falta contar quantas cabem.
+  nas ilhas em que várias coexistem. A seção seguinte conta quantas cabem.
 - **Com D = 8 e várias espécies** o ajuste é pior, e as réplicas variam mais. Fica perto do limiar, então a causa provável é
-  também a deriva; não a isolei.
+  também a deriva. A seção seguinte a isola só no caso de duas espécies.
 
 # Correção aos experimentos anteriores
 
@@ -203,21 +208,199 @@ Os níveis de imigração de `genetic_dilution.R` estão **11% acima do rótulo*
 dispersão, mas eles saem antes, quando a fonte é $1/(1-d)$ maior: 6,4 é, de fato, 7,1. Vale igual para a curva de
 referência e para os tratamentos, então D1 a D5 não mudam. Aqui uso o fluxo corrigido.
 
+# Extensões: o que muda quando as premissas caem
+
+Aqui os critérios foram commitados antes da rodada, com sementes novas
+(`dev/criterios-diluicao-extensoes.md`). Eles saíram de pilotos, então a rodada confirma o que o piloto mostrou; não é
+um teste às cegas. Resultado: `r sum(ex$verdict)` de `r length(ex$verdict)` critérios cumpridos.
+
+```{r}
+#| fig-height: 8
+#| fig-cap: "Linhas: teoria, sem parâmetro ajustado. Pontos: simulações. w é a largura da competição: quanto menor, mais depressa ela cai com a diferença de trait; Inf é a competição que não depende do trait. A: fração da mais abundante entre duas espécies idênticas; tracejado, o limiar previsto. B e C: defasagem da dominante no motor de indivíduos, com D = 15; as linhas só ligam os pontos. D: defasagem das espécies adaptadas quando várias coexistem."
+cores <- c("Inf" = "#2a78d6", "20" = "#1baf7a", "10" = "#eda100", "9" = "#eda100")
+largura <- function(x) factor(as.character(x), c("Inf", "20", "10", "9"))
+cel <- subset(ex$threshold_cells, w %in% c(Inf, 20, 9))
+lim <- subset(ex$threshold, w %in% c(Inf, 20, 9))
+tema <- theme_minimal(base_size = 11) + theme(panel.grid.minor = element_blank())
+escala <- scale_colour_manual("w", values = cores)
+a <- ggplot(cel, aes(dist, colour = largura(w))) +
+  geom_vline(aes(xintercept = predicted, colour = largura(w)), lim, linetype = 2) +
+  geom_line(aes(y = theory_share)) + geom_point(aes(y = share), size = 2) + escala + tema +
+  labs(x = "Distância ambiental, D", y = "Fração da mais abundante", title = "A. Limiar da dominância")
+ilhas <- function(qual, titulo) {
+  ggplot(subset(ex$individuals, set == qual), aes(species, lag, colour = largura(w))) +
+    geom_hline(yintercept = 0, colour = "grey70") +
+    geom_line() + geom_point(size = 2) + escala + tema +
+    scale_x_continuous(trans = "log2", breaks = c(1, 2, 4, 8, 16)) +
+    labs(x = "Espécies", y = "Defasagem da dominante", title = titulo)
+}
+b <- ilhas("total", "B. Total de imigrantes fixo")
+c1 <- ilhas("each", "C. Imigrantes por espécie fixos")
+coe <- subset(ex$by_state, n >= 10)
+d1 <- ggplot(coe, aes(theory_lag, lag, shape = factor(inter))) + geom_abline(colour = "grey60") +
+  geom_point(size = 2.5, colour = "#2a78d6") + tema + scale_shape_discrete("Competição") +
+  labs(x = "Defasagem prevista", y = "Defasagem simulada", title = "D. Várias espécies adaptadas")
+(a + b) / (c1 + d1)
+```
+
+## Competição que depende do trait
+
+A competição entre as espécies $i$ e $j$ passa a ser $\exp(-\Delta_{ij}^2/2w^2)$, com $\Delta_{ij}$ a diferença entre as
+médias. Isso faz duas coisas: as espécies que divergem competem menos, e a competição seleciona, afastando a média da
+média dos competidores.
+
+**O limiar cai.** Seja $L = 1 + \alpha N$ no equilíbrio de uma espécie. Entre duas espécies iguais, uma pequena diferença de
+abundância cresce quando
+
+$$\frac{D^2 x(1-x)}{V} > m + (1-m)\,G\left[\frac{1}{V} - \frac{L-1}{L\,w^2}\right].$$
+
+O termo novo vem da seleção: ela amplifica a diferença entre as médias e ajuda a mais comum a escapar. Com $w$ infinito,
+volta a condição anterior. Na tabela, o cruzamento é a distância em que a mais abundante passa de 75%. Ele fica acima do
+limiar quando $w$ é pequeno porque ali a dominância cresce aos poucos depois do limiar, em vez de saltar.
+
+```{r}
+k <- ex$threshold[order(-ex$threshold$w), ]
+tab(data.frame(w = as.character(k$w), `Limiar previsto` = k$predicted, `Cruzamento simulado` = k$crossing,
+               `IC inferior` = k$low, `IC superior` = k$high, check.names = FALSE), 2)
+```
+
+**Com total fixo, a diluição continua.** De 1 para 16 espécies a defasagem da dominante cai com qualquer $w$, nos dois
+motores.
+
+**Com imigrantes por espécie fixos, o sinal pode inverter, mas E3 não foi cumprido.** O critério pedia a inversão nos dois motores,
+de 1 para 8 espécies com $w = 10$. Ela aparece no de indivíduos e não no de população, em que o IC inclui zero. Mudança na defasagem da dominante, de 1 para
+8 e para 16 espécies (IC de 95%):
+
+```{r}
+pop <- subset(ex$collapse, set == "each" & w == 10)
+k1 <- subset(pop, species == 1)
+k8 <- subset(pop, species == 8)
+k <- ex$supply
+k <- k[order(k$set, k$engine, k$to, -k$w), ]
+tab(data.frame(Imigrantes = c(total = "total fixo", each = "fixos por espécie")[as.character(k$set)],
+               Motor = c(population = "população", individuals = "indivíduos")[as.character(k$engine)],
+               `Até (espécies)` = k$to, w = as.character(k$w), Mudança = k$value, `IC inferior` = k$low,
+               `IC superior` = k$high, check.names = FALSE))
+```
+
+**Por que E3 falhou** (análise post hoc). No motor de população, com 8 espécies e $w = 10$, a dominante colapsa em
+`r k8$collapsed` de `r k8$n` ilhas. Nas outras a defasagem média é `r num(k8$lag_others, 3)`, contra
+`r num(k1$lag_others, 3)` com 1 espécie. A inversão existe ali, mas é pequena, e os colapsos a anulam na média.
+
+O desenho tinha uma diferença que não controlei: no motor de indivíduos a dominante começa adaptada, e no de população
+começa com 10 indivíduos maladaptados. Repeti o de população com a dominante já adaptada (**exploratório**, sem critério):
+
+```{r}
+k <- ex$start[order(-ex$start$w, ex$start$species), ]
+tab(data.frame(w = as.character(k$w), Espécies = k$species, Defasagem = k$value, `IC inferior` = k$low,
+               `IC superior` = k$high, `Ilhas colapsadas` = paste(k$collapsed, "de", k$n), check.names = FALSE))
+```
+
+Com 8 espécies e $w = 10$ nenhuma ilha colapsa, e o sinal inverte também neste motor. Com 16, o colapso continua.
+
+Se a competição não depende do trait, mais espécies maladaptadas pioram a dominante, até o colapso. Para ver o que muda
+quando depende, liguei cada efeito em separado na recursão (análise **exploratória**, feita depois dos critérios; 8 espécies,
+imigrantes por espécie fixos, $w = 10$; com 1 espécie a defasagem é `r num(ex$routes$lag[ex$routes$species == 1][1], 3)`):
+
+```{r}
+k <- subset(ex$routes, species == 8)
+tab(data.frame(`O que depende do trait` = k$route, Defasagem = k$lag, `N da dominante` = k$n, check.names = FALSE))
+```
+
+Cada efeito sozinho evita o colapso, mas só os dois juntos deixam a dominante mais adaptada do que se estivesse só.
+
+O alcance disso tem limite. No motor de população, 16 espécies com imigrantes por espécie fixos derrubam a dominante
+em todas as ilhas, mesmo com $w = 10$; no de indivíduos, em nenhuma. O início não explica isso. G livre é
+uma candidata (sobe de 11 para 14), mas não isolei a causa. Perto do colapso a recursão tem dois estados estáveis, e o resultado
+depende do início.
+
+## Quantas espécies adaptadas coexistem
+
+Com competição abaixo de 1, vários números de espécies adaptadas são estáveis ao mesmo tempo. Partindo de uma ilha vazia,
+as réplicas terminam em algum deles:
+
+```{r}
+k <- ex$stable
+tab(data.frame(Espécies = k$species, Competição = k$inter, Imigrantes = k$total,
+               `Estados estáveis` = k$n_stable, `Adaptadas, média` = k$adapted,
+               `Réplicas num estado estável` = k$stable, check.names = FALSE), 2)
+```
+
+Dado o número de adaptadas, a recursão prevê a defasagem com R² de `r num(ex$states_fit[["states"]], 3)`. Supondo uma só
+dominante, o R² é `r num(ex$states_fit[["one_dominant"]], 3)`: isso explica ao menos parte do ajuste pior acima. Resta um viés: com muitas
+adaptadas, a defasagem simulada fica abaixo da prevista. Qual dos estados
+aparece depende da história e da deriva, e a teoria não prevê.
+
+## Deriva ecológica em torno do limiar
+
+A fração de uma das espécies segue uma cadeia de Markov: cada passo é um sorteio binomial entre todos os indivíduos da ilha,
+com a defasagem no equilíbrio para aquela fração. Sem parâmetro ajustado:
+
+```{r}
+k <- ex$drift
+tab(data.frame(D = k$dist, `Fração simulada` = k$share, `Fração prevista` = k$theory_share,
+               `Defasagem simulada` = k$lag, `Defasagem prevista` = k$theory_lag, check.names = FALSE))
+```
+
+A deriva transforma o salto em transição gradual, e explica a dominância abaixo do limiar.
+
+## Mutação e deriva em G
+
+Com G perdida por deriva e reposta por mutação, dividir os mesmos imigrantes entre mais espécies reduz o N de cada uma e,
+com ele, a G. Abaixo do limiar, isso piora a adaptação em relação a G constante. Acima, a dominante tem N grande e a diluição
+segue valendo.
+
+```{r}
+nomes <- c("D = 3, defasagem média, G constante", "D = 3, defasagem média, G dinâmica",
+           "D = 3, dinâmica menos constante", "D = 15, dominante, G dinâmica")
+tab(data.frame(`Mudança de 1 para 16 espécies` = nomes, as.data.frame(ex$mutation), check.names = FALSE) |>
+      setNames(c("Mudança de 1 para 16 espécies", "Valor", "IC inferior", "IC superior")))
+```
+
+# Precedentes
+
+Busca refeita em 2027-01-01 no Consensus, OpenAlex, Scholar Gateway e Undermind. **Não achei** nenhum dos dois resultados na
+forma completa. Isso não prova que não existam. Os parentes mais próximos, lidos **só no resumo**:
+
+- **Yamaguchi et al. (2021)**: com mais espécies na ilha, cada população diminui e a migração pesa mais, o que freia a
+  especiação. Antecipa o caso de imigrantes por espécie fixos com competição que não depende do trait.
+- **Case e Taper (2000)**: a competição reduz a densidade na borda e agrava o fluxo gênico do centro. É a mesma
+  retroação, entre duas espécies num gradiente.
+- **Ronce e Kirkpatrick (2001)**: limiar e estados alternativos, numa espécie em dois hábitats.
+- **Tufto (2001)**: imigrantes reduzem o N da população quando desviam mais de $\sqrt{8}$ desvios-padrão genéticos do ótimo. É um
+  limiar na mesma moeda do nosso, $D/\sqrt{G}$, também numa espécie.
+- **Urban e De Meester (2009)** e **Leibold et al. (2018)**: monopolização por quem chega antes. Aqui a dominância não
+  precisa de ordem de chegada.
+- **Alzate et al. (2017)**: em ácaros, a competição anulou o efeito negativo dos imigrantes na adaptação. É compatível com a
+  inversão de sinal, sem testá-la. Os autores sugerem seleção mais forte sob competição.
+
 # O que falta
 
-1. Contar as espécies adaptadas que coexistem com competição menor que 1.
-2. Competição que depende do trait. É a premissa que resta, e pode mudar o sinal: espécies que divergem deixam de competir.
-3. Incluir a deriva ecológica perto do limiar.
-4. Simular o caso de deriva e mutação.
-5. Refazer a busca de precedentes com o resultado novo, a dominância que surge entre espécies idênticas. O parente mais próximo que
-   conheço é o *migrational meltdown* de Ronce e Kirkpatrick (2001), de uma espécie em dois hábitats.
-6. Critérios commitados e sementes novas antes de uma rodada confirmatória.
+1. Ler os textos completos de Yamaguchi et al. (2021), Case e Taper (2000) e Tufto (2001) antes de afirmar novidade.
+2. Testar outras formas de competição. Usei um núcleo gaussiano e simétrico.
+3. Confirmar a inversão de sinal com critério novo e o mesmo início nos dois motores, e isolar por que, com 16 espécies, só o
+   de população colapsa.
+4. Prever qual dos estados com várias espécies adaptadas aparece.
+5. Várias ilhas ligadas entre si. Aqui cada ilha só recebe das fontes.
 
 # Referências
 
-Conferi a existência das duas no Crossref; **não reli os textos** para este documento.
+Conferi a existência de todas (Crossref ou Undermind). Das citadas em Precedentes li só o resumo.
 
 - Barton, N. H., Etheridge, A. M. & Véber, A. 2017. The infinitesimal model: definition, derivation, and implications.
   *Theor. Popul. Biol.* [doi:10.1016/j.tpb.2017.06.001](https://doi.org/10.1016/j.tpb.2017.06.001)
 - Ronce, O. & Kirkpatrick, M. 2001. When sources become sinks: migrational meltdown in heterogeneous habitats.
   *Evolution*. [doi:10.1111/j.0014-3820.2001.tb00672.x](https://doi.org/10.1111/j.0014-3820.2001.tb00672.x)
+- Alzate, A., Bisschop, K., Etienne, R. & Bonte, D. 2017. Interspecific competition counteracts negative effects of
+  dispersal on adaptation of an arthropod herbivore to a new host. *J. Evol. Biol.*
+  [doi:10.1111/jeb.13123](https://doi.org/10.1111/jeb.13123)
+- Case, T. & Taper, M. 2000. Interspecific competition, environmental gradients, gene flow, and the coevolution of
+  species' borders. *Am. Nat.* [doi:10.1086/303351](https://doi.org/10.1086/303351)
+- Leibold, M., Urban, M., De Meester, L., Klausmeier, C. & Vanoverbeke, J. 2018. Regional neutrality evolves through local
+  adaptive niche evolution. *PNAS*. [doi:10.1073/pnas.1808615116](https://doi.org/10.1073/pnas.1808615116)
+- Tufto, J. 2001. Effects of releasing maladapted individuals: a demographic-evolutionary model. *Am. Nat.*
+  [doi:10.1086/321987](https://doi.org/10.1086/321987)
+- Urban, M. & De Meester, L. 2009. Community monopolization: local adaptation enhances priority effects in an evolving
+  metacommunity. *Proc. R. Soc. B*. [doi:10.1098/rspb.2009.1382](https://doi.org/10.1098/rspb.2009.1382)
+- Yamaguchi, R., Iwasa, Y. & Tachiki, Y. 2021. Recurrent speciation rates on islands decline with species number.
+  *Proc. R. Soc. B*. [doi:10.1098/rspb.2021.0255](https://doi.org/10.1098/rspb.2021.0255)
