@@ -91,6 +91,43 @@ e6 <- rbind("D = 3, mean lag, 1 to 16 species, G constant" = ci(change(FALSE, 3,
               ci_diff(change(TRUE, 3, "mean_lag"), change(FALSE, 3, "mean_lag")),
             "D = 15, dominant, 1 to 16 species, G dynamic" = ci(change(TRUE, 15, "lag")))
 
+# S1 to S3. The change of sign, with the same start ----
+# Criteria: dev/criterios-diluicao-inversao.md
+sign <- list(population = part("sign_population"), individuals = part("sign_individuals"))
+sign$individuals$g <- 6          # variance of the sources; the one reached is not fixed
+lags <- function(engine, start, k, w, g = 6) {
+  z <- sign[[engine]]
+  z$lag[z$start == start & z$species == k & z$w == w & z$g == g]
+}
+sign_plan <- rbind(expand.grid(engine = names(sign), start = c("adapted", "source"), to = c(8, 16),
+                               w = c(Inf, 10), g = 6, stringsAsFactors = FALSE),
+                   expand.grid(engine = "population", start = c("adapted", "source"), to = c(8, 16),
+                               w = 10, g = 14, stringsAsFactors = FALSE))
+sign_change <- cbind(sign_plan, t(mapply(function(engine, start, to, w, g) {
+  top <- lags(engine, start, to, w, g)
+  c(ci_diff(top, lags(engine, start, 1, w, g)), collapsed = mean(top > 0.5))
+}, sign_plan$engine, sign_plan$start, sign_plan$to, sign_plan$w, sign_plan$g)))
+rownames(sign_change) <- NULL
+reached <- part("sign_individuals")
+reached <- mean(reached$g[reached$species == 16 & reached$w == 10])
+fell <- function(start) as.numeric(lags("population", start, 8, 10) > 0.5)
+start_effect <- ci_diff(fell("source"), fell("adapted"))
+row_of <- function(engine, start, to, w, g = 6) {
+  sign_change[sign_change$engine == engine & sign_change$start == start & sign_change$to == to &
+                sign_change$w == w & sign_change$g == g, ]
+}
+verdict_sign <- c(
+  S1 = all(vapply(names(sign), function(e) {
+    row_of(e, "adapted", 8, 10)$high < 0 && row_of(e, "adapted", 8, Inf)$low > 0
+  }, NA)),
+  S2 = start_effect[["low"]] > 0 && row_of("individuals", "source", 8, 10)$collapsed <= 0.01,
+  S3 = row_of("population", "adapted", 16, 10)$collapsed >= 0.95 &&
+    all(vapply(c("adapted", "source"), function(z) {
+      row_of("population", z, 16, 10, 14)$collapsed <= 0.05 &&
+        row_of("population", z, 16, 10, 14)$high < 0 &&
+        row_of("individuals", z, 16, 10)$collapsed <= 0.05
+    }, NA)) && abs(reached - 14) <= 1)
+
 # Verdicts ----
 get <- function(engine, set, w, to) supply[supply$engine == engine & supply$set == set &
                                              supply$w == w & supply$to == to, ]
@@ -116,6 +153,8 @@ cat("\nE4\n"); print_all(stable); print_all(by_state); print(round(e4, 3))
 cat("\nE5\n"); print_all(drift)
 cat("\nE6\n"); print(round(e6, 3))
 cat("\n"); print(verdict)
+cat("\nS\n"); print_all(sign_change)
+print(round(c(start_effect, g_reached = reached), 3)); print(verdict_sign)
 if (!pilot) {
   routes <- part("routes")                     # exploratory, no criterion
   rownames(routes) <- NULL
@@ -133,5 +172,7 @@ if (!pilot) {
                supply_cells = supply_cells, supply_fit = e2_fit, individuals = individual_cells,
                stable = stable, by_state = by_state, states_fit = e4, drift = drift, mutation = e6,
                routes = routes, collapse = collapse, start = start,
+               sign_change = sign_change, start_effect = start_effect, g_reached = reached,
+               verdict_sign = verdict_sign,
                verdict = verdict), "data-raw/genetic_dilution_extensions.rds")
 }

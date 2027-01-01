@@ -12,6 +12,7 @@
 #   mutation     genetic variance lost by drift and renewed by mutation, engine of the package
 #   routes       exploratory: which effect of trait-dependent competition changes the sign
 #   start        exploratory: immigrants per species fixed, from a dominant already adapted
+#   sign_population, sign_individuals   the change of sign, with the same start in both engines
 # Each writes dilution_ext_PART.rds in JOBS. genetic_dilution_extensions_analysis.R joins them.
 
 # Settings ----
@@ -22,6 +23,7 @@ jobs_dir <- file.path(Sys.getenv("JOBS", "data-raw/mono_jobs"),
                       paste0("extensions", if (pilot) "_pilot" else ""))
 dir.create(jobs_dir, recursive = TRUE, showWarnings = FALSE)
 seed0 <- 15e6 + if (pilot) 5e5 else 0
+seed_sign <- 17e6 + if (pilot) 5e5 else 0
 alpha_intra <- 0.01
 d <- 0.1                       # emigration
 r_max <- 5
@@ -40,8 +42,11 @@ flow_high <- 25.6 / (1 - d)
 # Competition between species is inter * exp(-difference^2 / (2 w^2)), with w = Inf for none.
 # It also selects: the mean moves away from those of the competitors, by G times the gradient of
 # the log of mean fitness. Sources are implicit: `flow` immigrants with lag 1. `w_select` gives
-# selection a width of its own, to separate the two effects (part routes)
-island_step <- function(n, x, flow, dist, w, inter, drift, w_select = w) {
+# selection a width of its own, to separate the two effects (part routes), and `g` is the genetic
+# variance
+island_step <- function(n, x, flow, dist, w, inter, drift, w_select = w, g = var_g) {
+  width <- sigma2 + g + var_e
+  growth <- (1 - d) * r_max * sqrt(sigma2 / width)
   k <- ncol(n)
   crowd <- gradient <- matrix(0, nrow(n), k)
   for (j in seq_len(k)) {
@@ -53,15 +58,15 @@ island_step <- function(n, x, flow, dist, w, inter, drift, w_select = w) {
     b[, j] <- 1
     gradient <- gradient + alpha_intra * n[, j] * b * gap / w_select^2
   }
-  away <- var_g * gradient / (1 + crowd) / dist      # a matrix: one value per species
+  away <- g * gradient / (1 + crowd) / dist      # a matrix: one value per species
   away[dist == 0, ] <- 0
-  y <- (1 - s) * x + away
+  y <- (1 - g / width) * x + away
   stay <- n * growth * exp(-(x * dist)^2 / (2 * width)) / (1 + crowd)
   arrive <- flow
   if (drift) {
     born <- stats::rpois(length(stay), stay / (1 - d))
     stay[] <- stats::rbinom(length(stay), born, 1 - d)
-    noise <- stats::rnorm(length(stay), 0, sqrt(var_g / pmax(born, 1)))
+    noise <- stats::rnorm(length(stay), 0, sqrt(g / pmax(born, 1)))
     y <- y + ifelse(dist > 0 & born > 0, noise / dist, 0)
     arrive[] <- stats::rpois(length(stay), flow)
   }
@@ -73,7 +78,7 @@ island_step <- function(n, x, flow, dist, w, inter, drift, w_select = w) {
 # runs the islands of `plan` (columns dist, w, inter, flow per species) with `k` species from
 # the abundances `start`; returns the share and lag of the most abundant species, averaged over
 # the second half, and the number of species with a mean lag below 0.5
-run_islands <- function(plan, k, start, n_steps, drift, x0 = 1) {
+run_islands <- function(plan, k, start, n_steps, drift, x0 = 1, g = var_g) {
   m <- nrow(plan)
   n <- matrix(start, m, k, byrow = TRUE)
   x <- matrix(x0, m, k, byrow = TRUE)
@@ -82,7 +87,7 @@ run_islands <- function(plan, k, start, n_steps, drift, x0 = 1) {
   x_mean <- matrix(0, m, k)
   kept <- 0
   for (t in seq_len(n_steps)) {
-    new <- island_step(n, x, flow, plan$dist, plan$w, plan$inter, drift)
+    new <- island_step(n, x, flow, plan$dist, plan$w, plan$inter, drift, g = g)
     n <- new$n
     x <- new$x
     if (t > n_steps / 2 && t %% 20 == 0) {
@@ -139,12 +144,12 @@ part_trait <- function(reps) {
 # the distance to the optimum and with the competition felt by the phenotype of each individual.
 # The kernel between phenotypes has width sqrt(w^2 - 2 P), and its height is set so that a
 # population with phenotypic variance P competes with itself as in the population engine
-run_individuals <- function(seed, k, flow, w, dist = 15, n_steps = 400) {
+run_individuals <- function(seed, k, flow, w, dist = 15, n_steps = 400, n0 = 300, x0 = 0) {
   set.seed(seed)
   kernel2 <- w^2 - 2 * var_p
   height <- if (is.finite(w)) sqrt((kernel2 + 2 * var_p) / kernel2) else 1
-  sp <- rep(1L, 300)
-  a <- stats::rnorm(300, 0, sqrt(var_g))
+  sp <- rep(1L, n0)
+  a <- stats::rnorm(n0, x0 * dist, sqrt(var_g))
   out <- NULL
   for (t in seq_len(n_steps)) {
     z <- a + stats::rnorm(length(a), 0, sqrt(var_e))
@@ -235,6 +240,33 @@ part_start <- function(reps) {
   }))
 }
 
+# The change of sign, with the same start in both engines ----
+# Criteria: dev/criterios-diluicao-inversao.md. Immigrants per species fixed, D = 15. The first
+# species starts with 300 adapted individuals or with 10 as in the sources
+part_sign_population <- function(reps) {
+  set.seed(seed_sign)
+  starts <- c("adapted", "source")
+  cells <- rbind(expand.grid(start = starts, k = c(1, 8, 16), w = c(Inf, 10), g = 6),
+                 expand.grid(start = starts, k = c(1, 8, 16), w = 10, g = 14))
+  do.call(rbind, lapply(seq_len(nrow(cells)), function(i) {
+    z <- cells[i, ]
+    plan <- data.frame(rep = seq_len(reps), start = z$start, g = z$g, dist = 15, w = z$w, inter = 1,
+                       flow = flow_low)
+    adapted <- z$start == "adapted"
+    run_islands(plan, z$k, c(if (adapted) 300 else 10, rep(0, z$k - 1)), 1000, TRUE,
+                c(if (adapted) 0 else 1, rep(1, z$k - 1)), z$g)
+  }))
+}
+part_sign_individuals <- function(reps) {
+  plan <- expand.grid(rep = seq_len(reps), start = c("adapted", "source"), species = c(1, 8, 16),
+                      w = c(Inf, 10), stringsAsFactors = FALSE)
+  cbind(plan, do.call(rbind, parallel::mclapply(seq_len(nrow(plan)), function(i) {
+    adapted <- plan$start[i] == "adapted"
+    run_individuals(seed_sign + i, plan$species[i], flow_low, plan$w[i],
+                    n0 = if (adapted) 300 else 10, x0 = if (adapted) 0 else 1)
+  }, mc.cores = cores, mc.preschedule = FALSE)))
+}
+
 # Ecological drift, two species: the share of one follows a Markov chain ----
 # Given its share p, each lag is at the equilibrium of its immigrants over its residents; the
 # next share is a binomial draw among all the individuals of the island
@@ -319,7 +351,7 @@ part_mutation <- function(reps) {
 
 # Run ----
 reps <- c(trait = 224, individuals = 64, coexistence = 224, drift = 224, mutation = 32,
-          routes = 1, start = 224)
+          routes = 1, start = 224, sign_population = 1000, sign_individuals = 64)
 stopifnot(part %in% names(reps))
 n_rep <- if (pilot) max(4, reps[[part]] %/% 8) else reps[[part]]
 set.seed(seed0 + match(part, names(reps)) * 1000)
@@ -327,5 +359,7 @@ stamp("start", n_rep, "replicates")
 save_part(switch(part, trait = part_trait(n_rep), individuals = part_individuals(n_rep),
                  coexistence = part_coexistence(n_rep), drift = part_drift(n_rep),
                  mutation = part_mutation(n_rep), routes = part_routes(n_rep),
-                 start = part_start(n_rep)))
+                 start = part_start(n_rep),
+                 sign_population = part_sign_population(n_rep),
+                 sign_individuals = part_sign_individuals(n_rep)))
 stamp("end")
