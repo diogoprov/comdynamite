@@ -53,7 +53,8 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    (2zzzm e 2zzzn, PRs #373 e #375); validação da curva de PCPS (2zzzo, PR #374); detecção com sinal
    filogenético e teste t do SES entre sítios (2zzzp e 2zzzq, PRs #377 a #379); pergunta 23 (2zzzr, PR
    #380); pergunta 10 e extensões (2zzzs e 2zzzt, PRs #383 e #384); pacote A, monopolização (2zzzu, PR
-   #385), com as comparações empíricas da 7 (2zzzv, PR #387) e da 16 (2zzzw, PR #388).
+   #385), com as comparações empíricas da 7 (2zzzv, PR #387) e da 16 (2zzzw, PR #388), e o sinal da
+   cabeceira (2zzzx, PR #389).
    **Abertos, em ordem sugerida:** submissão ao CRAN e tag `v1.0.0`; extensões do pacote B
    (rodado em 2026-12-29, 2zzzm; as estatísticas de modelos auxiliares, bloco C, xiv, também,
    2zzzn); o E6 das funções que perderam o rótulo conta a partir da 1.0.0. A pergunta 27 já teve
@@ -63,16 +64,14 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    **Estudos em aberto que não mexem em `R/` nem na API, por prioridade (2026-12-31).** Ordem pelo
    escore de `dev/perguntas-em-aberto.md`; desempates e itens sem escore por julgamento nosso. Já
    rodadas e fora da lista: 2 e 5 (2zzzm), 4 (2zzzp), 10 (2zzzs e 2zzzt), 23 (2zzzr) e as
-   simulações do pacote A, 16, 13, 30 e 7 (2zzzu), e as comparações empíricas da 7 (2zzzv) e da 16
-   (2zzzw).
-   *Alta (sem escore, por julgamento nosso: é barato e resolve uma contradição entre resultados):* por
-   que a monopolização é maior na cabeceira em 2zzzu e menor em 2zzzw. Trocar um fator por vez entre os
-   dois desenhos: rede, ambiente, voo dos adultos, priors e definição de cabeceira. Junto com a 14.
+   simulações do pacote A, 16, 13, 30 e 7 (2zzzu), as comparações empíricas da 7 (2zzzv) e da 16
+   (2zzzw), e o sinal da cabeceira (2zzzx).
    *Média:* 5 com detecção variável entre espécies, com 29 (transferência entre paisagens) e 6
    (emigração temporária) no mesmo artigo; 33, papel e detecção de espécies quase neutras (nova,
    sem escore; divide simulações com a 8); 8, neutralidade evoluída; 3, modelo errado; 18,
-   hierarquia de aptidão; 14, modo de dispersão em rios (com o item acima); 21, persistência e especiação; 15, piloto
-   de cheias; 32, especiação prolongada; continuação da 23 (pool externo grande e constante, poder
+   hierarquia de aptidão; 14, modo de dispersão em rios, junto com o mecanismo que ficou aberto em
+   2zzzx (por que o efeito dos imigrantes sobre M muda de sinal); 21, persistência e especiação; 15,
+   piloto de cheias; 32, especiação prolongada; continuação da 23 (pool externo grande e constante, poder
    do `damocles_test()` com vários sítios, e por que `point` lento e `full` superestimam as taxas).
    *Baixa:* o resto da 1 (séries curtas; as estatísticas já foram testadas em 2zzzm e 2zzzn); o
    bloco de variância dinâmica da 27; DAMOCLES S5 (só falta o ajuste com blocos desiguais), S7
@@ -1818,6 +1817,9 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    +0,04 com 0,001 e 0,1. H16b (gradiente longitudinal) e H16d (dispersão por terra): nenhuma
    mudança chega a 0,05. H16c depende da dispersão: a deriva para jusante soma 0,11 com 0,1, nada
    detectável com 0,01, e tira 0,04 a 0,07 com 0,001. Mais imigrantes, menos M, em todas as células.
+   **Alcance, corrigido em 2zzzx:** o sinal da 16 e o efeito dos imigrantes valem para este desenho, com
+   10 espécies e competição igual entre e dentro das espécies. Com 100 espécies e competição menor
+   entre elas, os dois se invertem.
    *13, dormência: H13a cumprida.* Sob mudança direcional o banco reduz M em 10 de 16 células; na
    mais forte, de 0,55 para 0,06. Quase tudo é a evolução mais lenta: o controle sem banco, com a
    evolução igualmente desacelerada, cai para 0,10. **H13b e H13c não cumpridas, com sinal
@@ -1882,11 +1884,34 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    0,71). B4: nenhum modelo reproduz Green; quatro reproduzem Milesi & Melo, mas nenhum dá a riqueza
    menor e o aninhamento publicados para as cabeceiras.
    *Não combina com 2zzzu,* em que a cabeceira tinha M maior com dispersão intermediária (+0,07) e mais
-   imigrantes davam menos M. Diferem a rede, o ambiente, o voo e os priors; a causa está em aberto.
+   imigrantes davam menos M. **Resolvido em 2zzzx:** a inversão vem do pool maior junto com a competição
+   menor entre espécies, não das redes reais.
    *Limites:* poder baixo (o teste detecta cerca de 2% por lado nas simulações com evolução), então a
    ausência de padrão não é evidência contra H16a. Em Milesi & Melo o esperado sem efeito é D = -0,28, não
    zero, e as trocas de sinal testam zero. A ordem das bacias na tabela foi inferida pelas altitudes; só
    afeta as simulações. Coordenadas e drenagem foram cedidas por A. S. Melo e não são versionadas.
+2zzzx. **O sinal da cabeceira: por que 2zzzu e 2zzzw discordam, em 2026-12-31.** Critérios em
+   `dev/criterios-sinal-cabeceira.md`, commitados depois de pilotos com sementes próprias e antes da
+   rodada completa. `data-raw/headwater_sign.R` e `headwater_sign_analysis.R`: 96 células (rede,
+   ambiente, pool, competição, dispersão), 112 comunidades cada, sem falhas. dM é M na cabeceira menos M
+   no grupo de comparação.
+   *Portão P1: passa.* dM vai de +0,066 (IC 95%: 0,044 a 0,088) no canto de 2zzzu a -0,061 (-0,070 a
+   -0,052) em Green e -0,053 (-0,071 a -0,033) em Milesi & Melo.
+   *Veredito: combinação.* Parte da diferença (Shapley), em Green e em Milesi & Melo: competição de 1
+   para 0,8, 64% e 45%; pool de 10 para 100 espécies, 39% e 39%; ambiente de campo, 11% e 11%; rede com a sua
+   definição de cabeceira, -14% (sentido contrário) e 6% (IC inclui zero). Nenhum fator chega à metade
+   nas duas redes.
+   *Hipóteses.* S1 (competição 1 é um caso especial), sim: na rede ideal, dM de +0,042 com 1, -0,003 com
+   0,95, -0,018 com 0,8 e -0,005 com 0,6. S2 (pool), sim. S3 (ambiente), em parte: contribui pouco, e em
+   Green some na média de todas as células. S4 (rede), não: a própria rede ideal inverte o sinal.
+   *Post hoc, a escada separada por pool.* Na rede ideal, com 10 espécies, +0,063, +0,014, +0,004 e
+   +0,003; com 100, +0,022, -0,019, -0,040 e -0,013. A inversão exige os dois fatores. A inclinação de M
+   contra o log dos imigrantes acompanha: negativa no desenho de 2zzzu, positiva com 100 espécies e
+   competição menor que 1. Como a cabeceira recebe menos imigrantes, dM muda junto.
+   *Limites:* as hipóteses foram escritas depois dos pilotos. O sinal negativo é forte com dispersão de
+   0,1 (-0,12 e -0,10 nos cantos de campo) e quase nulo com 0,01 (-0,003, IC inclui zero, e -0,007).
+   Rede e definição de cabeceira só se separam na rede ideal. O desenho mostra quando o efeito dos
+   imigrantes se inverte, não por quê. As comunidades não são versionadas; a semente as refaz.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.

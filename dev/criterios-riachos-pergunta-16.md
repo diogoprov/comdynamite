@@ -293,3 +293,6 @@ barrado, e à cabeceira chegam menos. Não foi testado.
 **Correção, no registro:** essa leitura não combina com as simulações de 2zzzu, em rede ideal, onde mais imigrantes
 dão menos M em todas as células e a cabeceira tem M maior com dispersão intermediária (+0,07). A causa da
 diferença de sinal entre os dois estudos fica em aberto.
+
+**Resolvido depois (ROADMAP, 2zzzx):** o sinal muda com pool maior e competição menor entre espécies juntos, não
+com as redes reais.
