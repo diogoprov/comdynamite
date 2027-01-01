@@ -42,8 +42,8 @@ commitados. As extensões tiveram critérios commitados antes da rodada, salvo o
 3. Com dominância e total de imigrantes fixo, a defasagem da dominante cai com o número de espécies.
 4. Isso continua com G dinâmica. Só que os imigrantes trazem variância, e a defasagem fica menor do que com G constante.
 5. Se a competição cai com a diferença de trait, o limiar diminui e a diluição continua. Com imigrantes **por espécie** fixos,
-   o efeito de mais espécies pode inverter: elas passam a ajudar a dominante. A inversão é clara no motor de
-   indivíduos e **não passou no critério** no motor de população, em que algumas ilhas colapsam.
+   o sinal inverte: mais espécies deixam a dominante mais adaptada. O critério original (E3) falhou num dos motores por causa
+   do início; com o mesmo início nos dois, a inversão foi confirmada. Com 16 espécies ela depende de G livre.
 
 # O modelo
 
@@ -287,16 +287,29 @@ tab(data.frame(Imigrantes = c(total = "total fixo", each = "fixos por espécie")
 `r k8$collapsed` de `r k8$n` ilhas. Nas outras a defasagem média é `r num(k8$lag_others, 3)`, contra
 `r num(k1$lag_others, 3)` com 1 espécie. A inversão existe ali, mas é pequena, e os colapsos a anulam na média.
 
-O desenho tinha uma diferença que não controlei: no motor de indivíduos a dominante começa adaptada, e no de população
-começa com 10 indivíduos maladaptados. Repeti o de população com a dominante já adaptada (**exploratório**, sem critério):
+O desenho tinha uma diferença que não controlei: no motor de indivíduos a dominante começava adaptada, e no de população
+começava com 10 indivíduos maladaptados. E3 continua não cumprido; a confirmação abaixo teve critérios próprios.
+
+**Confirmação, com o mesmo início nos dois motores** (`dev/criterios-diluicao-inversao.md`, commitado antes da rodada, com
+sementes novas): `r sum(ex$verdict_sign)` de `r length(ex$verdict_sign)` critérios cumpridos. Mudança na defasagem em relação a
+1 espécie, com imigrantes por espécie fixos:
 
 ```{r}
-k <- ex$start[order(-ex$start$w, ex$start$species), ]
-tab(data.frame(w = as.character(k$w), Espécies = k$species, Defasagem = k$value, `IC inferior` = k$low,
-               `IC superior` = k$high, `Ilhas colapsadas` = paste(k$collapsed, "de", k$n), check.names = FALSE))
+k <- ex$sign_change
+k <- k[order(-k$w, k$to, k$engine, k$g, k$start), ]
+tab(data.frame(w = as.character(k$w), `Até (espécies)` = k$to,
+               Motor = c(population = "população", individuals = "indivíduos")[k$engine],
+               G = ifelse(k$engine == "individuals", "livre", as.character(k$g)),
+               Início = c(adapted = "adaptado", source = "como as fontes")[k$start],
+               Mudança = k$value, `IC inferior` = k$low, `IC superior` = k$high,
+               `Ilhas colapsadas` = paste0(num(100 * k$collapsed, 1), "%"), check.names = FALSE))
 ```
 
-Com 8 espécies e $w = 10$ nenhuma ilha colapsa, e o sinal inverte também neste motor. Com 16, o colapso continua.
+- **S1.** Com início adaptado, a defasagem cai de 1 para 8 espécies com $w = 10$ e sobe com $w$ infinito, nos dois motores.
+- **S2.** O início maladaptado explica os colapsos do motor de população com 8 espécies.
+- **S3.** Com 16 espécies e $G = 6$, o motor de população colapsa em quase todas as ilhas. Com $G = 14$, em nenhuma, e a
+  inversão reaparece. Esse é o valor que surge nos indivíduos (média de `r num(ex$g_reached, 1)`), porque os imigrantes trazem
+  variância. G livre basta para explicar a diferença entre os motores.
 
 Se a competição não depende do trait, mais espécies maladaptadas pioram a dominante, até o colapso. Para ver o que muda
 quando depende, liguei cada efeito em separado na recursão (análise **exploratória**, feita depois dos critérios; 8 espécies,
@@ -308,11 +321,6 @@ tab(data.frame(`O que depende do trait` = k$route, Defasagem = k$lag, `N da domi
 ```
 
 Cada efeito sozinho evita o colapso, mas só os dois juntos deixam a dominante mais adaptada do que se estivesse só.
-
-O alcance disso tem limite. No motor de população, 16 espécies com imigrantes por espécie fixos derrubam a dominante
-em todas as ilhas, mesmo com $w = 10$; no de indivíduos, em nenhuma. O início não explica isso. G livre é
-uma candidata (sobe de 11 para 14), mas não isolei a causa. Perto do colapso a recursão tem dois estados estáveis, e o resultado
-depende do início.
 
 ## Quantas espécies adaptadas coexistem
 
@@ -378,8 +386,8 @@ forma completa. Isso não prova que não existam. Os parentes mais próximos, li
 
 1. Ler os textos completos de Yamaguchi et al. (2021), Case e Taper (2000) e Tufto (2001) antes de afirmar novidade.
 2. Testar outras formas de competição. Usei um núcleo gaussiano e simétrico.
-3. Confirmar a inversão de sinal com critério novo e o mesmo início nos dois motores, e isolar por que, com 16 espécies, só o
-   de população colapsa.
+3. Mapear para que valores de $w$ e de imigração o sinal inverte. Confirmei só $w = 10$ e um fluxo; com $w = 20$ o efeito é quase
+   nulo nos indivíduos.
 4. Prever qual dos estados com várias espécies adaptadas aparece.
 5. Várias ilhas ligadas entre si. Aqui cada ilha só recebe das fontes.
 
