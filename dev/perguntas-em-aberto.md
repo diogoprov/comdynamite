@@ -455,6 +455,8 @@ mostraram que a perturbação inverte o gradiente clássico entre cabeceira e fo
       riachos, com poder baixo; nas simulações com esses desenhos, M é menor na cabeceira (-0,02).
     - **Sinal explicado em 2026-12-31 (ROADMAP, 2zzzx):** M é maior na cabeceira com poucas espécies ou
       competição igual entre e dentro delas, e menor com 100 espécies e competição menor entre elas.
+    - **Mecanismo em 2027-01-01 (ROADMAP, 2zzzy):** muda a etapa que limita a monopolização. No primeiro
+      caso os imigrantes trazem a melhor espécie; no segundo, reforçam os residentes que a bloqueiam.
 
 ## 6. Estrutura filogenética e funcional como evidência de montagem
 

@@ -61,3 +61,7 @@ passa por N, e D1 o cobre. O contraste com 6,4 é relatado sem critério.
 D1 é quase uma consequência das premissas: G constante e competição que não depende do trait. Ela confirma que nada mais age
 **no modelo**, não na natureza. A explicação de Alzate et al. (a competição seleciona contra imigrantes) não pode surgir aqui,
 porque a competição não distingue genótipos. Populações pequenas são quase só imigrantes recentes.
+
+## Resultado (2027-01-01)
+
+D1 a D5, sim. Números e limites em `ROADMAP.md`, 2zzzy, e em `dev/analise-mecanismo-monopolizacao.qmd`.

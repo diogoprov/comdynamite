@@ -83,3 +83,8 @@ Variância genética constante; competição independente do trait. Subsídio e 
 imigrante mal adaptado soma indivíduos e reduz o crescimento médio, então a soma dos dois é mais segura que cada um. Um
 componente é desligado tirando a sua tendência sobre os imigrantes, o que é uma conta, não um experimento. Nas
 redes os sítios com mais imigrantes diferem também em posição; só as ilhas isolam a causa.
+
+## Resultado (2027-01-01)
+
+P1 e P2 passam. H1, H2, H3 e H4, sim; H0, em parte; experimento de chegada, sim. Números e limites em `ROADMAP.md`,
+2zzzy, e em `dev/analise-mecanismo-monopolizacao.qmd`.
