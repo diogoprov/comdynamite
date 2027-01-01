@@ -367,24 +367,43 @@ tab(data.frame(`Mudança de 1 para 16 espécies` = nomes, as.data.frame(ex$mutat
 
 # Precedentes
 
-Busca refeita em 2027-01-01 no Consensus, OpenAlex, Scholar Gateway e Undermind. **Não achei** nenhum dos dois resultados na
-forma completa. Isso não prova que não existam. Os parentes mais próximos, lidos **só no resumo**:
+Busca refeita em 2027-01-01 no Consensus, OpenAlex, Scholar Gateway e Undermind. **Não achei** a diluição, a dominância que
+surge entre espécies idênticas nem a inversão de sinal na forma completa. Isso não prova que não existam.
 
-- **Yamaguchi et al. (2021)**: com mais espécies na ilha, cada população diminui e a migração pesa mais, o que freia a
-  especiação. Antecipa o caso de imigrantes por espécie fixos com competição que não depende do trait.
-- **Case e Taper (2000)**: a competição reduz a densidade na borda e agrava o fluxo gênico do centro. É a mesma
-  retroação, entre duas espécies num gradiente.
+Lidos no texto completo:
+
+- **Tufto (2001)**, uma espécie. É a base do nosso modelo de uma espécie, e deve ser citado como tal: a defasagem de
+  equilíbrio (eq. 4) é a nossa em tempo contínuo, e a retroação entre N menor, mais fluxo gênico por residente e N ainda
+  menor já está lá, com estados alternativos. O N cai abaixo de K só se os imigrantes desviam mais de $\sqrt{8G}$ do ótimo.
+  Ele compara dois extremos: imigrantes da mesma espécie, que trazem carga, e de outra espécie, que só competem. A
+  diluição genética é o que há **entre** esses extremos, com os mesmos imigrantes repartidos entre espécies.
+- **Yamaguchi et al. (2021)**, várias espécies em duas ilhas. Com imigrantes por espécie fixos, mais espécies reduzem cada
+  população e o fluxo gênico pesa mais. É o nosso caso de competição que não depende do trait, mas para divergência
+  **neutra**: o modelo exclui a adaptação. Os autores sugerem que o deslocamento de caráter, ao enfraquecer a competição,
+  aliviaria o efeito. Isso antecipa, em palavras, metade da nossa inversão (a via da densidade), não a da seleção. Como as
+  espécies são simétricas, não há dominante, nem tratam o total fixo.
+- **Case e Taper (2000)**, duas a quatro espécies num gradiente. Tem os mesmos ingredientes: competição gaussiana no
+  trait, a seleção que ela gera (eq. 12) e fluxo gênico que depende da densidade. Ali a competição **piora** a adaptação na
+  borda, porque o deslocamento de caráter e o fluxo gênico empurram a média para o mesmo lado. No nosso caso os
+  competidores vêm das mesmas fontes que os imigrantes da própria espécie, e a seleção empurra **contra** o fluxo gênico.
+  Há um caso próximo da inversão: com três espécies, a de menor r, presa no meio, se beneficia da competição entre as outras duas. Eles não
+  derivam uma condição para o sinal.
+
+Lidos **só no resumo**:
+
 - **Ronce e Kirkpatrick (2001)**: limiar e estados alternativos, numa espécie em dois hábitats.
-- **Tufto (2001)**: imigrantes reduzem o N da população quando desviam mais de $\sqrt{8}$ desvios-padrão genéticos do ótimo. É um
-  limiar na mesma moeda do nosso, $D/\sqrt{G}$, também numa espécie.
 - **Urban e De Meester (2009)** e **Leibold et al. (2018)**: monopolização por quem chega antes. Aqui a dominância não
   precisa de ordem de chegada.
 - **Alzate et al. (2017)**: em ácaros, a competição anulou o efeito negativo dos imigrantes na adaptação. É compatível com a
   inversão de sinal, sem testá-la. Os autores sugerem seleção mais forte sob competição.
 
+**O que não podemos reivindicar:** a defasagem de uma espécie, a retroação entre densidade e fluxo gênico e a ideia de que
+competir reduz N e agrava a carga. **O que parece novo:** a diluição com total fixo, a perda de estabilidade da divisão
+igual entre espécies idênticas e a condição para o sinal do efeito de mais espécies.
+
 # O que falta
 
-1. Ler os textos completos de Yamaguchi et al. (2021), Case e Taper (2000) e Tufto (2001) antes de afirmar novidade.
+1. Ler no texto completo Ronce e Kirkpatrick (2001) e Alzate et al. (2017), os mais próximos dos que só li no resumo.
 2. Testar outras formas de competição. Usei um núcleo gaussiano e simétrico.
 3. Mapear para que valores de $w$ e de imigração o sinal inverte. Confirmei só $w = 10$ e um fluxo; com $w = 20$ o efeito é quase
    nulo nos indivíduos.
@@ -393,7 +412,8 @@ forma completa. Isso não prova que não existam. Os parentes mais próximos, li
 
 # Referências
 
-Conferi a existência de todas (Crossref ou Undermind). Das citadas em Precedentes li só o resumo.
+Conferi a existência de todas (Crossref ou Undermind). Li no texto completo só as
+três indicadas em Precedentes.
 
 - Barton, N. H., Etheridge, A. M. & Véber, A. 2017. The infinitesimal model: definition, derivation, and implications.
   *Theor. Popul. Biol.* [doi:10.1016/j.tpb.2017.06.001](https://doi.org/10.1016/j.tpb.2017.06.001)
