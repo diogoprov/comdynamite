@@ -115,5 +115,22 @@ definition <- data.frame(cells[i, ], own = summarize(d[, i]),
                          milesi = summarize(wide("d_milesi")[, i]))
 cat("\nThe three definitions of headwater on the ideal network\n")
 print(cbind(definition[1:5], round(definition[-(1:5)], 3)), row.names = FALSE)
-saveRDS(list(jobs = length(jobs), cells = tab, ladder = ladder, effects = effects, definition = definition),
+
+# Post hoc, written after seeing the results: the ladder split by pool, with the slope of M on log
+# immigrants and what is left of the contrast after immigrants and distance to the center ----
+by_pool <- unique(cells[c("network", "pool", "inter")])
+by_pool <- by_pool[order(by_pool$network, by_pool$pool, -by_pool$inter), ]
+over <- function(v) {
+  summarize(vapply(seq_len(nrow(by_pool)), function(i) {
+    j <- cells$network == by_pool$network[i] & cells$pool == by_pool$pool[i] &
+      cells$inter == by_pool$inter[i]
+    rowMeans(wide(v)[, j, drop = FALSE])
+  }, numeric(length(jobs))))
+}
+by_pool <- data.frame(by_pool, d = over("d_m"), slope = over("slope_imm"), rest = over("d_rest"))
+cat("\nPost hoc: ladder by pool\n")
+print(cbind(by_pool[1:3], round(by_pool[-(1:3)], 3)), row.names = FALSE)
+
+saveRDS(list(jobs = length(jobs), cells = tab, ladder = ladder, effects = effects,
+             definition = definition, post_hoc_by_pool = by_pool),
         "data-raw/headwater_sign.rds")

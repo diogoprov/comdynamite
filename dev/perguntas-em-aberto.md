@@ -453,6 +453,8 @@ mostraram que a perturbação inverte o gradiente clássico entre cabeceira e fo
       intermediária; menos de 0,05 com dispersão baixa ou alta.
     - **Comparação empírica em 2026-12-31 (ROADMAP, 2zzzw): sem padrão** em dois conjuntos de
       riachos, com poder baixo; nas simulações com esses desenhos, M é menor na cabeceira (-0,02).
+    - **Sinal explicado em 2026-12-31 (ROADMAP, 2zzzx):** M é maior na cabeceira com poucas espécies ou
+      competição igual entre e dentro delas, e menor com 100 espécies e competição menor entre elas.
 
 ## 6. Estrutura filogenética e funcional como evidência de montagem
 

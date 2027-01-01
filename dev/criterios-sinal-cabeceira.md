@@ -78,3 +78,11 @@ As hipóteses S1 a S4 foram escritas depois desses pilotos; não são previsões
 Milesi & Melo compara 9 sítios com 9, então dM é ruidoso nessa rede (IC de cerca de 0,06 para cada lado por célula, com
 competição 1). Rede e definição de cabeceira só se separam na rede ideal. Variância genética constante e
 competição independente do trait, como nos dois estudos.
+
+## Resultado, de 2026-12-31
+
+P1 passa nas duas redes. Veredito: **combinação**, com competição (64% em Green, 45% em Milesi & Melo), pool (39% e
+39%) e ambiente (11% e 11%). S1 e S2, sim; S3, em parte; S4, não. Números e limites em `ROADMAP.md`, 2zzzx.
+
+**Post hoc, sem critério prévio:** a escada de competição separada por pool e a inclinação de M contra os imigrantes em
+cada pool. Estão no fim de `data-raw/headwater_sign_analysis.R`, com esse rótulo.
