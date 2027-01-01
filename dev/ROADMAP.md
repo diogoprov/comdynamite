@@ -55,7 +55,8 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    #380); pergunta 10 e extensões (2zzzs e 2zzzt, PRs #383 e #384); pacote A, monopolização (2zzzu, PR
    #385), com as comparações empíricas da 7 (2zzzv, PR #387) e da 16 (2zzzw, PR #388), e o sinal da
    cabeceira (2zzzx, PR #389) e o mecanismo por trás dele (2zzzy, PR
-   #390); a teoria da diluição genética (2zzzz).
+   #390); a teoria da diluição genética (2zzzz, PR #391) e suas
+   extensões (2zzzza, PR #392).
    **Abertos, em ordem sugerida:** submissão ao CRAN e tag `v1.0.0`; extensões do pacote B
    (rodado em 2026-12-29, 2zzzm; as estatísticas de modelos auxiliares, bloco C, xiv, também,
    2zzzn); o E6 das funções que perderam o rótulo conta a partir da 1.0.0. A pergunta 27 já teve
@@ -1956,8 +1957,27 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    genéticos explica 0,981; supor G constante, 0,403.
    *Correção a 2zzzy:* os níveis de imigração de `genetic_dilution.R` estão 11% acima do rótulo (6,4 é 7,1), porque os
    emigrantes saem antes da perda por dispersão. Vale igual para a referência e os tratamentos; D1 a D5 não mudam.
-   *Falta:* competição que depende do trait; quantas espécies adaptadas coexistem com competição menor que 1; deriva
-   ecológica perto do limiar; simular deriva e mutação; busca de precedentes; rodada confirmatória.
+   As premissas que faltavam foram relaxadas em 2zzzza.
+2zzzza. **Extensões da teoria da diluição genética, em 2027-01-01. Com critérios commitados antes de cada rodada.**
+   `data-raw/genetic_dilution_extensions.R` e `_analysis.R`; resultados no mesmo `dev/teoria-diluicao-genetica.qmd`. Os
+   critérios saíram de pilotos com outras sementes: a rodada confirma o piloto, não é teste às cegas. *Primeira rodada
+   (`dev/criterios-diluicao-extensoes.md`): 5 de 6.*
+   E1, sim: se a competição cai com a diferença de trait (largura w), o limiar previsto da dominância desce de D = 6,3
+   para 3,0 (w = 9). E2, sim: com total de imigrantes fixo, a diluição continua. *E3, não:* com imigrantes por espécie
+   fixos, mais espécies deveriam passar a ajudar a dominante nos dois motores; no de população o IC incluiu zero.
+   E4, sim: com competição menor que 1, vários números de espécies adaptadas são estáveis, e a recursão prevê a
+   defasagem de cada um (R2 0,98). E5, sim: a deriva ecológica suaviza o limiar (erro máximo de 0,01). E6, sim: com G
+   perdida por deriva e reposta por mutação, dividir os imigrantes piora a adaptação abaixo do limiar, em relação a G
+   constante; acima, a diluição continua.
+   *Inversão de sinal, rodada própria (`dev/criterios-diluicao-inversao.md`): 3 de 3.* E3 falhou porque os motores
+   partiam de inícios diferentes. Com a dominante já adaptada nos dois e w = 10, a defasagem cai de 1 para 8 espécies
+   (0,020 no de população, 0,097 no de indivíduos); se a competição não depende do trait, sobe. Com 16 espécies e G = 6
+   o motor de população colapsa; com G = 14, a que surge nos indivíduos porque os imigrantes trazem variância, não.
+   *Precedentes:* busca em quatro bases, nenhum dos dois resultados centrais na forma completa. Próximos: Yamaguchi et
+   al. 2021 (10.1098/rspb.2021.0255), Case e Taper 2000 (10.1086/303351), Tufto 2001 (10.1086/321987), lidos só no
+   resumo.
+   *Falta:* ler os três na íntegra; mapear w e imigração em que o sinal inverte (com w = 20 o efeito é quase nulo nos
+   indivíduos); outros núcleos de competição; prever qual estado com várias adaptadas aparece; ilhas ligadas entre si.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.
