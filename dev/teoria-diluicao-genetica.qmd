@@ -442,8 +442,8 @@ tab(data.frame(`Mudança de 1 para 16 espécies` = nomes, as.data.frame(ex$mutat
 
 # Precedentes
 
-Busca refeita em 2027-01-01 no Consensus, OpenAlex, Scholar Gateway e Undermind. **Não achei** a diluição, a dominância que
-surge entre espécies idênticas nem a inversão de sinal na forma completa. Isso não prova que não existam.
+Busca refeita em 2027-01-01 no Consensus, OpenAlex, Scholar Gateway e Undermind. **Não achei** a diluição com total fixo
+nem a condição de sinal com fluxo gênico. Isso não prova que não existam.
 
 Lidos no texto completo:
 
@@ -463,8 +463,8 @@ Lidos no texto completo:
   competidores vêm das mesmas fontes que os imigrantes da própria espécie, e a seleção empurra **contra** o fluxo gênico.
   Há um caso próximo da inversão: com três espécies, a de menor r, presa no meio,
   se beneficia da competição entre as outras duas. Eles não derivam uma condição para o sinal.
-- **Ronce e Kirkpatrick (2001)**, uma espécie em dois hábitats de mesma qualidade. É o precedente mais forte da nossa
-  dominância. O equilíbrio simétrico perde a estabilidade quando a diferença entre os ótimos, em desvios-padrão
+- **Ronce e Kirkpatrick (2001)**, uma espécie em dois hábitats de mesma qualidade. É o precedente do nosso
+  limiar. O equilíbrio simétrico perde a estabilidade quando a diferença entre os ótimos, em desvios-padrão
   genéticos, passa de um limiar (eq. 10), e uma das duas populações vira fonte e a outra, sumidouro mal adaptado. A causa é a mesma
   retroação. A quebra de simetria é, portanto, conhecida **entre hábitats**; aqui ela ocorre **entre espécies** idênticas que
   competem no mesmo sítio. Eles também mostram estados alternativos e histerese, e relaxam a G constante num modelo de
@@ -475,16 +475,31 @@ Lidos no texto completo:
   competidor adaptado empurraria a média para longe do ótimo, o contrário do nosso caso. Os autores propõem seleção mais
   forte contra os mal adaptados, sem medi-la. Com competição só há dados suficientes em dois dos quatro níveis de
   imigração.
+- **Urban e De Meester (2009)**, duas espécies equivalentes em três sítios. **Já tem a dominância entre espécies idênticas**: mesmo
+  chegando juntas, uma delas se adapta antes por acaso e domina, e a distribuição das abundâncias tem forma de U. Eu tinha
+  escrito aqui que o modelo deles dependia da ordem de chegada; estava errado. A retroação é outra: as espécies são
+  assexuadas, e a mais abundante acumula mais mutações favoráveis. Não há limiar analítico nem variação no número de espécies.
+- **Burgess et al. (2013)**, uma espécie, dois sítios. Competição gaussiana no trait entre residentes e imigrantes da
+  **mesma** espécie. Ela aumenta um pouco a adaptação local e pode diminuí-la se a seleção e a variância são grandes. É a via da nossa
+  inversão dentro de uma espécie, só numérica: os autores dizem que o modelo não tem solução analítica.
+- **Osmond e de Mazancourt (2012)**, resgate evolutivo. **Já tem uma desigualdade para quando um competidor acelera a adaptação**:
+  a seleção a mais precisa superar a perda de abundância. Não há imigrantes nem fluxo gênico. A nossa condição é a versão
+  com fluxo gênico dessa ideia, e deve ser apresentada assim.
 
-Lidos **só no resumo**:
-
-- **Urban e De Meester (2009)** e **Leibold et al. (2018)**: monopolização por quem chega antes. Aqui a dominância não
-  precisa de ordem de chegada.
+- **Johansson (2008)**, ótimo que se move, uma a três espécies que competem por semelhança de trait. Com as populações
+  igualadas em tamanho, mais espécies tornam mais lenta a adaptação da desfavorecida. Não há imigrantes.
+- **Urban (2006)**, 20 espécies assexuadas em 20 sítios. A dominante de cada sítio fica adaptada e as outras, maladaptadas,
+  mas quem domina onde é dado de início. A riqueza é a resposta, não o que se manipula.
+- **Vanoverbeke et al. (2016)** e **Loeuille e Leibold (2008)**, monopolização com espécies que já chegam adaptadas. **Farkas et
+  al. (2015)**, opinião: a maladaptação muda a riqueza. Nenhum dos três trata da carga da dominante contra o número de
+  espécies que chegam.
 
 **O que não podemos reivindicar:** a defasagem de uma espécie (Tufto), a retroação entre densidade e fluxo gênico, a quebra
-de simetria acima de um limiar de distância ambiental (Ronce e Kirkpatrick) e a ideia de que competir reduz N e agrava a
-carga (Case e Taper; Yamaguchi et al.). **O que parece novo:** a diluição com total fixo, a mesma quebra de simetria gerando
-dominância entre espécies idênticas num sítio, e a condição para o sinal do efeito de mais espécies.
+de simetria acima de um limiar (Ronce e Kirkpatrick), a dominância entre espécies idênticas (Urban e De Meester), a ideia
+de que competir reduz N e agrava a carga (Case e Taper; Yamaguchi et al.) e a de que um competidor pode ajudar (Osmond e de
+Mazancourt). **O que parece novo:** a diluição com total fixo e a condição para o sinal quando os competidores vêm das
+mesmas fontes que o fluxo gênico. O limiar analítico entre espécies é um resultado de apoio. Plano do artigo:
+`dev/plano-artigo-diluicao.md`.
 
 # O que falta
 
@@ -494,8 +509,8 @@ dominância entre espécies idênticas num sítio, e a condição para o sinal d
 
 # Referências
 
-Conferi a existência de todas (Crossref ou Undermind). Li no texto completo só as
-cinco indicadas em Precedentes.
+Conferi a existência de todas (Crossref ou Undermind). Li no texto completo as
+indicadas em Precedentes; de Osmond e de Mazancourt faltaram o fim da discussão e os apêndices.
 
 - Barton, N. H., Etheridge, A. M. & Véber, A. 2017. The infinitesimal model: definition, derivation, and implications.
   *Theor. Popul. Biol.* [doi:10.1016/j.tpb.2017.06.001](https://doi.org/10.1016/j.tpb.2017.06.001)
@@ -504,8 +519,22 @@ cinco indicadas em Precedentes.
 - Alzate, A., Bisschop, K., Etienne, R. & Bonte, D. 2017. Interspecific competition counteracts negative effects of
   dispersal on adaptation of an arthropod herbivore to a new host. *J. Evol. Biol.*
   [doi:10.1111/jeb.13123](https://doi.org/10.1111/jeb.13123)
+- Burgess, S., Waples, R. & Baskett, M. 2013. Local adaptation when competition depends on phenotypic similarity.
+  *Evolution*. [doi:10.1111/evo.12176](https://doi.org/10.1111/evo.12176)
+- Osmond, M. & de Mazancourt, C. 2012. How competition affects evolutionary rescue. *Phil. Trans. R. Soc. B*.
+  [doi:10.1098/rstb.2012.0085](https://doi.org/10.1098/rstb.2012.0085)
 - Case, T. & Taper, M. 2000. Interspecific competition, environmental gradients, gene flow, and the coevolution of
   species' borders. *Am. Nat.* [doi:10.1086/303351](https://doi.org/10.1086/303351)
+- Farkas, T., Hendry, A., Nosil, P. & Beckerman, A. 2015. How maladaptation can structure biodiversity: eco-evolutionary
+  island biogeography. *Trends Ecol. Evol.* [doi:10.1016/j.tree.2015.01.002](https://doi.org/10.1016/j.tree.2015.01.002)
+- Johansson, J. 2008. Evolutionary responses to environmental changes: how does competition affect adaptation? *Evolution*
+  62: 421–435. [doi:10.1111/j.1558-5646.2007.00301.x](https://doi.org/10.1111/j.1558-5646.2007.00301.x)
+- Loeuille, N. & Leibold, M. 2008. Evolution in metacommunities: on the relative importance of species sorting and
+  monopolization in structuring communities. *Am. Nat.* 171: 788–799. [doi:10.1086/587745](https://doi.org/10.1086/587745)
+- Urban, M. 2006. Maladaptation and mass effects in a metacommunity: consequences for species coexistence. *Am. Nat.* 168:
+  28–40. [doi:10.1086/505159](https://doi.org/10.1086/505159)
+- Vanoverbeke, J., Urban, M. & De Meester, L. 2016. Community assembly is a race between immigration and adaptation.
+  *Ecography* 39: 858–870. [doi:10.1111/ecog.01394](https://doi.org/10.1111/ecog.01394)
 - Leibold, M., Urban, M., De Meester, L., Klausmeier, C. & Vanoverbeke, J. 2018. Regional neutrality evolves through local
   adaptive niche evolution. *PNAS*. [doi:10.1073/pnas.1808615116](https://doi.org/10.1073/pnas.1808615116)
 - Tufto, J. 2001. Effects of releasing maladapted individuals: a demographic-evolutionary model. *Am. Nat.*
