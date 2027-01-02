@@ -56,7 +56,7 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    #385), com as comparações empíricas da 7 (2zzzv, PR #387) e da 16 (2zzzw, PR #388), e o sinal da
    cabeceira (2zzzx, PR #389) e o mecanismo por trás dele (2zzzy, PR
    #390); a teoria da diluição genética (2zzzz, PR #391) e suas
-   extensões (2zzzza, PR #392), com o mapa da inversão de sinal (2zzzzb, PR #NNN).
+   extensões (2zzzza, PR #392), com o mapa da inversão de sinal (2zzzzb, PR #393).
    **Abertos, em ordem sugerida:** submissão ao CRAN e tag `v1.0.0`; extensões do pacote B
    (rodado em 2026-12-29, 2zzzm; as estatísticas de modelos auxiliares, bloco C, xiv, também,
    2zzzn); o E6 das funções que perderam o rótulo conta a partir da 1.0.0. A pergunta 27 já teve
