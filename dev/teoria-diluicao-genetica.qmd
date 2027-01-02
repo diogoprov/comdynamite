@@ -463,30 +463,39 @@ Lidos no texto completo:
   competidores vêm das mesmas fontes que os imigrantes da própria espécie, e a seleção empurra **contra** o fluxo gênico.
   Há um caso próximo da inversão: com três espécies, a de menor r, presa no meio,
   se beneficia da competição entre as outras duas. Eles não derivam uma condição para o sinal.
+- **Ronce e Kirkpatrick (2001)**, uma espécie em dois hábitats de mesma qualidade. É o precedente mais forte da nossa
+  dominância. O equilíbrio simétrico perde a estabilidade quando a diferença entre os ótimos, em desvios-padrão
+  genéticos, passa de um limiar (eq. 10), e uma das duas populações vira fonte e a outra, sumidouro mal adaptado. A causa é a mesma
+  retroação. A quebra de simetria é, portanto, conhecida **entre hábitats**; aqui ela ocorre **entre espécies** idênticas que
+  competem no mesmo sítio. Eles também mostram estados alternativos e histerese, e relaxam a G constante num modelo de
+  vários loci. Não há competição entre espécies.
+- **Alzate et al. (2017)**, experimento com ácaros, 20 gerações. Sem competidor, mais imigrantes reduzem a adaptação; com
+  competidor, não. Parece a nossa inversão, mas **não é um teste dela**: o competidor é uma só espécie, **já adaptada** ao hospedeiro
+  novo, e não várias maladaptadas vindas das fontes. Se a competição caísse com a diferença de trait, um
+  competidor adaptado empurraria a média para longe do ótimo, o contrário do nosso caso. Os autores propõem seleção mais
+  forte contra os mal adaptados, sem medi-la. Com competição só há dados suficientes em dois dos quatro níveis de
+  imigração.
 
 Lidos **só no resumo**:
 
-- **Ronce e Kirkpatrick (2001)**: limiar e estados alternativos, numa espécie em dois hábitats.
 - **Urban e De Meester (2009)** e **Leibold et al. (2018)**: monopolização por quem chega antes. Aqui a dominância não
   precisa de ordem de chegada.
-- **Alzate et al. (2017)**: em ácaros, a competição anulou o efeito negativo dos imigrantes na adaptação. É compatível com a
-  inversão de sinal, sem testá-la. Os autores sugerem seleção mais forte sob competição.
 
-**O que não podemos reivindicar:** a defasagem de uma espécie, a retroação entre densidade e fluxo gênico e a ideia de que
-competir reduz N e agrava a carga. **O que parece novo:** a diluição com total fixo, a perda de estabilidade da divisão
-igual entre espécies idênticas e a condição para o sinal do efeito de mais espécies.
+**O que não podemos reivindicar:** a defasagem de uma espécie (Tufto), a retroação entre densidade e fluxo gênico, a quebra
+de simetria acima de um limiar de distância ambiental (Ronce e Kirkpatrick) e a ideia de que competir reduz N e agrava a
+carga (Case e Taper; Yamaguchi et al.). **O que parece novo:** a diluição com total fixo, a mesma quebra de simetria gerando
+dominância entre espécies idênticas num sítio, e a condição para o sinal do efeito de mais espécies.
 
 # O que falta
 
-1. Ler no texto completo Ronce e Kirkpatrick (2001) e Alzate et al. (2017), os mais próximos dos que só li no resumo.
-2. Repetir o mapa com outra força de seleção e outra dispersão.
-3. Prever qual dos estados com várias espécies adaptadas aparece.
-4. Várias ilhas ligadas entre si. Aqui cada ilha só recebe das fontes.
+1. Repetir o mapa com outra força de seleção e outra dispersão.
+2. Prever qual dos estados com várias espécies adaptadas aparece.
+3. Várias ilhas ligadas entre si. Aqui cada ilha só recebe das fontes.
 
 # Referências
 
 Conferi a existência de todas (Crossref ou Undermind). Li no texto completo só as
-três indicadas em Precedentes.
+cinco indicadas em Precedentes.
 
 - Barton, N. H., Etheridge, A. M. & Véber, A. 2017. The infinitesimal model: definition, derivation, and implications.
   *Theor. Popul. Biol.* [doi:10.1016/j.tpb.2017.06.001](https://doi.org/10.1016/j.tpb.2017.06.001)
