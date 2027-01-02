@@ -56,7 +56,7 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    #385), com as comparações empíricas da 7 (2zzzv, PR #387) e da 16 (2zzzw, PR #388), e o sinal da
    cabeceira (2zzzx, PR #389) e o mecanismo por trás dele (2zzzy, PR
    #390); a teoria da diluição genética (2zzzz, PR #391) e suas
-   extensões (2zzzza, PR #392).
+   extensões (2zzzza, PR #392), com o mapa da inversão de sinal (2zzzzb, PR #393).
    **Abertos, em ordem sugerida:** submissão ao CRAN e tag `v1.0.0`; extensões do pacote B
    (rodado em 2026-12-29, 2zzzm; as estatísticas de modelos auxiliares, bloco C, xiv, também,
    2zzzn); o E6 das funções que perderam o rótulo conta a partir da 1.0.0. A pergunta 27 já teve
@@ -1976,8 +1976,23 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    *Precedentes:* busca em quatro bases, nenhum dos dois resultados centrais na forma completa. Próximos: Yamaguchi et
    al. 2021 (10.1098/rspb.2021.0255), Case e Taper 2000 (10.1086/303351), Tufto 2001 (10.1086/321987), lidos só no
    resumo.
-   *Falta:* ler os três na íntegra; mapear w e imigração em que o sinal inverte (com w = 20 o efeito é quase nulo nos
-   indivíduos); outros núcleos de competição; prever qual estado com várias adaptadas aparece; ilhas ligadas entre si.
+   Os precedentes lidos na íntegra, o mapa da inversão e os outros formatos de competição estão em 2zzzzb.
+2zzzzb. **Mapa da inversão de sinal na diluição genética, em 2027-01-01. Com critérios commitados antes da rodada: 5 de 5.**
+   `data-raw/genetic_dilution_map.R` e `_analysis.R`, `dev/criterios-diluicao-mapa.md`; resultados em
+   `dev/teoria-diluicao-genetica.qmd`. Os critérios saíram de um piloto com outras sementes. Com imigrantes por espécie fixos, mais espécies
+   maladaptadas ajudam a dominante se w^2 < V (1 - m)(1 - x)/x (L - 1)/L, com L = 1 + alfa N e tudo medido na ilha de uma
+   espécie, sem parâmetro ajustado. M1: acerta 98,8% dos sinais nos formatos por distância (gaussiano, achatado,
+   pontiagudo) e sem dependência do trait; a melhor regra simples, 90,5%. M2: 91,5% nos assimétricos. M3: mesmo sinal com 4 e 8 espécies em
+   todas as células definidas. M4: competição estreita sempre ajuda. M5: com mais imigrantes, ela precisa ser mais estreita. Se um
+   lado compete mais forte que o outro, mais espécies prejudicam ou quase não mudam nada. *Erros:* 6 de 215; dois são
+   falhas reais, com imigrantes muito mais fortes e a dominante já perto de não se adaptar.
+   *Precedentes, cinco lidos na íntegra:* Tufto 2001 tem o modelo de uma espécie e a retroação; Ronce e Kirkpatrick 2001
+   (10.1111/j.0014-3820.2001.tb00672.x) têm a quebra de simetria acima de um limiar, entre hábitats e não entre
+   espécies; Case e Taper 2000 e Yamaguchi et al. 2021, a competição que agrava o fluxo gênico. Alzate et al. 2017
+   (10.1111/jeb.13123) não testam a inversão: o competidor já era adaptado. Parecem novos a diluição com total fixo, a
+   dominância entre espécies idênticas num sítio e a condição do sinal.
+   *Falta:* outra força de seleção e outra dispersão no mapa; prever qual estado com várias adaptadas aparece; ilhas
+   ligadas entre si.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.
