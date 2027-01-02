@@ -57,6 +57,7 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    cabeceira (2zzzx, PR #389) e o mecanismo por trás dele (2zzzy, PR
    #390); a teoria da diluição genética (2zzzz, PR #391) e suas
    extensões (2zzzza, PR #392), com o mapa da inversão de sinal (2zzzzb, PR #393) e a robustez dele (2zzzzc, PR #394).
+   A diluição genética saiu do pacote: ver a nota em 2zzzz.
    **Abertos, em ordem sugerida:** submissão ao CRAN e tag `v1.0.0`; extensões do pacote B
    (rodado em 2026-12-29, 2zzzm; as estatísticas de modelos auxiliares, bloco C, xiv, também,
    2zzzn); o E6 das funções que perderam o rótulo conta a partir da 1.0.0. A pergunta 27 já teve
@@ -1946,6 +1947,9 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    aqui. Nas redes ideais a subida de M é pequena. As comunidades não são versionadas; a semente as refaz, mas as de
    Green e de Milesi & Melo exigem os dados de campo.
 2zzzz. **Teoria da diluição genética, em 2027-01-01. Exploratório: sem critérios commitados antes.**
+   *Mudança de lugar (2027-01-01):* a teoria, as extensões, o mapa e a robustez (2zzzz a 2zzzzc) seguem num repositório próprio,
+   `genetic-dilution`, privado até a publicação. Os arquivos citados nas quatro entradas estão no histórico público, no commit
+   a050c7fa. Ficou aqui o primeiro experimento (`genetic_dilution.R`), que `dev/analise-mecanismo-monopolizacao.qmd` usa.
    Derivação em `dev/teoria-diluicao-genetica.qmd`; `data-raw/genetic_dilution_theory.R` a compara com simulações, sem
    parâmetro ajustado. Com G constante, a defasagem é m / (m + s(1 - m)), com m os imigrantes sobre os residentes da
    mesma espécie e s = G / V. *Dividir por igual não muda a carga* entre espécies idênticas, com competição 1. *A
