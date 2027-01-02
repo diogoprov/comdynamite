@@ -19,7 +19,8 @@ execute:
 <!-- Render: quarto render dev/teoria-diluicao-genetica.qmd
      Lê data-raw/genetic_dilution_theory.rds (feito por genetic_dilution_theory.R) e
      data-raw/genetic_dilution_extensions.rds (feito por genetic_dilution_extensions_analysis.R) e
-     data-raw/genetic_dilution_map.rds (feito por genetic_dilution_map_analysis.R) -->
+     data-raw/genetic_dilution_map.rds (feito por genetic_dilution_map_analysis.R) e
+     data-raw/genetic_dilution_robustness.rds (feito por genetic_dilution_robustness_analysis.R) -->
 
 ```{r}
 library(ggplot2)
@@ -27,6 +28,7 @@ library(patchwork)
 th <- readRDS(here::here("data-raw", "genetic_dilution_theory.rds"))
 ex <- readRDS(here::here("data-raw", "genetic_dilution_extensions.rds"))
 mp <- readRDS(here::here("data-raw", "genetic_dilution_map.rds"))
+rb <- readRDS(here::here("data-raw", "genetic_dilution_robustness.rds"))
 num <- function(x, d = 2) formatC(x, digits = d, format = "f", decimal.mark = ",")
 tab <- function(x, d = 3) knitr::kable(x, digits = d, row.names = FALSE,
                                        format.args = list(decimal.mark = ","))
@@ -48,6 +50,8 @@ commitados. As extensões tiveram critérios commitados antes da rodada, salvo o
    do início; com o mesmo início nos dois, a inversão foi confirmada. Com 16 espécies ela depende de G livre.
 6. O sinal desse efeito segue uma condição simples, medida numa ilha de uma espécie: ajuda quando a competição é estreita em
    relação à carga. Ela acertou 99% dos sinais em três formatos de competição por distância e 91% nos assimétricos.
+7. A previsão se mantém em outros cinco cenários de seleção e crescimento, agora feita só com os parâmetros: 98% dos sinais. Ela
+   falha perto do ponto em que a dominante deixa de se adaptar.
 
 # O modelo
 
@@ -397,6 +401,58 @@ adaptada e poucas recém-chegadas, e nesse canto não serve.
 $V_E$ e uma só dispersão, sempre no motor de indivíduos e com a dominante adaptada desde o início. A condição depende de
 $G$, $N$ e $x$ medidos com uma espécie, não só dos parâmetros.
 
+## Robustez: outras forças de seleção e outro crescimento
+
+Critérios e previsões commitados antes da rodada (`dev/criterios-diluicao-robustez.md`): 47.520 ilhas em cinco cenários que o mapa
+não usou, com 48 réplicas. Resultado: `r sum(rb$verdict)` de `r length(rb$verdict)` critérios cumpridos. A previsão principal é a
+recursão: as equações do modelo iteradas com a distribuição inteira de valores genéticos, sem nada medido nas simulações. No motor,
+mais emigração só reduz o crescimento, e é assim que $d$ deve ser lido aqui.
+
+```{r}
+e <- subset(rb$effect, adapted)
+def <- subset(e, observed != "unclear")
+perde <- e$one_collapsed >= 0.1 | e$collapsed >= 0.1
+firme <- subset(e, !perde)
+firme_def <- subset(firme, observed != "unclear")
+pct <- function(a, b, d = 1) num(100 * mean(a == b), d)
+```
+
+- **R1, cumprido.** A recursão acerta `r pct(def$recursion, def$observed)`% dos `r nrow(def)` sinais definidos. A melhor regra que só olha
+  a competição restante acerta 86,4%.
+- **R2, cumprido.** A condição analítica, com $G$, $N$ e $x$ medidos numa espécie, acerta `r pct(def$condition, def$observed)`%.
+- **R3, cumprido.** A recursão passa de 90% em todos os cenários. O pior tem 93,9% ($\sigma^2 = 100$, crescimento menor).
+- **R4, cumprido.** Com crescimento menor, a competição precisa ser mais estreita para que mais espécies ajudem, nas 14
+  combinações comparáveis.
+- **R5, cumprido.** A recursão acerta se a dominante sozinha se adapta ou não em todas as 265 células em que ela prevê um estado claro.
+
+```{r}
+#| fig-height: 4.5
+#| fig-cap: "Mudança na defasagem da dominante de 1 para 4 ou 8 espécies: recursão contra simulação, só nas ilhas em que a dominante se adapta sozinha. Linha: igualdade. Laranja: células em que a dominante perde a adaptação em 10% ou mais das réplicas, com uma ou com várias espécies."
+e$perde <- ifelse(perde, "Perde a adaptação em parte das réplicas", "Quase nunca perde")
+ggplot(e, aes(change_theory, change)) +
+  geom_abline(colour = "grey60") + geom_hline(yintercept = 0, colour = "grey85") +
+  geom_vline(xintercept = 0, colour = "grey85") +
+  geom_point(aes(colour = perde, shape = perde), size = 2, alpha = 0.7) +
+  scale_colour_manual(NULL, values = c("#eb6834", "#2a78d6")) + scale_shape_manual(NULL, values = c(17, 16)) +
+  tema + labs(x = "Mudança prevista pela recursão", y = "Mudança nas simulações")
+```
+
+**Onde a recursão erra (análise posterior, sem critério).** São `r sum(def$recursion != def$observed)` sinais, e o erro tem uma direção:
+em todos ela previa ajuda, e mais espécies prejudicaram. Em `r sum(def$recursion != def$observed & def$collapsed >= 0.1)` deles a
+dominante perdeu a adaptação em metade ou mais das réplicas, e a defasagem subiu até
+`r num(max(subset(def, recursion != observed)$change), 2)`. Nas células em que isso quase nunca acontece (menos de 10% das réplicas), a
+recursão acerta `r sum(firme_def$recursion == firme_def$observed)` de `r nrow(firme_def)` sinais, e a correlação com a mudança observada é
+`r num(cor(firme$change, firme$change_theory), 3)`. A explicação provável é a deriva, que a recursão ignora e que pode empurrar a dominante
+para o estado maladaptado. Não testei isso em separado.
+
+**O efeito maior é perder a adaptação.** Em `r sum(e$one_collapsed < 0.1 & e$collapsed >= 0.1)` das
+`r sum(e$one_collapsed < 0.1)` células em que a dominante se adapta sozinha de forma confiável, mais espécies a fazem perder a adaptação em
+10% ou mais das réplicas (também posterior).
+
+**Limites.** Só valem as ilhas em que a dominante se adapta sozinha; `r sum(!rb$effect$adapted)` das `r nrow(rb$effect)` comparações ficaram
+fora por isso, e em outras `r sum(e$observed == "unclear")` o IC inclui zero. O mapa anterior e esta rodada usam o mesmo motor, um só $V_E$ e ilhas
+que só recebem das fontes.
+
 ## Quantas espécies adaptadas coexistem
 
 Com competição abaixo de 1, vários números de espécies adaptadas são estáveis ao mesmo tempo. Partindo de uma ilha vazia,
@@ -498,12 +554,11 @@ Lidos no texto completo:
 de simetria acima de um limiar (Ronce e Kirkpatrick), a dominância entre espécies idênticas (Urban e De Meester), a ideia
 de que competir reduz N e agrava a carga (Case e Taper; Yamaguchi et al.) e a de que um competidor pode ajudar (Osmond e de
 Mazancourt). **O que parece novo:** a diluição com total fixo e a condição para o sinal quando os competidores vêm das
-mesmas fontes que o fluxo gênico. O limiar analítico entre espécies é um resultado de apoio. Plano do artigo:
-`dev/plano-artigo-diluicao.md`.
+mesmas fontes que o fluxo gênico. O limiar analítico entre espécies é um resultado de apoio.
 
 # O que falta
 
-1. Repetir o mapa com outra força de seleção e outra dispersão.
+1. Testar se a deriva explica as falhas perto do ponto em que a dominante perde a adaptação.
 2. Prever qual dos estados com várias espécies adaptadas aparece.
 3. Várias ilhas ligadas entre si. Aqui cada ilha só recebe das fontes.
 

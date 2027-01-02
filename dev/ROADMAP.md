@@ -56,7 +56,7 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    #385), com as comparações empíricas da 7 (2zzzv, PR #387) e da 16 (2zzzw, PR #388), e o sinal da
    cabeceira (2zzzx, PR #389) e o mecanismo por trás dele (2zzzy, PR
    #390); a teoria da diluição genética (2zzzz, PR #391) e suas
-   extensões (2zzzza, PR #392), com o mapa da inversão de sinal (2zzzzb, PR #393).
+   extensões (2zzzza, PR #392), com o mapa da inversão de sinal (2zzzzb, PR #393) e a robustez dele (2zzzzc).
    **Abertos, em ordem sugerida:** submissão ao CRAN e tag `v1.0.0`; extensões do pacote B
    (rodado em 2026-12-29, 2zzzm; as estatísticas de modelos auxiliares, bloco C, xiv, também,
    2zzzn); o E6 das funções que perderam o rótulo conta a partir da 1.0.0. A pergunta 27 já teve
@@ -1989,10 +1989,19 @@ O marco v0.3.0 fechou em 2026-11-07 e saiu na 0.6.2, sem tag `v0.3.0`.
    *Precedentes, cinco lidos na íntegra:* Tufto 2001 tem o modelo de uma espécie e a retroação; Ronce e Kirkpatrick 2001
    (10.1111/j.0014-3820.2001.tb00672.x) têm a quebra de simetria acima de um limiar, entre hábitats e não entre
    espécies; Case e Taper 2000 e Yamaguchi et al. 2021, a competição que agrava o fluxo gênico. Alzate et al. 2017
-   (10.1111/jeb.13123) não testam a inversão: o competidor já era adaptado. Parecem novos a diluição com total fixo, a
-   dominância entre espécies idênticas num sítio e a condição do sinal.
-   *Falta:* outra força de seleção e outra dispersão no mapa; prever qual estado com várias adaptadas aparece; ilhas
-   ligadas entre si.
+   (10.1111/jeb.13123) não testam a inversão: o competidor já era adaptado. Parecem novos a diluição com total fixo e a
+   condição do sinal; a dominância entre espécies idênticas já está em Urban e De Meester 2009 (corrigido em 2zzzzc).
+   *Falta:* prever qual estado com várias adaptadas aparece; ilhas ligadas entre si.
+2zzzzc. **Robustez do mapa da inversão de sinal, em 2027-01-01. Com critérios e previsões commitados antes da rodada: 5 de 5.**
+   `data-raw/genetic_dilution_robustness_theory.R`, `genetic_dilution_robustness.R` e `_analysis.R`,
+   `dev/criterios-diluicao-robustez.md`; resultados em `dev/teoria-diluicao-genetica.qmd`. Cinco cenários novos de seleção e
+   crescimento, 47.520 ilhas. A recursão, só com os parâmetros, acerta 98,4% de 428 sinais (R1) e passa de 90% em cada cenário
+   (R3; pior, 93,9%); a condição analítica, 98,1% (R2); a regra só pelo nível de competição, 86,4%. Com crescimento menor, a
+   competição precisa ser mais estreita para ajudar, em 14 de 14 combinações (R4). O estado da dominante sozinha sai certo em 265
+   de 265 células (R5). *Erros, análise posterior:* os 7 da recursão previam ajuda e houve prejuízo; em 6 a dominante perde a
+   adaptação em metade ou mais das réplicas. Onde isso quase nunca acontece, acerta 318 de 319. A causa provável é a deriva, não
+   testada.
+   *Falta:* testar a deriva nesse limite, além do que está em 2zzzzb.
 Fechado sem continuação: o simulador sazonal com passo mensal (issue #97). O piloto de
 identificabilidade (`data-raw/seasonal_pilot/`) mostrou que dados mensais de uma paisagem de
 13 poças mal separam os modelos de comunidade; issue fechada como "not planned" em 2026-11-17.
